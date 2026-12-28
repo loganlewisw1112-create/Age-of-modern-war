@@ -71,9 +71,11 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 				return "The fit-out has started: it cannot be cancelled now."
 			return ""
 		"network13_clear_module":
-			return _clear_error(entrance, floor)
+			var train: String = SimWorld.Network13.Rail13.hub_busy(w, entrance, floor)   # slice 4
+			return train if train != "" else _clear_error(entrance, floor)
 		"network13_fill_work":
-			return _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
+			var why := _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
+			return why if why != "" else SimWorld.Network13.Rail13.fill_error(w, entrance, Works.find_work(floor, int(cmd.get("work_id", -1))))   # slice 4
 		"network13_floor_switch":
 			if typeof(cmd.get("on")) != TYPE_BOOL:
 				return NOT_VALID
@@ -89,11 +91,16 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 	return "Unknown network order."
 
 
+## True when a small module of this type can become a full floor in this match (slice 4 adds Security).
+static func upgradable(w: SimWorld, type: String) -> bool:
+	return UPGRADABLE.has(type) or type == "security" and w.sys_state.has("rail13")
+
+
 ## The first reason an upgrade is refused, in D7's order, or "".
 static func upgrade_error(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
 	var room: Dictionary = floor.get("room", {})
-	if floor.is_empty() or not UPGRADABLE.has(String(room.get("type", ""))) or int(room.get("remaining_ticks", 0)) > 0:
-		return "Choose a floor with a small Storage or Workshop."
+	if floor.is_empty() or not upgradable(w, String(room.get("type", ""))) or int(room.get("remaining_ticks", 0)) > 0:
+		return "Choose a floor with a small Storage or Workshop." if not w.sys_state.has("rail13") else "Choose a floor with a small Storage, Workshop or Security module."
 	if room.has("full13"):
 		return "This floor is already a full floor."
 	if room.has("up13"):
@@ -156,6 +163,12 @@ static func _incoming(entrance: Dictionary, floor: Dictionary) -> int:
 			if int(unit.get("uorder", {}).get("floor_id", -1)) == int(floor.id):
 				n += 1
 	return n
+
+
+## True while a vehicle comes to `floor`: from another bunker, by the freight lift, by the main lift, or from another floor.
+static func expects(entrance: Dictionary, floor: Dictionary) -> bool:
+	var lift: Dictionary = entrance.get("understrike_lift", {})
+	return Floor11.reserved_bays(floor) > 0 or _incoming(entrance, floor) > 0 or (not bool(lift.get("up", true)) and int(lift.get("floor_id", -1)) == int(floor.id))
 
 
 ## A player-dug work or the rear stairway where the new rooms go (D8), named; "" when none.
@@ -391,6 +404,7 @@ static func _tick_upgrade(w: SimWorld, entrance: Dictionary, floor: Dictionary) 
 		return
 	floor.room.full13 = String(up.type)
 	floor.room.erase("up13")
+	SimWorld.Network13.Command13.on_floor_done(w, entrance, floor)   # slice 4
 	U._track(w, entrance)
 	w.emit("Network13FloorUpgraded", ev.merged({"floor_type": String(floor.room.full13)}))   # B-142
 
@@ -810,14 +824,14 @@ static func best_run(floor: Dictionary, taken_here := 0) -> int:
 ## A damaged vehicle on its way to this bunker (D7 send, D11): the floor it should be held on, a workshop with room first.
 ## {} = no workshop has room (the caller's own order applies, and queue_for_repair puts it in line).
 static func repair_target(entrance: Dictionary, unit: Dictionary) -> Dictionary:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)):
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit):   # hull, or a borer's parts
 		return {}
 	return repair_floor(entrance, unit)
 
 
 ## The D11 queue after a send: a damaged vehicle held anywhere but a workshop joins the nearest full workshop's queue.
 static func queue_for_repair(w: SimWorld, entrance: Dictionary, held_floor: Dictionary, unit: Dictionary) -> void:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)) or held_floor.get("room", {}).get("type") == "workshop":
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit) or held_floor.get("room", {}).get("type") == "workshop":
 		return
 	var shop := queue_floor(entrance)
 	if not shop.is_empty():
@@ -955,7 +969,7 @@ static func hall_blocked(type: String) -> Array:
 ## "emergency" (raid, held, damaged: no fire state exists in the bunker sim) | "shutdown" (switched off, or no power when
 ## the bunker is given) | "running". Emergency wins. Pure; the view reads it.
 static func look_state(floor: Dictionary, w: SimWorld = null, entrance: Dictionary = {}) -> String:
-	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0:
+	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) > 0 or SimWorld.Network13.Command13.locked_down(w, entrance, floor):
 		return "emergency"
 	if Stock13.floor_off(floor.get("room", {})):
 		return "shutdown"

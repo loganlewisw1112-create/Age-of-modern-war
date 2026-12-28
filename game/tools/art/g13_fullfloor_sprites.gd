@@ -48,6 +48,10 @@ const STATES := ["running", "emergency", "shutdown"]
 ## A46 / B-128: per type, the hall's vehicle stand-ins as [borer model id, name of the generator's position constant, yaw]: the same veh() calls as the
 ## approved generator's bays 1 to 4 (tools/art/g13_floor_workshop.gd :227 :281 :327). The wash-bay Viper and the rooms' Wraith are no repair-bay vehicle.
 const STANDINS := {"workshop": [["mb08", "IRONCLAD", -PI * 0.5], ["mb05", "BADGER", -PI * 0.5], ["mb10", "LEVI", 0.0]]}
+## G13 slice 4 (FLR-04): the security floor bakes in the two QRF carriers. Their poses are the generator's own functions, so they are worked out frame by frame
+## (_apc_prints). The reaction force's real vehicles stand in those bays in the game, which leaves the layer out like the workshop's.
+const APC_POSES := {"security": ["vin_pose", "vout_pose"]}
+const LAYOUT_V := {"security": 2}   # the approved layout's version (docs/g13/<type>/layout_<type>_v<n>.json), 1 when not named
 const BLOCK_KINDS := ["line", "store", "shop", "cell", "plant", "room"]   # hall items a unit cannot walk through
 
 var _type := ""
@@ -59,6 +63,7 @@ var _max_frames := 0   # test runs only: export the first N frames
 var _stage := ""
 var _pick: Array = []
 var _accepted: Array = []
+var _hall_layers_only := false   # --hall-layers: the rooms view takes the hall view's shadow and props (the same scene) and builds only its own ground
 var _from := ""        # --scaffold: where the layers with the scaffold in them are (default: the output directory)
 
 
@@ -84,6 +89,8 @@ func _init() -> void:
 			verify = true
 		elif s == "--stages" or s == "--stages-merge" or s == "--stages-verify":
 			mode = s
+		elif s == "--hall-layers":
+			_hall_layers_only = true
 		elif s == "--scaffold" or s == "--flat":
 			mode = s
 		elif s.begins_with("--from="):
@@ -101,8 +108,8 @@ func _init() -> void:
 			contact = s.substr(10)
 		elif s.begins_with("--kit="):
 			kit_every = maxi(1, int(s.substr(6)))
-	if _type != "storage" and _type != "workshop":
-		push_error("usage: -- --type=storage|workshop [--view= --state=] | --verify --scratch=<abs dir>")
+	if not _type in ["storage", "workshop", "security"]:
+		push_error("usage: -- --type=storage|workshop|security [--view= --state=] | --verify --scratch=<abs dir>")
 		quit(1)
 		return
 	if _out == "":
@@ -148,13 +155,53 @@ func _export() -> void:
 		var view: String = c[0]
 		var st: String = c[1]
 		var t0 := Time.get_ticks_msec()
-		var rec := _export_combo(view, st)
+		var rec := _export_rooms(man, st) if view == "rooms" and _hall_layers_only else _export_combo(view, st)
 		if not man.draws.has(view):
 			man.draws[view] = {}
 		man.draws[view][st] = rec.draw
 		man.views[view] = rec.view
 		print("ART2_EXPORT %s %s %s ms=%d" % [_type, view, st, Time.get_ticks_msec() - t0])
 		_save_manifest(man)
+
+
+## The rooms view of a state from the hall view's exported layers: its own ground (with the back rooms laid open) and the hall's shadow and props files, moved by
+## the distance between the two pictures' origins. --verify compares the result with the kit's own build, as for a full export.
+func _export_rooms(man: Dictionary, st: String) -> Dictionary:
+	var scr = _script("rooms", st)
+	var spec0: Dictionary = scr.spec()
+	K.set_canvas(spec0)
+	K._load_art()
+	var n := int(spec0.get("frames", 24))
+	var crop: Rect2i = K.CROP
+	var org: Vector2 = K.ORG - Vector2(crop.position)
+	var dir := _out + "rooms_%s/" % st
+	DirAccess.make_dir_recursive_absolute(dir)
+	var hall: Dictionary = man.draws.hall[st]
+	var by: Vector2 = org - Vector2(man.views.hall.origin[0], man.views.hall.origin[1])
+	var base: PackedInt32Array
+	var anim: Array = [null]
+	for k in n:
+		var spec: Dictionary = scr.spec()
+		spec.hall = func(_s: Array) -> void: pass
+		var g: Image = (K.build(spec, float(k) / float(n), SEED).img as Image).get_region(crop)
+		if k == 0:
+			base = g.get_data().to_int32_array()
+			g.save_png(dir + "ground.png")
+		else:
+			anim.append(_ground_diff(base, g, crop.size))
+	var draw: Dictionary = hall.duplicate(true)
+	draw.stem = String(spec0.file)
+	draw.key_frame = int(spec0.get("key", 0))
+	draw.ground = {"file": "rooms_%s/ground.png" % st, "frames": 1, "cols": 1, "rows": 1, "cell": [crop.size.x, crop.size.y], "pos": [0, 0]}
+	draw.ground_anim = _pack(anim, dir, "ground_anim", "rooms_" + st, true)
+	for rec in [draw.shadow] + (draw.props as Array):
+		if rec.is_empty():
+			continue
+		var to := "rooms_%s/%s" % [st, String(rec.file).get_file()]
+		DirAccess.copy_absolute(_out + String(rec.file), _out + to)
+		rec.file = to
+		rec.pos = [int(rec.pos[0]) + int(by.x), int(rec.pos[1]) + int(by.y)]
+	return {"draw": draw, "view": {"canvas": [K.CW, K.CH], "crop": [crop.position.x, crop.position.y, crop.size.x, crop.size.y], "origin": [org.x, org.y], "hall": [K.W, K.D]}}
 
 
 func _load_manifest() -> Dictionary:
@@ -206,7 +253,7 @@ func _save_manifest(man: Dictionary) -> void:
 
 ## bay points and blocked cells from the approved layout JSON; the check against the sim BLOCKERS is printed.
 func _layout() -> Dictionary:
-	var js = JSON.parse_string(FileAccess.get_file_as_string("res://docs/g13/%s/layout_%s_v1.json" % [_type, _type]))
+	var js = JSON.parse_string(FileAccess.get_file_as_string("res://docs/g13/%s/layout_%s_v%d.json" % [_type, _type, int(LAYOUT_V.get(_type, 1))]))
 	var bays: Array = []
 	var cells := {}
 	for it in js.items:
@@ -322,6 +369,8 @@ func _frame(scr, k: int, n: int, cuts: Array) -> Dictionary:
 	spec.hall = func(S: Array) -> void: orig.call(cap)
 	var ground: Image = K.build(spec, float(k) / float(n), SEED).img
 	var t_ground := Time.get_ticks_msec() - t0
+	if APC_POSES.has(_type):
+		_standin_prints = _apc_prints(scr)
 	var is_stand: Array = []
 	for pt in cap:
 		pt["c"] = pt.sum / float(maxi(1, pt.n))
@@ -474,6 +523,19 @@ func _standin_scan(scr, view: String) -> Dictionary:
 		for pt in only:
 			out[_print(pt)] = true
 		print("ART2_STANDIN %s %s: %d parts" % [_type, String(v[0]), only.size()])
+	return out
+
+
+## The fingerprints of the carriers in the frame K.build has just set (its phase and pose origin still stand).
+func _apc_prints(scr) -> Dictionary:
+	var only: Array = []
+	scr.apc_at(only, scr.VBAY_A2, 0.0)
+	for f in APC_POSES[_type]:
+		var a: Dictionary = scr.call(String(f))
+		scr.apc_at(only, a.p, float(a.yaw))
+	var out := {}
+	for pt in only:
+		out[_print(pt)] = true
 	return out
 
 
@@ -911,6 +973,8 @@ func _lay_flat(man: Dictionary, st: String, from: String) -> void:
 		K._labels = []
 		K._T = M.pose(K.ORG, 0.0)
 		K.O2.air = false
+		if APC_POSES.has(_type):   # the reaction carriers drive: worked out per frame, as in _frame, or the floor under them counts as standing and hides the real vehicles
+			_standin_prints = _apc_prints(scr)
 		var cap: Array = []
 		(spec.hall as Callable).call(cap)
 		var bare := _without_scaffold(cap.filter(func(pt): return not _standin_prints.has(_print(pt))))
@@ -1020,7 +1084,7 @@ func _ints(im: Image) -> PackedInt32Array:
 # ================================================================== stage art (A52)
 ## The stage generators' own loops (g13_floor_<type>_stage.gd), built by the kit exactly as tools/art/g13_air_floors.gd builds them (K.build with the
 ## default seed, no layer split): the picked frames are cut to the preview crop, trimmed and packed in one sheet per loop. Nothing is redrawn.
-const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": true, "fit": true}}   # A52: ad35 review 7 accepted Storage and Workshop; OWNER REVIEW PENDING
+const STAGE_AD_PASS := {"storage": {"dig": true, "fit": true}, "workshop": {"dig": true, "fit": true}, "security": {"dig": true, "fit": true}}   # A52: ad35 review 7 accepted Storage and Workshop, the orchestrator Security (2026-12-25); OWNER REVIEW PENDING
 const STAGE_LOOPS := {"dig1": 128, "dig2": 128, "fit1": 64, "fit2": 64}
 
 
@@ -1075,7 +1139,7 @@ func _stage_merge() -> void:
 		if not man.draws[t].has(p.view):
 			man.draws[t][p.view] = {}
 		man.draws[t][p.view][p.stage] = p.draw
-		if t == "workshop":   # the workshop's generator has ONE dig loop and ONE fit loop; the view picks the first / second loop by progress, so both names read the same sheet
+		if t in ["workshop", "security"]:   # these generators have ONE dig loop and ONE fit loop; the view picks the first / second loop by progress, so both names read the same sheet
 			man.draws[t][p.view][p.stage + "1"] = p.draw
 			man.draws[t][p.view][p.stage + "2"] = p.draw
 	var f := FileAccess.open(_out + "manifest.json", FileAccess.WRITE)

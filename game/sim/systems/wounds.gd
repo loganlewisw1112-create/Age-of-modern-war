@@ -1035,7 +1035,7 @@ static func _auto_evac(w: SimWorld, cas: Array, r: float) -> void:
 		var best = null
 		var bd := INF
 		for u in SimIndex.units_by_owner(w).get(int(c.owner), []):
-			if not w.entities.has(int(u.id)) or bool(u.get("wounded", false)) or SimWorld.Medical.capacity(String(u.def)) <= 0:
+			if not w.entities.has(int(u.id)) or bool(u.get("wounded", false)) or u.has("wing13") or SimWorld.Medical.capacity(String(u.def)) <= 0:   # G13 slice 5: the Seraph flies its own missions
 				continue
 			if String(u.order.get("type", "idle")) != "idle":
 				continue
@@ -1079,7 +1079,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "No wound to treat."
 		return ""
 	if typ == "evacuate_casualty":
-		if SimWorld.Medical.capacity(String(u.def)) <= 0:
+		if u.has("wing13") or SimWorld.Medical.capacity(String(u.def)) <= 0:
 			return "This unit cannot evacuate wounded."
 		if not bool(c.get("wounded", false)) or c.has("evac_by"):
 			return "Only a casualty who is down can be evacuated."

@@ -1,0 +1,31 @@
+{
+ "_note": "G13 slice 5, AIR-01. Every number PROVISIONAL, a first pass; _anchor names what each was set against. Timber is a quarter of the credits (scope rule 5).",
+ "portal": {"cost": {"credits": 1600, "ore": 500, "timber": 400}, "ticks": 1200, "reach": 16,
+  "collar_percent": 60, "jam_percent": 30, "free_percent": 45, "guns": 4, "gun_range": 9, "gun_damage": 14, "gun_ticks": 10, "gun_weapon": "hmg",
+  "aa_range": 9, "aa_damage": 18, "aa_ticks": 8, "aa_weapon": "g6_ciws_laser", "scout": 3,
+  "_anchor": "cost and time: transport hub 900 / 220 / 225, 1400 ticks; guns: content/weapons hmg; aa: content/g6 g6_carrier_ciws damage 18"},
+ "section": {"cost": {"credits": 120, "ore": 60, "timber": 30}, "ticks": 160, "hp": 800, "_anchor": "a floor dug at B2 costs 150 credits, 40 ore"},
+ "pad": {"cost": {"credits": 600, "ore": 160, "timber": 150}, "ticks": 600, "reach": 12, "lift_hp": 900, "shut_percent": 30, "free_percent": 45,
+  "_anchor": "rail station with its lift 600 / 140 / 150"},
+ "ramp": {"cost": {"credits": 700, "ore": 220, "timber": 175}, "ticks": 700, "reach": 12, "jam_percent": 30, "free_percent": 45, "tube_hp": 800, "guns": 2, "gun_range": 9, "gun_damage": 14, "gun_ticks": 10, "gun_weapon": "hmg",
+  "aa_range": 9, "aa_damage": 18, "aa_ticks": 8, "aa_weapon": "g6_ciws_laser", "scout": 3, "repair": 30,
+  "_anchor": "the big portal, less than half: 1600 credits, 1200 ticks, 4 guns; the first one comes with its floor"},
+ "cradle": {"cost": {"credits": 900, "ore": 280, "timber": 225}, "ticks": 800, "reach": 14, "jam_percent": 30, "free_percent": 45, "tube_hp": 800, "guns": 2, "gun_range": 9, "gun_damage": 14, "gun_ticks": 10, "gun_weapon": "hmg",
+  "aa_range": 9, "aa_damage": 18, "aa_ticks": 8, "aa_weapon": "g6_ciws_laser", "scout": 3, "repair": 30,
+  "_anchor": "between the ramp portal (700 credits, 700 ticks) and the launch portal (1600, 1200): 30 m wide against 24 m and 50 m; the first one comes with its floor"},
+ "repair": {"every": 20, "section": 20, "lift": 20, "portal": 30, "pad": 20, "_anchor": "an idle train gets 10 hp every 20 ticks (content13_s4 REPAIR_STEP)"},
+ "buildings": {
+  "a_g13_air_portal": {"name": "Launch Portal", "faction": "human_a", "stage_min": 10, "size": 13, "hp": 6000, "armor": "fortification", "sight": 12, "power": -25,
+   "buildable": false, "requires": [], "requires_power": false, "cost": {}, "build_time": 60, "g13_air": "portal", "ciws": {"radius": 9, "shots_per_min": 30},
+   "_anchor": "50 m across at 4 m a tile (owner); headquarters 3000 hp, bunker entrance 1800; ciws: a_laser_ciws radius 6, 12 a minute"},
+  "a_g13_air_pad": {"name": "Aircraft Pad", "faction": "human_a", "stage_min": 10, "size": 8, "hp": 2400, "armor": "fortification", "sight": 9, "power": -10,
+   "buildable": false, "requires": [], "requires_power": false, "cost": {}, "build_time": 30, "g13_air": "pad", "passable_for": ["foot", "vehicle"],
+   "_anchor": "32 m: the Gryphon is 22 m long and 25.2 m across"},
+  "a_g13_air_ramp": {"name": "Ramp Portal", "faction": "human_a", "stage_min": 10, "size": 6, "hp": 3000, "armor": "fortification", "sight": 8, "power": -10,
+   "buildable": false, "requires": [], "requires_power": false, "cost": {}, "build_time": 60, "g13_air": "ramp",
+   "_anchor": "24 m: the Basilisk is 9 m long, 8 m across; half the big portal's hp"},
+  "a_g13_air_cradle": {"name": "Cradle Portal", "faction": "human_a", "stage_min": 10, "size": 8, "hp": 4000, "armor": "fortification", "sight": 9, "power": -10,
+   "buildable": false, "requires": [], "requires_power": false, "cost": {}, "build_time": 60, "g13_air": "cradle",
+   "_anchor": "32 m over the 30 m tube (owner); hp between the ramp portal 3000 and the launch portal 6000"}
+ }
+}

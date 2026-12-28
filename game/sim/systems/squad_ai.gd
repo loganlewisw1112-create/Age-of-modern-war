@@ -810,7 +810,7 @@ static func _smart(w: SimWorld, c: Dictionary, e: Dictionary, ot: String) -> voi
 	# G6.1 (INTEG61-2): a unit that conceals by standing still (G4b conceal_still: sniper, special forces) holds:
 	# kiting or spreading would move it and break or never reach its concealment (test_units_g4b
 	# sniper_conceal_still, test_units_g5 special_forces_conceal). The player can still move it.
-	if bool(e.get("hid", false)) or bool(Content.unit(String(e.def)).get("conceal_still", false)):
+	if bool(e.get("hid", false)) or bool(Content.unit(String(e.def)).get("conceal_still", false)) or e.has("jugg13"):   # G13 slice 8: the Juggernaut stands its ground
 		return
 	var rng := float(s.range)
 	var trng := float(ts.range)

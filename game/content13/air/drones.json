@@ -1,0 +1,32 @@
+{
+ "_note": "G13 slice 5, AIR-07: the Furies. Three types and their noses, the salvo of six, one a second, the reload of six after a pause, about 1000 canisters, no recon, no perching: the owner's (docs/g13/AIR_WING_DESIGNS.md). Every other number is PROVISIONAL, its anchor in _anchor. Ticks, 20 a second.",
+ "types": {
+  "strix": {"name": "Strix", "unit": "a_ua05a_strix", "noses": ["warhead", "bomblet", "jammer"], "cost": {"credits": 120, "ore": 10}, "ammo": 2, "canister": 10, "life": 1800, "speed": 9.0, "dive": 1.5, "turn": 90, "body": "jet", "drops": 6, "drop_gap": 3,
+   "_anchor": "120 credits: design sheet; life 90 s: FPV 75 s; speed: a_drone_strike 9"},
+  "harpy": {"name": "Harpy", "unit": "a_ua05b_harpy", "noses": ["grenade", "dive", "jammer"], "cost": {"credits": 80, "ore": 6}, "ammo": 1, "canister": 10, "life": 1600, "speed": 6.5, "dive": 1.6, "turn": 360, "body": "hover", "drops": 4, "drop_gap": 20,
+   "_anchor": "the cheapest (owner); four grenades as g7_a_strike_drone, speed 7"},
+  "halo": {"name": "Halo", "unit": "a_ua05c_halo", "noses": ["charge", "jammer"], "cost": {"credits": 120, "ore": 10}, "ammo": 2, "canister": 5, "life": 1200, "speed": 11.0, "dive": 1.2, "turn": 240, "body": "hover", "drops": 1, "drop_gap": 1,
+   "_anchor": "no folding, so the fastest reload (owner); speed: helicopters fly 5 to 7, the FPV 14"}
+ },
+ "magazine": {"salvo": 6, "chain": 48, "cool": 160, "_anchor": "medium pause (owner): 8 s of gas recharge and nothing else; about 48 canisters on the chain (owner), hung on it one by one, half a second each (a Halo a quarter)"},
+ "store": {"places": 1000, "feed_gap": 10, "service": 10, "collar_percent": 60, "broken_percent": 50, "strip": 120, "_bench": "PROVISIONAL: below half its hp a drone goes to the strip-down bench, two make one in 6 s (half a batch)"},
+ "lines": {"cells": 2, "batch": 6, "ticks": 240, "queue": 10, "retool": 60, "_retool": "PROVISIONAL: a quarter of a batch to change a cell over", "_anchor": "batches of six (owner); six Harpies in 12 s, a Rifleman takes 6 s"},
+ "swarm": {"most": 60, "ground_range": 16, "air_range": 22, "per_ground": 2, "per_air": 2, "area": 8, "scan": 20, "think": 4, "idle": 100,
+  "_most": "one floor puts six up every 13.5 to 17 s and a drone stays up 60 to 90 s, so about 36 is what a floor keeps in the air by itself; 60 is the ceiling the tick cost was measured at",
+  "_anchor": "ranges: ready_range 30, the bunker sees 9"},
+ "units": {
+  "a_ua05a_strix": {"name": "UA-05A Strix", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "strix", "hp": 40, "speed": 9.0, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1800, "payload": "", "spread": 0.0, "stage_min": 10, "provisional": true, "_anchor": "a_drone_strike; sight 5: no recon (owner)"},
+  "a_ua05a_strix_j": {"name": "UA-05A Strix (jammer)", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "strix", "hp": 40, "speed": 9.0, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1800, "payload": "", "spread": 0.0, "stage_min": 10, "jammer": {"radius": 4}, "provisional": true, "_anchor": "b_jammer_team radius 5"},
+  "a_ua05b_harpy": {"name": "UA-05B Harpy", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "harpy", "hp": 45, "speed": 6.5, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1600, "payload": "", "spread": 0.0, "stage_min": 10, "provisional": true, "_anchor": "g7_a_strike_drone 60 hp"},
+  "a_ua05b_harpy_j": {"name": "UA-05B Harpy (jammer)", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "harpy", "hp": 45, "speed": 6.5, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1600, "payload": "", "spread": 0.0, "stage_min": 10, "jammer": {"radius": 3}, "provisional": true, "_anchor": "b_jammer_team radius 5"},
+  "a_ua05c_halo": {"name": "UA-05C Halo", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "halo", "hp": 35, "speed": 11.0, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1200, "payload": "", "spread": 0.0, "stage_min": 10, "provisional": true, "_anchor": "a_drone_strike 40 hp"},
+  "a_ua05c_halo_j": {"name": "UA-05C Halo (jammer)", "role": "drone", "faction": "human_a", "armor": "light", "move_class": "air_low", "is_air": true, "launched_drone": true, "drone": "halo", "hp": 35, "speed": 11.0, "sight": 5, "weapon": "", "pop": 0, "radius": 0.2, "drone_life": 1200, "payload": "", "spread": 0.0, "stage_min": 10, "jammer": {"radius": 3}, "provisional": true, "_anchor": "b_jammer_team radius 5"}
+ },
+ "weapons": {
+  "ua_strix_warhead": {"class": "top_attack", "damage": 260, "splash": 0.6, "range": 0, "cooldown": 1, "accuracy": 1.0, "provisional": true, "_anchor": "g5_drone_strike 260, splash 0.6"},
+  "ua_strix_bomblet": {"class": "artillery", "damage": 45, "splash": 1.2, "range": 0, "cooldown": 1, "accuracy": 1.0, "provisional": true, "_anchor": "six of them equal the warhead"},
+  "ua_harpy_grenade": {"class": "artillery", "damage": 40, "splash": 1.0, "range": 0, "cooldown": 1, "accuracy": 1.0, "provisional": true, "_anchor": "g7_drone_grenade"},
+  "ua_harpy_dive": {"class": "top_attack", "damage": 140, "splash": 0.8, "range": 0, "cooldown": 1, "accuracy": 1.0, "provisional": true, "_anchor": "half a Strix: it costs two thirds"},
+  "ua_halo_charge": {"class": "at", "damage": 100, "splash": 1.2, "range": 0, "cooldown": 1, "accuracy": 1.0, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "air_only": true, "provisional": true, "_anchor": "aam_missile 70, spread over 1.2 tiles"}
+ }
+}

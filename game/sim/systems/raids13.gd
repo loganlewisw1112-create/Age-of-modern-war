@@ -158,6 +158,8 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 		var trip: Dictionary = trips[tid]
 		if String(trip.get("phase", "")) in Trips13.LINK_PHASES and Trips13.link_of(trip) == int(link.id):
 			cells[clampi(int(trip.pos) / 1000, 0, last)] = true
+	for i in SimWorld.Network13.Attacks13.signature(w, link):   # slice 4: (c) trains and the track gang
+		cells[i] = true
 	var out := cells.keys()
 	out.sort()
 	return out
@@ -165,10 +167,11 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 
 ## Some raider of the side within 6 tiles of a signature cell that its side sees (today's rule).
 static func _hears(w: SimWorld, fid: int, units: Array, link: Dictionary, cells: Array) -> bool:
+	var reach: Array = SimWorld.Network13.Signature13.reaches(w, link, cells)   # slice 4 DEF-06: a borer's own; RANGE_SQ for all else
 	for unit in units:
-		for i in cells:
-			var at := _center(link, int(i))
-			if Vector2(unit.pos).distance_squared_to(at) <= RANGE_SQ and w.is_visible(fid, at):
+		for k in cells.size():
+			var at := _center(link, int(cells[k]))
+			if Vector2(unit.pos).distance_squared_to(at) <= float(reach[k]) and w.is_visible(fid, at):
 				return true
 	return false
 
@@ -267,6 +270,7 @@ static func _hit(w: SimWorld, link: Dictionary, rec: Dictionary) -> void:
 		Links13.cut(w, int(link.id), "sabotage", int(rec.cell))
 	else:
 		Links13.damage(w, int(link.id), DAMAGE_PER_RAIDER * int(rec.strength), "sabotage")
+		SimWorld.Network13.Attacks13.hit_track(w, link, rec)   # slice 4
 
 
 # ---------------------------------------------------------------- carriers in reach of a raid

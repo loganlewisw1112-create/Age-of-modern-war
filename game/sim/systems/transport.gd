@@ -403,6 +403,8 @@ static func free_slots(e) -> int:
 static func can_carry(c, u) -> String:
 	if not is_carrier(c):
 		return "That is not a transport."
+	if c.has("parts13") and SimWorld.Network13.BorerParts13.bay_error(c) != "":
+		return SimWorld.Network13.BorerParts13.bay_error(c)   # G13 slice 4 DEF-05
 	if u == null or u.kind != "unit" or int(u.id) == int(c.id):
 		return "Select units to load."
 	if int(u.owner) != int(c.owner):
@@ -412,6 +414,8 @@ static func can_carry(c, u) -> String:
 		return "This transport cannot carry that unit."
 	if capacity(String(u.def)) > 0 and bay(String(c.def)).is_empty():
 		return "This transport cannot carry that unit."
+	if c.has("wing13") and SimWorld.Network13.AirWing13.Lift13.board_error(c, u) != "":
+		return SimWorld.Network13.AirWing13.Lift13.board_error(c, u)   # G13 slice 5: the Gryphon
 	var cp := caps(String(c.def))
 	if not cp.is_empty():
 		if int(cp.get(_group(cls), 0)) < _count_of(String(u.def)):
@@ -453,7 +457,7 @@ static func group_load(c) -> Dictionary:
 static func fits(c, u) -> bool:
 	if not bay(String(c.def)).is_empty():
 		return _bay_ok(c, u)
-	var cp := caps(String(c.def))
+	var cp: Dictionary = c.wing13.cap if c.has("wing13") else caps(String(c.def))   # G13 slice 5: set up for troops, or for troops and a vehicle
 	if cp.is_empty():
 		return cargo_size_of(String(u.def)) <= free_slots(c)
 	var g := _group(cargo_class_of(String(u.def)))
@@ -738,6 +742,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	var c = w.entities.get(int(cmd.get("carrier", -1)))
 	if not is_carrier(c) or int(c.owner) != int(cmd.issuer):
 		return "Select one of your transports."
+	if c.has("wing13") and String(cmd.type) != "load":
+		return "Give it a landing zone to drop its load."   # G13 slice 5: air_mission
 	match String(cmd.type):
 		"load":
 			var why := "Select units to load."
@@ -1132,7 +1138,7 @@ static func _tick_boarder(w: SimWorld, tc: Dictionary, uid: int) -> void:
 	var cp: Vector2 = c.pos
 	if p.distance_to(cp) <= LOAD_RANGE:
 		tc.boarding.erase(uid)
-		if is_air_carrier(c) and not bool(c.get("air_landed", false)):
+		if (is_air_carrier(c) and not bool(c.get("air_landed", false))) or (c.has("jugg13") and not SimWorld.Jugg13.hatch_open(w, c)):   # G13 slice 8: the stair first
 			Movement.stop_path(u)
 			tc.boarding[uid] = int(c.id)
 			return   # wait beside the aircraft until it is on the ground
@@ -1234,6 +1240,8 @@ static func load_now(w: SimWorld, c: Dictionary, u: Dictionary) -> bool:
 static func unload(w: SimWorld, c: Dictionary, ids: Array, center: Vector2, cause: String) -> void:
 	if not c.has("cargo"):
 		return
+	if cause == "unload" and c.has("jugg13") and not SimWorld.Jugg13.let_out(w, c, ids):
+		return   # G13 slice 8: they leave when the stair is down
 	if cause == "unload" and is_bay_air(c) and bool(c.get("air_landed", false)):
 		bay_unload(w, c, ids)  # G7 (CNFAC7-2): out through the rear ramp, one after another
 		return
@@ -1325,6 +1333,7 @@ static func _reinsert(w: SimWorld, units: Array) -> void:
 	for id in _sorted_keys(tail):
 		w.entities[id] = tail[id]
 	_invalidate(w)
+	SimWorld.Back13.back(w, units)   # G13: the lists of units with a mechanic
 	# G7 (CNSIM7-5 finding): unloaded units come back under their old ids, which the SquadAI index only adds when it
 	# rebuilds; a loaded save rebuilds it, so without this bump a live match and its save could diverge.
 	if w.sys_state.has("squad_ai"):

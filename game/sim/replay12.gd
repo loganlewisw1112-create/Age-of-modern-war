@@ -28,6 +28,8 @@ static func start(w: SimWorld, mark_every := MARK_EVERY) -> Dictionary:
 			"mark_every": maxi(1, mark_every)},
 		"cmds": [], "marks": [], "trailer": {},
 	}
+	if bool(w.cfg.get("strike13", false)):
+		rec.header["strike_hash"] = SimWorld.Strike13.data_hash()   # G13 slice 8
 	w.rec12 = rec
 	return rec
 
@@ -105,6 +107,8 @@ static func check(rec) -> String:
 	if String(rec.header.get("content_hash", "")) != content_hash():
 		return "This replay was made with different game data and cannot be rerun."
 	if rec.header.has("units_hash") and String(rec.header.units_hash) != units_hash():
+		return "This replay was made with different unit data and cannot be rerun."
+	if rec.header.has("strike_hash") and String(rec.header.strike_hash) != SimWorld.Strike13.data_hash():
 		return "This replay was made with different unit data and cannot be rerun."
 	var why := SimWorld.validate_config(rec.header.cfg)
 	if why != "":

@@ -4,6 +4,8 @@ extends RefCounted
 ## No class_name: preload by const. Pure data; nothing here reads or writes the world except unlocks().
 
 ## PROVISIONAL first-pass numbers (CONTRACTS C12; each anchored there).
+const C4 = preload("res://sim/systems/content13_s4.gd")   # slice 4: the station wing
+const C5 = preload("res://sim/systems/content13_s5.gd")   # slice 5: the air wing
 const RULES := {
 	"BORE_ORE": 8, "BORE_TICKS": 40,               # per tile of a bored link (GALLERY_COST ore 8)
 	"LINE_ORE": 6, "LINE_TICKS": 30,               # per tile lined by an Atlas-class borer
@@ -30,11 +32,11 @@ static func rule(k: String) -> Variant:
 
 ## A G13 wing template, or {} when `id` is not one.
 static func template(id: String) -> Dictionary:
-	return TEMPLATES.get(id, {})
+	return TEMPLATES.get(id, C4.TEMPLATES.get(id, {}))
 
 
 static func is_g13_template(id: String) -> bool:
-	return TEMPLATES.has(id)
+	return TEMPLATES.has(id) or C4.TEMPLATES.has(id)
 
 
 ## ---- What rides the carrier (plan s2 Q9, CONTRACTS D6). PROVISIONAL.
@@ -111,7 +113,7 @@ static func _read_units() -> Dictionary:
 	for k in raw:
 		if not String(k).begins_with("_"):
 			out[k] = raw[k]
-	return out
+	return out.merged(C5.units())   # slice 5: the aircraft of the wing
 
 
 ## G13 production rows by recipe id (the shape of content/production.json rows).
@@ -139,6 +141,20 @@ static func is_carrier_recipe(item: String) -> bool:
 ## True when a vehicle def fits on the carrier (CARRY_FITS).
 static func fits_carrier(def_id: String) -> bool:
 	return CARRY_FITS.has(def_id)
+
+
+## G13 building definitions (slice 5: the launch portal and the aircraft pad).
+static func buildings() -> Dictionary:
+	return C5.buildings()
+
+
+## G13 weapons and research projects (slice 5: the air wing's).
+static func weapons() -> Dictionary:
+	return C5.weapons()
+
+
+static func research() -> Dictionary:
+	return C5.research()
 
 
 ## The G13 part of the replay header's units_hash (C10): every G13 unit definition.

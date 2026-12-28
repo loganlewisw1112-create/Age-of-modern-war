@@ -11,6 +11,8 @@ const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const Life = preload("res://presentation/view/life_view13.gd")   # slice 3: the life floors draw themselves
 
+const AirFloor13 = preload("res://presentation/view/air_floor13.gd")  # slice 5: the air floors' own pictures
+
 const DIR := "res://assets/art/g13_floor_%s/"
 const W := 20
 const D := 14
@@ -101,7 +103,7 @@ static func stage_art(floor: Dictionary, mode: String) -> String:
 ## The full floor type the view draws from the manifest: a finished full floor, or the type being dug / fitted when that stage's art has the pass.
 static func type_of(floor: Dictionary, mode: String) -> String:
 	var room: Dictionary = floor.get("room", {})
-	if room.has("full13") and FloorTypes13.TYPES.has(String(room.full13)):
+	if room.has("full13") and FloorTypes13.TYPES.has(String(room.full13)) and not manifest(String(room.full13)).is_empty():   # no picture yet (slice 4 hub): the plain hall
 		return String(room.full13)
 	if stage_art(floor, mode) != "":
 		return String(room.up13.type)
@@ -109,7 +111,7 @@ static func type_of(floor: Dictionary, mode: String) -> String:
 
 
 static func uses(floor: Dictionary, mode: String) -> bool:
-	return type_of(floor, mode) != "" or Life.uses(floor)
+	return type_of(floor, mode) != "" or Life.uses(floor) or AirFloor13.uses(floor)
 
 
 ## What is drawn: {type, mode, state, file (the ground's), approved}. The look state is the sim's (D10); a stage replaces it. A stage also has `stage` (its loop).
@@ -237,6 +239,15 @@ static func _job(path: String) -> void:
 	_lock.unlock()
 
 
+## Waits for the sheets still decoding (under a second) and drops them. Slice 4: a game left while a floor's picture was loading did not end: the engine
+## hung in its shutdown with our tasks in the pool, as in B-095 and B-101.
+static func finish_jobs() -> void:
+	for id in _jobs.values():
+		WorkerThreadPool.wait_for_task_completion(int(id))
+	_jobs.clear()
+	_imgs.clear()
+
+
 ## The layer's texture, null while its image is still decoding (the job starts on the first ask) or when the file is missing.
 static func _texture(type: String, file: String, layer := {}) -> Texture2D:
 	var path := (DIR % type) + file
@@ -279,13 +290,41 @@ static func ready(type: String, d: Dictionary) -> bool:
 	return all
 
 
-## Keep only the layers of the picture being drawn.
-static func _keep(type: String, d: Dictionary) -> void:
+static var _whole := {}   # the last whole picture that stood: {floor: its id, d: what drawn() said}
+
+
+## G13 slice 4: the picture that stands on this floor now, in drawn()'s shape: the one the floor asks for once all its layers are there, until then the last
+## whole one of the same floor. A raid, a lockdown or a power cut changes the look, and the floor went bare, walls and all, while the new layers decoded.
+## {} while a floor just opened has no picture yet.
+static func standing(floor: Dictionary, mode: String, w = null, e: Dictionary = {}) -> Dictionary:
+	var d := drawn(floor, mode, w, e)
+	if d.is_empty():
+		return d
+	var id := int(floor.get("id", -1))
+	var src := _source(d)
+	if ready(String(src.key), src.lay):
+		_whole = {"floor": id, "d": d}
+	elif not _whole.is_empty() and (int(_whole.floor) != id or String(_whole.d.type) != String(d.type) or not _loaded(_whole.d)):
+		_whole = {}
+	_keep([d] if _whole.is_empty() else [d, _whole.d])
+	return _whole.get("d", {})
+
+
+## Every layer of a picture is in _tex (asking starts nothing).
+static func _loaded(d: Dictionary) -> bool:
+	var src := _source(d)
+	return (_layer_files(src.lay) + _scaffold_layers(src.lay).map(func(l): return String(l.file))).all(func(f): return _tex.has((DIR % String(src.key)) + String(f)))
+
+
+## Keep only the layers of these pictures: the one asked for and the one that stands.
+static func _keep(pictures: Array) -> void:
 	var keep := {}
-	for f in _layer_files(d):
-		keep[(DIR % type) + f] = true
-	for l in _scaffold_layers(d):
-		keep[(DIR % type) + String(l.file)] = true
+	for d in pictures:
+		var src := _source(d)
+		for f in _layer_files(src.lay):
+			keep[(DIR % String(src.key)) + f] = true
+		for l in _scaffold_layers(src.lay):
+			keep[(DIR % String(src.key)) + String(l.file)] = true
 	for path in _tex.keys():
 		if not keep.has(path):
 			_tex.erase(path)
@@ -338,19 +377,21 @@ static func layer_parts(layer: Dictionary, scaffold: float) -> Array:
 
 
 ## The floor layer: ground, its loop and the shadows (below every unit).
-static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0) -> void:
+## `look` is the picture the view settled on for this frame (standing()); without it the loader is asked here.
+static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0, look = null) -> void:
 	if Life.uses(floor):
 		Life.draw_ground(ci, floor, e, t)
 		return
-	var d := drawn(floor, mode, w, e)
+	if AirFloor13.uses(floor):
+		AirFloor13.draw_ground(ci, floor, w, e, t, mod)
+		return
+	var d: Dictionary = standing(floor, mode, w, e) if look == null else look
 	if d.is_empty():
 		return
+	mode = String(d.mode)
 	var src := _source(d)
 	var key := String(src.key)
 	var lay: Dictionary = src.lay
-	_keep(key, lay)
-	if not ready(key, lay):
-		return
 	var k := frame_at(lay, t)
 	if d.has("stage"):   # one picture a frame: the whole hall (walls, lift, equipment) as the stage generator draws it
 		_draw_one(ci, key, src.man, mode, lay.get("ground", {}), k, mod)
@@ -361,18 +402,19 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 
 
 ## The prop bands as [sort key, Callable] items for the view's sorted pass: the key is the band's depth in tiles (x + y), the unit key's scale.
-static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0) -> Array:
+static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0, look = null) -> Array:
 	if Life.uses(floor):
 		return Life.prop_items(ci, floor, e, t)
-	var d := drawn(floor, mode, w, e)
+	if AirFloor13.uses(floor):
+		return AirFloor13.prop_items(ci, floor, w, e, t, mod)
+	var d: Dictionary = standing(floor, mode, w, e) if look == null else look
 	var out: Array = []
 	if d.is_empty() or d.has("stage"):   # a stage picture holds its props
 		return out
+	mode = String(d.mode)
 	var type := String(d.type)
 	var man := manifest(type)
 	var lay: Dictionary = man.draws[mode][String(d.state)]
-	if not ready(type, lay):
-		return out
 	var k := frame_at(lay, t)
 	for p in lay.get("props", []):
 		if skipped(p):

@@ -95,6 +95,8 @@ static func controlled(w: SimWorld, g: Dictionary) -> Array:
 			continue
 		if String(e.order.get("type", "")) == "retreat":
 			continue
+		if e.has("ugv13") and e.ugv13.has("bay") or e.has("jugg13") and e.jugg13.has("rp"):
+			continue   # G13 slice 8: on its way into the UGV Bay or the Hangar
 		out.append(e)
 	return out
 
@@ -696,6 +698,12 @@ static func _eval_doc(w: SimWorld, g: Dictionary, ctl: Array, ms: Array, cen: Ve
 			_doc_end(w, g, String(g.result) if String(g.result) != "" else "success", "%s complete (%s); back at (%d, %d)." % [
 				ty.capitalize().replace("_", " "), String(g.result) if String(g.result) != "" else "success", int(m.safe.x), int(m.safe.y)])
 		return
+	var back := []   # G13 slice 8: out of the UGV Bay or the Hangar again: to the others
+	for e in ctl:
+		if (e.has("ugv13") or e.has("jugg13")) and String(e.order.type) == "idle" and not e.moving and int(e.target) < 0 and (e.pos as Vector2).distance_to(m.goal) > r * 2.0:
+			back.append(e)
+	if not back.is_empty() and ph != "extract":
+		issue(w, g, back, "attack_move" if ty == "raid" else "move", m.goal)
 	match ty:
 		"recon":
 			m.seen = maxi(int(m.seen), _enemies_near(w, fid, t, r * 2.0).size())

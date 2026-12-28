@@ -17,6 +17,7 @@ extends RefCounted
 const Accuracy8 = preload("res://sim/systems/accuracy8.gd")
 const Damage = preload("res://sim/systems/damage.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Movement = preload("res://sim/systems/movement.gd")
 const Roof7 = preload("res://sim/systems/roof7.gd")   # G7 REG8B: strays never hit a roof mount (13.9c-39)
 
@@ -658,8 +659,8 @@ static func _bld_on_line(w: SimWorld, from: Vector2, dir: Vector2, u0: float, u1
 		var any := false
 		for b in blds:
 			var bc: Vector2i = b.cell
-			var sz := float(b.size)
-			if float(bc.x) <= hx and float(bc.x) + sz >= lx and float(bc.y) <= hy and float(bc.y) + sz >= ly:
+			var far := Vector2(bc) + Vector2(Foot13.of(b))
+			if float(bc.x) <= hx and far.x >= lx and float(bc.y) <= hy and far.y >= ly:
 				any = true
 				break
 		if not any:
@@ -696,9 +697,7 @@ static func _bld_on_line(w: SimWorld, from: Vector2, dir: Vector2, u0: float, u1
 ## the roof, so it hits the building the mount stands on (or nothing), never the mount; guns still hit a mount they aim at.
 static func _bld_at(w: SimWorld, cell: Vector2i, no_roof: bool = false):
 	for b in SimIndex.of(w, "building"):
-		var bc: Vector2i = b.cell
-		var sz := int(b.size)
-		if cell.x >= bc.x and cell.y >= bc.y and cell.x < bc.x + sz and cell.y < bc.y + sz and SimIndex.alive(w, b):
+		if Foot13.has_tile(b, cell) and SimIndex.alive(w, b):
 			if no_roof and Roof7.is_roof(b):
 				continue
 			return b

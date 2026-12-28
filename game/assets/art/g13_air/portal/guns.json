@@ -1,0 +1,65 @@
+{
+ "dome_h": 1.9,
+ "muzzle": [
+  4.4,
+  0.45,
+  1.6
+ ],
+ "note": "sheets: a column a facing (yaw / 45 deg), a row a frame; feet at the pivot",
+ "parts": {
+  "dome": {
+   "cols": 8,
+   "file": "portal/dome.png",
+   "frames": 1,
+   "h": 110,
+   "pivot": [
+    60,
+    66
+   ],
+   "w": 120
+  },
+  "turret": {
+   "cols": 8,
+   "file": "portal/turret.png",
+   "frames": 3,
+   "h": 110,
+   "pivot": [
+    60,
+    66
+   ],
+   "w": 120
+  },
+  "turret_cover": {
+   "file": "portal/turret_cover.png",
+   "frames": 1,
+   "h": 26,
+   "pivot": [
+    25,
+    13
+   ],
+   "w": 50
+  },
+  "turret_hurt": {
+   "cols": 8,
+   "file": "portal/turret_hurt.png",
+   "frames": 3,
+   "h": 110,
+   "pivot": [
+    60,
+    66
+   ],
+   "w": 120
+  },
+  "turret_stub": {
+   "file": "portal/turret_stub.png",
+   "frames": 1,
+   "h": 40,
+   "pivot": [
+    24,
+    23
+   ],
+   "w": 48
+  }
+ },
+ "turret_h": 2.6
+}

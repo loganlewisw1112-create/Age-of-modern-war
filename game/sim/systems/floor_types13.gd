@@ -37,6 +37,8 @@ const SHAFTS := {
 	"big_launch_tube": {"name": "big launch tube", "rect": [39.0, 33.5, 8.0, 4.5]},
 	"heavy_lift": {"name": "maglev heavy lift", "rect": [1.0, 33.0, 6.0, 5.0]},
 }
+const C4 = preload("res://sim/systems/content13_s4.gd")   # slice 4: the hub
+const C5 = preload("res://sim/systems/content13_s5.gd")   # slice 5: the air wing floors
 const BUILT_IN := ["main_lift", "main_stairs"]   # on every floor of every bunker
 
 ## B-352: where vehicles leave and wait for the main lift on a full Workshop or Storage (read by Floor11.lift_at): in the drive aisle, on the lift's open
@@ -55,7 +57,13 @@ const TYPES := {
 		{"name": "escape shaft + cable vault", "zone": "north", "rect": [16.0, -6.0, 3.5, 3.0]},
 		{"name": "escape corridor", "zone": "north", "rect": [16.5, -3.0, 1.0, 3.0]},
 		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PLACEHOLDER: G12 points until slice 4 builds this floor
+		"landing": Vector2(5.6, 3.0), "bays": [Vector2(12.5, 1.75), Vector2(14.5, 1.75)],   # slice 4: the QRF vehicle bays, behind the sally port
+		"hall_items": [   # docs/g13/security/layout_security_v2.json, metres / 4
+		{"name": "gatehouse", "rect": [7.0, 4.0, 3.0, 2.0]}, {"name": "sally port", "rect": [7.5, 0.0, 4.0, 4.0]},
+		{"name": "QRF vehicle bays", "rect": [11.5, 0.0, 4.0, 3.5]}, {"name": "ready room", "rect": [15.5, 0.0, 2.25, 3.5]},
+		{"name": "armory", "rect": [18.0, 0.0, 2.0, 4.0]}, {"name": "guard mount room", "rect": [18.0, 5.0, 2.0, 3.0]},
+		{"name": "headquarters", "rect": [11.0, 5.0, 9.0, 9.0]},
+		],
 		"only_floor": 0, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1000, "ore": 240, "timber": 250}, "ticks": 1600, "power": 40, "art": {}, "unlock_stage": 8,
 	},
@@ -145,85 +153,13 @@ const TYPES := {
 		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
 		"cost": {"credits": 1600, "ore": 300, "timber": 400}, "ticks": 2000, "power": 60, "art": {}, "unlock_stage": 8,
 	},
-	"wyvern": {
-		"name": "Wyvern", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "hangar 39x38", "zone": "north", "rect": [8.0, -9.4, 9.8, 9.4]},
-		{"name": "weapons lift room", "zone": "north", "rect": [-3.0, -13.0, 14.5, 13.8]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 13, "tube": true,
-	},
-	"gryphon": {
-		"name": "Gryphon", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "6-bay garage", "zone": "north", "rect": [-0.2, -14.6, 13.2, 9.85]},
-		{"name": "taxi tunnel", "zone": "north", "rect": [9.8, -4.75, 3.2, 4.75]},
-		{"name": "weapons lift room", "zone": "north", "rect": [2.8, -4.5, 6.6, 4.5]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 15, "tube": true,
-	},
-	"furies": {
-		"name": "Furies", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "weapons lift room", "zone": "north", "rect": [2.0, -4.8, 5.8, 4.8]},
-		{"name": "canister store", "zone": "north", "rect": [9.5, -7.5, 10.0, 6.5]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "tube": true,
-	},
-	"basilisk": {
-		"name": "Basilisk", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "hangar for 24", "zone": "north", "rect": [2.9, -13.0, 17.1, 13.0]},
-		{"name": "weapons lift room", "zone": "north", "rect": [2.9, -3.0, 5.0, 3.0]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 13, "rises": ["basilisk_ramp"],
-	},
-	"seraph": {
-		"name": "Seraph", "slice": 5, "hall": Vector2i(20, 14), "pans": true, "pan_extent": Vector2i(24, 20),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "roll-door room", "zone": "north", "rect": [7.0, -3.0, 3.0, 3.0]},
-		{"name": "service lift room", "zone": "north", "rect": [4.0, -2.5, 2.0, 2.5]},
-		{"name": "build module 54x34", "zone": "north", "rect": [-3.5, -13.5, 13.5, 8.5]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 14, "rises": ["seraph_tube"],
-	},
-	"hospital": {
-		"name": "Hospital", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "services landing + gas plant", "zone": "north", "rect": [1.0, -12.0, 14.0, 11.0]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 12,
-	},
-	"deep_stores": {
-		"name": "Deep stores", "slice": 5, "hall": Vector2i(20, 14), "pans": false, "pan_extent": Vector2i(20, 14),   # air wing: cost and time are set in slice 5
-
-		"back_rooms": [
-		{"name": "weapons lift loading station", "zone": "north", "rect": [4.5, -2.5, 2.5, 2.5]},
-		{"name": "vent shaft", "zone": "north", "rect": [1.0, -4.0, 3.0, 3.0]},
-		{"name": "Wyvern shaft landing", "zone": "north", "rect": [-2.5, -8.0, 2.6, 2.6]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": false, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8,
-	},
+	"wyvern": C5.AIR_WYVERN,
+	"gryphon": C5.AIR_GRYPHON,
+	"furies": C5.AIR_FURIES,
+	"basilisk": C5.AIR_BASILISK,
+	"seraph": C5.AIR_SERAPH,
+	"hospital": C5.AIR_HOSPITAL,
+	"deep_stores": C5.AIR_STORES,
 	"maglev_terminal": {
 		"name": "Maglev terminal", "slice": 9, "hall": Vector2i(48, 29), "pans": true, "pan_extent": Vector2i(48, 29),   # decision 37: 48 x 29 hall; slice 9 sets cost and time
 
@@ -238,6 +174,15 @@ const TYPES := {
 		"only_floor": -1, "deepest_only": true, "per_bunker": 1,
 		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 16, "rises": ["terminal_lift", "small_launch_tube", "big_launch_tube", "heavy_lift"],
 	},
+	"hub": C4.HUB_FLOOR,   # slice 4 (LOG-04)
+	# slice 5: the floors a match builds, in the owner's order; the seven rows above are the same rooms under the names of the approved sheets
+	"air_basilisk": C5.AIR_BASILISK,
+	"air_seraph": C5.AIR_SERAPH,
+	"air_hospital": C5.AIR_HOSPITAL,
+	"air_gryphon": C5.AIR_GRYPHON,
+	"air_wyvern": C5.AIR_WYVERN,
+	"air_furies": C5.AIR_FURIES,
+	"air_stores": C5.AIR_STORES,
 }
 
 
@@ -425,6 +370,8 @@ const HALL_BLOCKS := {
 		[10.75, 10.75, 3.25, 2.75], [14.75, 7.0, 2.25, 3.0], [14.75, 10.75, 2.25, 2.75], [17.75, 7.0, 2.25, 6.5]],
 	"workshop": [[4.0, 10.0, 3.5, 3.5], [8.25, 10.0, 2.25, 3.5], [11.25, 10.0, 3.75, 3.5], [15.75, 9.5, 3.75, 2.5],
 		[15.75, 12.75, 3.75, 1.0]],
+	"hub": C4.HUB_BLOCKS,   # slice 4: the four through tracks and the signal cabin
+	"security": C4.SECURITY_BLOCKS,
 }
 ## B-352: hall rects closed beside the manifest's: the full Workshop's wash bay (layout: x 6 to 8.25, y 1 to 5; two solid side walls, a borer painted
 ## in it) with the one-tile gap between it and the lift, and the front tiles beside each repair bay's door, where the crane's legs stand (x 9, 11.75, 14.5,

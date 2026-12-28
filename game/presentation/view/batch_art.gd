@@ -318,6 +318,9 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 	var s := _unit_spec(def)
 	if s.is_empty():
 		return
+	if Cut13.has(def):
+		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
+		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
 	if Cut13.has(def):
 		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))

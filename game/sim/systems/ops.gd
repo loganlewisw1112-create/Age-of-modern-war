@@ -104,6 +104,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			var g := group_led_by(w, int(off.id))
 			if g.is_empty() or (g.members as Array).is_empty():
 				return "This officer has no units assigned."
+			if all_indoors(w, g):   # G13 slice 8
+				return "All units of this officer are in the UGV Bay or the Hangar: send them out first."
 			var m := String(cmd.get("mission", ""))
 			if not MISSIONS.has(m) and not Missions.DOC_MISSIONS.has(m):  # G6 (AI7-DOC CR ops_doc_missions)
 				return "Unknown mission type '%s'." % m
@@ -167,6 +169,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 					"phase": "idle", "reason": "", "progress": 0.0, "history": [], "phase_tick": w.tick,
 					"last_report": w.tick, "start": 0, "losses": 0, "secure_ticks": 0, "resume": "", "result": ""}
 				st.groups[gid] = g
+			var home := SimWorld.Strike13.indoors(w)   # G13 slice 8: those in the Bay or the Hangar cannot be picked, they stay his
+			ids.append_array((g.members as Array).filter(func(x) -> bool: return home.has(int(x))))
 			g.members = ids
 			if not (g.mission as Dictionary).is_empty():
 				g.start = ids.size() + int(g.losses)
@@ -238,9 +242,25 @@ static func tick(w: SimWorld) -> void:
 	for gid in st.groups:
 		var g: Dictionary = st.groups[gid]
 		if not (g.mission as Dictionary).is_empty() and (w.tick + int(gid)) % EVAL_EVERY == 0 				and not company_confused(w, g) and not leaderless(w, g):
-			Missions.evaluate(w, g)
+			if waits(w, g):   # G13 slice 8: its clocks stand still too
+				g.phase_tick = int(g.phase_tick) + EVAL_EVERY
+				if g.mission.has("t0"):
+					g.mission.t0 = int(g.mission.t0) + EVAL_EVERY
+			else:
+				Missions.evaluate(w, g)
 	if st.has("orders61") or not (w.sys_state.get("command_net", {}).get("inbox", {}) as Dictionary).is_empty():
 		_doctrine().drive_orders(w)  # G6.1 OFF61: chain-of-command orders -> company / platoon battle drills
+
+
+## G13 slice 8: true when every member is in the UGV Bay or the Hangar (prune has dropped the dead).
+static func all_indoors(w: SimWorld, g: Dictionary) -> bool:
+	return SimWorld.Strike13.on(w) and not (g.members as Array).is_empty() \
+		and not (g.members as Array).any(func(x) -> bool: return w.entities.has(int(x)) or Transport.in_cargo(w, int(x)))
+
+
+## G13 slice 8: then its mission stands still until one comes out; one that is on the way back is over.
+static func waits(w: SimWorld, g: Dictionary) -> bool:
+	return not String(g.phase) in ["withdraw", "return"] and all_indoors(w, g)
 
 
 static var _doc: Script = null
@@ -256,6 +276,7 @@ static func _doctrine() -> Script:
 ## Drop dead members (counting mission losses) and dissolve groups whose officer died.
 ## G4 TRANS: first resolves carriers that died this step (Transport.sweep: eject or kill cargo);
 ## members and officers riding in a carrier (w.cache.cargo_of) are alive and stay in the group.
+## G13 slice 8: so do drones in the UGV Bay and its tunnel and the Juggernaut in its Hangar (Strike13.indoors).
 ## Runs in tick() AND at the end of every world step (ORCH), so no group ever outlives its
 ## officer past the tick it died in (found by the G2 soak invariant, seed 4).
 static func prune(w: SimWorld) -> void:
@@ -264,6 +285,7 @@ static func prune(w: SimWorld) -> void:
 		return
 	var st: Dictionary = w.sys_state.ops
 	var dead := []
+	var home = null
 	for gid in st.groups:
 		var g: Dictionary = st.groups[gid]
 		var off = w.entities.get(int(g.officer))
@@ -275,7 +297,9 @@ static func prune(w: SimWorld) -> void:
 		var alive := []
 		for m in g.members:
 			var e = w.entities.get(int(m))
-			if (e != null and e.kind == "unit") or (e == null and Transport.in_cargo(w, int(m))):
+			if e == null and home == null:
+				home = SimWorld.Strike13.indoors(w)
+			if (e != null and e.kind == "unit") or (e == null and (Transport.in_cargo(w, int(m)) or home.has(int(m)))):
 				alive.append(int(m))
 			elif not (g.mission as Dictionary).is_empty():
 				g.losses = int(g.losses) + 1

@@ -17,6 +17,10 @@ const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const AirPage13 = preload("res://presentation/hud/air_page13.gd")
+const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
+const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
+const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
@@ -27,6 +31,9 @@ var switch = null           # UnderViewSwitch
 var stack: Control = null
 var page := "floor"         # command card page: "floor" (the floor's controls) or "dig" (corridors, wings, stairways)
 var _hidden: Array = []     # root children hidden on entry (restored on exit)
+
+
+var rail_hud: WeakRef = null   # slice 4: whose card state the Rail page's signature reads
 
 
 func floor_view():
@@ -90,11 +97,17 @@ func sig() -> String:
 	var g13 := vm   # G13: the Network page rows, or the floor card's link and trip buttons (empty with G13 off)
 	var gw: SimWorld = hud_world()
 	if gw != null:
-		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else NetworkPage13.floor_sig(gw, entrance(), floor))
+		g13 = vm + (NetworkPage13.sig(gw, int(entrance().get("owner", 0))) if page == "network" else rail_sig(gw) if page == "rail" else CommandPage13.sig(rail_hud.get_ref() if rail_hud != null else null, gw, int(entrance().get("id", -1)), selected_ids()) if page == "command" else BorerPage13.sig(gw, selected_units()) if page == BorerPage13.PAGE \
+			else NetworkPage13.floor_sig(gw, entrance(), floor) + CommandPage13.floor_sig(gw, int(entrance().get("id", -1))) + BorerPage13.floor_sig(gw, selected_units()))
 	g13 += CivilPage13.clinic_sig(self)   # G13 B-356
 	return "|B%d|%s|%s|%s|%s|%s|%s|%s%s%s%s%s" % [floor_index(), String(room.get("type", "")), ",".join(ids),
 		str(int(room.get("remaining_ticks", 0)) > 0), page, String(tool.get("kind", "")) + String(tool.get("template", "")),
 		",".join(works), str(b.is_empty()), str(b.has("clearing")), str(b.has("bypass")), str(above), g13]
+
+
+func rail_sig(w: SimWorld) -> String:   # G13 slice 4
+	var h = rail_hud.get_ref() if rail_hud != null else null
+	return RailPage13.sig(RailPage13.state_of(h), w, int(entrance().get("owner", 0)), selected_ids()) if h != null else ""
 
 
 func hud_world() -> SimWorld:
@@ -105,6 +118,7 @@ func hud_world() -> SimWorld:
 ## Switch the command card page. Leaving the dig page puts the armed tool away.
 func set_page(hud, p: String) -> void:
 	page = p
+	rail_hud = weakref(hud)
 	var fv = floor_view()
 	if p != "dig" and fv != null:
 		fv.cancel_plan()
@@ -225,13 +239,25 @@ static func group_alerts(hud) -> void:
 ## Back Rooms in the north-west. Never above ALERT_TOP.
 static func place_alerts(hud) -> void:
 	var content := hud._left_scroll.get_child(0) as Control
-	var need: float = maxf(content.get_combined_minimum_size().y, content.size.y)   # the size is the wrapped height, the minimum may lag a frame
+	var need: float = maxf(alerts_high(hud), maxf(content.get_combined_minimum_size().y, content.size.y))   # the size is the wrapped height, the minimum may lag a frame, and both lag a new line until the next refresh
 	var cs: Vector2 = hud.layer.canvas_size()
 	var bottom: float = cs.y - hud.BOTTOM_H - 12.0
 	if hud._hover_lbl != null:   # B-223: the floor's info line (hover text) takes the row above the bottom panel; the alert lines end above it
 		bottom = cs.y + hud._hover_lbl.offset_top - 2.0
 	hud._left_scroll.position.y = maxf(ALERT_TOP, bottom - need)
 	hud._left_scroll.size.y = minf(maxf(hud._left_scroll.size.y, need), bottom - hud._left_scroll.position.y)   # never into the bottom card
+
+
+## How high the shown alert lines are once they are wrapped, measured from their text: a new two-line alert lay half behind the bottom panel until the next refresh.
+static func alerts_high(hud) -> float:
+	var high := 0.0
+	for l in hud._alert_box.get_children():
+		if l.visible:
+			var f: Font = l.get_theme_font("font")
+			var fs: int = l.get_theme_font_size("font_size")
+			var rows := roundf(f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, l.custom_minimum_size.x, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y / f.get_height(fs))
+			high += rows * (f.get_height(fs) + l.get_theme_constant("line_spacing")) + 2.0
+	return high
 
 
 func hover_text() -> String:
@@ -249,6 +275,10 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_counts.remove_child(c)
 		c.queue_free()
 	hud._insp_wound.set_unit({})
+	if AirPage13.inspect(hud, w):   # G13 slice 5: the open air wing card's lines
+		return
+	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w) or BorerPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
+		return
 	if e.is_empty() or floor.is_empty():
 		hud._insp_name.text = "Bunker"
 		hud._insp_info.text = ""
@@ -270,7 +300,7 @@ func inspect(hud, w: SimWorld) -> void:
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), depth]
 		var room: Dictionary = home.get("room", {})
 		var repair_why := SimWorld.Understrike11.repair_why(w, e, home, u)   # B-305 (orch round22): the sim's own repair gate, "" when it repairs it this tick
-		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp) and repair_why == ""   # B-300: driving to its bay it says Moving
+		var repairing: bool = (home.get("vehicles", []) as Array).has(u) and SimWorld.Network13.BorerParts13.hurt(u) and repair_why == ""   # B-300: driving to its bay it says Moving
 		var act := activity(w, e, u, repairing)
 		if not (repairing and (act == "Ready" or act.begins_with("Moving"))):   # B-294: one state line: under repair the card says Repairing below, never Ready or Moving as well
 			info += "
@@ -286,13 +316,14 @@ func inspect(hud, w: SimWorld) -> void:
 			if extra != "":
 				info += "
 " + extra
-		if (home.get("vehicles", []) as Array).has(u) and float(u.hp) < float(u.max_hp):
+		if (home.get("vehicles", []) as Array).has(u) and SimWorld.Network13.BorerParts13.hurt(u):
 			if repairing:
 				info += "
 Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.id) else "")
 			else:
 				info += "
 " + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
+		info += BorerPage13.insp_words(w, u, int(e.owner))   # G13 slice 4
 		info += "
 Right-click the floor to move · A attack-move · S stop · H hold"
 		if Floor11.in_cabin(e, int(u.id)) and Floor11.is_vehicle(e, u):   # dbg39: a cabin rider's right-click is a move order: it rides on, then drives there
@@ -350,7 +381,7 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 	var lines: Array = []
 	lines.append(status_line(w, e, floor))
 	if not room.is_empty():
-		lines.append(String(Understrike11.room_def(room.type).function))
+		lines.append(CommandPage13.GUARD_WORDS if String(room.get("full13", "")) == "security" else String(Understrike11.room_def(room.type).function))
 	var troops := Understrike11.infantry_on_floor(e, int(floor.id)).size()
 	if Floor11.vehicle_capacity(floor) > 0:   # a floor with no vehicle bays (a full Storage) has no spaces line
 		var passing := BunkerStack.bays_passing(floor, w)
@@ -468,7 +499,10 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := fal
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
 			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
-	return "Ready"
+	var train: Dictionary = SimWorld.Network13.Rail13.Trains13.train_of(w, u) if w != null else {}   # G13 slice 4
+	if not train.is_empty():
+		return "Waiting for %s to %s" % [train.name, SimWorld.Network13.Rail13.name_of(w, int(train.job.to))]
+	return "Ready" if not u.has("force13") else "In the reaction force: ready"   # G13 slice 4
 
 
 ## " · <reason>" for an order that stands (uorder.wait13, B-263: the sim writes and clears it); "" when it does not.
@@ -508,7 +542,7 @@ static func status_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 	if room.is_empty():
 		return "Module slot free" + ("" if powered else "  ·  power offline")
 	if int(room.get("remaining_ticks", 0)) > 0:
-		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / Understrike11.ROOM_BUILD_TICKS))) + ("" if powered else "  ·  paused, no power")
+		return ("Building  %d%%" % int(100.0 * (1.0 - float(room.remaining_ticks) / maxf(1.0, float(Understrike11.room_def(room.type).get("ticks", Understrike11.ROOM_BUILD_TICKS)))))) + ("" if powered else "  ·  paused, no power")
 	if Stock13.floor_off(room) or bool(room.get("off13", false)):   # B-232: a full floor with enabled=false is switched off too
 		return "Switched off"   # B-230: the full floor's own switch; the line under it says the same
 	if not bool(room.get("enabled", true)):

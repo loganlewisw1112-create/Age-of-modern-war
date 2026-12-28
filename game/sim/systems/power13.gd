@@ -12,6 +12,8 @@ const C3 = preload("res://sim/systems/content13_s3.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
+const C5 = preload("res://sim/systems/content13_s5.gd")
+
 const KEY := "power13"
 
 
@@ -117,6 +119,8 @@ static func consumers(entrance: Dictionary) -> Array:
 			if not row.is_empty():
 				var full: Dictionary = FloorTypes13.TYPES.get(String(room.get("full13", "")), {})
 				rows.append([row[0], int(full.get("power", row[1])), String(room.type), room])
+			elif C5.FLOORS.has(String(room.get("type", ""))):
+				rows.append(C5.grid_row(String(room.type)) + [String(room.type), room])   # G13 slice 5, answer 7
 		for work in _wings(floor):
 			var row: Array = C3.WING_LOADS.get(String(work.template), [])
 			if not row.is_empty() and bool(work.get("enabled", true)):   # G13 B-356: a switched-off clinic draws nothing
@@ -207,6 +211,8 @@ static func why_first(entrance: Dictionary) -> String:
 
 
 static func _why_text(c: Dictionary) -> String:
+	if C5.FLOORS.has(String(c.type)):
+		return C5.GRID_WHY % C5.FLOORS[c.type].name
 	var key := String(c.type).get_slice(" ", 0)
 	var label := String(C3.NAMES.get(key, key.capitalize()))
 	if String(c.type).ends_with(" wing") and key != "utility":
