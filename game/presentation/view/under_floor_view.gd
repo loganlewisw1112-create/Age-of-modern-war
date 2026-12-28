@@ -52,6 +52,8 @@ const BG := Color("0b0f12")
 const AMBER := Color("e3a83a")
 const TEXT := Color("dcdfd2")
 const DIM := Color("8e9893")
+const PLATE := Color(0.03, 0.04, 0.05, 0.82)
+const FLOOR_KEYS := "V / Esc  surface     PgUp / PgDn / wheel  floors"
 const RED := Color("e0605a")
 const GREEN := Color("86c85e")
 ## Rock columns that would stand in front of a tile (toward the camera) and hide it: cut away to floor level.
@@ -2795,6 +2797,23 @@ func _draw_labels() -> void:
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.8), false, 1.0)
 
 
+## The floor's title at the upper left (badge, name, rock) and the keys at the upper right: [[place, text, size, bold]].
+func _title_texts(floor: Dictionary, title: String) -> Array:
+	var badge := content_rect.position + Vector2(16, 34)
+	var wide: float = UiKit.font(false).get_string_size(FLOOR_KEYS, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	return [[badge, "B%d" % (floor_index + 1), 28, true], [badge + Vector2(60, -6), title, 16, true],
+		[badge + Vector2(60, 14), "%s  ·  floor %d of %d" % [String(floor.get("rock", "rock")).capitalize(), floor_index + 1, floors().size()], 12, false],
+		[Vector2(content_rect.end.x - 16 - wide, content_rect.position.y + 26), FLOOR_KEYS, 12, false]]
+
+
+## The dark plates under the title and under the keys. Only the strip has them: its white lab floor reaches up there.
+func title_plates(floor: Dictionary, title: String) -> Array:
+	if shown_mode() != "strip":
+		return []
+	var boxes := _title_texts(floor, title).map(func(t): return label_box(t[0], UiKit.font(t[3]).get_string_size(t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2]).x, t[2], false))
+	return [boxes[0].merge(boxes[1]).merge(boxes[2]).grow(5.0), boxes[3].grow(5.0)]
+
+
 ## What goes on here (raid, fault, power, lockdown) and the floor's name.
 func _draw_state_labels(floor: Dictionary, e: Dictionary, room: Dictionary, name: String) -> void:
 	var banner := ""
@@ -2822,13 +2841,14 @@ func _draw_state_labels(floor: Dictionary, e: Dictionary, room: Dictionary, name
 		_fixed(bpos, banner, Color(bcol, 0.75 + 0.25 * sin(_t * 4.0)), 16, true, true)
 	if (floor.has("raid") or floor.has("occupied_by")) and not _intel_live:
 		_fixed(Vector2(content_rect.get_center().x, content_rect.position.y + 78.0), "NO SENSOR COVERAGE  ·  last known contacts", AMBER, 12, true, true)
-	var badge := content_rect.position + Vector2(16, 34)
-	_fixed(badge, "B%d" % (floor_index + 1), AMBER, 28)
-	_fixed(badge + Vector2(60, -6), name if not room.is_empty() else "UNFITTED FLOOR", TEXT, 16)
-	_fixed(badge + Vector2(60, 14), "%s  ·  floor %d of %d" % [String(floor.get("rock", "rock")).capitalize(), floor_index + 1, floors().size()], DIM, 12, false)
-	var keys := "V / Esc  surface     PgUp / PgDn / wheel  floors"
-	var kf: Font = UiKit.font(false)
-	_fixed(Vector2(content_rect.end.x - 16 - kf.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, content_rect.position.y + 26), keys, DIM, 12, false)
+	var title := name if not room.is_empty() else "UNFITTED FLOOR"
+	for plate in title_plates(floor, title):
+		_labels.draw_rect(plate, PLATE)
+	var texts := _title_texts(floor, title)
+	_fixed(texts[0][0], texts[0][1], AMBER, 28)
+	_fixed(texts[1][0], texts[1][1], TEXT, 16)
+	_fixed(texts[2][0], texts[2][1], DIM, 12, false)
+	_fixed(texts[3][0], texts[3][1], DIM, 12, false)
 	if not plan_mode.is_empty():
 		var kind2 := String(plan_mode.kind)
 		var tool := "Vehicle Gallery" if kind2 == "gallery" else "Corridor" if kind2 == "corridor" else ("Stairway Down" if kind2 == "stair" else String(Works.template_def(plan_mode.template).name))

@@ -374,6 +374,43 @@ func test_the_pan_is_the_views_alone() -> void:
 	_done(v)
 
 
+func test_a_right_click_drives_nobody_into_the_labs() -> void:
+	var s := A.geo_scene("")
+	var v := _view(s)
+	var car := {"id": 990, "type": "apc", "owner": 0, "hp": 100, "x": 6.0, "y": 6.0, "bx": 6.0, "by": 6.0}
+	if not s.floor.has("vehicles"):
+		s.floor.vehicles = []
+	s.floor.vehicles.append(car)
+	v.selection = [990]
+	check_eq(v.selected_units().size(), 1, "a vehicle on the floor is selected")
+	var orders: Array = []
+	v.command_requested.connect(func(c): orders.append(c))
+	v._right_click(Vector2(UnderFloorView.W + 4.0, 5))
+	check_eq(orders, [], "a click in the labs: no order")
+	v._right_click(Vector2(UnderFloorView.W, 5))
+	check_eq(orders, [], "nor on the line where they begin")
+	v._right_click(Vector2(UnderFloorView.W - 1.0, 5))
+	check_eq(orders.map(func(o): return [o.type, o.order, o.target_x, o.target_y]), [["understrike_order", "move", UnderFloorView.W - 1.0, 5.0]], "in the hall: it goes there")
+	_done(v)
+
+
+func test_the_title_can_be_read_on_the_white_lab_floor() -> void:
+	var s := A.geo_scene("")
+	var v := _view(s)
+	var plates: Array = v.title_plates(s.floor, "MAIN LAB")
+	check_eq(plates.size(), 2, "one plate for the title, one for the keys")
+	for i in 4:
+		var t: Array = v._title_texts(s.floor, "MAIN LAB")[i]
+		var wide: float = UnderFloorView.UiKit.font(t[3]).get_string_size(t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2]).x
+		check(plates[0 if i < 3 else 1].encloses(UnderFloorView.label_box(t[0], wide, t[2], false)), "%s lies on its plate" % t[1])
+		check(v.content_rect.encloses(plates[0 if i < 3 else 1]), "%s: inside the picture" % t[1])
+	check(not plates[0].intersects(plates[1]), "two plates apart")
+	check(UnderFloorView.PLATE.get_luminance() < 0.1 and UnderFloorView.PLATE.a > 0.7, "dark enough")
+	v.view_mode = "hall"
+	check_eq(v.title_plates(s.floor, "MAIN LAB"), [], "the other views stay as they are")
+	_done(v)
+
+
 func test_the_hall_works_only_while_the_rules_say_so() -> void:
 	var s := T.lab_scene()
 	T.crew_of(s.w, s.b, "researcher", 0)
@@ -392,12 +429,15 @@ func test_the_hall_works_only_while_the_rules_say_so() -> void:
 	check(v._dim(s.floor).get_luminance() < 0.7, "so are the people who pass through")
 	var tints := func(): return FFV.prop_items(v, s.floor, "hall", s.w, s.b, 0.0, Color.WHITE).map(func(i): return i[1].get_bound_arguments()[6])
 	check(tints.call().size() > 0 and tints.call().all(func(c): return c == View.NOBODY), "and all that stands on the floor")
+	var under := func(): return FFV.ground_items(v, s.floor, "hall", s.w, s.b, 0.0, Color.WHITE).map(func(i): return i.get_bound_arguments()[6])
+	check_eq(under.call(), [View.NOBODY, View.NOBODY, View.NOBODY], "and the ground under it, with what moves on it and the shadows")
 	f.filled = 6
 	f.state = "stop"
 	check_eq(View.hall_state(s.b, s.floor, "running"), "shutdown", "a crew in a lab that stands")
 	f.state = "run"
 	check_eq([View.hall_state(s.b, s.floor, "shutdown"), View.light({"state": "shutdown"})], ["shutdown", Color.WHITE], "or without power: the crew closes it down by lamplight")
 	check_eq(View.hall_state(s.b, s.floor, "running"), "running", "people: lit")
+	check(under.call().all(func(c): return c == Color.WHITE), "the ground too")
 	check_eq(String(FFV.drawn(s.floor, "hall", s.w, s.b).state), "running", "and the floor's picture says the same")
 	check_eq(View.hall_state(s.b, s.floor, "emergency"), "emergency", "a raid goes first")
 	var lay: Dictionary = FFV.manifest("lab").draws.hall.running

@@ -383,9 +383,15 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 	if Life.uses(floor):
 		Life.draw_ground(ci, floor, e, t)
 		return
+	for item in ground_items(ci, floor, mode, w, e, t, mod, scaffold, look):
+		item.call()
+
+
+## What draw_ground() draws, from below to above.
+static func ground_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Dictionary, t: float, mod: Color, scaffold := 1.0, look = null) -> Array:
 	var d: Dictionary = standing(floor, mode, w, e) if look == null else look
 	if d.is_empty():
-		return
+		return []
 	mode = String(d.mode)
 	mod *= Lab13View.light(d)
 	var src := _source(d)
@@ -393,11 +399,10 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 	var lay: Dictionary = src.lay
 	var k := frame_at(lay, Lab13View.hall_time(e, floor, lay, t))
 	if d.has("stage"):   # one picture a frame: the whole hall (walls, lift, equipment) as the stage generator draws it
-		_draw_one(ci, key, src.man, mode, lay.get("ground", {}), k, mod)
-		return
-	_draw_one(ci, key, src.man, mode, lay.get("ground", {}), 0, mod)
-	_draw_one(ci, key, src.man, mode, lay.get("ground_anim", {}), k, mod)
-	_draw_layer(ci, key, src.man, mode, lay.get("shadow", {}), k, mod, scaffold)
+		return [_draw_one.bind(ci, key, src.man, mode, lay.get("ground", {}), k, mod)]
+	return [_draw_one.bind(ci, key, src.man, mode, lay.get("ground", {}), 0, mod),
+		_draw_one.bind(ci, key, src.man, mode, lay.get("ground_anim", {}), k, mod),
+		_draw_layer.bind(ci, key, src.man, mode, lay.get("shadow", {}), k, mod, scaffold)]
 
 
 ## The prop bands as [sort key, Callable] items for the view's sorted pass: the key is the band's depth in tiles (x + y), the unit key's scale.
