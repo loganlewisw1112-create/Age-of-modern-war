@@ -1212,6 +1212,7 @@ static func _start_lift(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> v
 		lift.units = _return_load(floor, int(cmd.get("vehicle_id", -1)))
 		var room: Dictionary = floor.get("room", {})
 		for unit in lift.units:
+			SimWorld.Network13.Rail13.Trains13.let_go(w, unit)   # G13 slice 4: Raise All names no vehicle, its train waits no longer
 			floor.vehicles.erase(unit)
 			if int(room.get("priority_vehicle", -1)) == int(unit.id):
 				room.erase("priority_vehicle")

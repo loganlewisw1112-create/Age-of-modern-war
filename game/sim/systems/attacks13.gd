@@ -171,6 +171,8 @@ static func wreck(w: SimWorld, bunker: int, hub: bool, by: int) -> void:
 			for part in ["book", "from_visit"]:
 				if int(train[part]) == bunker:
 					train[part] = -1
+			if int(train.get("book_to", -1)) == bunker:
+				train.erase("book_to")
 			if int(train.get("reserve", {}).get("entrance", -1)) == bunker and int(train.reserve.floor_id) == int(floor.id):
 				Rail13.free_bays(w, train, int(id))
 		Lift13.on_bunker_lost(w, entrance, by)

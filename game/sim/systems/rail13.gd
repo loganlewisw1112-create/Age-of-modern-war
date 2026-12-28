@@ -851,4 +851,7 @@ static func check(w: SimWorld) -> Array[String]:
 		for part in ["home", "visitor"]:
 			if int(st.stations[id][part]) >= 0 and not st.trains.has(int(st.stations[id][part])):
 				errors.append("Station %d keeps a berth for train %d, which is gone." % [int(id), int(st.stations[id][part])])
+		var t: Dictionary = st.trains.get(int(st.stations[id].visitor), {})
+		if not t.is_empty() and not (int(t.at) == int(id) and String(t.berth) == "visitor") and not [int(t.book), int(t.from_visit), int(t.get("book_to", -1))].has(int(id)):
+			errors.append("Station %d keeps its visitors' track for train %d, which does not come." % [int(id), int(t.id)])
 	return errors

@@ -165,6 +165,12 @@ static func _incoming(entrance: Dictionary, floor: Dictionary) -> int:
 	return n
 
 
+## True while a vehicle comes to `floor`: from another bunker, by the freight lift, by the main lift, or from another floor.
+static func expects(entrance: Dictionary, floor: Dictionary) -> bool:
+	var lift: Dictionary = entrance.get("understrike_lift", {})
+	return Floor11.reserved_bays(floor) > 0 or _incoming(entrance, floor) > 0 or (not bool(lift.get("up", true)) and int(lift.get("floor_id", -1)) == int(floor.id))
+
+
 ## A player-dug work or the rear stairway where the new rooms go (D8), named; "" when none.
 static func _in_the_way(w: SimWorld, floor: Dictionary, type: String) -> String:
 	for work in blocking_works(floor, type):
