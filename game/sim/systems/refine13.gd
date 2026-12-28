@@ -40,6 +40,26 @@ static func spent(_w: SimWorld, _fid: int, _cost: Dictionary) -> void:
 	pass
 
 
+## "" or why this bunker cannot pay the quartz and exotics of a price: from its own stock only (Lab13's projects; the other parts: Stock13.can_spend_at).
+static func can_pay(w: SimWorld, entrance: Dictionary, cost: Dictionary) -> String:
+	for key in KEYS:
+		var here: int = SimWorld.Stock13.stock_of(w, entrance, key)
+		if int(cost.get(key, 0)) > here:
+			return "Not enough %s in %s (%d here, %d needed)." % [C6.MATERIAL_WORDS[key], SimWorld.Network13.bunker_name(w, int(entrance.id)), here, int(cost[key])]
+	return ""
+
+
+static func pay(w: SimWorld, entrance: Dictionary, cost: Dictionary) -> void:
+	for key in KEYS:
+		SimWorld.Stock13.take(w, entrance, key, int(cost.get(key, 0)))
+
+
+## A project given up: its quartz and exotics come back.
+static func refund(w: SimWorld, entrance: Dictionary, paid: Dictionary) -> void:
+	for key in KEYS:
+		SimWorld.Stock13._add(SimWorld.Stock13._rec(w, entrance), "stock", key, int(paid.get(key, 0)))   # back where it came from, also into a full Storage
+
+
 static func on_entrance_destroyed(_w: SimWorld, _entrance: Dictionary) -> void:
 	pass
 

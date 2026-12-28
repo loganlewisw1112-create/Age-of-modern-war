@@ -71,7 +71,8 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 				return "The fit-out has started: it cannot be cancelled now."
 			return ""
 		"network13_clear_module":
-			return _clear_error(entrance, floor)
+			var why := _clear_error(entrance, floor)
+			return why if why != "" or not w.sys_state.has("lab13") else SimWorld.Lab13.clear_error(w, entrance, floor)   # slice 6
 		"network13_fill_work":
 			return _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
 		"network13_floor_switch":
@@ -272,6 +273,8 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 				price = _add(price, FloorTypes13.TYPES[String(room.full13)].cost)
 			price = U.room_def(String(room.type)).get("cost", price) if SimWorld.Life13.C3.FLOORS.has(String(room.type)) else price   # G13 civil13
 			floor.erase("room")
+			if w.sys_state.has("lab13"):
+				SimWorld.Lab13.cleared(w, entrance, floor)   # slice 6
 			_overflow_up(w, entrance)
 			var refund := _half(price)
 			_refund(w, entrance, refund, "network13_module_refund")
@@ -295,7 +298,10 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 
 ## An upgrade that is given up, by the cancel order or for a find in the rock (Finds13): the small module stays, `refund` is paid back.
 static func withdraw(w: SimWorld, entrance: Dictionary, floor: Dictionary, refund: Dictionary) -> void:
-	floor.room.erase("up13")
+	if String(floor.room.type) == "lab":   # slice 6: there is no small lab to go back to
+		floor.erase("room")
+	else:
+		floor.room.erase("up13")
 	_refund(w, entrance, refund, "network13_upgrade_refund")
 	w.emit("Network13UpgradeCancelled", {"owners": _owners(entrance), "building_id": int(entrance.id), "floor_id": int(floor.id), "refund": refund})
 

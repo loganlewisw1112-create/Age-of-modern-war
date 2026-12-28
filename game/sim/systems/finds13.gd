@@ -3,7 +3,7 @@ extends RefCounted
 ## survey or strike -> sample -> research (lab13) -> open -> extraction. CONTRACTS_S6 sections 2 to 5 and 8.
 ## sys_state.finds13 exists only when cfg.finds13 is set (setup). With it absent every hook is one `has` check.
 ##   {ver, rare (finds of a rare kind rolled so far), places {key: true} (rolled already), surveyed {key: {fid: true}},
-##    surveys {key: {owner, left, from}} (running), finds {find_id: F}}; key "f:<floor id>" or "l:<link id>"
+##    surveys {key: {owner, left, total, from}} (running), finds {find_id: F}}; key "f:<floor id>" or "l:<link id>"
 ##   F {id, kind, where "floor" | "link", bunker (on a link: the end that works it), floor_id, link_id (-1 = none),
 ##    at (floor: chamber origin, link: index in link.route), amount, left, cut (tiles of it dug away by other works),
 ##    known {fid: tick}, identity {fid: 0..2}, sample {fid: "" | "taking" | "stored" | "spent"}, sample_left,
@@ -485,7 +485,8 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 	var fid := int(cmd.issuer)
 	if String(cmd.type) == "find13_survey":
 		if Stock13.spend_at(w, entrance, C6.SURVEY_COST, "find13_survey"):
-			w.sys_state[KEY].surveys[_survey_key(cmd)] = {"owner": fid, "left": C6.SURVEY_TICKS, "from": int(entrance.id)}
+			w.sys_state[KEY].surveys[_survey_key(cmd)] = {"owner": fid, "left": SimWorld.Lab13.survey_ticks(w, fid),
+				"total": SimWorld.Lab13.survey_ticks(w, fid), "from": int(entrance.id)}
 		return
 	var find := here(w, fid, entrance, int(cmd.find_id))
 	match String(cmd.type):
@@ -682,7 +683,7 @@ static func survey_rows(w: SimWorld, fid: int, bunker_id: int) -> Array:
 		var find := at_place(w, key)
 		var done: bool = st.surveyed.get(key, {}).has(fid) or (not find.is_empty() and find.known.has(fid))
 		out.append(row.merged({"state": "running" if not survey.is_empty() else "done" if done else "none", "left": int(survey.get("left", 0)),
-			"total": C6.SURVEY_TICKS, "why": _survey_pause(w, key, survey) if not survey.is_empty() else "",
+			"total": int(survey.get("total", SimWorld.Lab13.survey_ticks(w, fid))), "why": _survey_pause(w, key, survey) if not survey.is_empty() else "",
 			"order": _survey_error(w, cmd, entrance)}))
 	return out
 

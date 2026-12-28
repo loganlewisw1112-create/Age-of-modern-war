@@ -66,16 +66,47 @@ const FIND_WINGS := ["find_chamber", "find_cavern"]   # opened by find13_open on
 const PLACES := {"find_chamber": [2, 3, 4, 5, 6, 7], "find_cavern": [4, 3]}
 
 # ---------------------------------------------------------------- tables of the later jobs of slice 6 (their own rows, each PROVISIONAL)
-const FLOORS := {}                # floor types beside C3.FLOORS (understrike11 room_def)
-const POSTS := {}                 # {room type or add-on type or wing template: [[job, workers]]}
-const LOADS := {}                 # {room type or add-on type or wing template: [class, units]}
-const ADDONS := {}                # {add-on type: {name, first cost, next cost, dig, fit, ...}}
+const FLOORS := {                 # floor types beside C3.FLOORS (understrike11 room_def): name and function; price, time and power stand in FloorTypes13.TYPES
+	"lab": {"name": "Main Lab", "function": "Research in every branch, counter-nanite packages, and add-on labs"},
+}
+const POSTS := {                  # {room type, add-on type or wing template: [[job, workers]]}; one job of its own each, so a page can say who is missing
+	"lab": [["researcher", 4]],       # PROVISIONAL: a full floor counts C3.FULL_JOB_MULT times: 12, twice a small Workshop's crew and one residential floor in twenty
+	"geology": [["geologist", 6]],    # docs/g13/lab/GEOLAB.md: one per drawn post
+}
+const LOADS := {                  # {room type, add-on type or wing template: [class, units]}
+	"lab": ["production", 60],        # PROVISIONAL (FULL_FLOORS section 9): as FloorTypes13.TYPES.lab.power, which wins
+	"geology": ["production", 25],    # PROVISIONAL (FULL_FLOORS section 9)
+}
+const LABELS := {"lab": "Main Lab", "geology": "Geology + materials lab"}   # power page names beside C3.NAMES
+## Add-on labs: one row each, its projects carry its key as their branch. first: with the tunnel and the corridor; next: a further one.
+const ADDONS := {
+	"geology": {"name": "Geology + materials lab", "function": "Finds out what a sample is, and runs the projects that need quartz or unclassified material",
+		"first": {"credits": 800, "ore": 180, "timber": 200}, "first_ticks": 1200,   # PROVISIONAL (FULL_FLOORS section 9: 60 s)
+		"next": {"credits": 600, "ore": 120, "timber": 150}, "next_ticks": 900},     # PROVISIONAL (section 9: 45 s)
+}
+const ADDON_BAYS := [[21.0, 2.0, 10.0, 5.0], [32.0, 2.0, 10.0, 5.0], [21.0, 9.0, 10.0, 5.0], [32.0, 9.0, 10.0, 5.0]]   # contract section 12, layout_geolab_v1.json
+const LAB_STAGE := 8              # PROVISIONAL (FULL_FLOORS section 9): with the bunker
+const LAB_QUEUE := 5              # PROVISIONAL: packages one lab takes at a time; one of each kind and one more
+const LAB_SEND_TICKS := 200       # contract section 8: 10 s, as a survey
+const LAB_STEP := 10               # a lab works, checks its power and its people twice a second, each lab on its own tick
+const LAB_SYNC_TICKS := 20        # as Network13.OWNER_SYNC_TICKS
+const LAB_POINTS := 100           # work points a full crew does in a tick: the crew's share is counted without fractions
+const LAB_RESEARCH := "g7_counter_nanite"   # the surface facility's own requires_research (defs_g7_facility.json)
+## What a sample goes through: the first test (unknown to tentative) and the full study (to supported). known: the full study of a kind this side has
+## supported before. PROVISIONAL, set against combined_arms (800 credits, 45 s): two tests cost half of it.
+const SAMPLE_TESTS := {
+	"first": {"cost": {"credits": 150}, "ticks": 600},
+	"full": {"cost": {"credits": 250}, "ticks": 900},
+	"known": {"cost": {"credits": 100}, "ticks": 300},
+}
 
 ## Filled whole when this script loads, before any match has a sim thread, and never written again (content13.gd, B-328).
 static var _units := _rows("units13_s6.json")
 static var _recipes := _rows("production13_s6.json")
 static var _projects := _rows("projects.json")
 static var _caves := _rows("caves.json")
+static var _packages: Dictionary = _facility("packages", {})   # {kind: {cost, ticks}} of the surface facility, never copied into a table here
+static var _tiers: Array = _facility("lab_tiers", [])     # [{cost, ticks}], tier 0 to 1 first
 
 
 ## The rows of a data file: keys starting "_" are notes.
@@ -89,6 +120,38 @@ static func _rows(file: String) -> Dictionary:
 			if not String(k).begins_with("_"):
 				out[k] = raw[k]
 	return out
+
+
+## Prices and times of the surface Counter-Nanite facility's own lab (content/g7), as whole numbers.
+static func _facility(part: String, none: Variant) -> Variant:
+	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://content/g7/defs_g7_facility.json"))
+	var rows = raw._g7_facility.get(part, none) if raw is Dictionary and raw.has("_g7_facility") else none
+	var out = none.duplicate()
+	for k in rows:
+		var row: Dictionary = k if rows is Array else rows[k]
+		var clean := {"cost": whole(row.cost), "ticks": roundi(float(row.time) * 20.0)}
+		if rows is Array:
+			out.append(clean)
+		else:
+			out[k] = clean
+	return out
+
+
+## A price as whole numbers, empty parts left out.
+static func whole(cost: Dictionary) -> Dictionary:
+	var out := {}
+	for k in cost:
+		if int(cost[k]) > 0:
+			out[k] = int(cost[k])
+	return out
+
+
+static func packages() -> Dictionary:
+	return _packages
+
+
+static func lab_tiers() -> Array:
+	return _tiers
 
 
 static func units() -> Dictionary:

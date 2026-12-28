@@ -33,17 +33,35 @@ const WORN_FORMS := 2
 const UNNAMED := "Unnamed site"
 const NOTE := "Signs nobody can read yet."
 
-static var _data := {}             # scripts.json, whole numbers as ints, read-only
-static var _pkgs := {}             # language id -> locked package, read-only ({} = refused)
-static var _texts := {}            # "kind:seed:eroded" -> text, read-only
-static var _marks := {}            # sign id -> strokes
+## Filled whole when this script loads, in this order, and never written again (B-328: the view and the sim read them at the same time).
+static var _data := _load_data()   # scripts.json, whole numbers as ints, read-only
+static var _pkgs := _load_pkgs()   # language id -> locked package, "scripts" -> the four systems, read-only ({} = refused)
+static var _marks := _load_marks() # sign id -> strokes
 
 
 # ================================================================ data and canon lock
 static func data() -> Dictionary:
-	if _data.is_empty():
-		_data = _frozen(_whole(_read(DATA)))
 	return _data
+
+
+static func _load_data() -> Dictionary:
+	return _frozen(_whole(_read(DATA)))
+
+
+static func _load_pkgs() -> Dictionary:
+	var out := {"scripts": _load_scripts()}
+	for id in CANON:
+		if id != "scripts":
+			out[id] = _load_package(id)
+	return out
+
+
+static func _load_marks() -> Dictionary:
+	var out := {}
+	for s in _scripts():
+		for g in _scripts()[s].signs:
+			out[int(g.id)] = g.s
+	return out
 
 
 static func _read(path: String) -> Dictionary:
@@ -104,14 +122,16 @@ static func generated(id: String) -> Dictionary:
 
 ## The locked package of a language, or {} when the file does not hold the locked version.
 static func package(id: String) -> Dictionary:
-	if not _pkgs.has(id):
-		var pkg: Dictionary = _whole((_read(LOCK).get("packages", {}) as Dictionary).get(id, {}))
-		var err := canon_error(id, pkg)
-		if err != "":
-			push_warning("Script13 %s: %s" % [id, err])
-			pkg = {}
-		_pkgs[id] = _frozen(pkg)
-	return _pkgs[id]
+	return _pkgs.get(id, {})
+
+
+static func _load_package(id: String) -> Dictionary:
+	var pkg: Dictionary = _whole((_read(LOCK).get("packages", {}) as Dictionary).get(id, {}))
+	var err := canon_error(id, pkg)
+	if err != "":
+		push_warning("Script13 %s: %s" % [id, err])
+		pkg = {}
+	return _frozen(pkg)
 
 
 static func dialect() -> Dictionary:
@@ -120,12 +140,14 @@ static func dialect() -> Dictionary:
 
 ## The four systems, or {} when scripts.json is not the locked version.
 static func _scripts() -> Dictionary:
-	if not _pkgs.has("scripts"):
-		var err := canon_error("scripts", data())
-		if err != "":
-			push_warning("Script13 scripts: %s" % err)
-		_pkgs["scripts"] = data().scripts if err == "" else {}
-	return _pkgs["scripts"]
+	return _pkgs.get("scripts", {})
+
+
+static func _load_scripts() -> Dictionary:
+	var err := canon_error("scripts", data())
+	if err != "":
+		push_warning("Script13 scripts: %s" % err)
+	return data().scripts if err == "" else {}
 
 
 # ================================================================ names
@@ -192,10 +214,7 @@ static func glyphs(kind: String, text_seed: int, eroded: bool) -> Array:
 ## An inscription: {look, dir, words [[ids]], ids}. {} for a kind without signs. words are what is drawn together (a run, a word,
 ## a ring, the line); ids are all of them in reading order, with the divider where the system has one.
 static func text(kind: String, text_seed: int, eroded: bool) -> Dictionary:
-	var key := "%s:%d:%s" % [String((data().get("script_of", {}) as Dictionary).get(kind, "")), text_seed, eroded]
-	if not _texts.has(key):
-		_texts[key] = _frozen(_write(key.get_slice(":", 0), text_seed, eroded))
-	return _texts[key]
+	return _frozen(_write(String((data().get("script_of", {}) as Dictionary).get(kind, "")), text_seed, eroded))   # no cache: it would be written while a match runs
 
 
 static func _write(script: String, text_seed: int, eroded: bool) -> Dictionary:
@@ -308,10 +327,6 @@ static func _wear(rng: SimRng, sc: Dictionary, words: Array) -> void:
 
 ## The strokes of a sign as point lists [x, y, x, y ..] on a field 4 wide and 6 high ([] for LOST and unknown ids).
 static func strokes(id: int) -> Array:
-	if _marks.is_empty():
-		for s in _scripts():
-			for g in _scripts()[s].signs:
-				_marks[int(g.id)] = g.s
 	return _marks.get(base_id(id), [])
 
 

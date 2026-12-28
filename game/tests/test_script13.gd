@@ -16,11 +16,11 @@ const ORIGIN := {"ore_body": "natural", "crystal_body": "natural", "quartz_vein"
 const ONE_EACH := ["cavern", "cut_stone", "ribs", "plates"]
 
 
+## The statics as the game fills them when the script loads.
 func _forget() -> void:
-	S._data = {}
-	S._pkgs = {}
-	S._texts = {}
-	S._marks = {}
+	S._data = S._load_data()
+	S._pkgs = S._load_pkgs()
+	S._marks = S._load_marks()
 
 
 func _file(path: String) -> Dictionary:
@@ -114,9 +114,8 @@ func test_canon_lock_refuses_a_silent_change() -> void:
 	d.scripts.s2.signs[3].s[0][0] = 1
 	check(S.canon_error("scripts", d).contains("not the locked version"), "one moved stroke is refused")
 	S._data = S._frozen(d)      # the game, handed the changed file: nothing is shown instead of something else
-	S._pkgs = {}
-	S._texts = {}
-	S._marks = {}
+	S._pkgs = S._load_pkgs()
+	S._marks = S._load_marks()
 	check_eq(S.glyphs("cut_stone", 1, false), [], "changed signs are not used")
 	_forget()
 	S._pkgs = {"bunker_dialect": {}}
