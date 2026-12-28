@@ -258,13 +258,13 @@ func test_a_truck_leaves_less_than_a_load_while_the_borer_works() -> void:
 	link.bore = {"from": s.pa, "done": 1, "owner": 0, "vehicle_id": -1}
 	heap(s, 0, 20)
 	check(Spoil13._grows(w, int(s.b.understrike_floors[0].id)) and not Spoil13._grows(w, int(s.yard.id)), "the heap still grows")
-	check_eq(Spoil13._source(w, s.b, s.rec, unit, -1, true), -1, "it waits for a full load")
-	check(Spoil13._source(w, s.b, s.rec, unit, -1, false) >= 0, "unless it is told to")
+	check_eq(Spoil13._source(w, s.b, s.rec, unit, -1, true), [-1, Vector2.INF], "it waits for a full load")
+	check(int(Spoil13._source(w, s.b, s.rec, unit, -1, false)[0]) >= 0, "unless it is told to")
 	heap(s, 0, 10)
-	check(Spoil13._source(w, s.b, s.rec, unit, -1, true) >= 0, "a full load")
+	check(int(Spoil13._source(w, s.b, s.rec, unit, -1, true)[0]) >= 0, "a full load")
 	link.erase("bore")
 	s.rec.wait[int(s.b.understrike_floors[0].id)] = 5
-	check(Spoil13._source(w, s.b, s.rec, unit, -1, true) >= 0, "or the borer is done")
+	check(int(Spoil13._source(w, s.b, s.rec, unit, -1, true)[0]) >= 0, "or the borer is done")
 
 
 # ---------------------------------------------------------------- orders
@@ -507,9 +507,12 @@ func test_a_store_cleared_a_truck_lost_a_capture_and_a_dead_bunker() -> void:
 	S.run(w, 6)
 	check_eq([s.rec.trips, int(s.rec.lost)], [{}, 30], "the truck is lost with its 30")
 	_books(s, "books")
+	do_cmd(w, 0, S.cmd(s.b, "spoil13_auto", {"on": false}))
+	check_eq(bool(s.rec.auto), false, "no automatic hauling")
 	s.b.owner = 1
 	S.run(w, 25)
 	check_eq([page(s), int(s.rec.owner), int(s.rec.n)], [{}, 1, 200], "captured: it lies there for the new side")
+	check_eq([bool(s.rec.auto), s.rec.trips, s.rec.rest, s.rec.fills], [true, {}, {}, {}], "which begins with its own orders, not with those of the old side")
 	check_eq(int(Spoil13.page(w, 1, int(s.b.id)).stored), 200, "which sees it")
 	s.b.owner = 0
 	S.run(w, 25)
@@ -541,6 +544,50 @@ func test_a_full_store_takes_no_more() -> void:
 	s.rec.n = int(s.rec.n) - 60
 	s.rec.used = 60
 	check(until(s, func(): return phase(s, unit) == "drive", 800) >= 0, "room again: it goes on")
+
+
+## A truck that finds no bay when its work is done stands on the only place of the Storage floor: it leaves as soon as a bay is free.
+func test_a_truck_without_a_bay_leaves_the_store_when_one_is_free() -> void:
+	var s := yard_scene(2)
+	var w: SimWorld = s.w
+	var unit := truck(s)
+	var first: Dictionary = s.b.understrike_floors[0]
+	var casks := [E.machine(w, s.b, first, "a_g13_cask")]
+	heap(s, 0, 30)
+	do_cmd(w, 0, haul(s, unit))
+	check(until(s, func(): return phase(s, unit) == "dump", 3000) >= 0, "it tips its last load")
+	casks.append(E.machine(w, s.b, first, "a_g13_cask"))
+	S.run(w, 400)
+	check(is_same(Finds13._stands_on(s.b, int(unit.id)), s.yard) and trip(s, unit).is_empty() and not unit.has("uorder"), "every bay is taken: it stays: %s" % str(unit.get("uorder", {})))
+	first.vehicles.erase(casks[1])
+	check(until(s, func(): return is_same(Finds13._stands_on(s.b, int(unit.id)), first) and not unit.has("uorder"), 1500) >= 0, "a bay is free: it parks there")
+
+
+## What is on the way counts as stored: two trucks never bring more than the store takes.
+func test_two_trucks_and_a_store_with_little_room() -> void:
+	var s := yard_scene()
+	var w: SimWorld = s.w
+	var units := [truck(s, 0), truck(s, 1)]
+	heap(s, 0, 100)
+	heap(s, 1, 100)
+	s.rec.n = C6.SPOIL_CAP - 40
+	s.rec.made = int(s.rec.made) + C6.SPOIL_CAP - 40
+	for unit in units:
+		do_cmd(w, 0, haul(s, unit))
+	var most := 0
+	var both := false
+	for i in 6000:
+		w.step()
+		var loads: Array = s.rec.trips.values().map(func(T): return int(T.load))
+		both = both or loads.count(0) == 0 and loads.size() == 2
+		most = maxi(most, int(s.rec.n) + loads.reduce(func(a, b): return a + b, 0))
+		if int(s.rec.n) == C6.SPOIL_CAP:
+			break
+	check(both, "both were loaded at once")
+	S.run(w, 400)
+	check_eq([int(s.rec.n), most, int(s.rec.lost)], [C6.SPOIL_CAP, C6.SPOIL_CAP, 0], "30 and 10, never more than there is room for, nothing lost: %s" % str(s.rec.trips))
+	check_eq((s.rec.wait as Dictionary).values().reduce(func(a, b): return a + b, 0), 160, "the rest waits on its floors")
+	_books(s, "books")
 
 
 # ---------------------------------------------------------------- random matches and saves
@@ -641,9 +688,17 @@ func test_a_save_in_every_phase_goes_on_exactly() -> void:
 			S.run(one, 60)
 		check_eq(twin.state_hash(), w.state_hash(), "saved in %s" % p)
 		check_eq(Spoil13.check(copy), NONE, "its books")
-	var old := w.to_dict()
+	var old: Dictionary = bytes_to_var(var_to_bytes(w.to_dict()))
 	old.sys_state.erase("spoil13")
-	check_eq(Spoil13.page(SimWorld.from_dict(bytes_to_var(var_to_bytes(old))), 0, int(s.b.id)), {}, "a save without spoil")
+	var before := SimWorld.from_dict(old)   # a save of slice 6 without the spoil
+	check_eq(before.sys_state.spoil13, {}, "it is completed with no spoil anywhere")
+	var p := Spoil13.page(before, 0, int(s.b.id))
+	check_eq([p.yard, p.capacity, p.auto, p.stored, p.made, p.used, p.lost, p.heaps, p.trips, p.fills], [true, C6.SPOIL_CAP, true, 0, 0, 0, 0, [], {}, []], "the page of a Storage floor nothing was brought to")
+	check_eq(p.trucks.map(func(t): return [int(t.id), bool(t.rest)]), [[int(unit.id), false]], "its truck, free for work")
+	Spoil13.made(before, before.entities[int(s.b.id)], int(s.b.understrike_floors[1].id), 60)
+	S.run(before, 2500)
+	p = Spoil13.page(before, 0, int(s.b.id))
+	check_eq([p.stored, p.made, p.lost, Spoil13.check(before)], [60, 60, 0, NONE], "and it is hauled as ever")
 
 
 # ---------------------------------------------------------------- cost

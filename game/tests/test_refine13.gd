@@ -336,6 +336,102 @@ func test_a_power_cut_keeps_the_batch() -> void:
 		Refine13.tick(w)
 	check_eq([int(plant(s).left), int(plant(s).batch), String(plant(s).pause)], [left, 8, "No power for the refinery."], "it waits, the batch stays")
 	check_eq(Refine13.page(w, 0, int(s.b.id)).plants[0].seconds, -1, "and the page says so")
+	w.sys_state.power13[int(s.b.id)].on = true
+	s.work.cut13 = true   # the grid has cut this wing alone (Power13)
+	check(U.bunker_has_power(w, s.b), "the bunker has power")
+	for i in 300:
+		w.tick += 1
+		Refine13.tick(w)
+	check_eq([int(plant(s).left), int(plant(s).batch), String(plant(s).pause)], [left, 8, "No power for the refinery."], "cut off alone it waits too")
+	s.work.erase("cut13")
+	for i in 100:
+		w.tick += 1
+		Refine13.tick(w)
+	check(int(plant(s).left) < left and String(plant(s).pause) == "", "and goes on")
+
+
+## Nobody works at two places: the refiners are shared out in order.
+func test_two_refineries_share_the_refiners() -> void:
+	var s := plant_scene()
+	var w: SimWorld = s.w
+	var second := refinery(w, s.b, free_floor(w, s.b))
+	if not check(not second.is_empty(), "a second refinery"):
+		return
+	Refine13.add_raw(w, s.b, "quartz", 32)
+	var wings := Refine13._wings(s.b)
+	var ids := wings.map(func(wing): return int(wing.work.id))
+	for p in [[2, [2, 0]], [3, [3, 0]], [4, [3, 1]], [6, [3, 3]]]:
+		T.crew_of(w, s.b, "refiner", p[0])
+		check_eq(Refine13._crews(w, s.b, wings), {ids[0]: p[1][0], ids[1]: p[1][1]}, "%d refiners" % p[0])
+	T.crew_of(w, s.b, "refiner", 3)
+	for i in 300:   # the refineries alone: in a whole step free adults would fill the other posts
+		w.tick += 1
+		Refine13.tick(w)
+	var plants: Dictionary = w.sys_state.refine13[int(s.b.id)].plants
+	check_eq([int(plants[ids[0]].batch), int(plants[ids[1]].batch)], [8, 0], "three run one of them")
+	check_eq(String(plants[ids[1]].pause), "Nobody works in the refinery: build housing or free an adult.", "the other says why it stands")
+	_books(w, "books")
+
+
+# ---------------------------------------------------------------- a project given up, a bunker lost
+func test_giving_up_half_way_pays_back_exactly_what_was_paid_once() -> void:
+	var s := A.geo_scene("")
+	var w: SimWorld = s.w
+	var slot := String(s.slot)
+	storage(w, s.b.understrike_floors[2])
+	support(w, "quartz_vein")
+	support(w, "cut_stone")
+	give(w, s.b, "quartz", 60)
+	var price: Dictionary = C6.projects().s6_heat_wells.cost
+	do_cmd(w, 0, S.cmd(s.b, "lab13_research", {"slot": slot, "project": "s6_heat_wells"}))
+	S.run(w, 333)
+	var job: Dictionary = Lab13._slot(T.lab(w, s.b), slot)
+	check(int(job.left) < int(job.total), "half way")
+	check_eq((job.paid as Dictionary).values().map(func(n): return int(n)), [800, 100, 60], "what was paid: credits, ore, quartz")
+	give(w, s.b, "quartz", Stock13.capacity(w, s.b, "quartz") - 10)   # the store has filled up since
+	while (w.tick + 1) % 20 == 0:
+		w.step()   # no income in the next tick
+	var had := S.money(w)
+	var quartz := Stock13.stock_of(w, s.b, "quartz")
+	for i in 2:   # pressed twice in one tick
+		w.submit(S.cmd(s.b, "lab13_cancel", {"slot": slot}))
+	w.step()
+	check_eq([int(w.factions[0].credits) - int(had.credits), int(w.factions[0].stock.ore) - int(had.ore), Stock13.stock_of(w, s.b, "quartz") - quartz],
+		[int(price.credits), int(price.ore), int(price.quartz)], "each good once, no more than was paid")
+	check_eq([Refine13.booked(w, 0, "used", "quartz"), Refine13.booked(w, 0, "lost", "quartz")], [0, 0], "nothing used, nothing lost")
+	_say(w, S.cmd(s.b, "lab13_cancel", {"slot": slot}), "Nothing is being researched here.", "nothing more to give up")
+	_books(w, "books")
+
+
+## Raiders on the lab floor, another owner, a dead bunker, while a project paid with quartz runs: the books hold and a save goes on the same.
+func test_a_lost_floor_and_a_lost_bunker_during_a_project() -> void:
+	for how in ["floor", "capture", "entrance"]:
+		var s := A.geo_scene("")
+		var w: SimWorld = s.w
+		storage(w, s.b.understrike_floors[2])
+		support(w, "quartz_vein")
+		support(w, "cut_stone")
+		give(w, s.b, "quartz", 70)
+		do_cmd(w, 0, S.cmd(s.b, "lab13_research", {"slot": s.slot, "project": "s6_heat_wells"}))
+		do_cmd(w, 0, S.cmd(s.b, "lab13_research", {"slot": "main", "project": "combined_arms"}))
+		S.run(w, 150)
+		check_eq([Stock13.stock_of(w, s.b, "quartz"), Refine13.booked(w, 0, "used", "quartz")], [10, 60], "%s: paid" % how)
+		match how:
+			"floor": s.floor.raid = {"owner": 1, "strength": 8, "pressure": 15, "approach": s.b.cell, "opens_at": w.tick}
+			"capture": s.b.owner = 1
+			"entrance": w.destroy(int(s.b.id), "test", 1)
+		var twin := S.reloaded(w)
+		for part in [40, 700, 2000]:   # taken, the work lost, the lab wrecked
+			for one in [w, twin]:
+				S.run(one, part)
+			check_eq(twin.state_hash(), w.state_hash(), "%s: the save goes on the same" % how)
+			_books(w, "%s: books" % how)
+		check(not (w.sys_state.lab13.done.get(0, []) as Array).has("s6_heat_wells"), "%s: nothing was found out" % how)
+		if how == "floor":
+			check(s.floor.has("occupied_by") and not s.floor.has("room"), "the lab is wrecked")
+			check_eq([Stock13.stock_of(w, s.b, "quartz"), Refine13.booked(w, 0, "used", "quartz")], [10, 60], "the price is gone with it, the rest lies in the Storage")
+		elif how == "entrance":
+			check_eq([Refine13.ledger(w, 0, "quartz"), Refine13.booked(w, 0, "lost", "quartz")], [0, 10], "the ten in the Storage are lost with it")
 
 
 func test_a_full_store_never_swallows_a_batch() -> void:

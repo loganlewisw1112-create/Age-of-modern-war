@@ -415,8 +415,15 @@ A attack-move · S stop · H hold" % [int(hp), int(mhp)]
 		var bl: Dictionary = floor.blockage
 		if bl.has("clearing"):
 			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index + 2, ceili(int(bl.clearing) * SimWorld.DT)])
+		elif floor.has("occupied_by") and w.sys_state.has("network13"):   # slice 6 (review F-2)
+			lines.append("Main stairs to B%d collapsed: infantry on B%d can reopen them from below" % [index + 2, index + 2])
 		else:
 			lines.append("Main stairs to B%d collapsed: reopen them or dig a bypass" % (index + 2))
+	if index > 0 and w.sys_state.has("network13"):   # slice 6 (review F-2): the same stairs seen from below
+		var up: Dictionary = e.understrike_floors[index - 1]
+		if up.has("blockage") and up.has("occupied_by"):
+			lines.append("Clearing the main stairs to B%d  ·  %ds" % [index, ceili(int(up.blockage.clearing) * SimWorld.DT)] if up.blockage.has("clearing") \
+				else "Raiders hold B%d, main stairs up collapsed: Reopen Stairs clears them from here" % index)
 	lines.append_array(FloorCard13.floor_lines(w, e, floor))   # G13: a full floor's state and bays, an upgrade's stage
 	lines.append_array(CivilPage13.wing_lines(w, e, floor))   # G13 civil13: the clinic
 	var portal_text := NetworkPage13.portal_line(w, e, floor)   # G13: the link portal's state and its link
@@ -496,6 +503,9 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := fal
 		var home: Dictionary = Floor11.floor_of(e, u)
 		if Floor11.locked(home) and Floor11.sealed_in(home, u.get("ufp", Vector2.ZERO)):
 			return "Sealed in by the lockdown: open the blast doors"
+		var why := Floor11.way_error(w, e, u, SimWorld.Understrike11._floor(e, int(o.get("floor_id", -1)))) if w != null else ""   # slice 6 (review F-2)
+		if why != "":
+			return why
 		return "Route to B%d blocked: retake the floor in between, reopen or bypass collapsed stairs, or restore the lift" % dest
 	if (e.get("understrike_transfer", {}).get("unit_ids", []) as Array).has(int(u.id)):
 		var ride := dest if o.has("floor_id") else Floor11.floor_index(e, int(e.understrike_transfer.get("to", -1))) + 1   # B-277: no order: the cabin's own stop

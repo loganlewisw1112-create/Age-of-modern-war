@@ -14,7 +14,8 @@ Every button says what it does when you point at it, and a refused order says wh
 The times below are the earliest ones, measured in a play without pauses. You will be slower, and nothing waits for you or runs out.
 
 1. **Look into the rock (first minute).** On the Finds page press **T** until it names the floor you want, then **Start Survey** (**Y**). It costs 60
-   credits and takes 10 seconds. Survey the empty floors below B1 until two finds are listed. You only learn that something is there, not what it is.
+   credits and takes 10 seconds. Survey the empty floors below B1 until two finds are listed. You see at once what it
+   looks like (a vein, a crystal chamber, cut stone and so on). What it really is, and what it is good for, only the lab tells you (step 5).
 2. **Order what takes time.** On the Lab page: **Build Main Lab** (**R**) on B1, about a minute and a half. On the Rock Works tab: **Build Machine** (**G**)
    opens the Vehicle Workshop's page. Build one **Spoil Ejector Truck**, one **Splitter** and one **Cask Carrier**, the truck first.
 3. **Watch the truck.** As soon as it is built it fetches the broken rock by itself, floor after floor, and brings it to the Storage floor. Nobody has
@@ -29,7 +30,8 @@ The times below are the earliest ones, measured in a play without pauses. You wi
    the Finds page choose it with **D**, then **Start Work** (**F**). It drives there, cuts, loads and stacks the raw quartz.
 7. **The raid.** A few seconds after your first find is proved, four Machine soldiers walk to Bunker 2 and break in on B1, where your lab is. Before
    that, send the riflemen up: go to B1 and press **Send a Squad Here**. When the raiders are inside press **Secure Sector**. Do not wait with this:
-   if the raiders take B1 its stairs fall in, and your riflemen on the lower floors can no longer walk up. If they hold the floor
+   if the raiders take B1 its stairs fall in, and your riflemen on the lower floors can no longer walk up. Then go to B2, have riflemen there and press
+   **Reopen Stairs**: they clear them from below in 20 seconds for 60 credits and 10 ore. After that send them up to B1. If they hold the floor
    for 30 seconds the work of the labs is lost; after two minutes the lab itself is wrecked. The Lab page counts it down. If the party dies on the way,
    another one comes, three at most. Until this is over the rest of the Machine side holds still. After that it plays normally and will attack you.
 8. **Refine.** Dig two refineries: on the floor card choose the wing tool **Refinery** and place it on a floor with free rock, for example a power floor.

@@ -2841,6 +2841,8 @@ func _draw_state_labels(floor: Dictionary, e: Dictionary, room: Dictionary, name
 		bcol = AMBER
 	elif floor.has("blockage") and not floor.blockage.has("clearing") and not floor.blockage.has("bypass"):
 		banner = "MAIN STAIRS TO B%d COLLAPSED  ·  reopen them or dig a bypass" % (floor_index + 2)
+	elif floor_index > 0 and floors()[floor_index - 1].has("occupied_by") and floors()[floor_index - 1].has("blockage") and world().sys_state.has("network13"):   # slice 6 (review F-2)
+		banner = "RAIDERS HOLD B%d, STAIRS UP COLLAPSED  ·  " % floor_index + ("clearing them from here" if floors()[floor_index - 1].blockage.has("clearing") else "Reopen Stairs on the command card")
 	elif int(floor.get("repair_ticks", 0)) > 0:
 		banner = "RESTORING SECTOR"
 		bcol = AMBER

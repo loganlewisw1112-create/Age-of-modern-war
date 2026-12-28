@@ -245,6 +245,23 @@ func test_cancelling_one_leaves_the_others() -> void:
 	check_eq(String(s.find.sample[0]), "stored", "the sample is still good")
 
 
+## The price of a test falls when the kind is known by then: what comes back is what was paid.
+func test_a_price_that_fell_meanwhile_does_not_change_the_refund() -> void:
+	var s := geo_scene()
+	var w: SimWorld = s.w
+	var again := sampled(w, s.b, s.b.understrike_floors[2], "ore_body")
+	Finds13.set_identity(w, 0, int(again.id), 1)
+	while w.tick % 20 > 10:
+		w.step()   # no income in the next ticks
+	var had := int(w.factions[0].credits)
+	do_cmd(w, 0, S.cmd(s.b, "lab13_research", {"slot": s.slot, "project": exam(again, 2)}))
+	check_eq(had - int(w.factions[0].credits), 250, "paid")
+	Finds13.set_identity(w, 0, int(s.find.id), 2)
+	check_eq(int(Lab13._project(w, 0, exam(again, 2)).cost.credits), 100, "cheaper now")
+	do_cmd(w, 0, S.cmd(s.b, "lab13_cancel", {"slot": s.slot}))
+	check_eq(int(w.factions[0].credits), had, "250 back")
+
+
 func test_a_sample_in_another_bunker_needs_a_link() -> void:
 	var s := geo_scene("")
 	var w: SimWorld = s.w
@@ -278,10 +295,14 @@ func test_the_row_names_what_is_missing() -> void:
 func test_a_find_that_is_gone_gives_the_price_back() -> void:
 	var s := geo_scene()
 	var w: SimWorld = s.w
+	while w.tick % 20 > 5:
+		w.step()   # no income in the next ticks
+	var had := int(w.factions[0].credits)
 	do_cmd(w, 0, S.cmd(s.b, "lab13_research", {"slot": s.slot, "project": exam(s.find, 1)}))
+	check_eq(had - int(w.factions[0].credits), 150, "paid")
 	w.sys_state.finds13.finds.erase(int(s.find.id))
 	S.run(w, 10)
-	check_eq(s.A.slot, {}, "the test ends without a result")
+	check_eq([s.A.slot, int(w.factions[0].credits)], [{}, had], "the test ends without a result, and all of its price is back")
 
 
 # ---------------------------------------------------------------- secrecy

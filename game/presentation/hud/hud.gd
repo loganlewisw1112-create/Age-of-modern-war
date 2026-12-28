@@ -1924,6 +1924,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								if bl.has("clearing"):
 									btn.text = "Clearing Stairs · %ds" % ceili(int(bl.clearing) * SimWorld.DT)
 								tip = "Clear the collapsed main stairs. Cheap, but it takes %d seconds." % ceili(SimWorld.UnderstrikeWorks11.REOPEN_TICKS * SimWorld.DT)
+								if held.has("occupied_by") and w.sys_state.has("network13"):   # slice 6 (review F-2)
+									tip += " Raiders hold the upper end: infantry on the floor below does it, then send them up to retake the floor."
 							else:
 								btn.text = "Dig Bypass
 %s" % HT.cost_text(SimWorld.UnderstrikeWorks11.BYPASS_COST)
@@ -2350,7 +2352,9 @@ func _on_events(events: Array) -> void:
 					"stair", "foot": what = "Stairway"
 				_bunker_alert(w, ev, what + " finished on %s", HT.GREEN)
 			"UnderstrikeStairsCollapsed":
-				_bunker_alert(w, ev, "Raiders collapsed the main stairs below %s: reopen them or dig a bypass  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raiders collapsed the main stairs below %s: " + ("infantry on the floor below can reopen them" if w.sys_state.has("network13") else "reopen them or dig a bypass") + "  (Space: view)", HT.RED)
+			"UnderstrikeOrdersEnded":   # G13 slice 6 (review F-2)
+				_bunker_alert(w, ev, "No way to %s any more: " + ("%d units stay where they are" % int(ev.count) if int(ev.count) != 1 else "one unit stays where it is"), HT.YELLOW)
 			"UnderstrikeStairsReopened":
 				_bunker_alert(w, ev, "Main stairs below %s are open again", HT.GREEN)
 			"UnderstrikeLiftEmergency":

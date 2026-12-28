@@ -362,6 +362,42 @@ func test_a_lost_machine_a_capture_and_a_dead_bunker_end_the_job() -> void:
 			_say(w, stop(s).merged({"issuer": 1}, true), "Only Modern Human bunkers can do this." if how == "capture" else "Not your building.", "%s: no order there" % how)
 
 
+## Loss of its floor or of the bunker, on the way and in a cycle: nothing vanishes from the books or is there twice, and a save goes on the same.
+func test_a_lost_floor_and_a_lost_bunker_during_the_work() -> void:
+	for how in ["floor", "capture", "entrance"]:
+		for when in ["way", "work"]:
+			var s := site()
+			var w: SimWorld = s.w
+			var what := "%s, %s" % [how, when]
+			if when == "work":
+				if not _starts(s, what):
+					continue
+				S.run(w, 700)
+			else:
+				do_cmd(w, 0, work(s))
+				S.run(w, 5)
+			var left := int(s.find.left)
+			var raw := Refine13.raw_of(w, s.b, "quartz")
+			match how:
+				"floor": s.floor.raid = {"owner": 1, "strength": 8, "pressure": 15, "approach": s.b.cell, "opens_at": w.tick}
+				"capture": s.b.owner = 1
+				"entrance": w.destroy(int(s.b.id), "test", 1)
+			var twin := S.reloaded(w)
+			for part in [30, 600]:
+				for one in [w, twin]:
+					S.run(one, part)
+				check_eq(twin.state_hash(), w.state_hash(), "%s: the save goes on the same" % what)
+				_books(w, what)
+			if how != "entrance":
+				var pile: Dictionary = w.sys_state.refine13.get(int(s.b.id), {})
+				if how == "capture":   # frozen for the side that lost it, nothing for the new one
+					check_eq(Refine13.raw_of(w, s.b, "quartz"), 0, "%s: not the new owner's" % what)
+					pile = {"raw": pile.get("held", {})}
+				check_eq([int(s.find.left), int(pile.get("raw", {}).get("quartz", 0))], [left, raw], "%s: not one tonne more or less" % what)
+			if how == "floor":
+				check(s.floor.has("occupied_by"), "%s: the floor is lost" % what)
+
+
 func test_a_find_in_a_link_is_worked_from_the_portal() -> void:
 	var s := S.scene({}, 1)
 	var w: SimWorld = s.w

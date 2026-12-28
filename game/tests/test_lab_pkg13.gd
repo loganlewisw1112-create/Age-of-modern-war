@@ -207,6 +207,22 @@ func test_one_tier_is_never_paid_twice_in_the_same_tick() -> void:
 		check_eq(ore - int(w.factions[0].stock.ore), int(C6.lab_tiers()[0].cost.ore), "%s first: paid once" % first)
 
 
+## A facility that has the tier already is captured while the lab works on it: the work is for nothing, so its price comes back, once.
+func test_a_tier_the_side_got_meanwhile_is_paid_back() -> void:
+	var s := pkg_scene()
+	var w: SimWorld = s.w
+	var had := S.money(w)
+	do_cmd(w, 0, S.cmd(s.b, "lab13_tier"))
+	check_eq(int(had.ore) - int(w.factions[0].stock.ore), int(C6.lab_tiers()[0].cost.ore), "paid")
+	w.sys_state.lab13.tiers[0] = 1
+	w.sys_state.lab13.tier_job[0].left = 1
+	var evs := S.run(w, 10)
+	check(not w.sys_state.lab13.tier_job.has(0) and S.of_type(evs, "Lab13Tier").is_empty() and Lab13.tier_of(w, 0) == 1, "over, nothing new")
+	check_eq(int(w.factions[0].stock.ore), int(had.ore), "the ore is back")
+	S.run(w, 30)
+	check_eq(int(w.factions[0].stock.ore), int(had.ore), "once")
+
+
 func test_a_tier_waits_for_a_running_surface_upgrade() -> void:
 	var s := pkg_scene()
 	var w: SimWorld = s.w

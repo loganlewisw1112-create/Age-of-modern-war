@@ -163,6 +163,8 @@ func test_tiles_cut_before_the_opening_have_harmed_it() -> void:
 	var left := pop(w, find)
 	Cave13.on_open(w, find)
 	check_eq([pop(w, find), int(habitat(w, find).harm)], [left, 0], "opening it again brings nothing back")
+	Finds13._cut(w, find, 7)
+	check_eq(int(habitat(w, find).harm), 14, "7 tiles cut out of the open cavern: 2 each too")
 
 
 # ---------------------------------------------------------------- harm and rest
@@ -322,10 +324,15 @@ func test_a_save_goes_on_exactly() -> void:
 		S.run(twin, 200)
 		check_eq(twin.state_hash(), w.state_hash(), "the same %d ticks on" % [(part + 1) * 200])
 	check(int(st(w).world.tick) >= 1 and st(w).habitats.size() == 7, "it lived meanwhile")
-	var old := w.to_dict()
+	var old: Dictionary = bytes_to_var(var_to_bytes(w.to_dict()))
 	old.sys_state.erase("cave13")   # a save of slice 6 without the caves
-	var before := SimWorld.from_dict(bytes_to_var(var_to_bytes(old)))
-	check_eq([Cave13.page(before, 0), Cave13.map_rows(before, 0)], [{}, []], "no state, no page")
+	var before := SimWorld.from_dict(old)
+	check_eq(st(before), {"world": {}, "habitats": {}, "next": 0, "audit_bad": 0}, "it is completed with a cave world in which nothing lives yet")
+	check_eq([Cave13.page(before, 0), Cave13.map_rows(before, 0)], [{"habitats": []}, []], "an empty page, an empty map")
+	S.run(before, 400)
+	var farms: Array = st(w).habitats.values().filter(func(H): return String(H.kind) == "hydroponics").map(func(H): return int(H.floor_id))
+	check(farms.size() > 0, "the match has a hydroponics floor")
+	check_eq([st(before).habitats.values().map(func(H): return int(H.floor_id)), int(st(before).audit_bad)], [farms, 0], "it goes on: the gardens are found again, the books balance")
 
 
 # ---------------------------------------------------------------- the F8 map

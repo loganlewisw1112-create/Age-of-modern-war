@@ -227,8 +227,9 @@ static func _park(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> void:
 			return
 
 
-## True when `unit` can drive to `spot` on `floor` now, on its floor or through the lift, and may stand there.
-static func _can(w: SimWorld, entrance: Dictionary, unit: Dictionary, floor: Dictionary, spot: Vector2) -> bool:
+## True when `unit` can drive to `spot` on `floor` now, on its floor or through the lift, and may stand there. `memo` {out}: whether it gets to the lift
+## of its own floor, the same for every spot of one look.
+static func _can(w: SimWorld, entrance: Dictionary, unit: Dictionary, floor: Dictionary, spot: Vector2, memo: Dictionary) -> bool:
 	var Trips13 = SimWorld.Network13.Trips13
 	var here := _stands_on(entrance, int(unit.id))
 	if here.is_empty() or not unit.has("ufp") or Trips13.on_landing(unit, spot, floor) or not Trips13._spot_clear(floor, unit, spot, w):
@@ -238,8 +239,11 @@ static func _can(w: SimWorld, entrance: Dictionary, unit: Dictionary, floor: Dic
 		from = unit.ufp
 		if from.distance_to(spot) < 0.05:
 			return true
-	elif not Floor11.in_cabin(entrance, int(unit.id)) and (not Trips13._lift_ok(unit) or Floor11.find_path(here, unit.ufp, Floor11.lift_at(here), true).is_empty()):
-		return false
+	elif not Floor11.in_cabin(entrance, int(unit.id)):
+		if not memo.has("out"):
+			memo.out = Trips13._lift_ok(unit) and not Floor11.find_path(here, unit.ufp, Floor11.lift_at(here), true).is_empty()
+		if not bool(memo.out):
+			return false
 	var way := Floor11.find_path(floor, from, spot, true)
 	return not way.is_empty() and (way.back() as Vector2).is_equal_approx(spot)
 
@@ -257,9 +261,9 @@ static func _spots(entrance: Dictionary, floor: Dictionary, find: Dictionary) ->
 	return [C6.SPOIL_YARD] if int(yard_of(entrance).get("id", -1)) == int(floor.id) else C6.SPOIL_SPOTS
 
 
-static func _spot(w: SimWorld, entrance: Dictionary, unit: Dictionary, floor: Dictionary, find: Dictionary) -> Vector2:
+static func _spot(w: SimWorld, entrance: Dictionary, unit: Dictionary, floor: Dictionary, find: Dictionary, memo := {}) -> Vector2:
 	for spot in _spots(entrance, floor, find):
-		if _can(w, entrance, unit, floor, spot):
+		if _can(w, entrance, unit, floor, spot, memo):
 			return spot
 	return Vector2.INF
 
@@ -282,11 +286,10 @@ static func _grows(w: SimWorld, floor_id: int) -> bool:
 	return false
 
 
-## The floor whose heap this truck takes next, -1: none. The largest heap, less what other trucks are on their way to fetch; `only`: this floor or none.
-## A truck that hauls by itself leaves less than a load where a borer is still at work.
-static func _source(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary, only: int, auto: bool) -> int:
-	var best := -1
-	var most := 0
+## The floor whose heap this truck takes next and where it stands there, [-1, INF]: none. The largest heap, less what other trucks are on their way to
+## fetch; `only`: this floor or none. A truck that hauls by itself leaves less than a load where a borer is still at work.
+static func _source(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary, only: int, auto: bool) -> Array:
+	var heaps: Array = []   # [n, place among the floors]: the way is looked for from the largest down, for each look costs a path search
 	var yard := int(yard_of(entrance).get("id", -1))
 	for floor in entrance.understrike_floors:
 		var id := int(floor.id)
@@ -295,19 +298,23 @@ static func _source(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Di
 			var T: Dictionary = rec.trips[other]
 			if int(other) != int(unit.id) and int(T.find) < 0 and int(T.from) == id and String(T.phase) in ["back", "load"]:
 				n -= C6.SPOIL_LOAD
-		if n <= most or id == yard or (only >= 0 and id != only) or (auto and n < C6.SPOIL_LOAD and _grows(w, id)):
+		if n <= 0 or id == yard or (only >= 0 and id != only) or (auto and n < C6.SPOIL_LOAD and _grows(w, id)) or _shut(floor):
 			continue
-		if _shut(floor) or _spot(w, entrance, unit, floor, {}) == Vector2.INF:
-			continue
-		best = id
-		most = n
-	return best
+		heaps.append([n, heaps.size(), floor])
+	heaps.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var memo := {}
+	for h in heaps:
+		var spot := _spot(w, entrance, unit, h[2], {}, memo)
+		if spot != Vector2.INF:
+			return [int(h[2].id), spot]
+	return [-1, Vector2.INF]
 
 
-static func _begin(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary, from: int, only: int, find_id: int, auto: bool) -> void:
+## `spot`: the place at the load that _source has just found, so that _aim does not look for it again.
+static func _begin(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary, from: int, only: int, find_id: int, auto: bool, spot := Vector2.INF) -> void:
 	rec.trips[int(unit.id)] = {"phase": "back", "from": from, "to": int(_find(w, find_id).floor_id) if find_id >= 0 else int(yard_of(entrance).id), "spot": Vector2.INF,
 		"load": 0, "left": 0, "only": only, "find": find_id, "auto": auto, "yard": false, "pause": ""}
-	_aim(w, entrance, rec, unit)
+	_aim(w, entrance, rec, unit, spot)
 
 
 static func _pause(w: SimWorld, entrance: Dictionary, unit_id: int, T: Dictionary, why: String) -> void:
@@ -329,7 +336,7 @@ static func _yard_taken(rec: Dictionary, yard: Dictionary, unit_id: int) -> bool
 
 
 ## Sends the truck to where its trip goes on; it says why when it cannot. Only one truck at a time goes to the Storage floor: there is one place.
-static func _aim(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary) -> void:
+static func _aim(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary, known := Vector2.INF) -> void:
 	var T: Dictionary = rec.trips[int(unit.id)]
 	var floor := U._floor(entrance, int(T.from) if _at_load(T) else int(T.to))
 	var yard := yard_of(entrance)
@@ -342,7 +349,7 @@ static func _aim(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dicti
 	elif to_yard and not bool(T.yard) and _yard_taken(rec, yard, int(unit.id)):
 		why = WAIT_YARD
 	if why == "":
-		var spot := _spot(w, entrance, unit, floor, _find(w, int(T.find)) if not _at_load(T) else {})
+		var spot := known if known != Vector2.INF else _spot(w, entrance, unit, floor, _find(w, int(T.find)) if not _at_load(T) else {})
 		if spot == Vector2.INF:
 			why = "Paused: no way for a vehicle leads there."
 		else:
@@ -374,8 +381,9 @@ static func tick(w: SimWorld) -> void:
 		for unit_id in _sorted(rec.trips):
 			if (w.tick + int(unit_id)) % C6.SPOIL_STEP == 0:
 				_tick_trip(w, entrance, rec, int(unit_id))
-		if (w.tick + int(id)) % (C6.SCAN_TICKS * C6.SPOIL_STEP) == 0:
-			_call(w, entrance, rec)
+		var now := (w.tick + int(id)) % (C6.SCAN_TICKS * C6.SPOIL_STEP)
+		if now % C6.SPOIL_STEP == 0:
+			_call(w, entrance, rec, now / C6.SPOIL_STEP)
 
 
 static func _captured(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
@@ -410,20 +418,23 @@ static func _trucks(entrance: Dictionary) -> Array:
 
 
 ## Free trucks go to work by themselves (auto); one that found no bay when it was done leaves the Storage floor as soon as there is one.
-static func _call(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
+## `turn` 0 .. SCAN_TICKS - 1: the trucks take turns, SPOIL_STEP ticks apart, so that their path searches never fall into one tick (review F-3).
+static func _call(w: SimWorld, entrance: Dictionary, rec: Dictionary, turn: int) -> void:
 	var trucks := _trucks(entrance)
-	for unit_id in rec.rest.keys():
-		if not trucks.any(func(v): return int(v.id) == int(unit_id)):
-			rec.rest.erase(unit_id)
+	if turn == 0:
+		for unit_id in rec.rest.keys():
+			if not trucks.any(func(v): return int(v.id) == int(unit_id)):
+				rec.rest.erase(unit_id)
 	var yard := yard_of(entrance)
-	for unit in trucks:
+	for i in range(turn, trucks.size(), C6.SCAN_TICKS):
+		var unit: Dictionary = trucks[i]
 		var id := int(unit.id)
 		if unit.has("uorder") or Floor11.in_cabin(entrance, id) or SimWorld.Network13.busy(w, id):
 			continue
 		if bool(rec.auto) and not rec.rest.has(id) and _yard_why(yard) == "" and int(rec.n) < C6.SPOIL_CAP and not (rec.wait as Dictionary).is_empty():
 			var from := _source(w, entrance, rec, unit, -1, true)
-			if from >= 0:
-				_begin(w, entrance, rec, unit, from, -1, -1, true)
+			if int(from[0]) >= 0:
+				_begin(w, entrance, rec, unit, from[0], -1, -1, true, from[1])
 				continue
 		if is_same(_stands_on(entrance, id), yard):
 			_park(w, entrance, unit)
@@ -528,6 +539,7 @@ static func _dump(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dict
 ## The next load, or the end: the last one closes the chamber.
 static func _next(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary) -> void:
 	var T: Dictionary = rec.trips[int(unit.id)]
+	var spot := Vector2.INF
 	if int(T.find) >= 0:
 		var find := _find(w, int(T.find))
 		if int(rec.fills.get(int(T.find), 0)) >= _tiles(find):
@@ -544,13 +556,14 @@ static func _next(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dict
 		T.from = int(yard_of(entrance).get("id", -1))
 	else:
 		var from := _source(w, entrance, rec, unit, int(T.only), bool(T.auto))
-		if from < 0:
+		if int(from[0]) < 0:
 			_finish(w, entrance, rec, unit)
 			return
-		T.from = from
+		T.from = int(from[0])
+		spot = from[1]
 	T.phase = "back"
 	T.left = 0
-	_aim(w, entrance, rec, unit)
+	_aim(w, entrance, rec, unit, spot)
 
 
 static func _finish(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dictionary) -> void:
@@ -620,7 +633,7 @@ static func _haul_error(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit
 		return FULL
 	if only >= 0 and _shut(U._floor(entrance, only)):
 		return SimWorld.Finds13.SECURE
-	if _source(w, entrance, rec, unit, only, false) < 0:
+	if int(_source(w, entrance, rec, unit, only, false)[0]) < 0:
 		var fetched: bool = rec.trips.keys().any(func(k): return int(k) != int(unit.id) and _at_load(rec.trips[k]))
 		return "Other trucks already fetch what waits there." if fetched else NO_WAY
 	return "" if _way(w, entrance, unit, yard_of(entrance), {}) else NO_WAY
@@ -655,9 +668,9 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 	rec.rest.erase(int(unit.id))
 	var find_id := int(cmd.get("find_id", -1))
 	var only := int(cmd.get("floor_id", -1)) if find_id < 0 else -1
-	var from := int(yard_of(entrance).id) if find_id >= 0 else _source(w, entrance, rec, unit, only, false)
-	if from >= 0:
-		_begin(w, entrance, rec, unit, from, only, find_id, false)
+	var from: Array = [int(yard_of(entrance).id), Vector2.INF] if find_id >= 0 else _source(w, entrance, rec, unit, only, false)
+	if int(from[0]) >= 0:
+		_begin(w, entrance, rec, unit, from[0], only, find_id, false, from[1])
 
 
 # ---------------------------------------------------------------- read functions (contract section 10): pure, {} for a side that may not see

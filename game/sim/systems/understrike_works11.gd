@@ -427,6 +427,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return ""
 	if bool(w.cfg.get("live_mode", false)):
 		return "Excavation is unavailable in Live mode."
+	if cmd.type == "understrike_blockage" and floor.has("blockage") and floor.has("occupied_by") and w.sys_state.has("network13"):
+		return _from_below_error(w, entrance, floor, cmd)
 	if not U.sector_operational(floor) or floor.has("raid"):
 		return "Secure this sector before digging."
 	if not U.bunker_has_power(w, entrance):
@@ -455,6 +457,30 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if _g13_local(w, p):
 		return SimWorld.Network13.Stock13.can_spend_at(w, entrance, p.cost)   # G13 (A39): the portal is paid where it is dug
 	return w.can_afford(fid, p.cost)
+
+
+## G13 slice 6 (review F-2): raiders hold this floor and its stairs have collapsed. Infantry on the floor below clears them from there, by hand (no power
+## needed), at the price and in the time of a reopening. "" when it can, else why not.
+static func below_error(entrance: Dictionary, floor: Dictionary) -> String:
+	var floors: Array = entrance.understrike_floors
+	var i: int = SimWorld.UnderstrikeFloor11.floor_index(entrance, int(floor.id))
+	if i + 1 >= floors.size():
+		return "No stairs lead down from here."
+	var below: Dictionary = floors[i + 1]
+	if below.has("raid") or below.has("occupied_by"):
+		return "Raiders are on B%d too: secure that floor first." % (i + 2)
+	if U.infantry_on_floor(entrance, int(below.id)).is_empty():
+		return "Raiders hold B%d: station infantry on B%d to clear the stairs from below." % [i + 1, i + 2]
+	return ""
+
+
+static func _from_below_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dictionary) -> String:
+	if String(cmd.get("choice", "")) != "reopen":
+		return "Raiders hold this end of the stairs: reopen the stairs from the floor below instead."
+	var why := below_error(entrance, floor)
+	if why != "":
+		return why
+	return "Infantry is already clearing the stairs." if floor.blockage.has("clearing") else w.can_afford(int(cmd.issuer), REOPEN_COST)
 
 
 ## G12: what shoring one fault costs on this floor (a Titan-class borer's rock bolting makes it cheaper).
@@ -604,14 +630,13 @@ static func _forfeit_g13_works(w: SimWorld, entrance: Dictionary, floor: Diction
 # ---------------------------------------------------------------- tick
 static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
 	_forfeit_g13_works(w, entrance, floor)
+	var b: Dictionary = floor.get("blockage", {})
+	if b.has("clearing") and floor.has("occupied_by") and w.sys_state.has("network13") and below_error(entrance, floor) == "":
+		_clear_stairs(w, entrance, floor)   # slice 6 (review F-2): from below
 	if not powered or not U.sector_operational(floor) or floor.has("raid"):
 		return
-	var b: Dictionary = floor.get("blockage", {})
 	if b.has("clearing"):
-		b.clearing = maxi(0, int(b.clearing) - 1)
-		if int(b.clearing) == 0:
-			floor.erase("blockage")
-			w.emit("UnderstrikeStairsReopened", {"building_id": entrance.id, "floor_id": floor.id})
+		_clear_stairs(w, entrance, floor)
 	var works: Array = floor.get("works", [])
 	if works.is_empty():
 		return
@@ -643,6 +668,14 @@ static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, pow
 					work.erase("fit_ticks")
 					work.state = "done"
 					_finished(w, entrance, floor, work)
+
+
+static func _clear_stairs(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var b: Dictionary = floor.blockage
+	b.clearing = maxi(0, int(b.clearing) - 1)
+	if int(b.clearing) == 0:
+		floor.erase("blockage")
+		w.emit("UnderstrikeStairsReopened", {"building_id": entrance.id, "floor_id": floor.id})
 
 
 static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, state: Dictionary, rate: int) -> void:
