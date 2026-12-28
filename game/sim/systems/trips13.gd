@@ -5261,6 +5261,9 @@ static func _unload_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) ->
 
 
 static func _home_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var machine: Dictionary = SimWorld.Finds13.machine_here(entrance, int(cmd.get("carrier_id", -1)))   # slice 6: a splitter, cask carrier or ejector truck
+	if not machine.is_empty():
+		return SimWorld.Finds13.home_error(entrance, machine)
 	var carrier := _carrier_here(entrance, int(cmd.get("carrier_id", -1)))
 	if carrier.is_empty():
 		return "Choose a carrier."
@@ -5272,6 +5275,9 @@ static func _home_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 static func _apply_carrier(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 	var cid := int(cmd.carrier_id)
 	var carrier := _carrier_here(entrance, cid)
+	if carrier.is_empty():   # slice 6: only a machine's home order gets here without a carrier (_home_error)
+		SimWorld.Finds13.set_home(entrance, SimWorld.Finds13.machine_here(entrance, cid))
+		return
 	if String(cmd.type) == "network13_set_home":
 		carrier.home13 = int(entrance.id)
 		return

@@ -373,7 +373,7 @@ func test_casks_are_opened_in_the_sealed_cell_only() -> void:
 	var s := plant_scene()
 	var w: SimWorld = s.w
 	Refine13.add_raw(w, s.b, "exotics", 2)
-	_say(w, _flip(s, {"line": "cell"}), "This material is not supported yet.", "nobody knows what it is")
+	_say(w, _flip(s, {"line": "cell"}), "Prove a find of unclassified material in a Geology Lab first.", "nobody knows what it is")
 	until(s, func(): return false, 700)
 	check_eq([Refine13.raw_of(w, s.b, "exotics"), Refine13.booked(w, 0, "made", "exotics")], [2, 0], "the quartz line never touches a cask")
 	support(w, "ribs")
@@ -382,7 +382,7 @@ func test_casks_are_opened_in_the_sealed_cell_only() -> void:
 	check_eq([int(plant(s).batch), Refine13.raw_of(w, s.b, "exotics")], [1, 1], "one cask at a time")
 	check_eq(until(s, func(): return Refine13.booked(w, 0, "made", "exotics") > 0, 1300), 1200, "a minute")
 	check_eq([Stock13.stock_of(w, s.b, "exotics"), int(plant(s).batch)], [1, 1], "one unit, the next cask in work")
-	_say(w, _flip(s, {"line": "quartz"}), "Quartz is not supported yet.", "quartz has its own proof")
+	_say(w, _flip(s, {"line": "quartz"}), "Prove a quartz find in a Geology Lab first.", "quartz has its own proof")
 	support(w, "quartz_vein")
 	do_cmd(w, 0, _flip(s, {"line": "quartz"}))
 	check_eq([Refine13.raw_of(w, s.b, "exotics"), int(plant(s).batch)], [1, 0], "another line: the cask goes back on the pile")
@@ -454,7 +454,7 @@ func test_the_page() -> void:
 	check_eq([page.raw, page.stock, page.words.exotics], [{"quartz": 1, "exotics": 1}, {"quartz": 7, "exotics": 0}, "unclassified material"], "piles and stock")
 	var p: Dictionary = page.plants[0]
 	check_eq([int(p.work_id), int(p.floor_id), p.line, p.on, p.pause, p.batch, p.percent, p.seconds, p.posts, p.filled], [int(s.work.id), int(s.floor.id), "quartz", true, "", 8, 50, 15, 3, 3], "half way")
-	check_eq(p.orders, {"quartz": "This is already set.", "cell": "This material is not supported yet.", "on": "This is already set.", "off": ""}, "what the buttons say")
+	check_eq(p.orders, {"quartz": "This is already set.", "cell": "Prove a find of unclassified material in a Geology Lab first.", "on": "This is already set.", "off": ""}, "what the buttons say")
 	check_eq(Refine13.page(w, 1, int(s.b.id)), {}, "nothing for the other side")
 	check(not str(page.plants).contains("exotics"), "no row shows the inner word")
 

@@ -173,7 +173,7 @@ static func hauls(w: SimWorld, unit_id: int) -> bool:
 ## Trips13.player_command: an order of the player to this vehicle. A truck tips its load where it stands and rests.
 static func ordered(w: SimWorld, entrance: Dictionary, cmd: Dictionary, unit_id: int) -> void:
 	var rec: Dictionary = w.sys_state[KEY].get(int(entrance.id), {}) if on(w) else {}
-	if rec.is_empty() or String(cmd.type) in ["haul13_order", "understrike_prioritize_lift"] or String(Floor11.find_unit(entrance, unit_id).get("def", "")) != C6.SPOIL_TRUCK:
+	if rec.is_empty() or String(cmd.type) in ["haul13_order", "understrike_prioritize_lift", "network13_set_home"] or String(Floor11.find_unit(entrance, unit_id).get("def", "")) != C6.SPOIL_TRUCK:
 		return
 	_end(w, entrance, rec, unit_id)
 	rec.rest[unit_id] = true
@@ -201,10 +201,12 @@ static func _end(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit_id: in
 	U._track(w, entrance)
 
 
-## A truck with nothing to do drives to a bay: on its own floor, else on the first floor with one free, as FullFloor13 moves vehicles off a floor.
+## A truck with nothing to do drives to a bay: on its home floor (Finds13.go_home), on its own floor, else on the first floor with one free, as FullFloor13 moves vehicles off a floor.
 static func _park(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> void:
 	var here := _stands_on(entrance, int(unit.id))
 	if here.is_empty() or Floor11.in_cabin(entrance, int(unit.id)) or unit.has("uorder"):
+		return
+	if SimWorld.Finds13.go_home(w, entrance, unit):
 		return
 	var Trips13 = SimWorld.Network13.Trips13
 	if Floor11.vehicle_capacity(here) >= U.bays_used(here) and Floor11.vehicle_capacity(here) > 0:

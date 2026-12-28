@@ -248,6 +248,15 @@ static func _finds_tab(out: Dictionary, w: SimWorld, fid: int, e: Dictionary, pi
 		if int(row.id) == int(pick.find):
 			out.left.append(find_block(w, fid, e, row))
 	out.right.append(_survey_block(w, fid, e))
+	rows = []
+	colors = {}
+	for h in Cave13.map_rows(w, fid):   # a cavern's life stands with its find; farms are in the rows of the map only
+		if String(h.kind) == "hydroponics" and int(h.bunker) == int(e.id):
+			if int(h.look) > 0:
+				colors[rows.size()] = "red"
+			rows.append(["B%d: %s" % [floor_number(e, int(h.floor_id)), h.text]])
+	if not rows.is_empty():
+		out.right.append(_block("Life on your farms", rows, colors))
 
 
 static func find_block(w: SimWorld, fid: int, e: Dictionary, row: Dictionary) -> Dictionary:
@@ -493,7 +502,7 @@ static func add_floor_buttons(hud, e: Dictionary) -> void:
 	if hud.bunker.active and hud.bunker.selected_vehicle() >= 0:
 		for m in Finds13.machines(w, e):
 			if int(m.id) == hud.bunker.selected_vehicle():
-				machine_buttons(hud, w, e, m, ["SHIFT+Y", "SHIFT+U", "SHIFT+J", "SHIFT+K"])
+				machine_buttons(hud, w, e, m, ["SHIFT+Y", "SHIFT+U", "SHIFT+J", "SHIFT+K", "SHIFT+E"])
 
 
 ## The orders of one machine: work / stop / show its find, or for the truck haul / stop / from this floor / fill a chamber.
@@ -501,6 +510,8 @@ static func machine_buttons(hud, w: SimWorld, e: Dictionary, m: Dictionary, keys
 	var fid: int = hud._pf()
 	var again := func(): _again(hud)
 	var base := {"building_id": int(e.id), "vehicle_id": int(m.id)}
+	var home := func(): _b(hud, "Make B%d Its Home" % floor_number(e, int(m.floor_id)), keys[4], "When its work is over it drives to a free bay on this floor. Without a home it stays where it stopped.", again,
+		{"type": "network13_set_home", "building_id": int(e.id), "carrier_id": int(m.id)})
 	if String(m.def) == C6.SPOIL_TRUCK:
 		var haul := base.merged({"type": "haul13_order", "on": true})
 		_b(hud, "Haul Spoil", keys[0], "It fetches the waiting rock and brings it to the Storage floor until you stop it.", again, haul)
@@ -515,6 +526,7 @@ static func machine_buttons(hud, w: SimWorld, e: Dictionary, m: Dictionary, keys
 				f = other if int(other.floor_id) == int(m.floor_id) else f
 			confirm_btn(hud, "fill:%d:%d" % [int(f.find_id), int(m.id)], "Fill Chamber B%d" % floor_number(e, int(f.floor_id)), keys[3],
 				"Fill the open chamber on B%d with spoil: %d of %d brought." % [floor_number(e, int(f.floor_id)), int(f.done), int(f.need)], haul.merged({"find_id": int(f.find_id)}), String(f.confirm))
+		home.call()
 		return
 	var row := work_target(w, fid, e, m)
 	if row.is_empty():
@@ -522,10 +534,11 @@ static func machine_buttons(hud, w: SimWorld, e: Dictionary, m: Dictionary, keys
 	else:
 		_work_button(hud, e, row, int(m.id), keys[0])
 	var stop: Dictionary = {"type": "find13_stop", "building_id": int(e.id), "find_id": int(m.find_id)} if int(m.find_id) >= 0 else {}
-	_b(hud, "Stop Work", keys[1], "It stops where it stands. The load in work is lost.", again, stop, "" if int(m.find_id) >= 0 else "It works nowhere now.")
+	_b(hud, "Stop Work", keys[1], "It stops and drives to its home floor; without a home it stays where it stands. The load in work is lost.", again, stop, "" if int(m.find_id) >= 0 else "It works nowhere now.")
 	_b(hud, "Show Find", keys[2], "Its find on the Finds page.", func():
 		hud.set_meta("s6_find", int(row.id))
 		open(hud, PAGE, "finds"), {}, "" if not row.is_empty() else "There is no find here for it.")
+	home.call()
 
 
 ## The find a machine works, else the first open one it could, else any proved one of its kind of goods. {} when there is none.
@@ -614,7 +627,7 @@ static func _find_buttons(hud, w: SimWorld, e: Dictionary, row: Dictionary, use:
 		_b(hud, "Start Work", "F", "The machine loads until the find is empty or you stop it.", again, at.merged({"type": "find13_work"}) if none == "" else {}, no_machine)
 	else:
 		_work_button(hud, e, row, use, "F")
-	_b(hud, "Stop Work", "G", "The machine stops where it stands. The load in work is lost.", again, at.merged({"type": "find13_stop"}) if none == "" else {}, none)
+	_b(hud, "Stop Work", "G", "The machine stops and drives to its home floor; without a home it stays where it stands. The load in work is lost.", again, at.merged({"type": "find13_stop"}) if none == "" else {}, none)
 	var work := chamber_work(e, row) if none == "" and on_floor else {}
 	if work.is_empty():
 		_b(hud, "Fill In Find", "H", "Fill the chamber in.", again, {}, none if none != "" else NOT_OPEN if on_floor else NO_LINK_FILL)
@@ -653,7 +666,7 @@ static func _works_buttons(hud, w: SimWorld, e: Dictionary, pick: Dictionary) ->
 		none if none != "" else "" if pick.fleet.size() > 1 else "This is the only one here.")
 	_b(hud, "Go There", "R", "Show the floor it stands on.", func(): go_to(hud, int(e.id), int(m.floor_id)), {}, none)
 	if none == "":
-		machine_buttons(hud, w, e, m, ["A", "S", "D", "F"])
+		machine_buttons(hud, w, e, m, ["A", "S", "D", "F", "Z"])
 	var shop := workshop_floor(e)
 	_b(hud, "Build Machine", "G", "The Borers page of your Vehicle Workshop: splitter, cask carrier and ejector truck.", func():
 		go_to(hud, int(e.id), shop)
@@ -819,7 +832,8 @@ static func unit_line(w: SimWorld, e: Dictionary, unit: Dictionary) -> String:
 	for m in machine_rows(w, int(e.owner), e):
 		if int(m.id) == int(unit.id):
 			var trip: Dictionary = Spoil13.page(w, int(e.owner), int(e.id)).get("trips", {}).get(int(unit.id), {})
-			return String(m.text) + ("\nLoad: %d of %d spoil" % [int(trip.load), int(trip.full)] if not trip.is_empty() else "")
+			var home := floor_number(e, Finds13.home_floor(e, unit)) if Finds13.home_floor(e, unit) >= 0 else 0
+			return String(m.text) + ("\nHome: B%d" % home if home > 0 else "") + ("\nLoad: %d of %d spoil" % [int(trip.load), int(trip.full)] if not trip.is_empty() else "")
 	return ""
 
 
@@ -886,7 +900,8 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 		"Lab13Returned":
 			return _line("s6:pkg:%d" % bid, "The facility is gone: the packages came back to %s" % where, "red", LAB_PAGE)
 		"Cave13Harmed":
-			return _line("s6:cave:%d" % int(ev.get("find_id", -1)), "%s: %s" % ["The cavern's life is dead" if int(ev.look) == 2 else "The cavern's life suffers", where], "red", PAGE) if int(ev.get("find_id", -1)) >= 0 else {}
+			return _line("s6:cave:%d" % int(ev.get("find_id", -1)), "%s: %s" % ["The cavern's life is dead" if int(ev.look) == 2 else "The cavern's life suffers", where], "red", PAGE) if int(ev.get("find_id", -1)) >= 0 \
+				else _line("s6:farm:%d:%d" % [bid, int(ev.get("floor_id", -1))], "%s: %s" % ["The life on the hydroponics floor is dead" if int(ev.look) == 2 else "The life on the hydroponics floor suffers", where], "red", "")
 		"Raid13LabHeld":
 			return _line("s6:raid:%d:%s" % [bid, ev.slot], "Raiders hold the %s: %s. Its work is lost." % ["Main Lab" if String(ev.slot) == Lab13.MAIN else "add-on lab", where], "red", "")
 		"Raid13LabFreed":

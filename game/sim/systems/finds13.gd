@@ -144,9 +144,9 @@ static func _roll(w: SimWorld, find: Dictionary, floor: Dictionary, link: Dictio
 		return
 	var st: Dictionary = w.sys_state[KEY]
 	var rng := stream(w, "find:" + Script13.place_key(w, find))
-	if rng.randi_range(0, 99) >= (C6.LINK_PCT if on_link else C6.FLOOR_PCT):
+	var kind := _draw(rng, on_link)
+	if kind == "":
 		return
-	var kind := _pick(rng, on_link, true)
 	if C6.rare(kind) and int(st.rare) >= C6.RARE_MAX:
 		kind = _pick(rng, on_link, false)
 	var at = NOWHERE
@@ -160,6 +160,17 @@ static func _roll(w: SimWorld, find: Dictionary, floor: Dictionary, link: Dictio
 	if C6.rare(kind):
 		st.rare = int(st.rare) + 1
 	make(w, find, kind, at)
+
+
+## The two draws every place begins with: is there anything, and what. "" = nothing.
+static func _draw(rng: SimRng, on_link: bool) -> String:
+	return "" if rng.randi_range(0, 99) >= (C6.LINK_PCT if on_link else C6.FLOOR_PCT) else _pick(rng, on_link, true)
+
+
+## What the roll will put behind a floor of a bunker whose entrance stands on `cell` ("" = nothing), before the rare cap and if there is room. For the practice
+## setup alone (practice13_s6 chooses its bunker's place by it): no page, event or refusal may ever ask this.
+static func peek(w: SimWorld, cell: Vector2i, depth: int) -> String:
+	return _draw(stream(w, "find:" + Script13.floor_key(cell, depth)), false)
 
 
 ## The record of a new find. `find`: {where, bunker, floor_id, link_id}. For the roll and for tests: a match never sets one by hand.
@@ -664,9 +675,9 @@ static func works(w: SimWorld, unit_id: int) -> bool:
 	return false
 
 
-## Trips13.player_command: an order of the player to this vehicle. Only a better place in the lift queue leaves its job as it is.
+## Trips13.player_command: an order of the player to this vehicle. Only a better place in the lift queue and a new home leave its job as it is.
 static func ordered(w: SimWorld, cmd: Dictionary, unit_id: int) -> void:
-	if String(cmd.type) == "understrike_prioritize_lift":
+	if String(cmd.type) in ["understrike_prioritize_lift", "network13_set_home"]:
 		return
 	var finds: Dictionary = w.sys_state[KEY].finds
 	for id in finds:
@@ -796,7 +807,8 @@ static func _lay(w: SimWorld, place: Dictionary, unit: Dictionary) -> void:
 		unit.uorder.phase = "final"
 
 
-## The job at this find ends: its machine stops where it is. One at a portal's eye drives off: it would shut the tunnel.
+## The job at this find ends: its machine drives to its home floor (go_home), or stops where it is when it has none or no bay is free there.
+## One at a portal's eye drives off in any case: it would shut the tunnel.
 static func _halt(w: SimWorld, find: Dictionary) -> void:
 	if find.job.is_empty():
 		return
@@ -811,10 +823,56 @@ static func _halt(w: SimWorld, find: Dictionary) -> void:
 	if way:
 		Floor11._dequeue(entrance, id)
 		unit.erase("uorder")
+	if go_home(w, entrance, unit):
+		return
 	if String(find.where) == "link" and not Floor11.in_cabin(entrance, id) and not unit.has("uorder"):
 		var Trips13 = SimWorld.Network13.Trips13
 		Trips13._park_order(int(floor.id), unit, Trips13._park_spot(entrance, floor, unit, w))
 	U._track(w, entrance)
+
+
+## The splitter, cask carrier or ejector truck `id` where it stands parked in this bunker, {} for anything else.
+static func machine_here(entrance: Dictionary, id: int) -> Dictionary:
+	var unit := Floor11.find_unit(entrance, id)
+	return unit if not unit.is_empty() and C6.units().has(String(unit.def)) and not _stands_on(entrance, id).is_empty() and not Floor11.in_cabin(entrance, id) else {}
+
+
+## network13_set_home for a machine: the floor it stands on becomes its home. A carrier's home is a bunker (home13); a machine works inside
+## one, so it keeps the floor as well.
+static func home_error(entrance: Dictionary, unit: Dictionary) -> String:
+	return "This is already its home." if home_floor(entrance, unit) == int(_stands_on(entrance, int(unit.id)).id) else ""
+
+
+static func set_home(entrance: Dictionary, unit: Dictionary) -> void:
+	unit.home13 = int(entrance.id)
+	unit.home13_floor = int(_stands_on(entrance, int(unit.id)).id)
+
+
+## The home floor of a machine in this bunker, -1 without one.
+static func home_floor(entrance: Dictionary, unit: Dictionary) -> int:
+	return int(unit.get("home13_floor", -1)) if int(unit.get("home13", -1)) == int(entrance.id) else -1
+
+
+## A machine whose work is over drives to a free bay on its home floor. False: it has none, or no bay is free there now.
+static func go_home(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> bool:
+	var home := U._floor(entrance, home_floor(entrance, unit))
+	var here := _stands_on(entrance, int(unit.id))
+	if home.is_empty() or here.is_empty() or unit.has("uorder") or Floor11.in_cabin(entrance, int(unit.id)) or not U.sector_operational(home) or home.has("raid"):
+		return false
+	if not is_same(home, here) and SimWorld.FullFloor13._free_bays(entrance, home) <= 0:
+		return false
+	var Trips13 = SimWorld.Network13.Trips13
+	var spot: Vector2 = SimWorld.FullFloor13._move_spot(entrance, home, unit)
+	if spot == Vector2.INF or not Trips13._spot_clear(home, unit, spot, w):
+		return false
+	var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id), "floor_id": int(home.id), "order": "move",
+		"bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
+	if Floor11.validate_command(w, cmd) != "":
+		return false
+	Floor11.apply_order(w, cmd)
+	if unit.has("uorder"):
+		unit.uorder[Trips13.PARK_KEY] = true
+	return unit.has("uorder")
 
 
 static func _pause(w: SimWorld, find: Dictionary, reason: String) -> void:

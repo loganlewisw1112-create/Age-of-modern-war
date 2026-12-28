@@ -305,7 +305,7 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 	var line := _line(w, entrance, wing)
 	var to := String(cmd.get("line", line))
 	if to != line and not supported(w, int(cmd.issuer), String(C6.LINES[to].raw)):
-		return "Quartz is not supported yet." if to == "quartz" else "This material is not supported yet."
+		return "Prove a quartz find in a Geology Lab first." if to == "quartz" else "Prove a find of unclassified material in a Geology Lab first."
 	if to == line and bool(cmd.get("on", _is_on(wing))) == _is_on(wing):
 		return "This is already set."
 	return ""

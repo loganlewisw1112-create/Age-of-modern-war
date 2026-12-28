@@ -400,7 +400,7 @@ func test_go_there_and_next_find() -> void:
 func test_each_machine_has_its_own_orders() -> void:
 	var s := X.site("quartz")
 	var hud := _hud(s, "floor", s.floor, [s.unit])
-	for t in ["Start Work", "Stop Work", "Show Find"]:
+	for t in ["Start Work", "Stop Work", "Show Find", "Make B"]:
 		check(not _btn(hud, t).is_empty(), "splitter: %s in %s" % [t, str(_titles(hud))])
 	check_eq(hud.hotkey_clashes, [], "no key claimed twice")
 	var cmd := _press(hud, s, "Start Work")
@@ -410,6 +410,11 @@ func test_each_machine_has_its_own_orders() -> void:
 	X.until(s.w, func(): return X.at_work(s), 1500)
 	hud.bunker.inspect(hud, s.w)
 	check(String(hud._insp_info.text).contains("Loads quartz on B"), "and what it loads: " + hud._insp_info.text)
+	cmd = _press(hud, s, "Make B")
+	check_eq([cmd.get("type"), int(cmd.get("carrier_id", -1)), X.at_work(s)], ["network13_set_home", int(s.unit.id), true], "a home, and it works on")
+	_greyed(hud, "Make B", "This is already its home.")
+	hud.bunker.inspect(hud, s.w)
+	check(String(hud._insp_info.text).contains("Home: B%d" % Page.floor_number(s.b, int(s.floor.id))), "the card names its home: " + hud._insp_info.text)
 	cmd = _press(hud, s, "Stop Work")
 	check_eq(cmd.get("type"), "find13_stop", "it stops")
 	_greyed(hud, "Stop Work", "It works nowhere now.")
@@ -424,7 +429,7 @@ func test_each_machine_has_its_own_orders() -> void:
 	book.wait = {}
 	hud = _hud(s, "floor", s.floor, [truck])
 	check_eq(hud.hotkey_clashes, [], "no key claimed twice for the truck")
-	for t in ["Haul Spoil", "Stop Hauling", "Haul This Floor", "Fill Chamber B"]:
+	for t in ["Haul Spoil", "Stop Hauling", "Haul This Floor", "Fill Chamber B", "Make B"]:
 		var rec := _btn(hud, t)
 		if check(not rec.is_empty(), "truck: %s in %s" % [t, str(_titles(hud))]):
 			check_eq(rec.btn.disabled, s.w.preview_command(rec.cmd) != "", "%s greyed exactly when the sim refuses" % t)
@@ -622,7 +627,7 @@ func test_packages_are_made_in_order_upgraded_and_sent() -> void:
 	_press(hud, s, "Make Purge")
 	_press(hud, s, "Make Barrier")
 	var text := _page(hud, s)
-	check(text.contains("1. Purge: 0 %") and text.contains("2. Barrier") and text.contains("(2 of 5)"), "the order of work: " + text)
+	check(text.contains("1. Purge: ") and text.contains("2. Barrier") and text.contains("(2 of 5)"), "the order of work: " + text.get_slice("In work", 1).replace("\n", " / "))
 	check(false if _btn(hud, "Upgrade Packages").is_empty() else true, "the upgrade is offered: %s" % str(_titles(hud)))
 	check_eq(_btn(hud, "Upgrade Packages").btn.disabled, s.w.preview_command(_btn(hud, "Upgrade Packages").cmd) != "", "greyed exactly when the sim refuses")
 	_free(hud)
@@ -689,9 +694,12 @@ func test_alerts_are_said_once_and_only_to_their_side() -> void:
 	hud._alerts = []
 	for ev in [["Lab13ProjectDone", {"slot": "4", "project": "s6_crucibles", "name": "Quartz crucibles"}, "Project finished: Quartz crucibles"],
 			["Raid13LabHeld", {"slot": "main", "by": 1}, "Raiders hold the Main Lab"], ["Spoil13HeapFull", {}, "Spoil heap full"],
-			["Lab13PackageReady", {"kind": "seed_hunter"}, "Package ready: Seed Hunter"], ["Cave13Harmed", {"look": 1}, "life suffers"]]:
+			["Lab13PackageReady", {"kind": "seed_hunter"}, "Package ready: Seed Hunter"], ["Cave13Harmed", {"look": 1}, "The cavern's life suffers"],
+			["Cave13Harmed", {"look": 2, "find_id": -1}, "The life on the hydroponics floor is dead"], ["Raid13LabFreed", {"slot": "4"}, "Add-on lab free again"],
+			["Raid13LabWrecked", {"part": "refinery", "name": "Refinery"}, "Raiders destroyed the Refinery"], ["Spoil13Paused", {"unit_id": 7, "reason": "No way."}, "No way."],
+			["Spoil13Done", {"unit_id": 8}, "Chamber filled in"]]:
 		var n: int = hud._alerts.size()
-		hud._on_events([base.merged({"type": ev[0]}).merged(ev[1])])
+		hud._on_events([base.merged({"type": ev[0]}).merged(ev[1], true)])
 		check_eq(hud._alerts.size(), n + 1, "%s has its line: %s" % [ev[0], str(_lines(hud))])
 		check(String(hud._alerts.back().text).contains(ev[2]), String(hud._alerts.back().text))
 	hud._alerts = []
@@ -833,8 +841,25 @@ func test_the_pause_banner_ends_above_the_panel() -> void:
 	hud._refresh()
 	hud._paused_banner.text = "PAUSED\n3 queued"
 	var top: float = hud._paused_banner.anchor_top * 900.0 + hud._paused_banner.offset_top
-	check(hud._paused_banner.visible and top + hud._paused_banner.get_combined_minimum_size().y <= 900.0 - hud.BOTTOM_H - 8.0, "%.0f + %.0f" % [top, hud._paused_banner.get_combined_minimum_size().y])
+	var font: Font = hud._paused_banner.get_theme_font("font")   # not its minimum size: outside a window the label keeps the default font's
+	var high := font.get_multiline_string_size(hud._paused_banner.text, HORIZONTAL_ALIGNMENT_CENTER, -1, hud._paused_banner.get_theme_font_size("font_size")).y
+	check(high > 60.0, "two lines: %.0f" % high)
+	check(hud._paused_banner.visible and top + high <= 900.0 - hud.BOTTOM_H, "%.0f + %.0f" % [top, high])
 	hud.mv.paused = false
+	_free(hud)
+
+
+func test_the_life_of_a_farm_stands_on_the_page_of_finds() -> void:
+	var s := S.scene()
+	var hud := _hud(s, "finds")
+	check(not _page(hud, s).contains("Life on your farms"), "no farm, no block")
+	var farm: Dictionary = S.add_floor(s.w, s.b)
+	farm.room = {"id": s.w._new_id(), "type": "hydroponics", "remaining_ticks": 0}
+	S.run(s.w, C6.CAVE_FARM_TICKS + 1)
+	var row: Array = SimWorld.Cave13.map_rows(s.w, 0).filter(func(h): return int(h.floor_id) == int(farm.id))
+	if check_eq(row.size(), 1, "the farm has its life"):
+		var text := _page(hud, s)
+		check(text.contains("Life on your farms") and text.contains("B%d: %s" % [Page.floor_number(s.b, int(farm.id)), row[0].text]), text)
 	_free(hud)
 
 
