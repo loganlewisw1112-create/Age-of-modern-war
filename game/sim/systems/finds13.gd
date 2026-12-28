@@ -341,6 +341,7 @@ static func on_work_filled(w: SimWorld, work: Dictionary) -> void:
 	find.state = "filled"
 	find.left = 0
 	_halt(w, find)
+	SimWorld.Network13.Spoil13.on_filled(w, find)
 	if String(find.kind) == "cavern":
 		SimWorld.Cave13.harm(w, find, "fill", 0)
 

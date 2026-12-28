@@ -63,6 +63,8 @@ const G3View = preload("res://presentation/view/g3_view.gd")
 const ViewUtil = preload("res://presentation/view/view_util.gd")
 const Comp13 = preload("res://presentation/art/composite13.gd")   # G13 slice 8
 const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8
+const Finds13 = preload("res://sim/systems/finds13.gd")   # G13 slice 6
+const FindsView13 = preload("res://presentation/view/finds_view13.gd")   # G13 slice 6
 const ViewFacing = preload("res://presentation/view/view_facing.gd")   # G8 ROT8
 const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const HoverOutline = preload("res://presentation/view/hover_outline.gd")   # G7.1 CONTROL71
@@ -365,6 +367,8 @@ func _init_view() -> void:
 		fx_layer.ugv13 = preload("res://presentation/view/ugv13_fx.gd").new()   # the drones' effect sheets
 		fx_layer.ugv13.setup(self, entity_layer.comp13)
 		fx_layer.add_child(fx_layer.ugv13)
+	if Finds13.on(world):
+		FindsView13.open_art()   # G13 slice 6: the splitter, the cask carrier and the ejector truck
 	world7_layer.setup(self)  # G7 LPMAP7
 	baseprops_layer.setup(self)  # G7 BASE7
 	fac_atmo7.setup(self)   # G7 ATMO7 CR 3757

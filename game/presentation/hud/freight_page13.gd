@@ -15,10 +15,15 @@ const Trips13 = preload("res://sim/systems/trips13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 
-const ROW_KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O"]   # salvage ore fuel ammo rare metals timber food water medicine
+const ROW_KEYS := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "A", "S"]   # salvage ore fuel ammo rare metals timber food water medicine quartz exotics
 const STEP := 100                 # one Keep press (D14)
 const LOAD_SHOWN := 3             # Load buttons before More (D14)
-const NAMES := {"salvage": "Salvage", "ore": "Ore", "fuel": "Fuel", "ammo": "Ammo", "rare_metals": "Rare metals", "timber": "Timber", "food": "Food"}
+const NAMES := {"salvage": "Salvage", "ore": "Ore", "fuel": "Fuel", "ammo": "Ammo", "rare_metals": "Rare metals", "timber": "Timber", "food": "Food",
+	"quartz": "Quartz", "exotics": "Unclassified material"}
+const USE_WORDS := {   # G13 slice 6: what the two goods from the rock are for
+	"quartz": "Refined quartz. It pays for a few lab projects that help you underground.",
+	"exotics": "Opened casks from rare finds. They pay for one lab project that speeds up your labs.",
+}
 const META_KEY := "stock13_key"       # the picked good
 const META_TO := "stock13_to"         # the Ship To bunker (entrance id)
 const META_SRC := "stock13_src"       # {"<bunker>:<key>": source} chosen before the order exists
@@ -32,7 +37,7 @@ static func key_name(key: String) -> String:
 
 
 static func key_words(key: String) -> String:
-	return key.replace("_", " ")
+	return "unclassified material" if key == "exotics" else key.replace("_", " ")   # G13 slice 6
 
 
 ## "Surface" or the bunker's name for an order source ("surface" or an entrance id).
@@ -97,7 +102,7 @@ static func row_title(w: SimWorld, e: Dictionary, key: String) -> String:
 
 ## A good's name at button width ("Rare metals" is "Rare" there).
 static func short_name(key: String) -> String:
-	return "Rare" if key == "rare_metals" else key_name(key)
+	return "Rare" if key == "rare_metals" else "Unclassified" if key == "exotics" else key_name(key)
 
 
 ## A place at button width: "Surface", or "B2" for "Bunker 2".
@@ -294,14 +299,14 @@ static func build(hud, e: Dictionary) -> void:
 	var bid := int(e.id)
 	var picked := _picked(hud, w, hud._pf())
 	var keys: Array = Stock13.keys_of(w, hud._pf())
-	var line := "pick a good (Q to %s)" % ROW_KEYS[maxi(0, keys.size() - 1)] if picked == "" else head_line(w, e, picked)
+	var line := ("pick a good (Q to %s)" % ROW_KEYS[maxi(0, keys.size() - 1)] if keys.size() <= 9 else "pick a good") if picked == "" else head_line(w, e, picked)
 	hud._card_title.text = "STOCK  ·  %s  ·  %s" % [Network13.bunker_name(w, bid), line]
 	for i in keys.size():
 		var key := String(keys[i])
 		var pick := func():
 			hud.set_meta(META_KEY, key)
 			_refresh(hud)
-		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s\n%s\n%s" % [row_text(w, e, key), stock_words(w, e, key), LOAD_HINT], pick)
+		var btn := _btn(hud, row_title(w, e, key), ROW_KEYS[i], ROW_KEYS[i], "Pick this good.\n%s%s\n%s\n%s" % [USE_WORDS[key] + "\n" if USE_WORDS.has(key) else "", row_text(w, e, key), stock_words(w, e, key), LOAD_HINT], pick)
 		btn.toggle_mode = true
 		btn.button_pressed = key == picked
 		btn.add_theme_font_size_override("font_size", 12)

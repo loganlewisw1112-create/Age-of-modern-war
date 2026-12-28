@@ -472,6 +472,7 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
 			if w.sys_state.has("finds13"):
 				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find
+				SimWorld.Network13.Spoil13.ordered(w, entrance, cmd, vid)   # and a truck's spoil trip
 			(SimWorld.Network13.trip_of(w, vid) as Dictionary).erase(HOLD_LATER)   # B-336: the newest order counts
 			if not passenger_of(v).is_empty():
 				end_park_wait(passenger_of(v))

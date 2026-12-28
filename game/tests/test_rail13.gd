@@ -487,3 +487,325 @@ func test_screens_take_a_hub_without_a_picture() -> void:
 	if FFV.manifest("hub").is_empty():
 		check(not FFV.uses(floor, "hall"), "no picture: the plain hall")
 	check(str(load("res://presentation/hud/floor_card13.gd").floor_lines(w, e, floor)).contains("Transport hub"), "the card names it")
+
+
+# ---------------------------------------------------------------- trains that need each other's tracks; goods into Storage
+const Life13 = preload("res://sim/systems/life13.gd")
+
+
+## A line C - A - B - D with hubs and a train each in A and B: both are visitors in C and D, where the loads lie.
+func _cross() -> Dictionary:
+	var w := _world()
+	w.factions[0].power_prod = 5000
+	var bs := _bunkers(w, 4)
+	var lids := [_link(w, bs[2], bs[0], 40), _link(w, bs[0], bs[1], 40), _link(w, bs[1], bs[3], 40)]
+	_hub(w, bs[0])
+	_hub(w, bs[1])
+	for b in bs:
+		_station(w, b)
+	var s := {"w": w, "a": bs[0], "b": bs[1], "c": bs[2], "d": bs[3], "lids": lids}
+	for i in 2:
+		s["t%d" % (i + 1)] = _train(w, bs[i], ["engine", "freight", "vehicle"])
+	_fill(w, bs[2], "ore", 100)
+	_fill(w, bs[3], "fuel", 100)
+	return s
+
+
+func _ship(from: Dictionary, key: String, to: Dictionary) -> Dictionary:
+	return _cmd("network13_ship", from, {"key": key, "pallets": 2, "to_bunker": int(to.id)})
+
+
+func _tracks(s: Dictionary) -> Array:
+	return ["a", "b", "c", "d"].map(func(k): return int(s.w.sys_state.rail13.stations[int(s[k].id)].visitor))
+
+
+func _at_rest(w: SimWorld) -> bool:
+	return w.sys_state.rail13.trains.values().all(func(t): return String(t.state) == "idle" and String(t.berth) == "home")
+
+
+## Two loads, two standing orders or two vehicles the other way round between two stations that are home to neither train: all arrive, no job is given up.
+func test_loads_the_other_way_round_all_arrive() -> void:
+	for gap in [0, 100]:
+		var s := _cross()
+		var w: SimWorld = s.w
+		_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+		_run(w, gap)
+		_ok(w, _ship(s.d, "fuel", s.c), "fuel D to C")
+		var evs := _run(w, 7000, func(): return _at_rest(w))
+		check_eq([Stock13.stock_of(w, s.d, "ore"), Stock13.stock_of(w, s.c, "fuel")], [50, 50], "%d ticks apart: both delivered: %s | %s" % [gap, s.t1.reason, s.t2.reason])
+		check_eq([_count(evs, "Network13ShipmentFailed"), _tracks(s)], [0, [-1, -1, -1, -1]], "none given up, every track free")
+		_books_ok()
+	var k := _cross()
+	_ok(k.w, _cmd("network13_keep", k.d, {"key": "ore", "amount": 40, "source": int(k.c.id)}), "D keeps ore")
+	_ok(k.w, _cmd("network13_keep", k.c, {"key": "fuel", "amount": 40, "source": int(k.d.id)}), "C keeps fuel")
+	_run(k.w, 7000, func(): return Stock13.stock_of(k.w, k.d, "ore") >= 40 and Stock13.stock_of(k.w, k.c, "fuel") >= 40)
+	check(Stock13.stock_of(k.w, k.d, "ore") >= 40 and Stock13.stock_of(k.w, k.c, "fuel") >= 40, "both standing orders are served")
+	_books_ok()
+	var v := _cross()
+	var cars := [_park(v.w, v.c, "ifv"), _park(v.w, v.d, "ifv")]
+	_ok(v.w, _cmd("network13_send_vehicle", v.c, {"vehicle_id": int(cars[0].id), "to_bunker": int(v.d.id), "by": "rail"}), "C to D")
+	_ok(v.w, _cmd("network13_send_vehicle", v.d, {"vehicle_id": int(cars[1].id), "to_bunker": int(v.c.id), "by": "rail"}), "D to C")
+	_run(v.w, 7000, func(): return _at_rest(v.w))
+	check_eq([_on_floor(v.d, int(cars[0].id)), _on_floor(v.c, int(cars[1].id))], [0, 0], "both vehicles arrive")
+	_books_ok()
+
+
+## A visitor books the track where its load lies and the one where it brings it, says what it waits for, and gives both back when it does not go on.
+func test_both_tracks_are_booked_and_given_back() -> void:
+	var s := _cross()
+	var w: SimWorld = s.w
+	var id := int(s.t1.id)
+	_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+	check_eq(_tracks(s), [-1, -1, id, id], "both booked at once")
+	_ok(w, _ship(s.d, "fuel", s.c), "fuel D to C")
+	check_eq([String(s.t2.state), String(s.t2.reason)], ["wait", "Waiting: Train 1 has the visitors' track of %s." % Rail13.name_of(w, int(s.d.id))], "the other waits at home and says for whom")
+	_run(w, 1000, func(): return String(s.t1.state) == "loading")
+	check_eq(_tracks(s), [-1, -1, id, id], "and kept while it loads")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": id, "order": "recall"})
+	check_eq(_tracks(s)[3], -1, "called back: D is free at once")
+	_run(w, 7000, func(): return _at_rest(w))
+	check_eq([Stock13.stock_of(w, s.c, "fuel"), _tracks(s)], [50, [-1, -1, -1, -1]], "the other one's job is done")
+	_books_ok()
+	# turned back by a cut before it got there: it stands at home and holds no track
+	s = _cross()
+	w = s.w
+	_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+	_run(w, 100, func(): return int(s.t1.pos) != 0 and int(s.t1.pos) != 40000)
+	Rail13.cut_track(w, s.lids[0], [2 if int(s.t1.dir) < 0 else 38], "test")
+	_run(w, 600, func(): return String(s.t1.state) == "wait")
+	check_eq([int(s.t1.at), String(s.t1.leg), _tracks(s)], [int(s.a.id), "source", [-1, -1, -1, -1]], "turned back, both tracks free")
+	_ok(w, _cmd("rail13_lay", s.a, {"link_id": s.lids[0]}), "relay")
+	_run(w, 4000, func(): return _at_rest(w))
+	check_eq([Stock13.stock_of(w, s.d, "ore"), _tracks(s)], [50, [-1, -1, -1, -1]], "then it brings the load")
+	_books_ok()
+	# another took the track it was booked on (only a wrecked and rebuilt station does that): it stands in the hub and holds nothing
+	s = _cross()
+	w = s.w
+	_hub(w, s.c)
+	_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+	w.sys_state.rail13.stations[int(s.c.id)].visitor = int(s.t2.id)
+	s.t2.from_visit = int(s.c.id)
+	_run(w, 600, func(): return String(s.t1.state) == "wait")
+	check_eq([int(s.t1.at), String(s.t1.berth), _tracks(s)[3]], [int(s.c.id), "hub", -1], "in the hub without a track")
+
+
+## Its way leads through the station it brings the load to, and it has to stop there: the track it stands on stays booked while it fetches the load.
+func test_a_stop_at_the_goal_keeps_its_track() -> void:
+	var s := _cross()
+	var w: SimWorld = s.w
+	var id := int(s.t1.id)
+	Trains13._scrap(w, s.t2)
+	_ok(w, _ship(s.d, "fuel", s.b), "fuel D to B")
+	check_eq(_tracks(s), [-1, id, -1, id], "both booked")
+	_run(w, 300, func(): return int(s.t1.lk) == s.lids[1])
+	Rail13.cut_track(w, s.lids[2], [20], "test")
+	_run(w, 600, func(): return String(s.t1.state) == "wait")
+	check_eq([int(s.t1.at), String(s.t1.berth), _tracks(s)], [int(s.b.id), "visitor", [-1, id, -1, -1]], "it stands in B")
+	_ok(w, _cmd("rail13_lay", s.b, {"link_id": s.lids[2]}), "relay")
+	var lost := [0]
+	_run(w, 4000, func():
+		if String(s.t1.leg) in ["source", "dest"] and _tracks(s)[1] != id:
+			lost[0] += 1
+		return _at_rest(w))
+	check_eq([lost[0], Stock13.stock_of(w, s.b, "fuel"), _tracks(s)], [0, 50, [-1, -1, -1, -1]], "B stayed booked until the load was there")
+	_books_ok()
+
+
+## A train that must stop at a station on its way gives back the track at its goal, for good (it used to keep it after a recall).
+func test_a_stop_on_the_way_frees_the_goal() -> void:
+	var s := _cross()
+	var w: SimWorld = s.w
+	Trains13._scrap(w, s.t2)
+	_fill(w, s.a, "ore", 100)
+	_ok(w, _ship(s.a, "ore", s.d), "ore A to D")
+	_run(w, 900, func(): return int(s.t1.lk) == s.lids[1])
+	check_eq(_tracks(s)[3], int(s.t1.id), "D is booked")
+	Rail13.cut_track(w, s.lids[2], [20], "test")
+	_run(w, 600, func(): return String(s.t1.state) == "wait")
+	check_eq([int(s.t1.at), _tracks(s)], [int(s.b.id), [-1, int(s.t1.id), -1, -1]], "it stands in B, D is free")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "recall"})
+	_run(w, 2000, func(): return _at_rest(w))
+	check_eq([int(s.t1.at), _tracks(s)], [int(s.a.id), [-1, -1, -1, -1]], "home, every track free")
+	_books_ok()
+
+
+## Cut ahead and raided behind, it stands in the tunnel and keeps the track at its goal: another one there would wait for this very tunnel.
+func test_held_in_the_tunnel_it_keeps_its_goal() -> void:
+	var s := _cross()
+	var w: SimWorld = s.w
+	_fill(w, s.a, "ore", 100)
+	_ok(w, _ship(s.a, "ore", s.b), "ore A to B")   # B is the home of the other train: the visitors' track there
+	_run(w, 900, func(): return int(s.t1.lk) == s.lids[1] and int(s.t1.pos) > 10000 and int(s.t1.pos) < 30000)
+	s.a.understrike_floors[0].occupied_by = 1
+	s.a.understrike_floors[3].occupied_by = 1
+	Rail13.cut_track(w, s.lids[1], [38 if int(s.t1.dir) > 0 else 2], "test")
+	_run(w, 60)
+	check_eq([String(s.t1.state), _tracks(s)[1]], ["held", int(s.t1.id)], "held, B still booked: %s" % s.t1.reason)
+	for i in [0, 3]:
+		s.a.understrike_floors[i].erase("occupied_by")
+	_ok(w, _cmd("rail13_lay", s.b, {"link_id": s.lids[1]}), "relay")
+	_run(w, 4000, func(): return Stock13.stock_of(w, s.b, "ore") >= 50 and _at_rest(w))
+	check_eq([Stock13.stock_of(w, s.b, "ore"), _tracks(s)], [50, [-1, -1, -1, -1]], "then it goes on")
+
+
+## As a save from before a visitor booked both tracks has them: each train on its way to the track the other wants next.
+func _old_pair() -> Dictionary:
+	var s := _cross()
+	var w: SimWorld = s.w
+	var st: Dictionary = w.sys_state.rail13.stations
+	_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+	st[int(s.d.id)].visitor = -1
+	s.t1.erase("book_to")
+	_ok(w, _ship(s.d, "fuel", s.c), "it waits for C")
+	st[int(s.c.id)].visitor = -1
+	w.step()
+	Trains13._depart(w, s.t2)
+	st[int(s.c.id)].visitor = int(s.t1.id)
+	s.t2.erase("book_to")
+	check_eq([String(s.t2.state), _tracks(s)], ["run", [-1, -1, int(s.t1.id), int(s.t2.id)]], "fixture: both under way, each to the track the other wants")
+	return s
+
+
+## Each stands loaded where the other wants to go. One goes home with its load, the other delivers.
+func test_two_that_wait_for_each_other_in_an_old_save() -> void:
+	var s := _old_pair()
+	var w: SimWorld = s.w
+	var evs := _run(w, 900, func(): return w.events.any(func(e): return String(e.type) == "Network13ShipmentLoaded"))
+	var back := SimWorld.from_dict(bytes_to_var(var_to_bytes(w.to_dict())))
+	var ends: Array = []
+	for world in [w, back]:
+		var t0: int = world.tick
+		evs = _run(world, 7000, func(): return _at_rest(world))
+		ends.append(world.tick - t0)
+		var e := {"d": world.entities[int(s.d.id)], "c": world.entities[int(s.c.id)], "a": world.entities[int(s.a.id)]}
+		check(_at_rest(world), "both come to rest")
+		check_eq([Stock13.stock_of(world, e.d, "ore"), Stock13.stock_of(world, e.c, "fuel")], [0, 50], "one delivers")
+		check_eq(Stock13.stock_of(world, e.a, "ore"), 50, "the load of the other is at its home")
+		check_eq(evs.filter(func(ev): return String(ev.type) == "Network13ShipmentFailed").map(func(ev): return ev.reason), ["It and Train 2 waited for each other's tracks: it goes home."], "said once")
+	check_eq(ends[1], ends[0], "the loaded match does the same")
+	_books_ok()
+
+
+## Three in a ring, each loaded on the track the next one wants. The first with a way home gives up; with every way home cut the first says which line to mend.
+func test_three_in_a_ring() -> void:
+	for cut in [1, 3]:
+		var w := _world()
+		w.factions[0].power_prod = 5000
+		var bs := _bunkers(w, 6)   # 0 1 2 a triangle of hubs; 3 4 5 the homes behind them
+		var spurs: Array = []
+		for i in 3:
+			_link(w, bs[i], bs[(i + 1) % 3], 20)
+		for i in 3:
+			spurs.append(_link(w, bs[i], bs[i + 3], 20))
+			_hub(w, bs[i])
+		var trains: Array = []
+		for i in 6:
+			_station(w, bs[i])
+			_fill(w, bs[i], "ore", 100)
+		for i in 3:
+			trains.append(_train(w, bs[i + 3], FREIGHT))
+		var st: Dictionary = w.sys_state.rail13.stations
+		for i in 3:   # as an older save has them: at the source, loaded, only that track booked
+			var t: Dictionary = trains[i]
+			var sid := w._new_id()
+			if not w.sys_state.network13.has("shipments"):
+				w.sys_state.network13.shipments = {}
+			w.sys_state.network13.shipments[sid] = {"id": sid, "owner": 0, "order": -1, "from": int(bs[i].id), "to": int(bs[(i + 1) % 3].id), "carrier": int(t.id), "train": int(t.id),
+				"trip": -1, "state": "assigned", "goods": {}, "want": {"ore": 50}, "ticks": 0, "reason": ""}
+			t.job = {"kind": "goods", "ship": sid, "from": int(bs[i].id), "to": int(bs[(i + 1) % 3].id)}
+			t.merge({"at": int(bs[i].id), "berth": "visitor", "leg": "source"}, true)
+			st[int(bs[i].id)].visitor = int(t.id)
+			Trains13._arrived(w, t)
+		for i in cut:
+			Rail13.cut_track(w, spurs[i], [10], "test")
+		var evs := _run(w, 1200)
+		var gone: Array = evs.filter(func(ev): return String(ev.type) == "Network13ShipmentFailed")
+		check_eq(gone.size(), 1, "%d ways home cut: one gives up" % cut)
+		if cut == 1:
+			check_eq([String(trains[1].state), int(trains[1].at)], ["idle", int(bs[4].id)], "the first one with a way home went")
+		else:
+			check(String(trains[0].reason).contains("is cut: relay it."), "its text names the line: %s" % trains[0].reason)
+		for lid in spurs:
+			do_cmd(w, 0, {"type": "rail13_lay", "issuer": 0, "link_id": lid})
+		evs.append_array(_run(w, 3000, func(): return _at_rest(w)))
+		check(_at_rest(w), "all come to rest once the lines are whole: %s" % [trains.map(func(t): return [t.state, t.reason])])
+		check_eq(_count(evs, "Network13ShipmentDelivered"), 2, "the other two deliver")
+		_books_ok()
+
+
+## On Hold is the player's own: the other waits for it and nobody gives a job up.
+func test_a_train_on_hold_is_waited_for() -> void:
+	var s := _cross()
+	var w: SimWorld = s.w
+	_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+	_ok(w, _ship(s.d, "fuel", s.c), "fuel D to C")
+	_run(w, 900, func(): return String(s.t1.state) == "loading")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "hold"})
+	var evs := _run(w, 1500)
+	check_eq([String(s.t1.state), String(s.t1.reason), String(s.t2.state), _count(evs, "Network13ShipmentFailed")], ["wait", "On Hold.", "wait", 0], "both wait")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "go"})
+	_run(w, 7000, func(): return _at_rest(w))
+	check_eq([Stock13.stock_of(w, s.d, "ore"), Stock13.stock_of(w, s.c, "fuel")], [50, 50], "then both deliver")
+	_books_ok()
+
+
+## The same with one on Hold: that is the player's word, so it keeps its job until it may go on.
+func test_a_ring_with_a_train_on_hold_waits() -> void:
+	var s := _old_pair()
+	var w: SimWorld = s.w
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "hold"})
+	var evs := _run(w, 1500)
+	check_eq([String(s.t1.reason), String(s.t2.state), _count(evs, "Network13ShipmentFailed")], ["On Hold.", "wait", 0], "nobody gives up")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "go"})
+	evs = _run(w, 7000, func(): return _at_rest(w))
+	check_eq([_at_rest(w), _count(evs, "Network13ShipmentFailed")], [true, 1], "then one does")
+	_books_ok()
+
+
+## The goal is wrecked while the train fetches the load: nothing of it stays booked, the load goes home.
+func test_a_wrecked_goal_is_forgotten() -> void:
+	for whole in [false, true]:
+		var s := _cross()
+		var w: SimWorld = s.w
+		_ok(w, _ship(s.c, "ore", s.d), "ore C to D")
+		if whole:
+			w.destroy(int(s.d.id), "test", 1)
+		else:
+			SimWorld.Network13.Attacks13.wreck(w, int(s.d.id), false, 1)
+		w.step()
+		check(not s.t1.has("book_to"), "not booked any more")
+		_run(w, 4000, func(): return _at_rest(w))
+		_run(w, C4.RETRY_TICKS + 1)
+		check_eq([_at_rest(w), Stock13.stock_of(w, s.a, "ore")], [true, 50], "home with its load")
+		_books_ok()
+
+
+## B4: with none of the good on the surface everything the train brings goes into the goal's Storage, by a Ship order and by a standing order.
+func test_goods_go_into_storage_with_none_on_the_surface() -> void:
+	for key in ["ore", "fuel", "water", "medicine"]:
+		for standing in [false, true]:
+			var w := _world({"civil13": true, "land": true})
+			w.factions[0].power_prod = 5000
+			var bs := _pair(w, 40)
+			var train := _train(w, bs[0], FREIGHT)
+			_run(w, 5)
+			if key in ["water", "medicine"]:
+				var d: int = 100 - Life13.level(w, bs[0], key)
+				Life13._put_stock(w, bs[0], key, d)
+				Life13.book(w, 0, "made", key, d)
+			else:
+				w.factions[0].stock[key] = 0
+				_fill(w, bs[0], key, 100)
+			check_eq(Stock13.surface_pool(w, 0, key), 0, "fixture: no %s on the surface" % key)
+			var here := Stock13.stock_of(w, bs[1], key)
+			_ok(w, _cmd("network13_keep", bs[1], {"key": key, "amount": here + 50, "source": int(bs[0].id)}) if standing else _ship(bs[0], key, bs[1]), "%s, standing order %s" % [key, standing])
+			var evs := _run(w, 3000, func(): return w.events.any(func(e): return String(e.type) == "Network13ShipmentDelivered"))
+			var came: Array = evs.filter(func(e): return String(e.type) == "Network13ShipmentDelivered")
+			if not check_eq(came.size(), 1, "%s delivered" % key):
+				continue
+			check_eq(int(train.at), int(bs[1].id), "by the train")
+			var n := int(came[0].goods.get(key, 0))
+			check(n >= 45 and n <= 50, "%s: the load is in Storage, standing order %s: %s" % [key, standing, came[0].goods])
+			check(Stock13.stock_of(w, bs[1], key) >= here + n - 15, "and there: %d after %d" % [Stock13.stock_of(w, bs[1], key), here])
+			check_eq(Stock13.surface_pool(w, 0, key), 0, "none on the surface")
+			_books_ok()

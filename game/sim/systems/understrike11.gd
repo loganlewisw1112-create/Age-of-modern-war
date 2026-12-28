@@ -631,6 +631,8 @@ static func tick(w: SimWorld) -> void:
 			SimWorld.FullFloor13.on_floor_dug(w, entrance, int(job.depth))   # G13: the recovery goes into this bunker's Storage
 		elif room_online(entrance, "storage"):
 			w.credit(int(entrance.owner), {"salvage": 12 * int(job.depth)}, "understrike_excavation_recovery")
+		if w.sys_state.has("spoil13"):
+			SimWorld.Network13.Spoil13.made(w, entrance, int(floor.id), SimWorld.Network13.Spoil13.C6.SPOIL_FLOOR)   # G13 slice 6
 		jobs.erase(id)
 		w.emit("UnderstrikeFloorExcavated", {"building_id": id, "floor_id": floor.id})
 	if jobs.is_empty():
@@ -875,6 +877,8 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			_collapse_stairs(w, entrance, floor)
 			if w.sys_state.has("network13"):
 				SimWorld.Stock13.loot(w, entrance, floor)   # G13: located stock; the Machine destroys, never loots (Q15)
+				if w.sys_state.has("finds13"):
+					SimWorld.Network13.Raids13S6.on_occupied(w, entrance, floor)   # G13 slice 6: a lab, a refinery or a find is held from now
 			elif floor.get("room", {}).get("type") == "storage" and w.factions.has(int(floor.occupied_by)) \
 					and not bool(floor.get("lockdown", false)):   # G11.1: a sealed store is not looted
 				var owner := int(entrance.owner)
@@ -1212,6 +1216,7 @@ static func _start_lift(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> v
 		lift.units = _return_load(floor, int(cmd.get("vehicle_id", -1)))
 		var room: Dictionary = floor.get("room", {})
 		for unit in lift.units:
+			SimWorld.Network13.Rail13.Trains13.let_go(w, unit)   # G13 slice 4: Raise All names no vehicle, its train waits no longer
 			floor.vehicles.erase(unit)
 			if int(room.get("priority_vehicle", -1)) == int(unit.id):
 				room.erase("priority_vehicle")

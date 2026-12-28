@@ -234,7 +234,7 @@ static func busy(w: SimWorld, unit_id: int) -> bool:
 			return true
 		if link.has("lining") and int(link.lining.get("atlas", -1)) == unit_id:
 			return true
-	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id)   # slice 6: a machine that works a find
+	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id) or Spoil13.hauls(w, unit_id)   # slice 6: a machine that works a find
 
 
 ## Lift lane rule (C7, A15): the vehicle is on a trip that passes through `dest` (its portal floor on the way out, or

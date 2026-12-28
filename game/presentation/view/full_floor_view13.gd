@@ -9,6 +9,7 @@ const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
+const Lab13View = preload("res://presentation/view/lab_view13.gd")   # slice 6
 const Life = preload("res://presentation/view/life_view13.gd")   # slice 3: the life floors draw themselves
 
 const DIR := "res://assets/art/g13_floor_%s/"
@@ -121,7 +122,7 @@ static func drawn(floor: Dictionary, mode: String, w = null, e: Dictionary = {})
 	if sub != "":
 		var sd: Dictionary = stage_manifest().draws[type][mode][sub]
 		return {"type": type, "mode": mode, "state": stage_art(floor, mode), "stage": sub, "file": String(sd.get("ground", {}).get("file", "")), "approved": true}
-	var state := FullFloor13.look_state(floor, w, e)
+	var state := Lab13View.hall_state(e, floor, FullFloor13.look_state(floor, w, e))   # slice 6: a lab nobody works in is empty and dark
 	var man := manifest(type)
 	var d: Dictionary = man.get("draws", {}).get(mode, {}).get(state, {})
 	return {"type": type, "mode": mode, "state": state, "file": String(d.get("ground", {}).get("file", "")), "approved": bool(d.get("approved", false))}
@@ -150,6 +151,8 @@ static func rooms_bounds(type: String) -> Rect2:
 	var rooms: Array = FloorTypes13.TYPES.get(type, {}).get("back_rooms", [])
 	for room in rooms:
 		var rc: Array = room.rect
+		if float(rc[0]) >= W:
+			continue   # slice 6: the add-on strip has its own mode and frame (lab_view13.gd); no other type has a room east of the hall
 		for k in 4:
 			var x: float = float(rc[0]) + (float(rc[2]) if k % 2 == 1 else 0.0)
 			var y: float = float(rc[1]) + (float(rc[3]) if k >= 2 else 0.0)
@@ -384,10 +387,11 @@ static func draw_ground(ci: CanvasItem, floor: Dictionary, mode: String, w, e: D
 	if d.is_empty():
 		return
 	mode = String(d.mode)
+	mod *= Lab13View.light(d)
 	var src := _source(d)
 	var key := String(src.key)
 	var lay: Dictionary = src.lay
-	var k := frame_at(lay, t)
+	var k := frame_at(lay, Lab13View.hall_time(e, floor, lay, t))
 	if d.has("stage"):   # one picture a frame: the whole hall (walls, lift, equipment) as the stage generator draws it
 		_draw_one(ci, key, src.man, mode, lay.get("ground", {}), k, mod)
 		return
@@ -405,10 +409,11 @@ static func prop_items(ci: CanvasItem, floor: Dictionary, mode: String, w, e: Di
 	if d.is_empty() or d.has("stage"):   # a stage picture holds its props
 		return out
 	mode = String(d.mode)
+	mod *= Lab13View.light(d)
 	var type := String(d.type)
 	var man := manifest(type)
 	var lay: Dictionary = man.draws[mode][String(d.state)]
-	var k := frame_at(lay, t)
+	var k := frame_at(lay, Lab13View.hall_time(e, floor, lay, t))
 	for p in lay.get("props", []):
 		if skipped(p):
 			continue

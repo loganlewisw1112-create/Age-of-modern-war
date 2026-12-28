@@ -896,6 +896,7 @@ func _blocked(kind: String, look: String) -> Array:
 		for y in range(int(ceilf(b[2] * 8.0 - 0.5)), int(ceilf(b[3] * 8.0 - 0.5))):
 			for x in range(int(ceilf(b[0] * 8.0 - 0.5)), int(ceilf(b[1] * 8.0 - 0.5))):
 				n[Vector2i(x, y)] = true
+	_eighths = n
 	var per := {}
 	for c in n:
 		var t := Vector2i(floori(c.x / 8.0), floori(c.y / 8.0))
@@ -908,6 +909,21 @@ func _blocked(kind: String, look: String) -> Array:
 			if int(per.get(Vector2i(x, y) + at, 0)) >= 6:
 				out.append([x, y])
 	return out
+
+
+var _eighths := {}      # Vector2i in eighths of a tile -> true: what _blocked found last
+
+## What stands inside each tile _blocked looked at, as the box round it to an eighth of a tile: [x0, y0, x1, y1] in tiles. A tile counts as blocked with a tenth
+## of it filled; where a machine's hull may stand is measured against these.
+func _solid_boxes(s: Vector2i) -> Array:
+	var box := {}
+	for c in _eighths:
+		var t := Vector2i(floori(c.x / 8.0), floori(c.y / 8.0))
+		if Rect2i(Vector2i.ZERO, s).has_point(t):
+			box[t] = (box[t] as Rect2i).merge(Rect2i(c, Vector2i.ONE)) if box.has(t) else Rect2i(c, Vector2i.ONE)
+	var keys := box.keys()
+	keys.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
+	return keys.map(func(t): return [box[t].position.x / 8.0, box[t].position.y / 8.0, box[t].end.x / 8.0, box[t].end.y / 8.0])
 
 
 func _look_rows(kind: String) -> Dictionary:
@@ -958,7 +974,7 @@ func _manifest(room: String) -> void:
 				"dig": [0, 1, 10, 6] if big else [0, 0, 7, 5],       # the tiles the crew digs, in the picture's tiles: the cavern's seventh row is painted on the north side
 				"door": [4, 7, 3] if big else [2, 5, 3],               # the hall door: first tile, the line it lies on, tiles
 				"use": {"fresh": "open", "open": "open", "worked": "open", "harmed": "harmed", "dead": "dead", "lost": "lost"} if big else {"fresh": "fresh", "open": "open", "worked": "worked" if looks_of(room, kind).has("worked") else "open", "lost": "lost"},      # the look for every state of the rules
-				"work_point": [3.5, 1.45] if kind in ["ore_body", "crystal_body", "quartz_vein"] else ([5.0, 5.4] if big else [3.5, 3.4]), "blocked": _blocked(kind, looks_of(room, kind)[0]), "looks": _look_rows(kind)}
+				"work_point": [3.5, 1.45] if kind in ["ore_body", "crystal_body", "quartz_vein"] else ([5.0, 5.4] if big else [3.5, 3.8] if kind == "plates" else [3.5, 3.4]), "blocked": _blocked(kind, looks_of(room, kind)[0]), "solid": _solid_boxes(size_of(room, kind)), "looks": _look_rows(kind)}
 	else:
 		man["type"] = room
 		man["size"] = [_rect.size.x, _rect.size.y]

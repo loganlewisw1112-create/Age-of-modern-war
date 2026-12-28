@@ -38,7 +38,7 @@ const KINDS := {
 		"template": "find_chamber", "link": false, "name": "Ancient stonework", "finding": "Made by people, long ago."},
 	"ribs": {"weight": 2, "origin": "nonhuman", "look": "ribs without a joint", "art": "c8", "material": "exotics", "amount": 5, "work": Vector2(3.5, 3.4),
 		"template": "find_chamber", "link": false, "name": "Ribbed hall", "finding": "Not made by people."},
-	"plates": {"weight": 1, "origin": "unknown", "look": "black plates", "art": "c9", "material": "exotics", "amount": 4, "work": Vector2(3.5, 3.4),
+	"plates": {"weight": 1, "origin": "unknown", "look": "black plates", "art": "c9", "material": "exotics", "amount": 4, "work": Vector2(3.5, 3.8),
 		"template": "find_chamber", "link": false, "name": "Black plates", "finding": "Unexplained: the tests agree on nothing."},
 }
 const NATURAL := "natural"
@@ -122,6 +122,29 @@ const SAMPLE_TESTS := {
 	"full": {"cost": {"credits": 250}, "ticks": 900},
 	"known": {"cost": {"credits": 100}, "ticks": 300},
 }
+
+# ---------------------------------------------------------------- XG-03 cave life, DEF-03 raids, IND-R1 spoil (job 7)
+const CAVE_STEP_TICKS := 600      # contract section 8: 30 s, as a season of the surface ecology (eco_match12 step_s)
+const CAVE_FARM_TICKS := 200      # PROVISIONAL: how often a new or removed hydroponics floor is noticed: 10 s, as a survey
+const CAVE_MOUTH_PCT := 50        # PROVISIONAL: caverns in 100 whose roof is open to the surface: with bats
+const CAVE_HARM := {"dig": 2, "raid": 4}   # PROVISIONAL (contract section 8): a tile dug on the floor; each SCAN_TICKS raiders are on it
+const CAVE_HARMED_PCT := 60       # PROVISIONAL: a species under this share of its start: the cavern looks harmed
+const RAID_HOLD_TICKS := 600      # contract section 9: as Stock13.CAGE_HOLD_TICKS
+const RAID_WRECK_TICKS := 2400    # contract section 9: as Attacks13.WRECK_TICKS
+const RAID_FREE_TICKS := 100      # contract section 9: as U.SECTOR_REPAIR_TICKS
+const RAID_ADDON_DAMAGE := 50     # PROVISIONAL: what a held add-on lab shows, in 100; crews mend it while they clear it
+const SPOIL_FLOOR := 40           # PROVISIONAL (docs/g13/spoil/SPOIL.md): spoil of a dug floor
+const SPOIL_LINK := [2, 5]        # PROVISIONAL (SPOIL.md: 10 a 100 m): 2 for every 5 bored tiles of 4 m
+const SPOIL_HEAP := 120           # PROVISIONAL: what may lie on a floor and wait: four truckloads, three dug floors
+const SPOIL_CAP := 1600           # contract section 8: what a full Storage floor takes: 40 dug floors, as Stock13.CAP_FULL of every good
+const SPOIL_TRUCK := "a_g13_ejector"
+const SPOIL_LOAD := 30            # SPOIL.md: 30 t a trip
+const SPOIL_TICKS := {"load": 200, "dump": 100}   # PROVISIONAL: 10 s under the loader, as a carrier's pallets (Stock13.load_ticks); 5 s for the ram
+const SPOIL_STEP := 5             # a hauling truck is looked at four times a second, each on its own tick
+const SPOIL_ORE := 2              # SPOIL.md: 2 spoil save 1 ore of lining or reopening, at most half the ore
+const SPOIL_YARD := Vector2(12.4, 8.5)   # contract section 8: the open "shipment staging" of the Storage floor, clear of the stores round it
+## Hall points where a truck may stand while it is loaded, the first free one it can reach (tiles): along the drive aisle, never on the lift landing.
+const SPOIL_SPOTS := [Vector2(14.0, 5.6), Vector2(11.0, 5.6), Vector2(17.0, 5.6), Vector2(12.4, 8.5), Vector2(8.6, 6.5), Vector2(12.0, 0.6), Vector2(17.0, 12.5)]
 
 ## Filled whole when this script loads, before any match has a sim thread, and never written again (content13.gd, B-328).
 static var _units := _rows("units13_s6.json")

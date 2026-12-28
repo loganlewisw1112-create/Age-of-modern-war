@@ -26,6 +26,10 @@ const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const RailView13 = preload("res://presentation/view/rail_view13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
+const FindsView13 = preload("res://presentation/view/finds_view13.gd")   # G13 slice 6: finds, refinery, the three machines
+const CameraRig13 = preload("res://presentation/view/camera_rig.gd")
+const LabView13 = preload("res://presentation/view/lab_view13.gd")   # G13 slice 6: the lab floor and its strip of add-on bays
+const StripCanvas13 = preload("res://presentation/view/strip_canvas13.gd")
 const Clinic13 = preload("res://presentation/view/clinic_view13.gd")   # G13 slice 3: the clinic wing's own pictures
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Residents13 = preload("res://presentation/view/residents13.gd")   # G13 slice 3 POP-02: the people of a civilian bunker on the open floor
@@ -90,7 +94,7 @@ var mv = null
 var fid := 0
 var entrance_id := -1
 var floor_index := 0
-var view_mode := "hall"   # G13 slice 2 (D14): "hall" | "rooms" (Back Rooms, SHIFT+R); presentation only, reset to "hall" when the floor changes
+var view_mode := "hall"   # G13 slice 2 (D14): "hall" | "rooms" (Back Rooms, SHIFT+R), slice 6: | "strip" (the add-on labs, panned); presentation only, reset to "hall" when the floor changes
 var selection: Array = []   # bunker unit ids; kept across floor switches
 var attack_armed := false
 var content_rect := Rect2(0, 0, 1600, 700)
@@ -104,6 +108,7 @@ var _loaded := false
 var _floor_layer: Node2D   # B-086: the floor pass (floor, markings, ground decals), drawn behind the light pools
 var _glows: Node2D
 var _labels: Node2D
+var _strip_layer: Node2D   # slice 6: the strip, between this view's own drawing and the lights
 var _look := {}          # _frame_look(): the full floor's picture both passes draw this frame
 var _look_key := []
 var _ci: CanvasItem = self   # where the floor-pass helpers draw: _floor_layer inside its own draw, else this view
@@ -113,6 +118,10 @@ var _units: Array = []   # last drawn: [{id, rect (screen), unit}]
 var _t := 0.0
 var _cabin := {"visible": false, "here": false, "z": 0.0}
 var plan_mode := {}        # {kind: corridor | wing | stair, template}: a dig tool is armed
+var picked_find := -1      # G13 slice 6: the find the player clicked (its chamber or its mark), the refinery wing, the add-on lab (-1: none)
+var picked_plant := -1
+var picked_addon := -1
+var strip_focus := LabView13.START   # the point of the strip in the middle of the screen (local px): the pan. The view's alone, never an order, a save or the hash
 var picked_work := -1      # G13 B-356: the clinic wing the player clicked (-1: none); its card shows while no unit is selected
 var _plan := {}            # what the armed tool would dig under the cursor (Works.plan + the sim's verdict)
 var _plan_from = null      # corridor drag: the tile the press started on
@@ -176,6 +185,9 @@ func _ready() -> void:
 	_glows.show_behind_parent = true
 	_glows.draw.connect(_draw_lights)
 	add_child(_glows)
+	_strip_layer = StripCanvas13.new()
+	_strip_layer.name = "Strip"
+	add_child(_strip_layer)
 	_labels = Node2D.new()
 	_labels.name = "Labels"
 	_labels.top_level = true
@@ -192,6 +204,8 @@ func open(match_view, player_fid: int, bunker_id: int, index: int) -> void:
 	fid = player_fid
 	entrance_id = bunker_id
 	FFV.Life.leave(bunker_id)
+	FindsView13.leave(bunker_id)
+	LabView13.leave(bunker_id)
 	ArtCatalog.prefetch_units(Floor11.bunker_units(entrance()))   # B-095: the hi-def sheets of every vehicle and unit here decode on the worker pool
 	_load_art()
 	_face_clear()
@@ -210,6 +224,10 @@ func close() -> void:
 	_plan_from = null
 	_ff_stop(false)
 	FFV.Life.leave()
+	if _strip_layer != null:
+		_strip_layer.clear()   # before its pictures go
+	FindsView13.leave()
+	LabView13.leave()
 	_residents.leave()
 	_face_clear()
 	hide()
@@ -219,6 +237,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_ff_stop(false)   # B-080: no rebuild left running on the worker pool
 		FFV.Life.leave()
+		FindsView13.leave()
+		LabView13.leave()
 		art_wait()        # B-095: nor the art decode
 		FFV.finish_jobs()   # nor a full floor's sheets
 
@@ -246,6 +266,8 @@ func set_floor(index: int) -> void:
 	floor_index = clampi(index, 0, maxi(0, floors().size() - 1))
 	if floor_index != was:
 		view_mode = "hall"
+		strip_focus = LabView13.START
+		_clear_picked13()
 	_ff_units.clear()   # B-080: the vehicles on the floor entered queue their frames again
 	_ff_queue.clear()
 	_ff_pending.clear()
@@ -544,9 +566,17 @@ static func cell_of(local: Vector2) -> Vector2:
 ## The mode drawn: "rooms" only on a floor that has back rooms to show (a finished full floor).
 func shown_mode() -> String:
 	var floor := current_floor()
+	if view_mode == "strip":   # slice 6: only on a lab floor that has one
+		return "strip" if LabView13.has_strip(entrance(), floor) else "hall"
 	var room: Dictionary = floor.get("room", {})
 	# A52: a floor whose dig / fit stage art is drawn (ad_pass) has its Back Rooms picture too
 	return "rooms" if view_mode == "rooms" and (room.has("full13") or FFV.stage_art(floor, "rooms") != "") else "hall"
+
+
+## The mode of the hall's own picture: the strip lies beside the hall, which stands as in the hall mode.
+func _pic_mode() -> String:
+	var mode := shown_mode()
+	return "hall" if mode == "strip" else mode
 
 
 ## Where parked vehicles stand on the viewed floor (D11): G12's two bays, or the full floor's own points.
@@ -579,6 +609,54 @@ func _fit_rooms() -> void:
 	scale = Vector2(_scale, _scale)
 
 
+## Slice 6: the strip's own frame, one scale for the window and the panned point in the middle. Everything that turns the pointer into a tile
+## divides by the same `position` and `_scale`, so a click hits what is drawn after a pan.
+func _fit_strip() -> void:
+	_scale = LabView13.strip_scale(content_rect.size)
+	strip_focus = LabView13.clamp_focus(strip_focus, content_rect.size, _scale)
+	position = (content_rect.get_center() - strip_focus * _scale).round()
+	scale = Vector2(_scale, _scale)
+
+
+## The strip has a canvas of its own over the hall's: everything in it lies nearer to the eye than anything west of the hall's edge.
+func _step_strip() -> void:
+	var on := shown_mode() == "strip"
+	_strip_layer.visible = on
+	if on:
+		_strip_layer.step(self, current_floor(), entrance(), _t)
+	else:
+		_strip_layer.clear()
+
+
+## Moves the strip under the window by `by` screen px (the picture goes the other way).
+func pan_strip(by: Vector2) -> void:
+	if shown_mode() == "strip":
+		strip_focus = LabView13.clamp_focus(strip_focus + by / _scale, content_rect.size, _scale)
+
+
+const PAN_SPEED := 900.0   # screen px a second: the map's own (match_view.gd)
+const PAN_KEYS := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
+
+## The held arrow keys and the window's edge pan the strip as they pan the map.
+func _pan_input(delta: float) -> void:
+	if not is_inside_tree() or not get_window().has_focus():
+		return
+	var dir := Vector2.ZERO
+	for k in PAN_KEYS:
+		if Input.is_physical_key_pressed(k):
+			dir += PAN_KEYS[k]
+	if mv is Object and bool(mv.get("_edge_pan_enabled")):
+		dir += CameraRig13.edge_dir(get_viewport().get_mouse_position(), get_viewport_rect().size)
+	if dir != Vector2.ZERO:
+		pan_strip(dir.normalized() * PAN_SPEED * delta)
+
+
+func _clear_picked13() -> void:
+	picked_find = -1
+	picked_plant = -1
+	picked_addon = -1
+
+
 func _fit() -> void:
 	var bounds := Rect2(-D * TW - 20.0, -WH - 40.0, (W + D) * TW + 40.0, (W + D) * TH + WH + LIP + 64.0)
 	# the dig zone behind the west wall reaches 200 px past the floor's left corner: keep it on screen too
@@ -600,8 +678,13 @@ func _process(delta: float) -> void:
 	_t += delta
 	Clinic13.pulse(world(), entrance(), _world_free())   # before the life floors' pulse, which moves the loading on
 	FFV.Life.pulse(world(), entrance(), _world_free())
+	LabView13.pulse(world(), fid, entrance(), current_floor(), _world_free(), view_mode == "strip")
+	FindsView13.pulse(world(), fid, entrance(), current_floor(), _world_free())
 	if shown_mode() == "rooms":
 		_fit_rooms()
+	elif shown_mode() == "strip":
+		_pan_input(delta)
+		_fit_strip()
 	else:
 		_fit()
 	_update_plan()
@@ -618,6 +701,7 @@ func _process(delta: float) -> void:
 	_floor_layer.queue_redraw()
 	_glows.queue_redraw()
 	_labels.queue_redraw()
+	_step_strip()
 
 
 ## B-346: how much of the Workshop's bay 4 scaffold stands (FFV._draw_layer). It starts to go when the vehicle starts for the bay and comes back once the
@@ -715,6 +799,8 @@ func _on_hand_over(_events: Array) -> void:
 	if visible and w != null:
 		Clinic13.pulse(w, entrance(), _world_free())
 		FFV.Life.pulse(w, entrance(), _world_free())
+		LabView13.pulse(w, fid, entrance(), current_floor(), _world_free(), view_mode == "strip")
+		FindsView13.pulse(w, fid, entrance(), current_floor(), _world_free())
 	if not visible or w == null or not PortalView13.on(w) or not _world_free():
 		return
 	if RailView13.on(w):
@@ -1319,6 +1405,8 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 	for c in open:
 		if String(open[c].get("template", "")) == "portal" or (String(open[c].get("template", "")) == "station" and RailView13.station_shown(floor)):
 			continue   # the portal's own chamber pictures stand there (slice 4: the station's too)
+		if FindsView13.uses(entrance(), floor, open[c]) and Works.rect_of(open[c]).has_point(c):
+			continue   # slice 6: the chamber's picture has its own walls
 		var back := Vector2i(c.x, c.y - 1)
 		if not _seen(back) and not _dig.cut.has(back) and not Works.is_hall(back):
 			items.append([float(c.x + c.y) - 0.6, _sprite.bind("wall_x_plain", Vector2(c), 0.0, dark)])
@@ -1343,6 +1431,8 @@ func _dig_objects(floor: Dictionary, items: Array, dark: Color) -> void:
 				items.append([o.x + o.y + 1.0, _sprite.bind("cn_pallet", o + Vector2(0.0, 3.0), 0.0, dark)])
 		elif Clinic13.uses(work):
 			items.append_array(Clinic13.items(self, self, floor, entrance(), work, _t))
+		elif FindsView13.uses(entrance(), floor, work):
+			items.append_array(FindsView13.items(self, self, floor, entrance(), work, _t))
 		elif kind == "wing" and not (String(work.template) == "station" and state in ["fitting", "done"]):   # slice 4: rail_view13 draws the station
 			var def: Dictionary = Works.template_def(work.template)
 			if state == "done":
@@ -1376,7 +1466,7 @@ func _draw_dig_marks(floor: Dictionary) -> void:
 	var paint := Color(0.86, 0.68, 0.24, 0.85)
 	for work in floor.get("works", []):
 		if String(work.kind) != "wing" or String(work.state) != "done" or not bool(Works.template_def(work.template).vehicles) \
-				or String(work.template) in ["portal", "station"]:   # the portal paints its own apron, the station its platform
+				or String(work.template) in ["portal", "station", "find_chamber", "find_cavern"]:   # the portal paints its own apron, the station its platform
 			continue
 		var c: Vector2 = Vector2(work.origin) + (Works.template_def(work.template).bay as Vector2)
 		var corners := [Vector2(-1.3, -1.1), Vector2(1.3, -1.1), Vector2(1.3, 1.1), Vector2(-1.3, 1.1)]
@@ -1482,6 +1572,7 @@ func _draw_floor_pass() -> void:
 		_draw_markings(floor)
 		_draw_dig_marks(floor)
 		Clinic13.draw_ground(_ci, self, floor, entrance(), _t)
+		FindsView13.draw_ground(_ci, self, floor, entrance(), _t)
 		_draw_portals(floor)
 		_rail13.draw_ground(self, floor, _dim(floor))
 		_draw_deepening(floor)
@@ -1497,10 +1588,10 @@ func _behind(floor: Dictionary) -> Color:
 ## The full floor's picture this frame, {} while none is loaded (then the plain walls, floor and front edge stand). Asked once a frame for both passes:
 ## each asked for itself, and when the last sheet came in between them the frame had the plain walls and the picture's.
 func _frame_look(floor: Dictionary) -> Dictionary:
-	var key := [Engine.get_process_frames(), int(floor.get("id", -1)), shown_mode()]
+	var key := [Engine.get_process_frames(), int(floor.get("id", -1)), _pic_mode()]
 	if _look_key != key:
 		_look_key = key
-		_look = FFV.standing(floor, shown_mode(), world(), entrance())
+		_look = FFV.standing(floor, _pic_mode(), world(), entrance())
 	return _look
 
 
@@ -1563,7 +1654,7 @@ func _draw_floor(floor: Dictionary) -> void:
 			var t := _tile("conc", x, y)
 			if t != null:
 				_ci.draw_texture(t, iso(x, y) - Vector2(32, 0), dark)
-	if FFV.uses(floor, shown_mode()):   # G13: the approved ground (walls, lift pit, stairs, loops, shadows) over the G12 tiles
+	if FFV.uses(floor, _pic_mode()):   # G13: the approved ground (walls, lift pit, stairs, loops, shadows) over the G12 tiles
 		_draw_picture_ground(floor, _frame_look(floor), Color(1, 1, 1) if not floor.has("occupied_by") else dark)
 	# dug rock: passages a shade darker than rooms
 	var open: Dictionary = _dig.open
@@ -1599,7 +1690,7 @@ func _draw_floor(floor: Dictionary) -> void:
 
 ## B-222: the room's label, bay words, bay brackets and lamp pools are not drawn when the floor's picture holds the room: a finished full floor or a stage's art.
 func _picture_holds_room(floor: Dictionary) -> bool:
-	return floor.get("room", {}).has("full13") or FFV.uses(floor, shown_mode()) or RailView13.is_hub(floor)
+	return floor.get("room", {}).has("full13") or FFV.uses(floor, _pic_mode()) or RailView13.is_hub(floor)
 
 
 ## Painted floor markings: vehicle bay brackets, the walkway lane and the module-slot tape.
@@ -1663,12 +1754,12 @@ func _draw_orders(floor: Dictionary) -> void:
 
 
 func _draw_picture_ground(floor: Dictionary, look: Dictionary, mod: Color) -> void:
-	FFV.draw_ground(_ci, floor, shown_mode(), world(), entrance(), _t, mod, _scaffold, look)
+	FFV.draw_ground(_ci, floor, _pic_mode(), world(), entrance(), _t, mod, _scaffold, look)
 
 
 ## B-337: a full floor's picture (also a stage's, a life floor's) has its own front edge.
 func has_lips(floor: Dictionary) -> bool:
-	return not FFV.uses(floor, shown_mode())
+	return not FFV.uses(floor, _pic_mode())
 
 
 func _draw_lips() -> void:
@@ -1691,7 +1782,7 @@ func _dim(floor: Dictionary) -> Color:
 		return Color(0.80, 0.64, 0.62)
 	if not _powered():
 		return Color(0.64, 0.62, 0.58)
-	return Color.WHITE
+	return LabView13.light(_frame_look(floor))   # slice 6: white but in a lab without its crew
 
 
 func _powered() -> bool:
@@ -1714,12 +1805,12 @@ func _draw_objects(floor: Dictionary) -> void:
 func _object_items(floor: Dictionary, look = null) -> Array:
 	var items: Array = []   # [sort key, callable]
 	var dark := _dim(floor)
-	var ff := FFV.uses(floor, shown_mode())   # G13: a full floor's picture holds the module room's walls, partitions and props
+	var ff := FFV.uses(floor, _pic_mode())   # G13: a full floor's picture holds the module room's walls, partitions and props
 	if not ff and not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
 		items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
 	var tunnel := floor.has("surface_exit")
 	if look == null:
-		look = FFV.standing(floor, shown_mode(), world(), entrance())
+		look = FFV.standing(floor, _pic_mode(), world(), entrance())
 	var walls: bool = not ff or look.is_empty()   # slice 4: the plain walls stand until the picture is loaded
 	for x in (W if walls else 0):   # B-337: the picture has the hall's walls, with the approved gates to the back rooms in them
 		if tunnel and x >= TUNNEL_X and x < TUNNEL_X + 3:
@@ -1779,7 +1870,7 @@ func _object_items(floor: Dictionary, look = null) -> Array:
 	if not room.is_empty():
 		layout_key = "_building" if int(room.get("remaining_ticks", 0)) > 0 or room.has("up13") else String(room.type)   # G13: an upgrade without approved stage art stands as G12's building site
 	if ff:
-		items.append_array(FFV.prop_items(self, floor, shown_mode(), world(), entrance(), _t, Color.WHITE, _scaffold, look))
+		items.append_array(FFV.prop_items(self, floor, _pic_mode(), world(), entrance(), _t, Color.WHITE, _scaffold, look))
 		layout_key = ""
 	for rec in LAYOUTS.get(layout_key, []):
 		var fp: Vector2 = FP.get(String(rec[0]), Vector2.ONE)
@@ -2336,6 +2427,7 @@ func unit_pictures(slot: Dictionary, live := false) -> Dictionary:
 		"boring": String(slot.get("boring", ""))}
 	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 	spr = FFV.hurt_sprite(spr, proxy, u, col, _t)   # B-330: a damaged carrier
+	spr = FindsView13.work_sprite(spr, proxy, entrance(), current_floor(), col, _t)   # slice 6: a machine at a find, a spoil truck
 	var anchor := iso(cell.x, cell.y, float(slot.get("z", 0.0)))
 	var pics := floor_pictures(spr, anchor, live)
 	if live and not bool(slot.get("hostile", false)):
@@ -2516,7 +2608,7 @@ func _draw_lights() -> void:
 		var lit := powered and not room.is_empty()
 		_glow("glow_warm" if lit else "glow_amber", c, 0.45 if lit else 0.25)
 	for work in floor.get("works", []):
-		if Clinic13.uses(work):
+		if Clinic13.uses(work) or FindsView13.uses(entrance(), floor, work):
 			continue   # its picture has its own lamps
 		if String(work.kind) == "wing" and String(work.state) == "done" and String(work.template) != "portal":   # the portal chamber has its own lamps; a glow over it washes the parked machine pale
 			_glow("glow_warm" if powered else "glow_amber", Vector2(work.origin) + Vector2(work.size) * 0.5, 0.4)
@@ -2694,8 +2786,10 @@ func _draw_labels() -> void:
 		_labels.draw_rect(Rect2(bp, Vector2(bw * p, 6)), AMBER)
 		var paused := w != null and not Understrike11.bunker_has_power(w, e)
 		_tag(centre, "CONSTRUCTION PAUSED  ·  no power" if paused else "BUILDING %s  %d%%" % [name, int(p * 100.0)], AMBER, 14, true, true)
+	for l in LabView13.labels(self, floor, e):   # slice 6: the bays' names
+		_tag(to_screen(l[0], 84.0), l[1], AMBER if l[2] else DIM, 12, true, true)
 	_draw_work_labels(floor)
-	if _drag_from != null and (_drag_now - (_drag_from as Vector2)).length() > 6.0:
+	if _drag_from != null and shown_mode() != "strip" and (_drag_now - (_drag_from as Vector2)).length() > 6.0:
 		var r := Rect2(_drag_from as Vector2, _drag_now - (_drag_from as Vector2)).abs()
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.12))
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.8), false, 1.0)
@@ -2776,6 +2870,9 @@ func _draw_work_labels(floor: Dictionary) -> void:
 			"done":
 				if kind != "wing":
 					col = TEXT
+				else:
+					var says := FindsView13.words(entrance(), floor, work)   # slice 6
+					title += "  ·  " + says if says != "" else ""
 				if kind in ["stair", "foot"] and not bool(work.get("linked", false)):
 					title += "  ·  other end still digging"
 		if title == "":
@@ -2784,6 +2881,8 @@ func _draw_work_labels(floor: Dictionary) -> void:
 		if not kind in ["corridor", "gallery"]:
 			at = Vector2(work.origin) + Vector2(Vector2(work.size).x * 0.5, 0.2)
 		var lift := 16.0 if kind in ["corridor", "gallery"] else 34.0
+		if kind == "wing" and FindsView13.uses(entrance(), floor, work):
+			lift = 96.0   # slice 6: over the wall, clear of what was found
 		if kind == "wing" and String(work.template) == "portal":
 			lift = PORTAL_LABEL_Y + (24.0 if String(_portal_of(work).get("label", "")) != "" else 0.0)   # above the chamber's wall top, clear of the machine, the ring and the rubble
 		_tag(to_screen(at, lift), title, col, 12, true, true)
@@ -2963,6 +3062,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			floor_requested.emit(floor_index + 1)
 		_handled()
 	elif event is InputEventMouseMotion:
+		var held := (event as InputEventMouseMotion).button_mask
+		if shown_mode() == "strip" and plan_mode.is_empty() and (_drag_from != null or held & MOUSE_BUTTON_MASK_MIDDLE != 0):
+			pan_strip(-(event as InputEventMouseMotion).relative)   # the strip is dragged; a press that does not move picks
 		if _drag_from != null:
 			_drag_now = (event as InputEventMouseMotion).position
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -2980,6 +3082,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if selection.is_empty():
 					return
 				_order("hold", Vector2.ZERO)
+			KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN:   # held: _pan_input
+				if shown_mode() != "strip":
+					return
 			KEY_PAGEUP:
 				floor_requested.emit(floor_index - 1)
 			KEY_PAGEDOWN:
@@ -2991,8 +3096,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					cancel_plan()
 				elif attack_armed:
 					attack_armed = false
-				elif not selection.is_empty() or picked_work >= 0:
+				elif not selection.is_empty() or picked_work >= 0 or picked_find >= 0 or picked_plant >= 0 or picked_addon >= 0:
 					picked_work = -1   # G13 B-356
+					_clear_picked13()
 					selection.clear()
 					selection_changed.emit(selection.duplicate())
 				else:
@@ -3005,6 +3111,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _finish_select(at: Vector2, additive: bool) -> void:
 	var picked: Array = []
 	var box := Rect2(_drag_from as Vector2, at - (_drag_from as Vector2)).abs()
+	if box.size.length() > 6.0 and shown_mode() == "strip":
+		return   # that was a pan
 	if box.size.length() > 6.0:
 		for rec in _units:
 			if _shows_in(rec, box):
@@ -3023,6 +3131,12 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 	else:
 		selection = picked
 	picked_work = Clinic13.pick(self, (at - position) / _scale) if picked.is_empty() and box.size.length() <= 6.0 else -1   # G13 B-356
+	_clear_picked13()
+	if picked.is_empty() and box.size.length() <= 6.0:
+		var p13 := FindsView13.pick(self, (at - position) / _scale)   # slice 6
+		picked_find = int(p13.get("find_id", -1))
+		picked_plant = int(p13.get("work_id", -1)) if picked_find < 0 else -1
+		picked_addon = int(LabView13.pick(self, (at - position) / _scale).get("addon", -1))
 	selection_changed.emit(selection.duplicate())
 
 
@@ -3061,6 +3175,8 @@ func _right_click(at: Vector2 = Vector2.INF) -> void:
 		if not is_inside_tree():
 			return   # no viewport, no mouse to aim the floor order at (a headless test of the view)
 		at = cell_of((get_viewport().get_mouse_position() - position) / _scale)
+	if shown_mode() == "strip" and at.x >= W:
+		return   # nothing drives into the labs
 	_order("move", at)
 
 

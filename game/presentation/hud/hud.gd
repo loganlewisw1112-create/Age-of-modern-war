@@ -17,6 +17,8 @@ const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 sli
 const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")  # G13 slice 8: UGV Works, UGV Bay, drones
 const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")  # G13 slice 8: Drop Facility, Anvils, R&D Hangar, Juggernaut
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")  # G13 slice 3: the civilian bunker's screens and alerts
+const FindsPage13 = preload("res://presentation/hud/finds_page13.gd")  # G13 slice 6: finds, machines, refinery, alerts
+const LabPage13 = preload("res://presentation/hud/lab_page13.gd")  # G13 slice 6
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -769,7 +771,7 @@ func _refresh() -> void:
 	_btn_pause.set_pressed_no_signal(paused)
 	_paused_banner.visible = paused and not suppress_banner
 	if _paused_banner.visible:
-		_paused_banner.anchor_top = 0.68 if bunker.active else 0.3   # slice 4: it stood on the lift's label
+		_paused_banner.anchor_top = 0.65 if bunker.active else 0.3   # slice 4: it stood on the lift's label; slice 6: its second line ("3 queued") lay on the panel
 		_paused_banner.anchor_bottom = _paused_banner.anchor_top
 		var queued := 0
 		for command in w.pending:
@@ -1063,9 +1065,16 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 		id_strs.append(str(int(e.id)))
 	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode) + Ugv13Hud.sig(self, mode, ents, w)   # G7 CARDBAR8: facility card set + tab; G13 slice 8: open page
 	if mode == "bunker":
+		FindsPage13.open_icons(w)   # G13 slice 6
 		sig += bunker.sig()   # G11.1: floor, module and bunker selection
 		if bunker.page == "civil":   # G13 civil13
 			sig += CivilPage13.sig(self, w, ents[0])
+		elif bunker.page == FindsPage13.PAGE:   # G13 slice 6
+			sig += FindsPage13.sig(self, w, ents[0])
+		elif bunker.page == LabPage13.PAGE:
+			sig += LabPage13.sig(self, w, ents[0])
+		elif bunker.page == "floor":
+			sig += FindsPage13.floor_sig(self, bunker) + LabPage13.floor_sig(bunker)
 		if bunker.page == "stock":
 			sig += FreightPage13.stock_sig(self, w, ents[0])   # G13: the Stock page's rows and picks
 		else:
@@ -1212,6 +1221,14 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == "civil":   # G13 civil13
 		CivilPage13.build(self, e)
 		return
+	if bunker.page == FindsPage13.PAGE and FindsPage13.on(_world(), _pf()):   # G13 slice 6
+		FindsPage13.build(self, e)
+		return
+	if bunker.page == LabPage13.PAGE and FindsPage13.on(_world(), _pf()):
+		LabPage13.build(self, e)
+		return
+	if FindsPage13.build_picked(self, e) or LabPage13.build_picked(self, e):   # a clicked find, refinery or add-on lab
+		return
 	if CivilPage13.build_clinic(self, e):   # G13 B-356: a picked clinic's own orders
 		return
 	var floors: Array = e.get("understrike_floors", [])
@@ -1245,6 +1262,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		CommandPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})
 		BorerPage13.add_floor_button(self)
 		CivilPage13.add_floor_buttons(self, e)   # G13 civil13: Residents, Civil Floors
+		FindsPage13.add_floor_buttons(self, e)   # G13 slice 6: Finds, Lab, a selected machine's orders
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1292,8 +1310,8 @@ func _build_borers_card(e: Dictionary) -> void:
 	for recipe in Content.building(String(e.def)).get("produces", []):
 		if SimWorld.Understrike11.is_borer_recipe(String(recipe)):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(recipe))
-	for recipe in Content13.unlocks(_world(), String(e.def)):   # G13 slice 2: the Dray carrier is built where the borers are
-		if Content13.is_carrier_recipe(String(recipe)) and SimWorld.Network13.plays(_world(), _pf()):
+	for recipe in Content13.unlocks(_world(), String(e.def)):   # G13 slice 2: the Dray carrier is built where the borers are; slice 6: the three machines too
+		if (Content13.is_carrier_recipe(String(recipe)) or (FindsPage13.on(_world(), _pf()) and FindsPage13.C6.is_bay_recipe(String(recipe)))) and SimWorld.Network13.plays(_world(), _pf()):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(Content.production(recipe).spawns[0]))
 	var back := _card_button("Back", "floor controls", "N", "")
 	back.pressed.connect(bunker.set_page.bind(self, "floor"))
@@ -1357,7 +1375,10 @@ func _build_dig_card(e: Dictionary) -> void:
 	if SimWorld.Life13.may_build(_world(), _pf()):   # G13 civil13: the clinic wing
 		var cl: Dictionary = W11.template_def("clinic")
 		tools.append(["wing", "clinic", String(cl.name), HT.cost_text(cl.cost), String(cl.icon)])
-	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A"]
+	if FindsPage13.on(_world(), _pf()):   # G13 slice 6
+		var rf: Dictionary = W11.template_def("refinery")
+		tools.append(["wing", "refinery", String(rf.name), HT.cost_text(rf.cost), "us_refinery"])
+	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A", "S", "D"]
 	for i in tools.size():
 		var t: Array = tools[i]
 		var is_g13_icon: bool = NetworkPage13.ICON_FILES.has(String(t[4]))   # the G13 icons are not in the art manifest: ArtCatalog would draw the placeholder
@@ -2226,6 +2247,7 @@ func _update_alerts() -> void:
 			var a: Dictionary = shown[i]
 			l.text = String(a.text)
 			CivilPage13.wire_alert(self, l, a)   # G13 civil13: a shortage line leads to its floor or page
+			FindsPage13.wire_alert(self, l, a)   # G13 slice 6
 			var age := now - float(a.born)
 			var alpha := clampf((ALERT_LIFE - age) / 2.0, 0.0, 1.0)
 			var c: Color = a.color
@@ -2283,9 +2305,11 @@ func _on_events(events: Array) -> void:
 		if String(ev.get("type", "")) in ["supply13", "Evac13"]:   # G13 civil13: shortage lines, evacuation end
 			CivilPage13.on_event(self, w, ev)
 			continue
+		if FindsPage13.on_event(self, w, ev):   # G13 slice 6
+			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)
-				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
+				_bunker_alert(w, ev, FindsPage13.raid_text(w, ev, "Raid detected on %s  (Space: view)"), HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorOccupied":
 				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorSecured":
