@@ -27,7 +27,7 @@ the old ones, and the hi-def sheet re-renders every new frame from the model at 
   a lug or tread mark a frame: under the half spacing at which a pattern starts to look as if it ran backward, and
   the cycle closes). `roll.deg_per_frame` and `move12_tile` follow from the radius: rolling without slipping.
   The hull rides its suspension (`_hull`) and each wheel its own arm travel, as before.
-- **Tracks.** Juggernaut's links run by `_roll12(link pitch)`: 2 links per 6-frame cycle; the top run goes forward,
+- **Tracks.** Behemoth's links run by `_roll12(link pitch)`: 2 links per 6-frame cycle; the top run goes forward,
   the outer face back. `track.pitch_m` is the drawn link spacing.
 - **Spinning parts.** A separate layer, `units/<id>_spin.png` / `_spin@2x.png`, 8 phases of one seamless loop (each
   part turns 360 / blades over the loop; counter-rotating pairs turn opposite ways). Each cell is the rest model
@@ -57,7 +57,7 @@ the old ones, and the hi-def sheet re-renders every new frame from the model at 
   [Wikipedia: Recoil](https://en.wikipedia.com/wiki/Recoil), [Wikipedia: M256](https://en.Wikipedia.com/wiki/M256_tank_gun).
 - Track pitch: real tanks run links of about 0.16 to 0.19 m (T-72 164 mm, Leopard 2 183 mm, M1 T156 194 mm).
   [AFV database: M1](https://afvdatabase.com/usa/m1abrams.html),
-  [Tank Archives: Leopard tracks](https://www.tankarchives.com/2017/05/leopard-tracks.html). Juggernaut's drawn shoes
+  [Tank Archives: Leopard tracks](https://www.tankarchives.com/2017/05/leopard-tracks.html). Behemoth's drawn shoes
   are 0.41 m, twice that: at about 10 px per metre a 0.19 m link would be a 2 px stripe that merges into a solid run.
 - Hexapod tripod gait, biped gait and the first-wave sources are listed in `docs/g12/anim12/catalog.md`.
 - Rotor blur and wheel spokes: no search was left; the blur is general knowledge (a blade reads as a dark edge with a
@@ -105,7 +105,7 @@ ANIM12_CHECK group=g12_catalog units=26 ok=26 skip=0 unarmed=6 fail=0
 HD12_CHECK group=g12_catalog units=26 ok=26 skip=0 upscaled=0 fail=0
 ```
 
-Strips: `.plan/s12/strips/m_catalog/`. Looked at: Goliath, Mauler, Juggernaut, Jackal (motion); Stinger, Overlord,
+Strips: `.plan/s12/strips/m_catalog/`. Looked at: Goliath, Mauler, Behemoth, Jackal (motion); Stinger, Overlord,
 Harrier (spin, with the approved still rotor beside the layer for comparison). The other units' strips were written
 but not opened one by one.
 
@@ -119,5 +119,5 @@ but not opened one by one.
   barely reads on the normal sheet; the @2x sheet was not looked at for it.
 - Paladin is classed as a walker: the first wave's hop is now a three-legged walk (one stub foot swinging at a time),
   because a hop leaves every foot off the ground, which the contract forbids for walkers.
-- Juggernaut's drawn link pitch (0.41 m) is about twice a real tank's; see Sources.
+- Behemoth's drawn link pitch (0.41 m) is about twice a real tank's; see Sources.
 - Rotor blur and wheel-strobe limits are from general knowledge (no search left).

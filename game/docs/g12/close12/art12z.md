@@ -100,7 +100,7 @@ Now:
   Every armed G12 model unit now has a model tip (28 units). The ones without one are unarmed, or fight in contact
   (Tracker bite, Mauler claw, Panthera pounce), so they have no muzzle.
 
-Checked by eye: on M-11 Juggernaut every model tip sits on the end of the main gun; the old points were on the roof
+Checked by eye: on M-11 Behemoth every model tip sits on the end of the main gun; the old points were on the roof
 rack. The Overlord's model tip is on its side-firing howitzer (the old rule picked the nose).
 
 - Scale fix (art12zc): `muzzle12_gen.gd` first ignored each catalog unit's draw scale, so some tips landed off the

@@ -35,6 +35,7 @@ extends RefCounted
 ##     / roof the point lands on or in, else soldier when an infantry unit was hit, else ground.
 
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const HotState = preload("res://sim/hot_state.gd")
 const Damage = preload("res://sim/systems/damage.gd")
 const Counterdrone = preload("res://sim/systems/counterdrone.gd")   # AIRDEF6: intercept_strike, jammed
@@ -377,7 +378,7 @@ static func _ground_targets(w: SimWorld, fid: int, p: Vector2, radius: float) ->
 					and p.distance_squared_to(Vector2(u.pos)) <= r2:
 				out.append(u)
 	for b in SimIndex.of(w, "building"):
-		if w.entities.has(int(b.id)) and w.is_enemy(fid, int(b.owner)) and p.distance_squared_to(Vector2(b.pos)) <= r2:
+		if w.entities.has(int(b.id)) and w.is_enemy(fid, int(b.owner)) and (p.distance_squared_to(Vector2(b.pos)) <= r2 or b.has(Foot13.KEY) and Foot13.dist(p, b) <= radius):
 			out.append(b)
 	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	return out
@@ -392,9 +393,7 @@ static func _impact(w: SimWorld, fid: int, src: int, at: Vector2, s: Dictionary)
 	for t in _ground_targets(w, fid, at, rad + 2.5):
 		var d := at.distance_to(Vector2(t.pos))
 		if t.kind == "building":
-			var o: Vector2i = t.cell
-			var sz := float(t.size)
-			d = at.distance_to(Vector2(clampf(at.x, float(o.x), float(o.x) + sz), clampf(at.y, float(o.y), float(o.y) + sz)))
+			d = Foot13.dist(at, t)
 		elif d > rad + 0.3:
 			continue
 		if d <= rad + (0.3 if t.kind == "unit" else 0.0):

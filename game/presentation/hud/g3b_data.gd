@@ -160,7 +160,7 @@ static func research_projects() -> Dictionary:
 
 
 static func project_name(pid: String, faction_id: String = "") -> String:
-	var p: Dictionary = research_projects().get(pid, {})
+	var p: Dictionary = research_projects().get(pid, SimWorld.Strike13.def("research", pid))   # G13 slice 8: UGV upgrades
 	var names: Dictionary = p.get("names", {})
 	if faction_id != "" and names.has(faction_id):
 		return String(names[faction_id])

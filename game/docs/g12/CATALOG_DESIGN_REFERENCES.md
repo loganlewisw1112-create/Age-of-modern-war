@@ -55,7 +55,7 @@ Faction look:
 |---|---|---|---|---|
 | M-09 | Mauler, heavy predatory machine | about 3 m nose to tail, 1.5 m tall: a large bear | Vision 60 armed robot dog | Same design, cut from rhino to bear size |
 | M-10 | Jackal, wheeled combat drone | 2.6 m long (round 3: 2.5 times bigger) | Small robotic combat vehicles with hub motors | Same design: narrow spine, a wheel on a swing arm at each corner, sensor head, twin cannon one side, missiles the other |
-| M-11 | Juggernaut (was Leviathan), heavy autonomous tank | tank size | Ripsaw M5 and Milrem Type-X; the four-track layout of the 09C picture | Redone: four separate track units under armour shells, long gun, a rotary cannon on an arm each side of the turret, missile rack, hard-kill launchers, mast sight |
+| M-11 | Behemoth (was Juggernaut, before that Leviathan), heavy autonomous tank | tank size | Ripsaw M5 and Milrem Type-X; the four-track layout of the 09C picture | Redone: four separate track units under armour shells, long gun, a rotary cannon on an arm each side of the turret, missile rack, hard-kill launchers, mast sight |
 | M-12 | Rover (was Crawler), all-terrain combat rover | armoured-car size | Planetary-rover running gear | Added: deep-tread off-road wheels, heavier gun with sleeve and muzzle brake, missile box on each turret cheek, gun blister each side of the hull |
 | M-13 | Arachnid, armored spider tank | about 10 m across the legs | Six-legged walking machines (general knowledge); layout of the 10A picture | Redone from nothing: wide faceted hull slung low, six legs each with a hip turntable, an upper arm and a long armoured blade, full tank turret, nose sensor block, two gun pods |
 | M-14 | Enforcer, humanoid combat unit | 2.1 m | Heavy electric humanoids (general knowledge); build of the 11C picture | Redone: sensor head under a flat hood, big drum shoulders, deep chest, narrow waist, open-frame legs with plates, rifle held in both hands, shoulder launcher |
@@ -83,7 +83,7 @@ Faction look:
    `human_a` only.
 2. **Names.** Every catalog name that clashed with something already in the game was changed (owner, 2026-12-03:
    "fix all name clashes in full"). Final names: M-01 **Stinger** (was Wasp), M-03 **Harrier** (was Reaper),
-   M-05 **Phantom** (was Wraith, then Shade), M-11 **Juggernaut** (was Leviathan), M-12 **Rover** (was Crawler),
+   M-05 **Phantom** (was Wraith, then Shade), M-11 **Behemoth** (was Juggernaut, before that Leviathan), M-12 **Rover** (was Crawler),
    M-15 **Goliath** (was Colossus), M-16 **Salvor** (was Harvester), AH-01 **Outrider** (was Sentinel),
    AH-04 **Stormwing** (was Tempest), AH-06 **Rampart** (was Bastion), AH-07 **Vanguard** (was Aegis),
    AH-08 **Packhorse** (was Mule), AH-10 **Paladin** (was Guardian). The other 13 names had no clash. Each new name

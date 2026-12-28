@@ -42,7 +42,7 @@ How to read it:
 | M-17 | Eclipse | Tough hover gun drone, fires in any direction | Signal Wasp (180 HP, 6.2) | 220 | 5.6 | 11 | 2 | `laser_mg` 9 / 7 / 0.5 | 280 / 100 / 40, 18 s, Assembler | 9 |
 | M-09 | Mauler | Fast four-legged close-combat machine | Packhunter Walker (380 HP, 4.6) | 520 | 4.2 | 10 | 2 | `g6_claw` 60 / 1.5 / 1.5 | 380 / 120 / 80, 20 s, Assembler | 9 |
 | M-10 | Jackal | Fast wheeled raider | Scout Crawler (110 HP, 3.8) and human Robotic UGV (380 HP, 3.0) | 340 | 4.4 | 11 | 1 | `twin_ac` 14 / 7 / 0.45 | 280 / 100 / 60, 16 s, Crawler Works | 8 |
-| M-11 | Juggernaut | Heaviest Machine tank | Hover Tank (1100 HP, 3.4) | 1900 | 2.2 | 9 | 6 | new heavy cannon 150 / 9 / 3.5 | 1300 / 360 / 460, 55 s, Crawler Works | 10 |
+| M-11 | Behemoth | Heaviest Machine tank | Hover Tank (1100 HP, 3.4) | 1900 | 2.2 | 9 | 6 | new heavy cannon 150 / 9 / 3.5 | 1300 / 360 / 460, 55 s, Crawler Works | 10 |
 | M-12 | Rover | Armoured car: quicker and lighter than a tank | Tracked Platform (1050 HP, 2.6) | 620 | 3.6 | 10 | 3 | new gun 60 / 8 / 2.2 | 520 / 160 / 150, 30 s, Crawler Works | 9 |
 | M-13 | Arachnid | Six-legged tank, crosses rough ground | Heavy Walker (950 HP, 2.1) | 1500 | 2.4 | 10 | 5 | `g6_hover_cannon` 105 / 8.5 / 3.0 | 1000 / 280 / 360, 48 s, Crawler Works | 10 |
 | M-14 | Enforcer | Line infantry robot | Stalker Synth (450 HP, 3.0) | 520 | 2.8 | 10 | 2 | new rifle 16 / 7.5 / 0.45 | 420 / 130 / 100, 22 s, Assembler | 9 |
@@ -72,7 +72,7 @@ How to read it:
    a piece of equipment a squad carries. A separate unit is simpler to build and to see.
 3. **Overlord.** The draft has it fire at ground targets only, like a real side-firing gunship. Say if it should also
    shoot aircraft.
-4. **Second weapons.** Several designs show two weapons (Harrier chin gun, Juggernaut arm cannons, Enforcer launcher).
+4. **Second weapons.** Several designs show two weapons (Harrier chin gun, Behemoth arm cannons, Enforcer launcher).
    Existing units fire one weapon each, so the draft gives each unit one. Second weapons would be extra work on the
    combat code, not just numbers.
 5. **Build menus.** Sixteen new Machine units and ten new Human units will crowd the existing build menus. The draft

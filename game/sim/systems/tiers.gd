@@ -29,6 +29,7 @@ extends RefCounted
 ## Switches: Tiers.force_off (process-wide; tests/bench) or w.tiers_enabled = false (if present).
 
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 
 const FULL := 0
 const REDUCED := 1
@@ -166,6 +167,10 @@ static func _recompute_dict(w: SimWorld, idx: Dictionary, units: Array, full: Ar
 		var c := Vector2(o) + Vector2(float(b.size), float(b.size)) * 0.5
 		var key := floori(c.x / bs) + floori(c.y / bs) * KSTRIDE
 		occ[key] = int(occ.get(key, 0)) | int(bit)
+		if b.has(Foot13.KEY):
+			for m in Foot13.marks(b):
+				key = floori(m.x / bs) + floori(m.y / bs) * KSTRIDE
+				occ[key] = int(occ.get(key, 0)) | int(bit)
 	var ukey := PackedInt32Array()
 	ukey.resize(units.size())
 	var ubit := PackedInt32Array()
@@ -243,6 +248,10 @@ static func _recompute_grid(w: SimWorld, idx: Dictionary, units: Array, full: Ar
 			return false
 		var k := (floori(c.y / bs) + 1) * gw + floori(c.x / bs) + 1
 		occ[k] = occ[k] | int(bit)
+		if b.has(Foot13.KEY):
+			for m in Foot13.marks(b):
+				k = (floori(m.y / bs) + 1) * gw + floori(m.x / bs) + 1
+				occ[k] = occ[k] | int(bit)
 	var nu := units.size()
 	var ukey := PackedInt32Array()
 	ukey.resize(nu)

@@ -56,7 +56,7 @@ const DEF_DTEAM := 1 << 26      # def table only: drone_charges (Drone Team)
 const DEF_SLING := 1 << 25      # def table only: sling carrier
 const DEF_PASS := FLAG_AIR | FLAG_SHIP | FLAG_DRONE  # def-table bits copied straight into flags
 # statics: fields copied when present (scalars / Vector2 / Vector2i only)
-const STATIC_FIELDS := ["cell", "size", "built", "progress", "facing", "res", "amount",
+const STATIC_FIELDS := ["cell", "size", "fp13", "built", "progress", "facing", "res", "amount",
 	"from_owner", "conn", "status", "locked", "tag", "detected", "hidden", "seen", "fuse", "target",  # seen/fuse/target: G4b mines / charges (UI4B)
 	"level", "class", "facing_i", "air_build", "air_parent", "extra_strips", "sinking",  # G5 (VIEW5): hangars, fields, sinking wrecks
 	"firing",  # G6 (VIEW6): turret shot hint (rot_<f>_fire art)
@@ -340,6 +340,8 @@ static func build(w) -> void:
 		# PackedByteArray refs (copy-on-write): terrain changes only via bridge / fire events
 		"terrain": w.map.get("terrain", PackedByteArray()), "biome": w.map.get("biome", PackedByteArray()),
 	}
+	if w.sys_state.has("ugv13"):
+		snap["ugv13"] = SimWorld.Ugv13.snapshot(w)   # G13 slice 8: link state, line progress
 	var phase := String(w.sys_state.get("tod71", {}).get("phase", "day"))
 	if phase in ["dusk", "night"]:
 		snap["nvg_down"] = true
