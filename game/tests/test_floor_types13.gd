@@ -177,7 +177,7 @@ func test_slice2_bays_and_landing() -> void:
 	for y in range(1, 5):
 		for x in [6, 7, 8]:
 			check(FT.overlaps(wash, [x, y, 1, 1]) and FT.closed_cells("workshop").has(Vector2i(x, y)), "wash bay tile %d, %d closed" % [x, y])
-	check_eq(FT.TYPES.security.bays, [Vector2(8.5, 2.6), Vector2(12.5, 2.6)], "security keeps the G12 placeholder bays")
+	check_eq(FT.TYPES.security.bays, [Vector2(12.5, 1.75), Vector2(14.5, 1.75)], "slice 4 built Security: its two QRF vehicle bays")
 	for id in ["storage", "workshop", "lab"]:
 		for item in FT.TYPES[id].hall_items:
 			check(FT.overlaps(item.rect, [0.0, 0.0, 20.0, 14.0]), "%s hall item %s inside the hall" % [id, item.name])
@@ -192,4 +192,4 @@ func test_slice2_back_room_and_hall_item_lookups() -> void:
 	var rear := [17.0, 2.0, 2.0, 3.0]
 	check_eq(FT.hall_item_at("storage", rear), "metal recovery + picking line", "storage: the rear stairway stands in the picking line")
 	check_eq(FT.hall_item_at("workshop", rear), "repair bay 3", "workshop: in repair bays 3 and 4")
-	check_eq(FT.hall_item_at("security", rear), "", "security has no hall items yet (slice 4)")
+	check_eq(FT.hall_item_at("security", rear), "ready room", "security (slice 4): in the ready room and the armory")

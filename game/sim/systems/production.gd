@@ -43,6 +43,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				if not borer and not SimWorld.Understrike11.room_online(b, "barracks"):
 					return "Build a Barracks module in this bunker first."
 			var item := String(cmd.get("item", ""))
+			if SimWorld.Strike13.replaced(w, item) != "":
+				return SimWorld.Strike13.replaced(w, item)   # G13 slice 8: the Heavy Battle Mech
 			var p := Content.production(item)
 			if p.is_empty():
 				return "Unknown production item '%s'." % item
@@ -237,7 +239,7 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 static func _spawn_cells(w: SimWorld, b: Dictionary, move_class: String, need: int, rally: Vector2) -> Array:
 	var cands := []
 	for margin in [1, 2, 3]:
-		for c in Construction.ring_cells(b.cell, int(b.size), margin):
+		for c in Construction.Foot13.ring(b, margin):
 			if not w.in_bounds(c) or Construction.building_at_cell(w, c):
 				continue
 			if not Movement.is_passable(w, c, move_class):

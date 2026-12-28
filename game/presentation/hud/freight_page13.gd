@@ -357,7 +357,7 @@ static func _picked_buttons(hud, w: SimWorld, e: Dictionary, key: String) -> voi
 		var carrier := Freight13.carrier_data()
 		var pallets := int(carrier.get("pallets", Freight13.PALLETS_MAX))
 		var cmd := {"type": "network13_ship", "building_id": int(e.id), "to_bunker": to, "key": key, "pallets": pallets}
-		_btn(hud, "Ship 1 Load", "Z", "Z", "A carrier takes up to %d pallets (%d each) to %s." % [pallets, Freight13.pallet_size(),
+		_btn(hud, "Ship 1 Load", "Z", "Z", "A carrier takes up to %d pallets (%d each) to %s. Always a whole load: a smaller amount cannot be chosen." % [pallets, Freight13.pallet_size(),
 			Network13.bunker_name(w, to) if to >= 0 else "the bunker you pick"], func(): pass, cmd)
 
 
@@ -441,7 +441,7 @@ static func upgrade_tip(type: String) -> String:
 	var cost: Dictionary = t.cost
 	var tip := "%s: %d credits, %d ore, %d timber, about %d s. The module works until the fit-out." % [t.name, int(cost.get("credits", 0)),
 		int(cost.get("ore", 0)), int(cost.get("timber", 0)), ceili(int(t.ticks) * SimWorld.DT)]
-	return tip + "\n" + Q2_LINE if type == "storage" else tip
+	return tip + "\n" + Q2_LINE if type == "storage" else tip + load("res://presentation/hud/command_page13.gd").upgrade_words(type)
 
 
 ## B-326 (orch round26): said before the player pays: a vehicle on Hold on this floor keeps the upgrade waiting.
@@ -457,8 +457,8 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 	var base := {"building_id": bid, "floor_id": fid}
 	var type := String(room.get("type", ""))
 	var finished := not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0
-	if FullFloor13.UPGRADABLE.has(type) and finished and not room.has("full13") and not room.has("up13"):
-		_btn(hud, "Upgrade Floor", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type) + hold_tip(floor), func(): pass,
+	if FullFloor13.upgradable(w, type) and finished and not room.has("full13") and not room.has("up13"):
+		_btn(hud, "Upgrade", "Sh+F", "SHIFT+F", "Upgrade to a full floor. " + upgrade_tip(type) + hold_tip(floor), func(): pass,
 			base.merged({"type": "network13_upgrade_floor"}), "", hold_tip(floor).strip_edges() if hold_tip(floor) != "" else (Q2_LINE if type == "storage" else ""))
 		var fills := FullFloor13.blocking_works(floor, type).filter(func(x): return FullFloor13.fillable(x))
 		for i in mini(2, fills.size()):
@@ -466,7 +466,7 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 				"Fill in the %s for half its price back." % FullFloor13.work_name(fills[i]), func(): pass, base.merged({"type": "network13_fill_work", "work_id": int(fills[i].id)}))
 	var up: Dictionary = room.get("up13", {})
 	if not up.is_empty() and String(up.phase) == "dig":
-		_btn(hud, "Cancel Upgrade", "Sh+C", "SHIFT+C", "Stop and get back what is not dug yet.", func(): pass, base.merged({"type": "network13_cancel_upgrade"}))
+		_btn(hud, "Cancel Dig", "Sh+C", "SHIFT+C", "Stop and get back what is not dug yet.", func(): pass, base.merged({"type": "network13_cancel_upgrade"}))
 	if finished:
 		_btn(hud, "Clear Module", "Sh+X", "SHIFT+X", "Remove the module for half its price back.", func(): pass, base.merged({"type": "network13_clear_module"}))
 	if room.has("full13"):

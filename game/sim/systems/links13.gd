@@ -120,6 +120,8 @@ static func _validate_connect(w: SimWorld, cmd: Dictionary, entrance: Dictionary
 			return "That portal already has a link."
 	if _borer_on(w, entrance, pid, vid, "gallery").is_empty():
 		return "Park a Leviathan-class borer on B%d, the portal's floor." % _b(w, pid)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -147,6 +149,8 @@ static func _validate_line(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "lining").is_empty():
 		return "Park an Atlas-class borer on B%d, the floor of this link's portal." % _b(w, here)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -168,6 +172,8 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "gallery").is_empty():
 		return "A collapsed link must be re-bored: park a Leviathan-class borer on B%d." % _b(w, here)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -322,6 +328,9 @@ static func _job_check(w: SimWorld, job: Dictionary, who_key: String, job_key: S
 			job[who_key] = -1   # the player gave it another order
 			return lost
 		return MOVING   # still on its way (B-016): not a pause
+	var out: String = SimWorld.Network13.BorerParts13.stop(w, entrance, floor, unit)   # slice 4 DEF-05
+	if out != "":
+		return "Paused: " + out
 	if not U.bunker_has_power(w, entrance):
 		return "Paused: no power in %s." % _name(w, int(entrance.id))
 	return ""
@@ -348,10 +357,13 @@ static func arriving(w: SimWorld, link: Dictionary) -> bool:
 ## One tile of work, paid in ore at the tile's start (nothing up front, nothing to refund). True when a tile finished.
 ## Slice 2 (Q3): the ore comes from the working bunker's stock first, the surface pool while its entrance is open.
 static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, cause: String, entrance: Dictionary) -> String:
+	var steps: int = SimWorld.Network13.Signature13.work(w, entrance, job)   # slice 4: 1 without DEF-05 and DEF-06
+	if steps <= 0:
+		return ""
 	if int(job.ticks) >= tile_ticks:
 		if not SimWorld.Stock13.spend_at(w, entrance, {"ore": ore}, cause):
 			return "Paused: not enough ore (%d a tile)." % ore
-	job.ticks = int(job.ticks) - 1
+	job.ticks = int(job.ticks) - steps
 	if int(job.ticks) <= 0:
 		job.ticks = tile_ticks
 		job.done = int(job.done) + 1
@@ -482,7 +494,8 @@ static func _tick_severed(w: SimWorld, link: Dictionary) -> void:
 		var leg := int(trip.get("leg", 0))
 		if String(trip.phase) in ["in_link", "held", "returning"] and leg >= 0 and leg < route.size() and int(route[leg]) == int(link.id):
 			return
-	_lose(w, link)
+	if not SimWorld.Network13.Rail13.in_link(w, int(link.id)):   # slice 4: a train inside keeps it too
+		_lose(w, link)
 
 
 static func _link_owner(link: Dictionary) -> Array:
@@ -501,6 +514,7 @@ static func _lose(w: SimWorld, link: Dictionary) -> void:
 	net.links.erase(int(link.id))
 	w.emit("Network13LinkLost", {"link_id": int(link.id), "owners": owners})
 	SimWorld.Network13.Trips13.on_link_lost(w, int(link.id))
+	SimWorld.Network13.Rail13.on_link_lost(w, int(link.id))   # slice 4
 
 
 ## A finished portal wing: its record in sys_state.network13.portals (C3) and Network13PortalBuilt.
@@ -656,6 +670,7 @@ static func cut(w: SimWorld, link_id: int, cause: String, at := -1) -> String:
 	link.cut = {"at": where, "cause": cause, "tick": w.tick}
 	w.emit("Network13LinkCut", {"link_id": link_id, "cause": cause, "state": link.state, "at": where})
 	SimWorld.Network13.Trips13.on_cut(w, link, where)
+	SimWorld.Network13.Rail13.on_link_cut(w, link, where)   # slice 4: its track goes with the road
 	return ""
 
 

@@ -62,6 +62,8 @@ static func tick(w: SimWorld) -> void:
 		t0 = SimIndex.pt("eco.blds", t0)
 	_pop_counts(w, pop)
 	SimWorld.Understrike11.add_parked_population(w, pop)
+	SimWorld.Ugv13.Bay13.add_population(w, pop)   # G13 slice 8: drones in a UGV Bay
+	SimWorld.Jugg13.add_population(w, pop)   # G13 slice 8: a Juggernaut under repair
 	if w.sys_state.has("network13"):
 		SimWorld.Network13.add_transit_population(w, pop)   # G13: vehicles inside a link
 	if SimIndex.profiling:

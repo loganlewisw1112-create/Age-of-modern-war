@@ -297,14 +297,15 @@ static func _unit_name(unit: Dictionary) -> String:
 # ---------------------------------------------------------------- routing (C7)
 ## Cheapest route over usable links from bunker `from` to bunker `to`: [link_id, ...]; [] when there is none.
 ## Dijkstra on bunkers, cost = sum of lengths, ties broken by the sorted list of link ids.
-static func find_route(w: SimWorld, from: int, to: int) -> Array:
+## `rail`: "" for the road; a kind of track (slice 4) for a train, which takes only the links Rail13.passes.
+static func find_route(w: SimWorld, from: int, to: int, rail := "") -> Array:
 	if from == to:
 		return []
 	var net := _net(w)
 	var edges := {}
 	for lid in _sorted(net.links):
 		var link: Dictionary = net.links[lid]
-		if not _usable(w, link):
+		if String(link.get("state", "")) != "open" or not net.portals.has(int(link.a)) or not net.portals.has(int(link.b)):
 			continue
 		var ba := int(net.portals[int(link.a)].bunker)
 		var bb := int(net.portals[int(link.b)].bunker)
@@ -312,6 +313,7 @@ static func find_route(w: SimWorld, from: int, to: int) -> Array:
 			if not edges.has(pair[0]):
 				edges[pair[0]] = []
 			edges[pair[0]].append([int(lid), int(pair[1]), int(link.length)])
+	var fit := {}   # slice 4: a link is judged (Links13.usable, Rail13.passes: both only read) when the search comes to it, not all of them each time
 	var best := {from: {"cost": 0, "path": []}}
 	var done := {}
 	while true:
@@ -328,7 +330,11 @@ static func find_route(w: SimWorld, from: int, to: int) -> Array:
 			if done.has(e[1]):
 				continue
 			var cand := {"cost": int(best[node].cost) + int(e[2]), "path": (best[node].path as Array) + [e[0]]}
-			if not best.has(e[1]) or _better(cand, best[e[1]]):
+			if best.has(e[1]) and not _better(cand, best[e[1]]):
+				continue
+			if not fit.has(e[0]):
+				fit[e[0]] = _usable(w, net.links[e[0]])
+			if fit[e[0]] and (rail == "" or SimWorld.Network13.Rail13.passes(w, net.links[e[0]], node, e[1], from, to, rail)):
 				best[e[1]] = cand
 	return []
 
@@ -463,6 +469,7 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 		var v := Floor11.find_unit(entrance, vid)
 		if not v.is_empty():
 			end_park_wait(v)
+			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
 			if w.sys_state.has("finds13"):
 				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find
 			(SimWorld.Network13.trip_of(w, vid) as Dictionary).erase(HOLD_LATER)   # B-336: the newest order counts
@@ -3222,7 +3229,7 @@ static func _tick_to_portal(w: SimWorld, trip: Dictionary) -> void:
 	if held != "":
 		_say(w, trip, held)
 		return
-	if _load(w, int(link.id)) >= _rule("LINK_CAPACITY"):
+	if _load(w, int(link.id)) >= _rule("LINK_CAPACITY") or SimWorld.Network13.Rail13.fills(w, int(link.id), unit):   # slice 4: too wide to pass a train
 		_say(w, trip, "The link is full: waiting at the portal.")
 		return
 	_enter(w, trip, entrance, pfloor, unit, link)

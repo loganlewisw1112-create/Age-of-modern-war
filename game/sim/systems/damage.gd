@@ -156,6 +156,8 @@ static func apply_hit(w: SimWorld, shooter: Dictionary, target: Dictionary, s: D
 		if Evolve71.active(w):
 			dmg /= maxf(Evolve71.harden_mult(w), 1.0)
 	dmg = snappedf(dmg, Q)
+	if target.has("parts13"):
+		dmg = snappedf(dmg * SimWorld.Network13.BorerParts13.armour(target), Q)   # G13 slice 4 DEF-05: a borer's torn armour
 	if target.kind == "building" and target.has("nres"):   # G7.1 BASTION71 G3: nanite-resistant wall coating (LP walls only; CR seq 3364)
 		dmg = snappedf(dmg * SimWorld.Walls71.nres_mult(w, shooter, target), Q)
 	var g71: bool = target.kind == "unit" and SimWorld.Gore71.on(w)   # G7.1 DAMAGE71 J1 (Last Protocol only): gore outcome records
@@ -171,6 +173,8 @@ static func apply_hit(w: SimWorld, shooter: Dictionary, target: Dictionary, s: D
 			SimWorld.Gore71.limb_hit(w, target, String(zr.get("zone", "")), dmg / maxf(SimWorld.Wounds.max_hp(target), 1.0))   # G7.1 J1: severed limbs
 	else:
 		target.hp = snappedf(float(target.hp) - dmg, Q)
+		if target.kind == "unit" and w.sys_state.has("rail13"):
+			SimWorld.Network13.BorerParts13.hit(w, target, dmg, hit_side(shooter.pos, target))   # G13 slice 4 DEF-05
 	if target.kind == "building" and String(target.def).begins_with("x_") and dmg > 0.0:
 		SimWorld.CoalitionBuildings10.reveal_on_damage(w, target, int(shooter.get("owner", -1)))
 	var cev = w.cache.get("cmb_ev")   # SIM10K: Combat.tick wakes skipped shooters hit / aiming at this
@@ -268,7 +272,11 @@ static func wound_hit(w: SimWorld, shooter: Dictionary, target: Dictionary, dmg:
 		zr = SimWorld.Wounds.apply_hit(w, target, zone_hint, dmg, shooter)
 	else:
 		dmg = snappedf(dmg * Content.armor_mult("frag", armor_of(target)), Q)
+		if target.has("parts13"):
+			dmg = snappedf(dmg * SimWorld.Network13.BorerParts13.armour(target), Q)   # G13 slice 4 DEF-05
 		target.hp = snappedf(float(target.hp) - dmg, Q)
+		if target.kind == "unit" and w.sys_state.has("rail13"):
+			SimWorld.Network13.BorerParts13.hit(w, target, dmg)   # G13 slice 4 DEF-05
 		if target.has("p71"):
 			Parts71.note_damage(w, target)   # G7.1 DAMAGE71: splash on an LP Machine; it may regrow after the lull
 	if target.kind == "building" and String(target.def).begins_with("x_") and dmg > 0.0:

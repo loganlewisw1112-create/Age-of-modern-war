@@ -53,13 +53,18 @@ const CameraRig = preload("res://presentation/view/camera_rig.gd")
 # G2 (agent D2): order modes, overlays, demo scripts
 const G2Input = preload("res://presentation/view/g2_input.gd")
 const G2Overlay = preload("res://presentation/view/g2_overlay.gd")
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")   # G13 slice 8
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")
 const G4bInput = preload("res://presentation/view/g4b_input.gd")    # G4b (UI4B): walls, transports, mines
 const G4bOverlay = preload("res://presentation/view/g4b_overlay.gd")
 const G2Demo = preload("res://presentation/view/g2_demo.gd")
 const G3 = preload("res://presentation/hud/g3_faction.gd")
 const G3View = preload("res://presentation/view/g3_view.gd")
 const ViewUtil = preload("res://presentation/view/view_util.gd")
+const Comp13 = preload("res://presentation/art/composite13.gd")   # G13 slice 8
+const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8
 const ViewFacing = preload("res://presentation/view/view_facing.gd")   # G8 ROT8
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const HoverOutline = preload("res://presentation/view/hover_outline.gd")   # G7.1 CONTROL71
 const Roster71 = preload("res://presentation/ui71/roster.gd")
 const G71Attach = preload("res://presentation/view/g71_attach.gd")   # G7.1 wave 2 (ORCH): the one attach point of wave-2 view layers
@@ -353,6 +358,13 @@ func _init_view() -> void:
 	view_facing = 0
 	for layer in [terrain_layer, ring_layer, entity_layer, fx_layer, fog_layer, overlay_layer, g2_ground, g2_over]:
 		layer.setup(self)
+	if Strike13.on(world):   # G13 slice 8: the strike group's art groups load only in a match with the rule
+		entity_layer.comp13 = Comp13.new()
+		entity_layer.view13 = preload("res://presentation/view/strike13_view.gd").new()   # registers snap.g71.strike13 (strike13_snap)
+		Comp13.open()
+		fx_layer.ugv13 = preload("res://presentation/view/ugv13_fx.gd").new()   # the drones' effect sheets
+		fx_layer.ugv13.setup(self, entity_layer.comp13)
+		fx_layer.add_child(fx_layer.ugv13)
 	world7_layer.setup(self)  # G7 LPMAP7
 	baseprops_layer.setup(self)  # G7 BASE7
 	fac_atmo7.setup(self)   # G7 ATMO7 CR 3757
@@ -955,6 +967,7 @@ func _ensure_facing_hint() -> void:
 	_facing_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	_facing_hint.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_facing_hint)
+	visibility_changed.connect(func(): _facing_hint.visible = visible)   # the bunker screen does not turn, and its banner stands here
 	_refresh_facing_hint()
 
 
@@ -1037,9 +1050,9 @@ func get_view_corners_world() -> PackedVector2Array:
 func placement_origin(def_id: String, p: Vector2) -> Vector2i:
 	if Content.building(def_id).has("wt7"):  # G7 WTUR7 CR 3640: snap to the nearest valid facility wall face
 		return WallTurret7.snap(world, player_fid, def_id, p)
-	var size := int(Content.building(def_id).get("size", 1))
-	var c := Vector2i(floori(p.x - size * 0.5 + 0.5), floori(p.y - size * 0.5 + 0.5))
-	return c
+	if Content.building(def_id).has("attach_to"):   # G13 slice 8: the UGV Bay snaps to its Works
+		return SimWorld.Ugv13.Bay13.snap(world, player_fid, def_id, p)
+	return Foot13.origin_at(Content.building(def_id), p)
 
 
 ## For the HUD: what is under the cursor, plus the build-ghost state.
@@ -1127,12 +1140,9 @@ func entity_visible(e: Dictionary) -> bool:
 	if o == player_fid:
 		return true
 	if e.kind == "building":
-		var c: Vector2i = e.cell
-		var s := int(e.size)
-		for dy in s:
-			for dx in s:
-				if cell_visible(c + Vector2i(dx, dy)):
-					return true
+		for c in Foot13.tiles(e):
+			if cell_visible(c):
+				return true
 		return false
 	# G4b: a concealed sniper is invisible to enemy teams that do not spot it (hover, pick, alerts)
 	if e.get("hid", false) and not _ally_fids.has(o):
@@ -1196,6 +1206,7 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 				continue
 			var r := float(Content.unit(e.def).get("radius", 0.3))
 			var d := ViewUtil.unit_dist(sp, ViewUtil.world_to_screen_h(hm, render_pos(e)), r, zm)
+			if d >= 0.0 and e.has("anvil13") and e.anvil13.ph in ["open", "up"]: d += 1e6   # G13 slice 8: the vehicle it has just set down goes first
 			if d >= 0.0 and d < best_d:
 				best = e
 				best_d = d
@@ -1204,13 +1215,13 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 				continue   # a unit already wins over every building
 			var o: Vector2i = e.cell
 			var s := int(e.size)
-			if c.x >= o.x and c.y >= o.y and c.x < o.x + s and c.y < o.y + s:
+			if Foot13.has_tile(e, c):
 				if (entity_visible(e) or (not only_actionable and _remembered(int(e.id)))) and (bpick == null or s < int(bpick.size)):
 					bpick = e   # G7 WTUR7 CR 3640: the smallest building on the cell (a wall turret over its wall)
 			if bpick != null:
 				continue   # a footprint hit already wins over every roof
 			# G7.1 CONTROL71: no footprint hit -> the nearest building sprite body (the roof of a tall building, a thin wall)
-			var bd := ViewUtil.building_dist(sp, o, s, zm)
+			var bd := ViewUtil.building_dist(sp, o, s, zm, Foot13.of(e))
 			if bd >= 0.0 and bd < bd_best and (entity_visible(e) or (not only_actionable and _remembered(int(e.id)))):
 				bd_best = bd
 				rpick = e
@@ -1544,6 +1555,8 @@ func smart_command(p: Vector2, shift: bool = false) -> void:
 			fx_layer.add_marker(Vector2(best) + Vector2(0.5, 0.5), Color(0.4, 1.0, 0.4))
 			return
 	var engineers := _own_engineers_in_selection()
+	if Ugv13Hud.smart(self, world, player_fid, t, units) or Strike13Hud.smart(self, world, player_fid, t, units):   # G13 slice 8: drones into their Bay; Anvils, Juggernauts
+		return
 	if g4b.smart(p, t, units):
 		return
 	if g2.smart(p, shift, t, units, engineers):
@@ -1551,6 +1564,7 @@ func smart_command(p: Vector2, shift: bool = false) -> void:
 	if t != null:
 		if t.kind in ["unit", "building"] and world.is_enemy(player_fid, int(t.owner)):
 			issue({"type": "attack", "unit_ids": units, "target_id": int(t.id)})
+			Ugv13Hud.attack_note(self, world, player_fid, units)   # G13 slice 8: no link
 			fx_layer.add_marker(t.pos, Color(1.0, 0.25, 0.2))
 			return
 		# G3a (ORCH): gather uses can_gather (Machine haulers gather but cannot build)
@@ -1577,6 +1591,7 @@ func _command_attack_move(p: Vector2) -> void:
 	var t = entity_at(p, true)
 	if t != null and t.kind in ["unit", "building"] and world.is_enemy(player_fid, int(t.owner)):
 		issue({"type": "attack", "unit_ids": units, "target_id": int(t.id)})
+		Ugv13Hud.attack_note(self, world, player_fid, units)   # G13 slice 8: no link
 		fx_layer.add_marker(t.pos, Color(1.0, 0.25, 0.2))
 	else:
 		issue({"type": "attack_move", "unit_ids": units, "target": p})

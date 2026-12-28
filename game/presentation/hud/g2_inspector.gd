@@ -5,6 +5,7 @@ extends RefCounted
 
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const G2 = preload("res://presentation/view/g2_data.gd")
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")   # G13 slice 8
 
 var row_bars: HBoxContainer
 var ammo_lbl: Label
@@ -195,10 +196,10 @@ func _update_group(w: SimWorld, ents: Array) -> void:
 	if off == null:
 		g_title.text += "  (no officer)"
 	var phase := String(g.get("phase", "idle"))
-	g_phase.text = "Phase: %s" % phase.to_upper()
+	g_phase.text = "Phase: %s%s" % [phase.to_upper(), Ugv13Hud.indoors_text(w, members)]   # G13 slice 8: those off the map
 	g_phase.add_theme_color_override("font_color", HT.RED if phase == "withdraw" else (HT.GREEN if phase in ["hold", "secure"] else HT.TEXT))
 	g_prog.value = clampf(float(g.get("progress", 0.0)), 0.0, 1.0)
-	g_reason.text = String(g.get("reason", ""))
+	g_reason.text = "All its units are inside: the mission waits until you send one out." if mt != "" and SimWorld.Ops.waits(w, g) else String(g.get("reason", ""))
 	var hist: Array = g.get("history", [])
 	for i in 3:
 		var l: Label = g_hist[i]

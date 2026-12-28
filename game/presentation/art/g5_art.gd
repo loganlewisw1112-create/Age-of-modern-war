@@ -197,7 +197,7 @@ static func strip_tiles(bid: int, af: Dictionary) -> Array:
 	var strips: Array = af.get("strips", [])
 	if style == null or strips.is_empty():
 		return out
-	var fi := int(af.get("facing_i", 0))
+	var fi: int = load("res://presentation/view/view_facing.gd").art_side(int(af.get("facing_i", 0)), int(load("res://presentation/view/view_util.gd").view_facing))   # the picture of the side the camera sees
 	var seg: Dictionary = (blk.get("segments", {}) as Dictionary).get(String(style), {}).get(str(fi), {})
 	if seg.is_empty():
 		return out

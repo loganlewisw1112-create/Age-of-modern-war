@@ -6,6 +6,7 @@ extends RefCounted
 const C6 = preload("res://sim/systems/content13_s6.gd")   # slice 6 tables
 
 ## PROVISIONAL first-pass numbers (CONTRACTS C12; each anchored there).
+const C4 = preload("res://sim/systems/content13_s4.gd")   # slice 4: the station wing
 const RULES := {
 	"BORE_ORE": 8, "BORE_TICKS": 40,               # per tile of a bored link (GALLERY_COST ore 8)
 	"LINE_ORE": 6, "LINE_TICKS": 30,               # per tile lined by an Atlas-class borer
@@ -32,11 +33,11 @@ static func rule(k: String) -> Variant:
 
 ## A G13 wing template, or {} when `id` is not one.
 static func template(id: String) -> Dictionary:
-	return TEMPLATES.get(id, C6.WINGS.get(id, {}))
+	return TEMPLATES.get(id, C4.TEMPLATES.get(id, C6.WINGS.get(id, {})))
 
 
 static func is_g13_template(id: String) -> bool:
-	return TEMPLATES.has(id) or C6.WINGS.has(id)
+	return TEMPLATES.has(id) or C4.TEMPLATES.has(id) or C6.WINGS.has(id)
 
 
 ## ---- What rides the carrier (plan s2 Q9, CONTRACTS D6). PROVISIONAL.

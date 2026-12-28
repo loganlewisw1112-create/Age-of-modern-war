@@ -1114,11 +1114,12 @@ func _asked_match() -> Dictionary:
 func test_b328_no_static_query_state_in_the_g13_sim() -> void:
 	var known := {"content13.gd": ["_units_cache", "_prod_cache", "_unlocks_cache"], "floor_types13.gd": ["_blocked_cache"],
 		"freight13.gd": ["fake_trips"], "trips13.gd": ["job_event_spy"],
-		"script13.gd": ["_data", "_pkgs", "_marks"]}   # sign systems, locked languages, strokes: read from their files when the script loads, never written later
+		"script13.gd": ["_data", "_pkgs", "_marks"],   # sign systems, locked languages, strokes: read from their files when the script loads, never written later
+		"strike13.gd": ["_t"]}   # as content13.gd: whole at load, never written again
 	var re := RegEx.create_from_string("(?m)^\\s*static\\s+var\\s+(\\w+)")
 	var seen := 0
 	for file in DirAccess.get_files_at("res://sim/systems"):
-		if not file.ends_with(".gd") or not (file.ends_with("13.gd") or file.begins_with("understrike")):
+		if not file.ends_with(".gd") or not (file.ends_with("13.gd") or file.ends_with("_s4.gd") or file.begins_with("understrike")):
 			continue
 		seen += 1
 		for m in re.search_all(FileAccess.get_file_as_string("res://sim/systems/" + file)):

@@ -24,6 +24,7 @@ const Vanta7 = preload("res://sim/systems/vanta7.gd")  # G7 AIRV7 CR 4527 (prelo
 const Sentinels7 = preload("res://sim/systems/sentinels7.gd")  # G7 SENT7 CR 3681 (lazy loads only)
 const WallWalk7 = preload("res://sim/systems/wallwalk7.gd")  # G7 WALL7 CR 3392 (preloads elevation only)
 const Catalog12 = preload("res://sim/systems/catalog12.gd")  # G12 catalog units: Paladin front wall (preloads g4b_mech only)
+const Ugv13 = preload("res://sim/systems/ugv13.gd")  # G13 slice 8 drones (no preload back into combat)
 const Apc7 = preload("res://sim/systems/apc7.gd")  # G7 CNSIM7 CR: APC dome / APS / panels (no preloads, no cycle)
 
 
@@ -32,18 +33,18 @@ static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictiona
 	return Elevation.defence_mult(w, src, t) * Fieldworks.cover_mult(w, src, s, t) \
 		* Garrison.protect_mult(w, src, s, t) * Loadouts.armor_mult(w, src, s, t) \
 		* MachineG6.shield_mult(w, src, s, t) * Counterdrone.damage_mult(w, src, s, t) * Apc7.damage_mult(w, src, s, t) 		* Sonar.torpedo_mult(w, src, s, t) * WallWalk7.defence_mult(w, src, t) * Sentinels7.damage_mult(w, src, s, t) \
-		* Catalog12.front_wall_mult(w, src, s, t)
+		* Catalog12.front_wall_mult(w, src, s, t) * Ugv13.Tech13.damage_mult(w, src, s, t) * SimWorld.Jugg13.damage_mult(w, src, s, t)
 
 
 ## Shooter-side accuracy factor for src firing at t.
 static func accuracy_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
 	return Companies.cohesion_acc(w, src) * Loadouts.acc_mult(w, src) \
-		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t)
+		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src) * SimWorld.Jugg13.acc_mult(w, src)
 
 
 ## Weapon range factor for src (acquisition and fire, GDScript and native paths).
 static func range_mult(w: SimWorld, src: Dictionary, s: Dictionary) -> float:
-	return Elevation.range_mult(w, src, s) * WallWalk7.range_mult(w, src, s) * Sentinels7.range_mult(w, src, s)
+	return Elevation.range_mult(w, src, s) * WallWalk7.range_mult(w, src, s) * Sentinels7.range_mult(w, src, s) * Ugv13.Tech13.range_mult(w, src, s) * SimWorld.Jugg13.range_mult(w, src, s)
 
 
 ## Height line of sight (in addition to the existing terrain LOS).
@@ -56,19 +57,19 @@ static func sight_bonus(w: SimWorld, e: Dictionary) -> float:
 	if (active(w) & G6_SIGHT) == 0:
 		return 0.0
 	var b := Elevation.sight_bonus(w, e) if w.map.has("height") else 0.0
-	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e)
+	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e) + Ugv13.sight_bonus(w, e)
 
 
 ## True when a shot from src at t (resolving at `at`) is lost: a CIWS shoots down a shell / rocket, or a jam field
 ## drops a guided shot (AIRDEF6). PERF6 calls it in Combat._fire under the SHOT bit; no rng.
 static func shot_blocked(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary, at: Vector2) -> bool:
-	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at)  # G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
+	return Counterdrone.shot_blocked(w, src, s, t, at) or Apc7.shot_blocked(w, src, s, t, at) or Vanta7.shot_blocked(w, src, s, t, at) or Ugv13.Tech13.shot_blocked(w, src, s, t, at) or SimWorld.Jugg13.shot_blocked(w, src, s, t, at)  # G7 CNSIM7 CR + AIRV7 CR 4527 (flares / deterrents / stealth lock)
 
 
 ## False when a G6 rule hides t from side fid (submerged, camouflaged, cloaked, garrisoned).
 static func visible_to(w: SimWorld, fid: int, t: Dictionary) -> bool:
 	return Sonar.visible_to(w, fid, t) and Fieldworks.camo_visible(w, fid, t) \
-		and MachineG6.cloak_visible(w, fid, t) and Garrison.visible_to(w, fid, t)
+		and MachineG6.cloak_visible(w, fid, t) and Garrison.visible_to(w, fid, t) and Ugv13.Tech13.visible_to(w, fid, t)
 
 
 ## ---------------------------------------------------------------- activity mask (PERF6 CR seq 40 / 211)
@@ -112,11 +113,11 @@ static func active(w: SimWorld) -> int:
 	var elev := w.map.has("height")
 	if elev:
 		m |= G6_RANGE | G6_LOS
-	if ss.has("sent7"):   # G7 SENT7 CR 3681: sidearm range
+	if ss.has("sent7") or Ugv13.Tech13.any(w, "air_range") or SimWorld.Jugg13.any(w):   # G7 SENT7 CR 3681: sidearm range; G13 slice 8: Skyward radar cueing
 		m |= G6_RANGE
 	if WallWalk7.any(w):   # G7 WALL7: soldiers on the facility wall top get range / sight
 		m |= G6_RANGE | G6_SIGHT
-	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty():
+	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty() or Ugv13.swarms(w):
 		m |= G6_SIGHT
 	var eng := not (ss.get("engineering", {}).get("active", []) as Array).is_empty()
 	if eng or int(ss.get("sonar", {}).get("n_sub", 0)) > 0:
@@ -132,7 +133,7 @@ static func active(w: SimWorld) -> int:
 					break
 	if (m & G6_SPEED) == 0 and ss.has("parts71"):
 		m |= G6_SPEED   # G7.1 DAMAGE71 B2 (CR 955): LP Machine legs (Parts71)
-	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7"):  # G7: CN APC active protection / panels / dome need the SHOT hook
+	if Counterdrone.active(w) or ss.has("apc7") or ss.has("vanta7") or Ugv13.Tech13.any(w, "aps_s") or SimWorld.Jugg13.any(w):  # G7: CN APC active protection / panels / dome need the SHOT hook
 		m |= G6_SHOT
 	if not (ss.get("auras", {}).get("sources", []) as Array).is_empty() 			or not (ss.get("companies", {}).get("companies", {}) as Dictionary).is_empty():
 		m |= G6_MORALE

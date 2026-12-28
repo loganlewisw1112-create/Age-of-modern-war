@@ -1,4 +1,5 @@
 extends RefCounted
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 ## Shared helpers for the view layers (owner: agent D). No class_name: preload it.
 ## Detects ArtCatalog's magenta placeholder and supplies readable procedural fallbacks so the
 ## match stays legible while real art is missing. Never crashes on missing art.
@@ -400,7 +401,14 @@ static func world_reject(reach: float) -> float:
 
 ## Roof pick for a building (footprint origin cell o, size s): distance from canvas point c to the sprite's body, or
 ## -1 when out of reach. Used only when no footprint cell was hit.
-static func building_dist(c: Vector2, o: Vector2i, s: int, z: float) -> float:
+static func building_dist(c: Vector2, o: Vector2i, s: int, z: float, wh := Vector2i.ZERO) -> float:
+	if wh.x != wh.y:   # G13 slice 8: the nearest square part of a footprint that is not square
+		var best := -1.0
+		for q in Foot13.squares({"cell": o, "size": s, "fp13": wh}):
+			var dq := building_dist(c, q[0], int(q[1]), z)
+			if dq >= 0.0 and (best < 0.0 or dq < best):
+				best = dq
+		return best
 	var ctr := iso(Vector2(o) + Vector2(s, s) * 0.5) + Vector2(0.0, -PICK_BLD_LIFT * s)
 	var reach := minf(s * 22.0 + 8.0 + PICK_PX * 0.5 / maxf(z, 0.01), PICK_MAX_CANVAS + s * 22.0)
 	var d := c.distance_to(ctr)

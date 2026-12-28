@@ -196,14 +196,16 @@ static func ids(name: String) -> Array:
 static func unit(id: String) -> Dictionary:
 	var d: Dictionary = table("units").get(id, {})
 	if d.is_empty():
-		return _content13().unit_row(id)   # G13: only ids missing from the G12 table
+		d = _content13().unit_row(id)   # G13: only ids missing from the G12 table
+		return d if not d.is_empty() else _strike13().def("units", id)   # slice 8
 	return d
 
 
 static func production(id: String) -> Dictionary:
 	var d: Dictionary = table("production").get(id, {})
 	if d.is_empty():
-		return _content13().recipe_row(id)   # G13: only ids missing from the G12 table
+		d = _content13().recipe_row(id)   # G13: only ids missing from the G12 table
+		return d if not d.is_empty() else _strike13().def("production", id)   # slice 8
 	return d
 
 
@@ -217,17 +219,29 @@ static func _content13():
 	return _c13
 
 
+static var _s13 = null
+
+
+## The slice 8 data (content13/strike/*.json), loaded on first use like content13.
+static func _strike13():
+	if _s13 == null:
+		_s13 = load("res://sim/systems/strike13.gd")
+	return _s13
+
+
 ## G3b research project def (content/research.json); {} when unknown.
 static func research(id: String) -> Dictionary:
 	return table("research").get(id, {})
 
 
 static func building(id: String) -> Dictionary:
-	return table("buildings").get(id, {})
+	var d: Dictionary = table("buildings").get(id, {})
+	return d if not d.is_empty() else _strike13().def("buildings", id)   # G13 slice 8
 
 
 static func weapon(id: String) -> Dictionary:
-	return table("weapons").get(id, {})
+	var d: Dictionary = table("weapons").get(id, {})
+	return d if not d.is_empty() else _strike13().def("weapons", id)   # G13 slice 8
 
 
 static func armor_mult(weapon_class: String, armor: String) -> float:

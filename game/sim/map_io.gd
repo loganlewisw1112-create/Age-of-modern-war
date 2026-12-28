@@ -520,6 +520,8 @@ static func place_one(w: SimWorld, e: Dictionary, fid: int) -> int:
 	var def := String(e.get("def", ""))
 	if String(e.get("kind", "unit")) == "minefield":
 		return _place_minefield(w, e, fid)
+	if not SimWorld.Strike13.may_own(w, fid, def):
+		return -1   # G13 slice 8: a map or old save cannot give these to another side
 	if String(e.get("kind", "unit")) == "building":
 		var bd := Content.building(def)
 		if bd.is_empty():
@@ -552,7 +554,7 @@ static func place_one(w: SimWorld, e: Dictionary, fid: int) -> int:
 		if not w.cache.has("cargo_of"):
 			w.cache["cargo_of"] = {}
 		for cd in cargo:
-			if Content.unit(String(cd)).is_empty():
+			if Content.unit(String(cd)).is_empty() or not SimWorld.Strike13.may_own(w, fid, String(cd)):   # G13 slice 8: nor as cargo
 				continue
 			var cid := w.spawn_unit(String(cd), fid, p)
 			var u: Dictionary = w.entities[cid]

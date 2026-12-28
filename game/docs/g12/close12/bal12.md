@@ -117,7 +117,7 @@ against existing units of the same role and faction, and the unit each was based
 | Hornet, Harrier | 7.9, 8.1 | Interceptor Swarm 7.1, Attack Helicopter 7.9 | 1.11, 1.14 |
 | Raptor | 6.1 | Interceptor Swarm 7.1, Interceptor 6.2 | 0.86 |
 | Jackal | 19.8 | Scout Crawler 19.7, Tracked Platform 21.3 | 1.0 |
-| Juggernaut, Arachnid, Goliath | 12.0, 12.5, 11.0 | Heavy Walker 14.3, Hover Tank 13.5, Colossus 11.0 | 0.84, 0.88, 0.77 |
+| Behemoth, Arachnid, Goliath | 12.0, 12.5, 11.0 | Heavy Walker 14.3, Hover Tank 13.5, Colossus 11.0 | 0.84, 0.88, 0.77 |
 | Rover | 14.0 | Tracked Platform 21.3, Hover Tank 13.5 | 0.66 |
 | Enforcer | 18.5 | Rifle Suit 19.1 | 0.97 |
 | Overlord | 6.0 | VTOL Dropship 6.6, Attack Helicopter 7.9 | 0.90 |
@@ -136,8 +136,8 @@ table:
 - Eclipse against riflemen: kept 59% of its value; Stinger 87%, Outrider 77%. Agrees with 0.67.
 - Rover beat Main Battle Tanks at equal cost in both seeds; Tracked Platform and Hover Tank lost. So the Rover's 0.66
   on paper does not show in a fight, and it was **not changed**.
-- Juggernaut, Arachnid and Goliath lost to Main Battle Tanks at equal cost while the Heavy Walker won both. The
-  Juggernaut pair died in 9 s without a kill, which the weapon numbers do not explain (1900 HP each against four
+- Behemoth, Arachnid and Goliath lost to Main Battle Tanks at equal cost while the Heavy Walker won both. The
+  Behemoth pair died in 9 s without a kill, which the weapon numbers do not explain (1900 HP each against four
   tanks of 110 damage every 3 s). Not changed: the cost table puts them within 25% of their peers, and the fight
   result needs looking into before a number is moved on it.
 - Air to air: Raptor, Falcon, Stormwing and Interceptor did the same against attack helicopters (damaged, none killed
@@ -192,15 +192,15 @@ connection dropped (the catalog rerun, the air-only finding and the checks in pa
 ### 1. The equal-cost fights, explained
 All of them come from the round model (`content/g7/rules_g8_rounds.json`, G7 LETHAL8) and the weapon classes, not
 from a fault in G12 code (`duelx1.txt`, `duelx_whatif.txt`).
-- **Juggernaut (2 against 4 Main Battle Tanks, both dead in 9.5 s, no kill).** It does fire: first shot 0.1 s after the
+- **Behemoth (2 against 4 Main Battle Tanks, both dead in 9.5 s, no kill).** It does fire: first shot 0.1 s after the
   tanks come in range, 4 shots, 2 hits of 351 on the same tank (702 of its 1000 HP). A tank round that goes through
-  armour takes 45% of the target's design HP, whatever that HP is: 855 a hit on a 1900-HP Juggernaut, so it dies to 3
+  armour takes 45% of the target's design HP, whatever that HP is: 855 a hit on a 1900-HP Behemoth, so it dies to 3
   hits, the same as a 1000-HP tank. The four tanks landed 6 hits in about 6 s of fighting (the first 3.4 s is driving).
 - **Goliath and Arachnid** are the same: 990 a hit on the 2200-HP Goliath, 675 on the 1500-HP Arachnid, 3 hits each.
   Against tank guns their extra HP buys nothing, so a unit at 1.6 to 2.3 times a tank's price fights like one tank.
 - **Heavy Walker wins** because it costs what a tank costs (1060 against 1050), so the fight is 4 against 4; its rail
   round always goes through (450 a hit, 3 hits a tank), with accuracy 0.85 against 0.8.
-- The Juggernaut and Goliath cannons are not in the round table, so they fire the default for their class, the HEAT
+- The Behemoth and Goliath cannons are not in the round table, so they fire the default for their class, the HEAT
   rocket (500 mm against 450 mm: partly through, 351 a hit on a tank). A what-if with the rail round changed nothing:
   still 3 hits to kill a tank.
 - What-if (in one process, nothing saved): each heavy given its own armour class with the kill share scaled to a
@@ -217,7 +217,7 @@ from a fault in G12 code (`duelx1.txt`, `duelx_whatif.txt`).
   neither side can hurt the other. It carries 24 rounds, 96 s of fire, then nothing until it rearms. Against
   riflemen it does 135 a hit and killed 34 to 36 of 80 in 150 s. It is the anti-infantry and anti-building gunship the
   approved table describes ("circles and shells ground targets"). Its splash 1.6 does nothing: the sim splashes only
-  indirect fire (`combat.gd` `_fire`), so every direct-fire weapon with a splash number hits one target (Juggernaut
+  indirect fire (`combat.gd` `_fire`), so every direct-fire weapon with a splash number hits one target (Behemoth
   0.8, Goliath 1.0, Harrier 0.8, the old Colossus cannon 1.2). Making it real needs `"indirect": true` on the howitzer
   (changes how it aims) or a direct-fire splash rule in `combat.gd`; neither was done.
 - **VTOL Dropship** is a transport (10 slots) whose gun is an anti-air autocannon: a 30 mm round stops on tank
@@ -321,7 +321,7 @@ matches with a log of every mission and of where and by what each party member d
   larger-party try made them worse (part 4).
 - Air-to-air missiles still hit ground units, and an Overlord with no ammo still lifts and lands in a loop: both
   code, needs posted (`code.combat.air_only`, `code.air.landed_no_ammo`).
-- Catalog heavies (Juggernaut, Arachnid, Goliath) get nothing from their extra HP against tank rounds, and the
+- Catalog heavies (Behemoth, Arachnid, Goliath) get nothing from their extra HP against tank rounds, and the
   Overlord's splash does nothing: an armour class per heavy in `rules_g8_rounds.json` and a direct-fire splash rule
   are owner decisions (part 1). The Panthera cannot hurt the Machine (part 2): owner decision.
 - The two pinned test values (`test.land12.farm_yield`, `test.catalog12.costs`) wait on the owner.

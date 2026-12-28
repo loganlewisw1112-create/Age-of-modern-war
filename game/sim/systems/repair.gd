@@ -85,7 +85,7 @@ static func _dist(pos: Vector2, t: Dictionary) -> float:
 	if _is_bridge(t):
 		return _bridge_dist(pos, t)
 	if t.kind == "building":
-		return Construction.footprint_dist(pos, t.cell, int(t.size))
+		return Construction.footprint_dist(pos, t.cell, int(t.size), t)
 	return (Vector2(t.pos) - pos).length()
 
 

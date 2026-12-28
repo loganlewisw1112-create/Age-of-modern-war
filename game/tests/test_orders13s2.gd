@@ -272,7 +272,7 @@ func test_ship_buttons_and_the_validator_reason() -> void:
 	var to := Network13.bunker_name(w, int(s.bunkers[1].id))
 	_prove(hud, w, "To " + to, "G", "Where the next load goes: %s." % to)
 	var pal := int(Freight13.carrier_data().pallets)
-	var rec := _prove(hud, w, "Ship 1 Load", "Z", "A carrier takes up to %d pallets (%d each) to %s." % [pal, Freight13.pallet_size(), to])
+	var rec := _prove(hud, w, "Ship 1 Load", "Z", "A carrier takes up to %d pallets (%d each) to %s. Always a whole load: a smaller amount cannot be chosen." % [pal, Freight13.pallet_size(), to])
 	check_eq(String(w.preview_command(rec.cmd)), "No free carrier in %s: build one in the workshop." % Network13.bunker_name(w, int(a.id)), "no carrier: the validator's words")
 	check(rec.btn.disabled and rec.btn.tooltip_text.contains("build one in the workshop"), "greyed with that reason in the tooltip")
 	_park(w, a, Freight13.CARRIER)
@@ -296,12 +296,12 @@ func test_g13_off_and_another_faction_see_nothing() -> void:
 	var hud := _hud(w, e, "stock")
 	check(_find(hud, "Stock").is_empty() and _find(hud, "Keep +100").is_empty() and _starts(hud, "To B").is_empty(), "G13 off: the stock page is the plain floor card: %s" % str(_titles(hud)))
 	_redo(hud, e)
-	check(_find(hud, "Stock").is_empty() and _find(hud, "Upgrade Floor").is_empty(), "G13 off: no Stock, no upgrade")
+	check(_find(hud, "Stock").is_empty() and _find(hud, "Upgrade").is_empty(), "G13 off: no Stock, no upgrade")
 	_free(hud)
 	var s := _scene()
 	s.w.factions[1].faction_def = "machine"
 	var other := _hud(s.w, s.bunkers[0], "floor", [], 0, 1)   # the Machine looks at a Human A bunker
-	for t in ["Stock", "Upgrade Floor", "Network"]:
+	for t in ["Stock", "Upgrade", "Network"]:
 		check(_find(other, t).is_empty(), "another faction sees no '%s'" % t)
 	check(other.hotkey_clashes.is_empty(), "no clash")
 	_free(other)
@@ -344,20 +344,20 @@ func test_upgrade_card_says_before_the_upgrade_that_storage_parks_nothing() -> v
 	var hud := _hud(w, a, "floor", [], 2)   # B3: the small Storage
 	var t: Dictionary = FloorTypes13.TYPES.storage
 	var tip := "%s: %d credits, %d ore, %d timber, about %d s. The module works until the fit-out." % [t.name, int(t.cost.credits), int(t.cost.ore), int(t.cost.timber), ceili(int(t.ticks) * SimWorld.DT)]
-	var rec := _prove(hud, w, "Upgrade Floor", "SHIFT+F", tip)
+	var rec := _prove(hud, w, "Upgrade", "SHIFT+F", tip)
 	check(rec.btn.tooltip_text.contains("no longer parks vehicles"), "Storage upgrade tooltip: %s" % rec.btn.tooltip_text)
 	check(String(rec.get("note", "")).contains("no longer parks vehicles"), "and the hover line carries it")
-	check(not _find(hud, "Clear Module").is_empty() and _find(hud, "Cancel Upgrade").is_empty() and _find(hud, "Switch Off").is_empty(), "Clear Module yes, Cancel and Switch not yet")
+	check(not _find(hud, "Clear Module").is_empty() and _find(hud, "Cancel Dig").is_empty() and _find(hud, "Switch Off").is_empty(), "Clear Module yes, Cancel and Switch not yet")
 	_press(hud, a, KEY_F, true)
 	var mv: Node = hud.get_meta("stub_mv")
 	check_eq(String(mv.issued.back().type), "network13_upgrade_floor", "SHIFT+F issues the upgrade")
 	do_cmd(w, 0, mv.issued.back().duplicate())
 	_redo(hud, a)
-	_prove(hud, w, "Cancel Upgrade", "SHIFT+C", "Stop and get back what is not dug yet.")
-	check(_find(hud, "Upgrade Floor").is_empty(), "no second upgrade button while it digs")
+	_prove(hud, w, "Cancel Dig", "SHIFT+C", "Stop and get back what is not dug yet.")
+	check(_find(hud, "Upgrade").is_empty(), "no second upgrade button while it digs")
 	_free(hud)
 	var wk := _hud(w, a, "floor", [], 1)   # B2: the Workshop says nothing about parking
-	var wr := _prove(wk, w, "Upgrade Floor", "SHIFT+F", "")
+	var wr := _prove(wk, w, "Upgrade", "SHIFT+F", "")
 	check(not String(wr.btn.tooltip_text).contains("no longer parks"), "the Workshop upgrade makes no parking claim")
 	_free(wk)
 	# a finished full floor offers the switch and Clear Module
@@ -367,7 +367,7 @@ func test_upgrade_card_says_before_the_upgrade_that_storage_parks_nothing() -> v
 	var fh := _hud(full.w, fa, "floor", [], 2)
 	_prove(fh, full.w, "Switch Off", "SHIFT+O", "Shut this floor down.")
 	_prove(fh, full.w, "Clear Module", "SHIFT+X", "Remove the module for half its price back.")
-	check(_find(fh, "Upgrade Floor").is_empty(), "a full floor has no upgrade button")
+	check(_find(fh, "Upgrade").is_empty(), "a full floor has no upgrade button")
 	fa.understrike_floors[2].room.off13 = true
 	_redo(fh, fa)
 	_prove(fh, full.w, "Switch On", "SHIFT+O", "Start it again.")
@@ -437,7 +437,7 @@ func test_every_card_has_unique_keys_clear_of_the_view_keys_and_one_line_buttons
 	cards.append(["carrier", _hud(w, a, "floor", [car])])
 	cards.append(["storage", _hud(w, a, "floor", [], 2)])
 	cards.append(["workshop", _hud(w, a, "floor", [], 1)])
-	var mine := ["Stock", "Keep ", "From", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Upgrade", "Fill In", "Clear Module", "Switch ", "More", "Back"]
+	var mine := ["Stock", "Keep ", "From", "Ship ", "Load", "Unload", "Home:", "Upgrade", "Cancel Dig", "Fill In", "Clear Module", "Switch ", "More", "Back"]
 	for pair in cards:
 		var hud: Object = pair[1]
 		check(hud.hotkey_clashes.is_empty(), "%s card: no key claimed twice: %s" % [pair[0], str(hud.hotkey_clashes)])

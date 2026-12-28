@@ -44,7 +44,7 @@ chance: about 20.6 damage a second against light Machine units.
 | Spider Layer | 600 | 27.5 | 28.2 s | 28.2 s | 381 |
 | Rover | 620 | 27.5 | 29.5 s | Panthera lost | 0 (Rover left with about 317 hp) |
 | Salvor (unarmed) | 700 | 27.5 | 32.9 s | 32.9 s | 420 |
-| Goliath, Juggernaut (heavy) | | 0 | never | Panthera lost | |
+| Goliath, Behemoth (heavy) | | 0 | never | Panthera lost | |
 | Human B armoured car (light) | 360 | 0 | never | Panthera lost | |
 | Rifleman | 100 | 55 | 3.2 s | 5.9 s | 417 |
 

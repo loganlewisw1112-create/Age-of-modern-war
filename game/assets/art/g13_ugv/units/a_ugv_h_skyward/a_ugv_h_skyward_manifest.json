@@ -1,0 +1,388 @@
+{
+	"group": "g13_ugv",
+	"hull": "H",
+	"id": "a_ugv_h_skyward",
+	"muzzle": [
+		[
+			2.9,
+			-17.2
+		],
+		[
+			-1.5,
+			-16.7
+		],
+		[
+			-2.9,
+			-17.2
+		],
+		[
+			-4.1,
+			-18.7
+		],
+		[
+			-2.9,
+			-20.1
+		],
+		[
+			1.5,
+			-20.6
+		],
+		[
+			2.9,
+			-20.1
+		],
+		[
+			4.1,
+			-18.7
+		]
+	],
+	"name": "UGV-H Skyward",
+	"overlay_note": "ow = Weapon tier-3 kit, oa = Armor tier-3 kit: draw over the base frame (same cell, same pivot).",
+	"role": "skyward",
+	"row_yaw_deg": [
+		0.0,
+		65.6264806247096,
+		90.0,
+		135.0,
+		180.0,
+		245.62648062471,
+		270.0,
+		315.0
+	],
+	"rows": 8,
+	"scale": "true size, 4 m per 64x32 tile (g7_cn_mesh); hull length L 1.6 m, M 2.4 m, H 3.5 m (owner: smaller than a tank)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 5a",
+	"states": {
+		"brace": {
+			"cell": [
+				49,
+				44
+			],
+			"cell@2x": [
+				96,
+				86
+			],
+			"file": "a_ugv_h_skyward_brace.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				24.0,
+				31.0
+			],
+			"pivot@2x": [
+				46.0,
+				61.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"death": {
+			"cell": [
+				49,
+				44
+			],
+			"cell@2x": [
+				96,
+				86
+			],
+			"file": "a_ugv_h_skyward_death.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				24.0,
+				31.0
+			],
+			"pivot@2x": [
+				46.0,
+				61.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire": {
+			"cell": [
+				56,
+				57
+			],
+			"cell@2x": [
+				108,
+				112
+			],
+			"file": "a_ugv_h_skyward_fire.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_h_skyward_fire_oa.png",
+				"ow": "a_ugv_h_skyward_fire_ow.png"
+			},
+			"pivot": [
+				28.0,
+				44.0
+			],
+			"pivot@2x": [
+				54.0,
+				87.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire_aux": {
+			"cell": [
+				56,
+				57
+			],
+			"cell@2x": [
+				108,
+				112
+			],
+			"file": "a_ugv_h_skyward_fire_aux.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_h_skyward_fire_aux_oa.png",
+				"ow": "a_ugv_h_skyward_fire_aux_ow.png"
+			},
+			"pivot": [
+				28.0,
+				44.0
+			],
+			"pivot@2x": [
+				54.0,
+				87.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"idle": {
+			"cell": [
+				50,
+				44
+			],
+			"cell@2x": [
+				97,
+				86
+			],
+			"file": "a_ugv_h_skyward_idle.png",
+			"fps": 4,
+			"frames": 4,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_h_skyward_idle_oa.png",
+				"ow": "a_ugv_h_skyward_idle_ow.png"
+			},
+			"pivot": [
+				24.0,
+				31.0
+			],
+			"pivot@2x": [
+				46.0,
+				61.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"jam": {
+			"cell": [
+				49,
+				45
+			],
+			"cell@2x": [
+				96,
+				87
+			],
+			"file": "a_ugv_h_skyward_jam.png",
+			"fps": 8,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				24.0,
+				32.0
+			],
+			"pivot@2x": [
+				46.0,
+				62.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"launch": {
+			"cell": [
+				96,
+				59
+			],
+			"cell@2x": [
+				192,
+				116
+			],
+			"file": "a_ugv_h_skyward_launch.png",
+			"fps": 12,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				48.0,
+				31.0
+			],
+			"pivot@2x": [
+				96.0,
+				61.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"move": {
+			"cell": [
+				50,
+				44
+			],
+			"cell@2x": [
+				97,
+				86
+			],
+			"file": "a_ugv_h_skyward_move.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_h_skyward_move_oa.png",
+				"ow": "a_ugv_h_skyward_move_ow.png"
+			},
+			"pivot": [
+				24.0,
+				31.0
+			],
+			"pivot@2x": [
+				46.0,
+				61.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"repair": {
+			"cell": [
+				59,
+				45
+			],
+			"cell@2x": [
+				116,
+				87
+			],
+			"file": "a_ugv_h_skyward_repair.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				29.0,
+				30.0
+			],
+			"pivot@2x": [
+				57.0,
+				58.0
+			],
+			"rows": [
+				0,
+				4
+			]
+		},
+		"wreck": {
+			"cell": [
+				49,
+				40
+			],
+			"cell@2x": [
+				96,
+				78
+			],
+			"file": "a_ugv_h_skyward_wreck.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				24.0,
+				27.0
+			],
+			"pivot@2x": [
+				46.0,
+				53.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"team_mask": "white = team colour, sheet pixels there are greyscale"
+}

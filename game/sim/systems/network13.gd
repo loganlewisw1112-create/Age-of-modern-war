@@ -15,6 +15,11 @@ const Freight13 = preload("res://sim/systems/freight13.gd")
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Raids13 = preload("res://sim/systems/raids13.gd")
 const Jam13 = preload("res://sim/systems/jam13.gd")
+const Rail13 = preload("res://sim/systems/rail13.gd")   # slice 4: rail, stations, hubs, freight lifts
+const Attacks13 = preload("res://sim/systems/attacks13.gd")   # slice 4: raiders on rail
+const Command13 = preload("res://sim/systems/command13.gd")   # slice 4: the Security + command floor
+const BorerParts13 = preload("res://sim/systems/borer_parts13.gd")   # slice 4 DEF-05: a borer's parts
+const Signature13 = preload("res://sim/systems/signature13.gd")   # slice 4 DEF-06: how far a borer is heard
 const Finds13 = preload("res://sim/systems/finds13.gd")   # slice 6, all six only with sys_state.finds13
 const Lab13 = preload("res://sim/systems/lab13.gd")
 const Refine13 = preload("res://sim/systems/refine13.gd")
@@ -41,6 +46,7 @@ static func setup(w: SimWorld) -> void:
 	if not bool(w.cfg.get("network13", false)):
 		return
 	w.sys_state[KEY] = {"ver": 1, "named": 0, "bunkers": {}, "portals": {}, "links": {}, "trips": {}}
+	Rail13.setup(w)   # slice 4: state only when cfg.rail13
 
 
 ## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
@@ -304,10 +310,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if err != "":
 		return err
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
+	err = Command13.held_error(w, entrance, cmd)   # slice 4: a vehicle of the reaction force stays in its bunker
+	if err != "":
+		return err
 	if LINK_COMMANDS.has(String(cmd.type)):
 		return Links13.validate(w, cmd, entrance)
 	if TRIP_COMMANDS.has(String(cmd.type)):
-		return Trips13.validate(w, cmd, entrance)
+		return Rail13.send_error(w, cmd, entrance, Trips13.validate(w, cmd, entrance))   # slice 4: a train may take what the road refuses
 	if FREIGHT_COMMANDS.has(String(cmd.type)):
 		return Freight13.validate(w, cmd, entrance)
 	if FLOOR_COMMANDS.has(String(cmd.type)):
@@ -326,7 +335,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if LINK_COMMANDS.has(String(cmd.type)):
 		Links13.apply(w, cmd, entrance)
 	elif TRIP_COMMANDS.has(String(cmd.type)):
-		Trips13.apply(w, cmd, entrance)
+		if not Rail13.send(w, cmd, entrance):   # slice 4: by train when that is sooner
+			Trips13.apply(w, cmd, entrance)
 	elif FREIGHT_COMMANDS.has(String(cmd.type)):
 		Freight13.apply(w, cmd, entrance)
 	elif FLOOR_COMMANDS.has(String(cmd.type)):
@@ -361,6 +371,11 @@ static func tick(w: SimWorld) -> void:
 	Freight13.tick(w)   # slice 2: orders and shipments
 	FullFloor13.tick(w)   # slice 2: upgrades and repair queues
 	Raids13.tick(w)   # slice 2: link discovery and raids
+	if w.sys_state.has(Rail13.KEY):
+		Rail13.tick(w)   # slice 4: tracks, trains, freight lifts
+		Attacks13.tick(w)   # slice 4: raiders on rail
+		Command13.tick(w)   # slice 4: the command posts
+		Signature13.tick(w)   # slice 4: who hears a bore to the surface
 	if w.sys_state.has("finds13"):
 		for sys in S6:   # slice 6
 			sys.tick(w)
@@ -374,6 +389,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 		for sys in S6:   # slice 6, while its portals still stand
 			sys.on_entrance_destroyed(w, entrance)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
+	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -391,6 +407,7 @@ static func add_transit_population(w: SimWorld, pop: Dictionary) -> void:
 		var unit: Dictionary = trips[id].get("unit", {})
 		if not unit.is_empty():
 			U._count_vehicle_population([unit], pop)
+	U._count_vehicle_population(Rail13.rider_units(w), pop)   # slice 4: in trains and freight lifts
 
 
 ## B-039: why `unit` cannot be parked at bunker `to`, in words that are true. Nothing free anywhere: "Bunker 2 has no free
@@ -458,6 +475,9 @@ static func count_check(w: SimWorld) -> Array[String]:
 		if not unit.is_empty():
 			_count_unit(unit, "trip:%d" % int(tid), seen, where)
 			U._count_vehicle_population([unit], held_pop)
+	for r in Rail13.riders(w):   # slice 4
+		_count_unit(r.unit, r.at, seen, where)
+		U._count_vehicle_population([r.unit], held_pop)
 	# 1. every unit exactly once
 	for uid in _sorted(seen):
 		if int(seen[uid]) > 1:
@@ -486,6 +506,8 @@ static func count_check(w: SimWorld) -> Array[String]:
 		var reserve: Dictionary = trips[tid].get("reserve", {})
 		if not reserve.is_empty():
 			by_floor[int(reserve.floor_id)] = int(by_floor.get(int(reserve.floor_id), 0)) + int(reserve.bays)
+	Rail13.add_holds(w, by_floor)   # slice 4: bays held for trains and freight lifts
+	errors.append_array(Rail13.check(w))
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

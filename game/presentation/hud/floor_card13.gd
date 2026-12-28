@@ -18,7 +18,7 @@ const WAIT_FIT := "The rooms behind the walls are drawn once the fit-out is done
 ## Shown on a full floor, or one being upgraded (D14).
 static func has_rooms_button(floor: Dictionary) -> bool:
 	var room: Dictionary = floor.get("room", {})
-	return room.has("full13") or room.has("up13")
+	return (room.has("full13") or room.has("up13")) and String(room.get("full13", "")) != "hub"   # slice 4: a hub has no back rooms
 
 
 ## B-145: during an upgrade the button works once the stage art is drawn, so the stage's back rooms can be looked at; otherwise only on a finished floor.
@@ -78,7 +78,7 @@ static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 	var up: Dictionary = room.get("up13", {})
 	if not up.is_empty():
 		var phase := FullFloor13.stage_name(floor)
-		out.append("Upgrade to a full %s: %s %d %%%s" % [String(up.get("type", "")), "digging the back rooms" if phase == "dig" else "fitting it out",
+		out.append("Upgrade to a full %s: %s %d %%%s" % [String((FloorTypes13.TYPES.get(String(up.get("type", "")), {}) as Dictionary).get("name", up.get("type", ""))), "digging the back rooms" if phase == "dig" else "fitting it out",
 			FullFloor13.progress(floor), "  ·  " + String(up.reason) if String(up.get("reason", "")) != "" else ""])
 	return out
 

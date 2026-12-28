@@ -21,6 +21,8 @@ extends Node2D
 ## A match without a facility at day draws nothing and costs one cheap call per frame.
 
 const ViewUtil = preload("res://presentation/view/view_util.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")
+const ViewFacing = preload("res://presentation/view/view_facing.gd")
 const CnFacility = preload("res://sim/systems/cn_facility.gd")
 const ArtCat = preload("res://presentation/art/art_catalog.gd")
 const Engineer7 = preload("res://sim/systems/engineer7.gd")   # POLISH7-4: BOWSER_BAY (13.9c-21), a static rect (no sim reads)
@@ -119,7 +121,8 @@ var _gone: Array = []             # [{cell, size, def, t0}]
 var _dmg: Array = []              # [{p (ground screen), z, size, h, def, seed}]
 var _zone_dmg: Dictionary = {}    # fid -> core hp 0..1
 var _stat_tick := -1
-var _blds: Array = []             # base building lights: [tile pos, size]
+var _blds: Array = []             # base building lights: [tile pos, footprint]
+var _blds_face := 0               # the camera turn they were planned for
 var _blds_n := -1
 var _ev_tick := -1
 var _wired_ev := false
@@ -707,7 +710,7 @@ func _refresh(snap: Dictionary) -> void:
 	night = move_toward(night, target, dt * 0.5)
 	var vp := get_viewport()
 	_vr = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect() if vp != null else Rect2()
-	if night > 0.004 and int(snap.get("tick", 0)) % 30 == 0:
+	if night > 0.004 and (int(snap.get("tick", 0)) % 30 == 0 or _blds_face != ViewUtil.view_facing):
 		_base_lights(snap.get("statics", {}))
 	on_screen = false
 	for g in geo:
@@ -753,7 +756,7 @@ func _refresh(snap: Dictionary) -> void:
 var _sigdbg := OS.get_environment("LIGHT7_SIGDBG") == "1"
 var _sigl: Array = []
 func _static_sig() -> int:
-	var h := [int(night * 100.0), _blds_n, _fac_key, Vector2i((_vr.position / 256.0).floor()), Vector2i((_vr.size / 64.0).floor())]
+	var h := [int(night * 100.0), [_blds_n, _blds_face], _fac_key, Vector2i((_vr.position / 256.0).floor()), Vector2i((_vr.size / 64.0).floor())]
 	for g in geo:
 		if not _vr.intersects(g.bbox):
 			continue
@@ -1224,9 +1227,10 @@ func _statics(stats: Dictionary) -> void:
 
 
 func _base_lights(stats: Dictionary) -> void:
-	if stats.size() == _blds_n:
+	if stats.size() == _blds_n and _blds_face == ViewUtil.view_facing:   # G13 slice 8: another camera turn has another front corner
 		return
 	_blds_n = stats.size()
+	_blds_face = ViewUtil.view_facing
 	_blds = []
 	_bfix = []
 	for id in stats:
@@ -1236,7 +1240,7 @@ func _base_lights(stats: Dictionary) -> void:
 		var def := String(s.get("def", ""))
 		if def.begins_with("cn_") or def.contains("wall") or def.contains("mine"):
 			continue
-		_blds.append([Vector2(s.get("cell", Vector2i.ZERO)), int(s.get("size", 1))])
+		_blds.append([Vector2(s.get("cell", Vector2i.ZERO)), Vector2(Foot13.of(s))])
 		if _blds.size() >= 400:
 			break
 	_plan_base()   # LIGHT7: lamp posts / masts and their clipped pools
@@ -3861,20 +3865,21 @@ func _plan_base() -> void:
 	var sil := []
 	var foot := []
 	for b in _blds:
-		var r := Rect2(Vector2(b[0]), Vector2(float(b[1]), float(b[1])))
+		var r := Rect2(Vector2(b[0]), b[1])
 		foot.append(r)
-		sil.append(_sil(r, 22.0 + 14.0 * float(b[1])))
+		sil.append(_sil(r, 22.0 + 14.0 * minf(b[1].x, b[1].y)))
 	var free := func(p: Vector2) -> bool:
 		for r in foot:
 			if (r as Rect2).grow(0.1).has_point(p):
 				return false
 		return true
 	for b in _blds:   # a yard lamp post at each building's front corner, its head over the apron
-		var s := float(b[1])
-		var p: Vector2 = Vector2(b[0]) + Vector2(s + 0.35, s + 0.35)
+		var s := minf(b[1].x, b[1].y)
+		var out := ViewFacing.face0_to_world(Vector2(0.7, 0.7), ViewUtil.view_facing)   # towards the camera, whichever way it looks
+		var p: Vector2 = Vector2(b[0]) + (b[1] as Vector2) * 0.5 + out.sign() * ((b[1] as Vector2) * 0.5 + Vector2(0.35, 0.35))
 		if not free.call(p):
 			continue
-		var F := _fx("bpole", p, BASE_POLE_Z, Vector2(-0.7, -0.7), p + Vector2(0.15, 0.15), 30.0 + 12.0 * s, 0.25)
+		var F := _fx("bpole", p, BASE_POLE_Z, -out, p + out * (0.15 / 0.7), 30.0 + 12.0 * s, 0.25)
 		F.col = CT_DOOR
 		_bfix.append(F)
 	var lp = map.get("lp")
@@ -3925,7 +3930,7 @@ func _draw_base_fixtures() -> void:
 				_sp("fx_plinth", b, 0, 0, Color.WHITE, 1.0, fixo)
 				_wrect(fixo, Rect2(b.x - 1.0, hp.y, 1.0, b.y - hp.y), Color(0.50, 0.52, 0.53))
 				_wrect(fixo, Rect2(b.x, hp.y, 1.0, b.y - hp.y), Color(0.15, 0.16, 0.19))
-				_sp("fx_pole", hp, 4 if (F.aim as Vector2).x + (F.aim as Vector2).y > 0.0 else 5, 0, Color.WHITE, 1.0, fixo)
+				_sp("fx_pole", hp, 4 if ViewUtil.iso(F.aim as Vector2).y > 0.0 else 5, 0, Color.WHITE, 1.0, fixo)
 			"mast":   # a 9 m mast: footing, shaft, a crossbar with two flood luminaires aimed left and right
 				_sp("fx_plinth", b, 0, 0, Color.WHITE, 1.0, fixo)
 				_wrect(fixo, Rect2(b.x - 1.0, hp.y, 1.0, b.y - hp.y), Color(0.50, 0.52, 0.53))

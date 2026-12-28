@@ -270,7 +270,7 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 		"corridor", "gallery":
 			if kind == "gallery":
 				if U._borer_support(floor, "vehicle_gallery") <= 0:
-					return out.merged({"error": "A vehicle gallery needs a Leviathan-class borer on this floor."}, true)
+					return out.merged({"error": SimWorld.Network13.BorerParts13.support_error(floor, "vehicle_gallery", "A vehicle gallery needs a Leviathan-class borer on this floor.")}, true)
 				tile_cost = GALLERY_COST
 			var state := cells_state(floor)
 			var cells: Array = []
@@ -446,6 +446,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "There is no room for a bypass. Reopen the stairs instead."
 		return w.can_afford(fid, site.cost)
 	var p := plan(w, entrance, floor, cmd)
+	if String(p.error) == "" and w.sys_state.has("network13"):
+		p.error = SimWorld.Network13.Rail13.plan_error(w, entrance, floor, p)   # G13 slice 4: stations and freight shafts
 	if String(p.error) != "":
 		return p.error
 	if _g13_local(w, p):
@@ -699,6 +701,8 @@ static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work
 		"kind": work.kind, "template": work.template})
 	if w.sys_state.has("network13") and String(work.template) == "portal":
 		SimWorld.Network13.Links13.on_portal_built(w, entrance, floor, work)   # G13 (C9): the link portal is ready
+	elif w.sys_state.has("network13") and String(work.template) == "station":
+		SimWorld.Network13.Rail13.on_station_built(w, entrance, floor, work)   # G13 slice 4
 	if w.sys_state.has("finds13"):
 		SimWorld.Finds13.on_work_done(w, entrance, work)   # G13 slice 6: a find's chamber stands
 
@@ -726,6 +730,7 @@ static func fill_in(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 	(floor.works as Array).erase(work)
 	if String(work.get("template", "")) == "portal" and w.sys_state.has("network13"):
 		(w.sys_state.network13.get("portals", {}) as Dictionary).erase(int(work.id))
+	SimWorld.Network13.Rail13.on_filled(w, entrance, work)   # G13 slice 4: a station's record and shaft
 	if w.sys_state.has("finds13"):
 		SimWorld.Finds13.on_work_filled(w, work)   # G13 slice 6
 	if not refund.is_empty():
