@@ -648,8 +648,8 @@ func test_held_in_the_tunnel_it_keeps_its_goal() -> void:
 	check_eq([Stock13.stock_of(w, s.b, "ore"), _tracks(s)], [50, [-1, -1, -1, -1]], "then it goes on")
 
 
-## A save from before a visitor booked both tracks: each train stands loaded where the other wants to go. One goes home with its load, the other delivers.
-func test_two_that_wait_for_each_other_in_an_old_save() -> void:
+## As a save from before a visitor booked both tracks has them: each train on its way to the track the other wants next.
+func _old_pair() -> Dictionary:
 	var s := _cross()
 	var w: SimWorld = s.w
 	var st: Dictionary = w.sys_state.rail13.stations
@@ -663,6 +663,13 @@ func test_two_that_wait_for_each_other_in_an_old_save() -> void:
 	st[int(s.c.id)].visitor = int(s.t1.id)
 	s.t2.erase("book_to")
 	check_eq([String(s.t2.state), _tracks(s)], ["run", [-1, -1, int(s.t1.id), int(s.t2.id)]], "fixture: both under way, each to the track the other wants")
+	return s
+
+
+## Each stands loaded where the other wants to go. One goes home with its load, the other delivers.
+func test_two_that_wait_for_each_other_in_an_old_save() -> void:
+	var s := _old_pair()
+	var w: SimWorld = s.w
 	var evs := _run(w, 900, func(): return w.events.any(func(e): return String(e.type) == "Network13ShipmentLoaded"))
 	var back := SimWorld.from_dict(bytes_to_var(var_to_bytes(w.to_dict())))
 	var ends: Array = []
@@ -739,6 +746,19 @@ func test_a_train_on_hold_is_waited_for() -> void:
 	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "go"})
 	_run(w, 7000, func(): return _at_rest(w))
 	check_eq([Stock13.stock_of(w, s.d, "ore"), Stock13.stock_of(w, s.c, "fuel")], [50, 50], "then both deliver")
+	_books_ok()
+
+
+## The same with one on Hold: that is the player's word, so it keeps its job until it may go on.
+func test_a_ring_with_a_train_on_hold_waits() -> void:
+	var s := _old_pair()
+	var w: SimWorld = s.w
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "hold"})
+	var evs := _run(w, 1500)
+	check_eq([String(s.t1.reason), String(s.t2.state), _count(evs, "Network13ShipmentFailed")], ["On Hold.", "wait", 0], "nobody gives up")
+	do_cmd(w, 0, {"type": "rail13_order", "issuer": 0, "train_id": int(s.t1.id), "order": "go"})
+	evs = _run(w, 7000, func(): return _at_rest(w))
+	check_eq([_at_rest(w), _count(evs, "Network13ShipmentFailed")], [true, 1], "then one does")
 	_books_ok()
 
 
