@@ -34,6 +34,11 @@ const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Dr
 const AnvilPad13 = preload("res://sim/systems/anvil_pad13.gd")   # G13 slice 8 pad services: gantries, robots
 const Jugg13 = preload("res://sim/systems/jugg13.gd")   # G13 slice 8 Juggernaut, Juggernaut R&D Hangar
 const Ugv13 = preload("res://sim/systems/ugv13.gd")   # G13 slice 8 UGV Works, drones, control link
+const Design13 = preload("res://sim/systems/design13.gd")   # G13 slice 7 vehicle designs (off unless cfg.design13)
+const Retrofit13 = preload("res://sim/systems/retrofit13.gd")   # G13 slice 7 refits in the Workshops
+const Blueprint13 = preload("res://sim/systems/blueprint13.gd")   # G13 slice 7 bunker blueprints
+const Template13 = preload("res://sim/systems/template13.gd")   # G13 slice 7 surface templates
+const Reorg13 = preload("res://sim/systems/reorg13.gd")   # G13 slice 7 companies: split, merge, transfer, refit
 const Production = preload("res://sim/systems/production.gd")
 const Gather = preload("res://sim/systems/gather.gd")
 const Movement = preload("res://sim/systems/movement.gd")
@@ -273,6 +278,11 @@ const COMMANDS := {
 	"jugg_brace": Jugg13, "jugg_crouch": Jugg13, "jugg_hatch": Jugg13, "jugg_launchers": Jugg13, "jugg_pods": Jugg13,
 	"ugv_home": Ugv13, "ugv_hold": Ugv13, "ugv_brace": Ugv13,   # G13 slice 8 drones
 	"ugv_store": Ugv13, "ugv_silent": Ugv13, "ugv_fiber": Ugv13, "ugv_loiter": Ugv13, "ugv_sortie": Ugv13, "ugv_deploy": Ugv13, "ugv_bay_auto": Ugv13, "ugv_bay_intake": Ugv13,   # G13 slice 8 UGV Bay, drone upgrades
+	"design13_save": Network13, "design13_rename": Network13, "design13_delete": Network13,   # G13 slice 7 (all by Network13.DESIGN_COMMANDS)
+	"retrofit13_order": Network13, "retrofit13_cancel": Network13,
+	"blueprint13_copy": Network13, "blueprint13_delete": Network13, "blueprint13_go": Network13, "blueprint13_change": Network13, "blueprint13_cancel": Network13,
+	"template13_place": Network13, "template13_cancel": Network13,
+	"reorg13_split": Network13, "reorg13_merge": Network13, "reorg13_transfer": Network13, "reorg13_refit": Network13, "reorg13_cancel": Network13,
 	"civil13_set": Life13, "civil13_job": Life13,   # G13 slice 3
 	"gov13_set": Gov13, "evac13_start": Evac13, "evac13_stop": Evac13,   # G13 slice 3 POP-03, POP-05
 	"assist_build": Construction,
@@ -571,7 +581,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "strike13", "practice13_s8", "practice13_s8_base", "design13", "practice13_s7"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -590,6 +600,10 @@ static func validate_config(c: Dictionary) -> String:
 		return "practice13_s4 needs practice13 and rail13."
 	if bool(c.get("practice13_s8_base", false)) and not bool(c.get("strike13", false)):
 		return "practice13_s8_base needs strike13."
+	if bool(c.get("design13", false)) and not bool(c.get("network13", false)):
+		return "design13 needs network13."
+	if bool(c.get("practice13_s7", false)) and not (bool(c.get("practice13", false)) and bool(c.get("design13", false))):
+		return "practice13_s7 needs practice13 and design13."
 	if bool(c.get("practice13_s3", false)) and not (bool(c.get("practice13", false)) and bool(c.get("civil13", false))):
 		return "practice13_s3 needs practice13 and civil13."
 	if bool(c.get("practice13_s3_cut", false)) and not bool(c.get("practice13_s3", false)):
@@ -899,6 +913,8 @@ func _common_validate(c: Dictionary) -> String:
 		return "Match has ended."
 	if bool(cfg.get("live_mode", false)) and LIVE_BLOCKED.has(String(c.get("type", ""))):
 		return "Not available in Live mode."
+	if Network13.CS7.shape_error(c) != "":
+		return Network13.CS7.BAD_SHAPE   # G13 slice 7: its orders are never converted, so before the int() below
 	if c.has("unit_ids"):
 		var ok_ids := []
 		for raw in c.unit_ids:

@@ -74,12 +74,12 @@ static func shoot(w: SimWorld, e: Dictionary, id: String, t: Dictionary, mount: 
 	if blocked:
 		return
 	var at := Vector2(t.pos)
-	Damage.apply_hit(w, e, t, s, hit)
+	Damage.apply_hit(w, e, t, SimWorld.Design13.hit(w, e, s, t), hit)   # slice 7: packages of a design
 	if hit and float(s.splash) > 0.0:
 		var half := s.merged({"damage": float(s.damage) * 0.5}, true)
 		for o in enemies(w, int(e.owner), at, float(s.splash), false):
 			if int(o.id) != int(t.id) and w.entities.has(int(o.id)) and Combat.can_target(s, o):
-				Damage.apply_hit(w, e, o, half, true)
+				Damage.apply_hit(w, e, o, SimWorld.Design13.hit(w, e, half, o), true)
 
 
 static func off_nose(e: Dictionary, p: Vector2) -> float:

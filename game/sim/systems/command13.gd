@@ -202,6 +202,8 @@ static func _squads(entrance: Dictionary, units: Array) -> int:
 
 ## Orders that may not take a member of the force out of the bunker or onto another job. "" when `cmd` takes none.
 static func held_error(w: SimWorld, entrance: Dictionary, cmd: Dictionary) -> String:
+	if w.sys_state.has("design13") and SimWorld.Retrofit13.held_error(w, entrance, cmd) != "":
+		return SimWorld.Retrofit13.held_error(w, entrance, cmd)   # slice 7: nor one that is being refitted
 	if not w.sys_state.has(KEY) or post_of(w, int(entrance.get("id", -1))).is_empty() or String(cmd.type) in STAY:
 		return ""
 	if String(cmd.type) == "understrike_deploy_infantry":
