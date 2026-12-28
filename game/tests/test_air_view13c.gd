@@ -17,6 +17,8 @@ const RenderSnap = preload("res://sim/render_snap.gd")
 ## Stands in for the entity layer and the effects layer: keeps what they are given.
 class Layer:
 	extends Node2D
+	var vis_units: Array = []
+	var vis_sp := PackedVector2Array()
 	const Y_OFF := 65536
 	var got: Array = []
 	var air_dy12 := {}

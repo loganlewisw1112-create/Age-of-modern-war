@@ -263,13 +263,10 @@ static func tick(w: SimWorld) -> void:
 	Stores13.tick(w)
 	Hospital13.tick(w)
 	var work := {}
-	var power := {}   # bunker -> it has power
 	for id in _ids(S.floors):
 		var f: Dictionary = S.floors[id]
-		f.off = floor_off(w, f)
-		if not power.has(f.bunker):
-			power[f.bunker] = U.bunker_has_power(w, w.entities[int(f.bunker)])
-		work[id] = f.off == "" and (w.tick % 2 == 0 or power[f.bunker])
+		f.off = off_now(w, f)
+		work[id] = f.off == "" and (w.tick % 2 == 0 or power(w, int(f.bunker)))
 	for id in _ids(S.crafts):
 		if S.crafts.has(id):
 			Craft13.tick_one(w, S.crafts[id], work.get(int(S.crafts[id].floor), false))
@@ -277,19 +274,30 @@ static func tick(w: SimWorld) -> void:
 		if work[id]:
 			var f: Dictionary = S.floors[id]
 			_tick_line(w, f)
-			if turn(w.tick + id, 20, power[f.bunker]):
+			if turn(w.tick + id, 20, power(w, int(f.bunker))):
 				_tick_ready(w, f)
 				_tick_service(w, f)
-			if int(f.cart) < 0 and turn(w.tick + id, 5, power[f.bunker]):
+			if int(f.cart) < 0 and turn(w.tick + id, 5, power(w, int(f.bunker))):
 				_tick_cart(w, f)
 			Craft13.launch_deck(w, f)
 	Furies13.tick(w)
 	AirRaids13.tick(w)   # DEF-07: last, on what this tick has left standing
 
 
+## This bunker has power in this tick: half a dozen systems of the wing ask, and the answer goes through all its floors.
+static func power(w: SimWorld, bunker: int) -> bool:
+	var known: Dictionary = w.cache.get("air13_power", {})
+	if int(known.get("tick", -1)) != w.tick:
+		known = {"tick": w.tick}
+		w.cache["air13_power"] = known
+	if not known.has(bunker):
+		known[bunker] = U.bunker_has_power(w, w.entities[bunker])
+	return known[bunker]
+
+
 ## Once every `every` ticks. Without power only every second tick is worked: the round that falls on the other one comes a tick later.
-static func turn(n: int, every: int, power: bool) -> bool:
-	return n % every == 0 or not power and n % every == 1
+static func turn(n: int, every: int, powered: bool) -> bool:
+	return n % every == 0 or not powered and n % every == 1
 
 
 ## Why a factory floor stands still, or "".
@@ -298,15 +306,22 @@ static func floor_off(w: SimWorld, f: Dictionary) -> String:
 	if int(entrance.owner) != int(f.owner):
 		return "Another side holds this bunker."
 	var floor := U._floor(entrance, int(f.id))
-	if floor.has("raid") or not U.sector_operational(floor):
-		return "This sector is raided, held or damaged."
-	return "This floor is switched off." if Stock13.floor_off(floor.room) else ""
+	if AirTube13.floor_works(floor):
+		return ""
+	return "This sector is raided, held or damaged." if floor.has("raid") or not U.sector_operational(floor) else "This floor is switched off."
+
+
+## The same within the tick, from what the gates have just found.
+static func off_now(w: SimWorld, f: Dictionary) -> String:
+	return "" if int(w.entities[int(f.bunker)].owner) == int(f.owner) and AirTube13.works_now(w, int(f.bunker), int(f.id)) else floor_off(w, f)
 
 
 static func _tick_line(w: SimWorld, f: Dictionary) -> void:
-	var F := C5.factory(String(f.type))
 	var line: Array = f.line
 	f.why = ""
+	if int(f.queue) == 0 and int(f.hall_t) == 0 and (int(f.keep) == 0 or w.tick % 20 != 0) and line.count(-1) == line.size():
+		return   # nothing on the line, nothing to come
+	var F := C5.factory(String(f.type))
 	for i in range(line.size() - 1, -1, -1):
 		if int(line[i]) > 0:
 			line[i] = int(line[i]) - 1
@@ -346,6 +361,8 @@ static func _tick_ready(w: SimWorld, f: Dictionary) -> void:
 	if f.type == "air_seraph":
 		Seraph13.tick_floor(w, f)   # it goes when somebody lies wounded, not when enemies are near
 		return
+	if f.type == "air_gryphon":
+		Seraph13.tend(w, f)
 	var at := Craft13.portal_pos(w, int(f.bunker))
 	var close: float = Attack13.closest(w, int(f.owner), at, float(C5.wing_rule("ready_range")))
 	if close < INF:
@@ -382,6 +399,11 @@ static func _tick_service(w: SimWorld, f: Dictionary) -> void:
 ## The one tow cart of the floor: off the deck first, then up to it, then into the repair bay.
 static func _tick_cart(w: SimWorld, f: Dictionary) -> void:
 	var all := crafts_of(w, int(f.id))
+	var idle: bool = (f.deck as Array).max() < 0
+	for c in all:
+		idle = idle and not bool(c.go) and c.level == "stowed" and not c.has("repair")
+	if idle:
+		return   # nobody on the deck, nobody wants up or into the repair bay
 	var deck := (f.deck as Array).filter(func(id): return int(id) >= 0).map(func(id): return Craft13.craft(w, id)).filter(func(c): return c.get("state", "") == "deck")
 	var free := (f.deck as Array).count(-1)
 	var coming := all.filter(func(c): return c.state == "out" and c.act == "home" and int(c.book) < 0 and String(Craft13.kind(c).home) == "tube" and not (f.deck as Array).has(int(c.id))).size()
@@ -630,6 +652,8 @@ static func craft_error(w: SimWorld, c: Dictionary, cmd: Dictionary) -> String:
 		"air_unload":
 			if not T.has("caps") or Craft13.unit_of(w, c).get("cargo", []).is_empty():
 				return "It has nobody aboard."
+			if Craft13.below(c) and (c.unit.cargo as Array).all(func(u): return bool(u.get("wounded", false))):
+				return Lift13.LOADED
 			return "" if _at_home(w, c) or c.state in ["pad", "field"] else "Give it a landing zone to drop its load."
 		"air_fire":
 			if not Craft13.module(c).has_method("fire_error"):
@@ -779,6 +803,9 @@ static func disembark(w: SimWorld, c: Dictionary) -> void:
 	var stay: Array = []
 	for u in c.unit.get("cargo", []):
 		u.pos = entrance.pos
+		if bool(u.get("wounded", false)):
+			stay.append(u)   # the medical lift takes these (Hospital13._pick)
+			continue
 		if not Lift13.has_vehicle([u]):
 			if not entrance.has("understrike_infantry"):
 				entrance.understrike_infantry = []
@@ -798,7 +825,7 @@ static func disembark(w: SimWorld, c: Dictionary) -> void:
 		at.vehicles.append(u)
 	U._track(w, entrance)
 	c.unit.cargo = stay
-	if not stay.is_empty():
+	if Lift13.has_vehicle(stay):
 		c.why = "Its vehicle stays aboard: this bunker has no free bay."
 
 

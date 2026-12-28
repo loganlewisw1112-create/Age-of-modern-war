@@ -13,18 +13,15 @@ const MODES := ["auto", "strafe", "hover"]
 const LOST_TICKS := 100      # out of sight this long, the target is given up
 const NOTHING_TICKS := 200   # over a target area with nothing left in it
 
-static var _ws := {}
-
 
 static func _k() -> Variant:
 	return SimWorld.Network13.AirWing13.Craft13
 
 
 # ---------------------------------------------------------------- shared by the modules
+## A weapon's numbers, made fresh at each call (no static state: the view may ask from its own thread). In a loop: ask once, hand it down.
 static func ws(id: String) -> Dictionary:
-	if not _ws.has(id):
-		_ws[id] = SimWorld.Vanta7._wstats(id)
-	return _ws[id]
+	return SimWorld.Vanta7._wstats(id)
 
 
 static func seen(w: SimWorld, fid: int, t: Dictionary) -> bool:
@@ -133,9 +130,9 @@ static func begin(w: SimWorld, c: Dictionary, _e: Dictionary) -> void:
 	c.idle = 0
 
 
-static func _valid(w: SimWorld, c: Dictionary) -> Dictionary:
+static func _valid(w: SimWorld, c: Dictionary, s: Dictionary) -> Dictionary:
 	var t: Dictionary = w.entities.get(int(c.get("aim_id", -1)), {})
-	if t.is_empty() or not t.has("owner") or not w.is_enemy(int(c.owner), int(t.owner)) or not Combat.can_target(ws(MISSILE), t):
+	if t.is_empty() or not t.has("owner") or not w.is_enemy(int(c.owner), int(t.owner)) or not Combat.can_target(s, t):
 		return {}
 	if seen(w, int(c.owner), t):
 		c.seen = w.tick
@@ -143,13 +140,14 @@ static func _valid(w: SimWorld, c: Dictionary) -> Dictionary:
 
 
 static func _target(w: SimWorld, c: Dictionary, e: Dictionary) -> Dictionary:
-	var t := _valid(w, c)
+	var s := ws(MISSILE)
+	var t := _valid(w, c, s)
 	if not t.is_empty() or c.mission.has("target_id") or (w.tick + int(c.id)) % 10 != 0:
 		return t
 	var at: Vector2 = c.mission.target
 	if Vector2(e.pos).distance_to(at) > 20.0:
 		return {}
-	t = nearest(enemies(w, int(c.owner), at, SimWorld.Network13.AirWing13.C5.wing_rule("patrol"), true), e.pos, func(o): return Combat.can_target(ws(MISSILE), o))
+	t = nearest(enemies(w, int(c.owner), at, SimWorld.Network13.AirWing13.C5.wing_rule("patrol"), true), e.pos, func(o): return Combat.can_target(s, o))
 	c.aim_id = int(t.get("id", -1))
 	c.seen = w.tick
 	if not t.is_empty():
@@ -235,13 +233,14 @@ static func guns(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	e.wing13.door = w.tick < int(c.get("door", 0))
 	if String(c.act) != "mission" or not String(c.leg) in ["station", "run"]:
 		return
-	var t := _valid(w, c)
+	var s := ws(MISSILE)
+	var t := _valid(w, c, s)
 	if t.is_empty() or not seen(w, int(c.owner), t):
 		return
 	var d := Vector2(e.pos).distance_to(t.pos)
 	var off := absf(off_nose(e, t.pos))
-	if int(c.am.missiles) > 0 and off < 0.35 and d <= float(ws(MISSILE).range) and w.tick >= int(c.get("cd_m", 0)):
-		c.cd_m = w.tick + int(float(ws(MISSILE).cooldown) * 20.0)
+	if int(c.am.missiles) > 0 and off < 0.35 and d <= float(s.range) and w.tick >= int(c.get("cd_m", 0)):
+		c.cd_m = w.tick + int(float(s.cooldown) * 20.0)
 		c.door = w.tick + 15   # the bay opens only to fire
 		e.wing13.door = true
 		c.am.missiles = int(c.am.missiles) - 1

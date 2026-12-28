@@ -1,5 +1,5 @@
 extends RefCounted
-## G13 slice 5 AIR-12: the hospital floor. The soldiers a Seraph brings in are treated here and go back to the bunker's reserve; medical.gd says who is wounded,
+## G13 slice 5 AIR-12: the hospital floor. The soldiers a Seraph (or a Gryphon, by an extract) brings in are treated here and go back to the bunker's reserve; medical.gd says who is wounded,
 ## how badly, and what a healed one gets back (Medical.heal). Its own medical services lift, in its own shaft, brings stretchers down from the Seraph floor and
 ## crates of medical stores, made up out of the bunker's stock, from the top. It has nothing to do with the weapons lifts (air_stores13.gd).
 ## sys_state.air_hospital13 = {ver, floors {floor id: H}}, only when cfg.airwing13. Numbers: content13/air/hospital.json.
@@ -46,7 +46,7 @@ static func _emit(w: SimWorld, type: String, H: Dictionary, data := {}) -> void:
 	w.emit(type, {"owners": [int(H.owner)], "building_id": int(H.bunker), "floor_id": int(H.id)}.merged(data, true))
 
 
-## Medical.has_medical: this side can treat its wounded: a hospital floor that works, or a Seraph (in its hangar; one outside is a medical unit itself).
+## Medical.has_medical: this side can treat its wounded: a hospital floor that works, or a Seraph that has a hangar, wherever it is.
 static func serves(w: SimWorld, fid: int) -> bool:
 	for H in _floors(w).values():
 		if int(H.owner) == fid and gate(w, H) == "":
@@ -228,8 +228,9 @@ static func tick(w: SimWorld) -> void:
 	for id in _wing()._ids(_floors(w)):
 		var H: Dictionary = _floors(w)[id]
 		var entrance: Dictionary = w.entities[int(H.bunker)]
-		var power := U.bunker_has_power(w, entrance)
-		if gate(w, H) != "" or w.tick % 2 == 1 and not power:
+		var power: bool = _wing().power(w, int(H.bunker))
+		var shut: bool = not (int(entrance.owner) == int(H.owner) and AirTube13.works_now(w, int(H.bunker), int(H.id))) and gate(w, H) != ""
+		if shut or w.tick % 2 == 1 and not power:
 			continue
 		if look:
 			_mend(w, H)
@@ -299,23 +300,22 @@ static func _tick_lift(w: SimWorld, H: Dictionary, entrance: Dictionary, power: 
 			_go(lift, "idle", 0)
 
 
-## Stretchers before stores: a Seraph standing on its floor with wounded aboard, by id; else a crate when the shelves are below what they are kept at.
+## Stretchers before stores: an aircraft standing on its floor with wounded aboard, by id; else a crate when the shelves are below what they are kept at.
 static func _pick(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 	var lift: Dictionary = H.lift
 	var L := C5.hospital("lift")
 	var crafts: Dictionary = w.sys_state[_wing().KEY].crafts
 	for id in _wing()._ids(crafts):
 		var c: Dictionary = crafts[id]
-		if c.type != "seraph" or int(c.bunker) != int(H.bunker) or not c.state in ["deck", "stowed", "service", "repair"]:
+		if int(c.bunker) != int(H.bunker) or not c.state in ["deck", "stowed", "service", "repair"] or not c.unit.has("cargo"):
 			continue
-		var aboard: Array = c.unit.get("cargo", [])
+		var aboard: Array = _wing().Seraph13.patients(w, c)   # a Seraph's, or what a Gryphon brought from an extract
 		var n := mini(mini(int(L.car), aboard.size()), free_beds(H))
 		if n <= 0 or AirTube13.gate_error(entrance, Floor11.floor_index(entrance, int(c.floor))) != "":
 			continue
 		lift.units = aboard.slice(0, n)
-		c.unit.cargo = aboard.slice(n)
-		if c.unit.cargo.is_empty():
-			c.unit.erase("cargo")
+		_wing().Seraph13.unload(c.unit, lift.units)
+		if aboard.size() == n:
 			c.erase("note")
 		lift.what = "stretchers"
 		lift.from = int(c.floor)

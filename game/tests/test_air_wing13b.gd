@@ -173,6 +173,27 @@ func test_damaged_goes_to_the_repair_bay() -> void:
 	_books_ok()
 
 
+## One repair bay: the second waits stowed until the cart fetches it.
+func test_two_damaged_one_after_the_other() -> void:
+	var w := _air_world()
+	var e := _base(w)
+	var both := [_out(w, e, W), _out(w, e, W)]
+	for c in both:
+		w.entities[int(c.id)].hp = 200.0
+		_ok(w, _to(c, "air_home"), "home")
+	_until(w, 4000, "one in the bay, one stowed and still damaged", func(): return both.any(func(c): return c.state == "repair") and both.any(func(c): return c.state in ["stowed", "service"] and c.has("repair")))
+	_until(w, 5000, "both are whole", func(): return both.all(func(c): return c.state == "stowed" and not c.has("repair") and float(c.unit.hp) == float(c.unit.max_hp)))
+	_books_ok()
+
+
+func test_a_wing_while_the_line_is_empty() -> void:
+	var w := _air_world({"instant_build": false})
+	var e := _base(w)
+	var f := _fac(w, e, W)
+	_ok(w, _air(e, "air_hangar", {"floor_id": int(f.id)}), "a hangar wing")
+	_until(w, int(C5.factory("air_wyvern").hangar.ticks) + 5, "it is built", func(): return int(f.halls) == 1)
+
+
 func test_readiness_by_itself_and_locked() -> void:
 	var w := _air_world()
 	var e := _base(w)
@@ -310,6 +331,9 @@ func test_practice_base() -> void:
 	var hurt: Array = w.sys_state.medical.wounded.keys()
 	w.run_ticks(200)
 	check_eq(Network13.count_check(w), [], "sound")
+	for f in w.sys_state[AirWing13.KEY].floors.values():
+		if String(f.type) != "air_seraph":   # those come only from the bought module
+			check_eq(w.preview_command(_air(e, "air_build", {"floor_id": int(f.id), "count": 2})), "", "%s: there is supply to build more" % f.type)
 	w.run_ticks(1700)
 	check_eq(AirWing13.Hospital13.units(w).size() + (e.understrike_infantry as Array).filter(func(u): return hurt.has(int(u.id))).size(), 4, "a Seraph brings them in by itself")
 	check(SimWorld.Airdef.radar_covers(w, 0, e.pos), "the radar has its power")
@@ -368,6 +392,54 @@ func test_a_return_makes_way_for_booked_launches() -> void:
 	check_eq(String(c.state), "lift_down", "launches are booked: it takes the pad")
 	_home(w, c, 1500, "stowed")
 	_books_ok()
+
+
+## The rounds of a floor (every 5 or 20 ticks) come once each, with power and without, when only the even ticks are worked.
+func test_every_round_comes_once() -> void:
+	for every in [5, 20]:
+		for id in 4:
+			for power in [true, false]:
+				var rounds := {}
+				for tick in 400:
+					if (power or tick % 2 == 0) and AirWing13.turn(tick + id, every, power):
+						var k: int = (tick + id) / every
+						rounds[k] = int(rounds.get(k, 0)) + 1
+				check(rounds.values().all(func(n): return n == 1) and rounds.size() >= 400 / every, "every %d, id %d, power %s: %d rounds" % [every, id, power, rounds.size()])
+
+
+## What puts a hangar on alert is the nearest enemy its side sees.
+func test_the_nearest_enemy_in_sight() -> void:
+	var w := _air_world()
+	var e := _base(w)
+	var at := _spot(w, e, 10)
+	w.spawn_unit("recon", 0, at)
+	var far := w.spawn_unit("rifleman", 1, at + Vector2(6, 0))
+	var near := w.spawn_unit("rifleman", 1, at + Vector2(3, 0))
+	w.spawn_unit("rifleman", 0, at + Vector2(1, 0))
+	w.run_ticks(2)
+	var d := AirWing13.Attack13.closest(w, 0, at, 30.0)
+	check(absf(d - at.distance_to(w.entities[near].pos)) < 0.01, "the near one: %.2f" % d)
+	w.destroy(near, "test", 0)
+	d = AirWing13.Attack13.closest(w, 0, at, 30.0)
+	check(absf(d - at.distance_to(w.entities[far].pos)) < 0.01, "then the other: %.2f" % d)
+	check_eq(AirWing13.Attack13.closest(w, 0, at, 2.0), INF, "nobody that close")
+
+
+## Two Wyverns against one guarded-by-nobody building: both hover at stand-off range, each in a place where it can turn and fire.
+func test_two_hover_and_both_fire() -> void:
+	var w := _air_world()
+	var e := _base(w)
+	var t := _target(w, _spot(w, e, 22), "generator", 60000.0)
+	var two := [_craft(w, e, W), _craft(w, e, W)]
+	for c in two:
+		_ok(w, _fly(c, "strike", {"target_id": int(t.id), "mode": "hover"}), "strike")
+	var shots := {}
+	_go(w, 1200, func():
+		for ev in w.events:
+			if ev.type == "ShotFired" and int(ev.target) == int(t.id):
+				shots[int(ev.shooter)] = true
+		return shots.size() == 2)
+	check_eq(shots.size(), 2, "both fired (%s)" % [two.map(func(c): return [c.leg, c.v, w.entities.get(int(c.id), {}).get("pos")])])
 
 
 func test_height_bands() -> void:

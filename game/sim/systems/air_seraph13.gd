@@ -22,10 +22,9 @@ const PLAIN := ["move", "pad", "land"]   # flown exactly as the Gryphon does
 const HOT := 8.0         # enemies this near the wounded: it does not land
 const HOIST_ALT := 60    # the approved sheet: 6 m
 const LOW := 20          # it waits this high for the ground to be free
-const TEAMS := 2
 const BLOCKED := "Somebody stands where it wants to land: it waits above."
 const HOT_WORDS := "Enemies are near the wounded: it winches them up."
-const NO_GROUND := "No open ground beside them: it hovers instead of landing."
+const NO_GROUND := "No open, level ground beside them: it hovers instead of landing."
 
 
 static func _k() -> Variant:
@@ -48,7 +47,7 @@ static func slots(c: Dictionary) -> int:
 ## The units on its stretchers, wherever it is, by id.
 static func patients(w: SimWorld, c: Dictionary) -> Array:
 	if _k().below(c):
-		return c.unit.get("cargo", [])
+		return (c.unit.get("cargo", []) as Array).filter(func(u): return bool(u.get("wounded", false)))   # a Gryphon's able troops sit among them
 	return (w.sys_state.get("medical", {}).get("carriers", {}).get(int(c.id), []) as Array).filter(func(id): return w.entities.has(int(id))).map(func(id): return w.entities[int(id)])
 
 
@@ -73,16 +72,17 @@ static func stow(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	st.carriers.erase(int(c.id))
 	e.erase("evac_load")
 	if not aboard.is_empty():
+		aboard.append_array(e.get("cargo", []))
 		aboard.sort_custom(func(a, b): return int(a.id) < int(b.id))
 		e.cargo = aboard
 
 
 ## Craft13.emerge: up again with them, on the way to a hospital on the surface.
 static func unstow(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
-	var aboard: Array = e.get("cargo", [])
-	e.erase("cargo")
+	var aboard: Array = (e.get("cargo", []) as Array).filter(func(u): return bool(u.get("wounded", false)))
 	if aboard.is_empty():
 		return
+	unload(e, aboard)
 	var st: Dictionary = SimWorld.Medical._state(w)
 	for u in aboard:
 		st.wounded[int(u.id)] = int(u.left13)
@@ -91,6 +91,13 @@ static func unstow(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	st.carriers[int(c.id)] = aboard.map(func(u): return int(u.id))
 	e.evac_load = st.carriers[int(c.id)].duplicate()
 	SimWorld.Transport._reinsert(w, aboard)
+
+
+## These lie in it no longer; its other cargo stays.
+static func unload(e: Dictionary, out: Array) -> void:
+	e.cargo = (e.cargo as Array).filter(func(u): return not out.has(u))
+	if e.cargo.is_empty():
+		e.erase("cargo")
 
 
 ## Craft13.forget: shot down or lost. Who lay aboard outside is on the ground again and bleeds, as after any lost ambulance (Medical._bleed).
@@ -123,6 +130,23 @@ static func _lies(w: SimWorld, fid: int, id: int) -> bool:
 	return not u.is_empty() and bool(u.get("wounded", false)) and int(u.owner) == fid and not u.has("evac_by")
 
 
+## A Field Aid Station heals only who has not lain long (medical.gd); `later`: how many ticks he will lie on until somebody has him.
+static func light(w: SimWorld, u: Dictionary, later := 0) -> bool:
+	var left := int(u.get("left13", w.sys_state.get("medical", {}).get("wounded", {}).get(int(u.id), 0)))
+	return left - (0 if bool(u.get("wstab", false)) else later) >= SimWorld.Medical.light_ticks()
+
+
+## The nearest hospital on the surface that takes at least one of those aboard, or null.
+static func surface(w: SimWorld, c: Dictionary) -> Variant:
+	return SimWorld.Medical._nearest_med(w, _probe(w, c), bool(c.get("fwd", false)) or not patients(w, c).any(func(u): return light(w, u)), {})
+
+
+## Why there is none; no full stop.
+static func surface_error(w: SimWorld, c: Dictionary) -> String:
+	var b: Variant = SimWorld.Medical._nearest_med(w, _probe(w, c), false, {})
+	return "No hospital on the surface" if b == null else "The %s takes only the lightly wounded" % String(Content.building(String(b.def)).name)
+
+
 ## Ticks until it could have this one aboard, from where it is now.
 static func eta(w: SimWorld, c: Dictionary, at: Vector2) -> int:
 	var T: Dictionary = _k().kind(c)
@@ -130,7 +154,7 @@ static func eta(w: SimWorld, c: Dictionary, at: Vector2) -> int:
 	var from := Vector2.ZERO
 	if _k().below(c):
 		from = _k().door_pos(w, c)
-		out += int(T.deck) + int(T.climb) * (_k().floor_index(w, c) + 2) + int(T.rise)
+		out += int(T.get("deck", 0)) + int(T.get("climb", 0)) * (_k().floor_index(w, c) + 2) + int(T.rise)
 		if c.state != "deck":
 			out += int(C5.factory(String(T.floor)).tow) + int(T.prep)
 	else:
@@ -170,9 +194,7 @@ static func _nearest(list: Array, at: Vector2) -> Dictionary:
 static func tick_floor(w: SimWorld, f: Dictionary) -> void:
 	_owed(w, f)
 	var all: Array = _wing().crafts_of(w, int(f.id))
-	for c in all:
-		if _k().below(c) and bool(c.go) and not patients(w, c).is_empty() and (c.mission as Dictionary).get("kind", "") != "deliver":
-			c.hold = maxi(int(c.get("hold", 0)), 41)   # not up again before the last stretcher is out
+	keep_down(w, all)
 	if not bool(f.auto):
 		return
 	var list := waiting(w, int(f.owner))
@@ -189,8 +211,7 @@ static func tick_floor(w: SimWorld, f: Dictionary) -> void:
 		return
 	for c in ready:
 		if not patients(w, c).is_empty():
-			if _hosp().of(w, int(f.bunker)).is_empty() and SimWorld.Medical._nearest_med(w, _probe(w, c), false, {}) != null:
-				_wing().send(w, c, {"kind": "deliver", "auto": true})   # no hospital floor will ever take them here
+			_take_on(w, c)
 			continue
 		if _targets(w, c, {"auto": true}).size() > room:
 			_wing().send(w, c, {"kind": "medevac", "auto": true})
@@ -198,9 +219,44 @@ static func tick_floor(w: SimWorld, f: Dictionary) -> void:
 			return
 
 
-## What Medical._nearest_med measures from while it stands below.
+## Not up again before the last stretcher is out.
+static func keep_down(w: SimWorld, all: Array) -> void:
+	for c in all:
+		if _k().below(c) and bool(c.go) and not patients(w, c).is_empty() and (c.mission as Dictionary).get("kind", "") != "deliver":
+			c.hold = maxi(int(c.get("hold", 0)), 41)
+
+
+## No hospital floor will ever take them here: to one on the surface, if there is one.
+static func _take_on(w: SimWorld, c: Dictionary) -> void:
+	if _hosp().of(w, int(c.bunker)).is_empty() and surface(w, c) != null:
+		_wing().send(w, c, {"kind": "deliver", "auto": true})
+
+
+## A Gryphon floor (AirWing13._tick_ready): the wounded its aircraft brought home.
+static func tend(w: SimWorld, f: Dictionary) -> void:
+	var all: Array = _wing().crafts_of(w, int(f.id)).filter(func(c): return _k().below(c) and not patients(w, c).is_empty())
+	keep_down(w, all)
+	for c in all if bool(f.auto) else []:
+		if _wing()._at_home(w, c) and not c.has("repair") and _k().can_fly(c) and _k().launch_error(w, c) == "":
+			_take_on(w, c)
+
+
+## It is home with wounded aboard, however it got there: why nobody comes for them, or nothing (the medical lift is on its way).
+static func arrived(w: SimWorld, c: Dictionary) -> void:
+	var aboard := patients(w, c)
+	if aboard.is_empty():
+		return
+	c.hold = 41
+	var err: String = _hosp().room_error(w, int(c.bunker))
+	if err == "" or c.has("note"):
+		return
+	c.note = err + " They stay aboard, stable."
+	_k()._emit(w, "AirHospitalFull", c, {"why": String(c.note), "aboard": aboard.size()})
+
+
+## What Medical._nearest_med measures from: the aircraft, or its door while it stands below.
 static func _probe(w: SimWorld, c: Dictionary) -> Dictionary:
-	return {"owner": int(c.owner), "pos": _k().door_pos(w, c)}
+	return {"owner": int(c.owner), "pos": _k().door_pos(w, c) if _k().below(c) else w.entities[int(c.id)].pos}
 
 
 ## The two aircraft that belong to the floor come as soon as the side has the supply for them.
@@ -222,7 +278,7 @@ static func mission_error(w: SimWorld, c: Dictionary, m: Dictionary) -> String:
 	if m.kind == "deliver":
 		if aboard.is_empty():
 			return "It has no wounded aboard."
-		return "" if SimWorld.Medical._nearest_med(w, _probe(w, c) if _k().below(c) else w.entities[int(c.id)], false, {}) != null else "There is no hospital on the surface."
+		return "" if surface(w, c) != null else surface_error(w, c) + "."
 	if m.kind == "pad":
 		return SimWorld.Network13.AirTube13.pad_error(w, int(c.bunker))
 	if _k().below(c) and not aboard.is_empty():
@@ -232,7 +288,7 @@ static func mission_error(w: SimWorld, c: Dictionary, m: Dictionary) -> String:
 		if err != "":
 			return err
 	if m.kind == "land" and _k().landing_spot(w, c, w.cell_of(m.target), 6).x < 0:
-		return "There is no open ground for it to land there."
+		return "There is no open, level ground for it to land there."
 	if m.kind == "medevac":
 		if aboard.size() >= slots(c):
 			return "Its stretchers are full."
@@ -258,11 +314,10 @@ static func opens(c: Dictionary) -> bool:
 	return Lift13.opens(c)
 
 
-static func docked(_w: SimWorld, c: Dictionary) -> void:
+static func docked(w: SimWorld, c: Dictionary) -> void:
 	for key in ["goal", "pick", "litters", "face", "wait", "hoist", "med", "fwd", "at", "spot", "stuck", "side"]:
 		c.erase(key)
-	if not (c.unit.get("cargo", []) as Array).is_empty():
-		c.hold = 41
+	arrived(w, c)
 
 
 static func begin(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
@@ -281,6 +336,9 @@ static func _next(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	c.erase("pick")
 	c.erase("litters")
 	c.erase("spot")
+	if c.mission.kind == "deliver":
+		_bring(w, c, e)   # the hospital it was going to is gone: another, or home
+		return
 	var u := {} if _load(w, c).size() >= slots(c) else _nearest(_targets(w, c, c.mission), e.pos)
 	if u.is_empty():
 		_bring(w, c, e)
@@ -315,6 +373,23 @@ static func _clear(c: Dictionary, standing: Array, at: Vector2, face: float) -> 
 	return not standing.any(func(p): return absf((p - at).dot(nose)) < float(T.length) / 2.0 + 1.0 and absf((p - at).cross(nose)) < float(T.width) / 2.0 + 1.0)
 
 
+static func free_below(w: SimWorld, c: Dictionary, at: Vector2) -> bool:
+	return _clear(c, _standing(w, c, at, 6.0), at, float(c.face))
+
+
+## Low over its place: the nose round, and nobody below it. While somebody stands there it waits, and says so.
+static func settle(w: SimWorld, c: Dictionary, e: Dictionary, at: Vector2) -> bool:
+	if not _k().turn_to(c, e, float(c.face)):
+		return false
+	e.facing = float(c.face)
+	if free_below(w, c, at):
+		c.why = ""
+		return true
+	c.why = BLOCKED
+	c.wait = int(c.wait) + 1
+	return false
+
+
 ## The free place nearest to `near` with its left side to the middle of `group`: {cell, face}, or {}.
 static func _beside(w: SimWorld, c: Dictionary, near: Vector2, group: Array, reach: int) -> Dictionary:
 	var mid := Vector2.ZERO
@@ -322,10 +397,11 @@ static func _beside(w: SimWorld, c: Dictionary, near: Vector2, group: Array, rea
 		mid += p
 	mid /= float(group.size())
 	var standing := _standing(w, c, near, float(reach) + 6.0)
+	var side := PI if bool(_k().kind(c).get("ramp", false)) else PI / 2.0   # its door to them: the ramp at the back, or the left side
 	for r in range(1, reach + 1):
 		for cell in SimWorld.Construction.ring_cells(w.cell_of(near), 1, r):
 			var at := Vector2(cell) + Vector2(0.5, 0.5)
-			var face := snappedf(wrapf((mid - at).angle() + PI / 2.0, -PI, PI), _k().Q)
+			var face := snappedf(wrapf((mid - at).angle() + side, -PI, PI), _k().Q)
 			if _clear(c, standing, at, face) and _k().landing_spot(w, c, cell, 0) == cell:
 				return {"cell": cell, "face": face}
 	return {}
@@ -345,8 +421,10 @@ static func _aim(c: Dictionary, place: Dictionary, over: Vector2, why := NO_GROU
 		c.at = Vector2(place.cell) + Vector2(0.5, 0.5)
 
 
-## Its left side door on the ground, where the litter teams go in and out.
+## Its left side door on the ground, or the foot of its ramp, where the litter teams go in and out.
 static func door(c: Dictionary, e: Dictionary) -> Vector2:
+	if bool(_k().kind(c).get("ramp", false)):
+		return Vector2(e.pos) - Vector2.from_angle(float(e.facing)) * float(_k().kind(c).ramp_foot)
 	return Vector2(e.pos) + Vector2.from_angle(float(e.facing) - PI / 2.0) * (float(_k().kind(c).width) / 2.0 + 0.5)
 
 
@@ -372,15 +450,20 @@ static func _bring(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		c.erase("note")
 		_k().send_home(w, c)
 		return
-	var b = SimWorld.Medical._nearest_med(w, e, bool(c.get("fwd", false)), {})
-	c.note = err + (" No hospital on the surface: they stay aboard, stable." if b == null else " It takes them to the %s." % String(Content.building(String(b.def)).name))
+	var b: Variant = surface(w, c)
+	c.note = err + (" %s: they stay aboard, stable." % surface_error(w, c) if b == null else " It takes them to the %s." % String(Content.building(String(b.def)).name))
 	_k()._emit(w, "AirHospitalFull", c, {"why": String(c.note), "aboard": _load(w, c).size()})
 	if b == null:
 		_k().send_home(w, c)
 		return
+	var place := _beside(w, c, b.pos, [b.pos], 9)
+	if place.is_empty() and not _k().kind(c).has("hoist"):
+		c.note = "%s There is no open, level ground by the %s: they stay aboard, stable." % [err, Content.building(String(b.def)).name]
+		_k().send_home(w, c)
+		return
 	c.goal = "bring"
 	c.med = int(b.id)
-	_aim(c, _beside(w, c, b.pos, [b.pos], 9), b.pos)
+	_aim(c, place, b.pos)
 
 
 static func _up(c: Dictionary, e: Dictionary) -> void:
@@ -422,22 +505,16 @@ static func tick(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 			if bool(c.hoist):
 				c.leg = "hoist"
 				c.t = int(T.hoist)
-			elif K.turn_to(c, e, float(c.face)):
-				e.facing = float(c.face)
-				if _clear(c, _standing(w, c, at, 6.0), at, float(c.face)):
-					c.leg = "down"
-					c.t = int(T.down)
-					c.why = ""
-					return
-				c.why = BLOCKED
-				c.wait = int(c.wait) + 1
-				if int(c.wait) >= int(T.patience):
-					if c.goal == "fetch":
-						_next(w, c, e)
-					else:
-						_bring(w, c, e)
+			elif settle(w, c, e, at):
+				c.leg = "down"
+				c.t = int(T.down)
+			elif int(c.wait) >= int(T.patience):
+				if c.goal == "fetch":
+					_next(w, c, e)
+				else:
+					_bring(w, c, e)
 		"down":
-			if int(c.alt) > 0 and not _clear(c, _standing(w, c, at, 6.0), at, float(c.face)):
+			if int(c.alt) > 0 and not free_below(w, c, at):
 				c.leg = "flare"   # up again: somebody walked in below it
 				return
 			c.t = int(c.t) - 1
@@ -483,9 +560,30 @@ static func _goal_stands(w: SimWorld, c: Dictionary) -> bool:
 	return _lies(w, int(c.owner), int(c.pick))
 
 
-## Two litter teams fetch one after the other, the nearest first: out to him, onto the stretcher (from then on he is off the ground and in their care, by medical.gd's
-## own books), and in with him. It leaves when the last stretcher is in.
+## Whom its teams can walk to from where it stands.
+static func around(w: SimWorld, c: Dictionary, e: Dictionary) -> Array:
+	var T: Dictionary = _k().kind(c)
+	var list := waiting(w, int(c.owner), int(c.id)).filter(func(u): return Vector2(u.pos).distance_to(e.pos) <= float(T.reach) + 1.0)
+	if not bool(c.mission.get("light", false)):
+		return list
+	var from := door(c, e)   # an extract with only a Field Aid Station to go to (Lift13.care): who is still light when the team has him
+	return list.filter(func(u): return light(w, u, _walk(T, from, u.pos) + int(T.stretcher) + 2))
+
+
+static func _walk(T: Dictionary, from: Vector2, to: Vector2) -> int:
+	return maxi(1, int(T.walk) * ceili(from.distance_to(to)))
+
+
+## It leaves when the last stretcher is in.
 static func _board(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary) -> void:
+	c.erase("pick")
+	if not carry(w, c, e, T, slots(c)):
+		_up(c, e)
+
+
+## The litter teams fetch one after the other, the nearest first: out to him, onto the stretcher (from then on he is off the ground and in their care, by medical.gd's
+## own books), and in with him. `most`: how many it may have aboard. False when all are in and nobody is left to fetch.
+static func carry(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary, most: int) -> bool:
 	c.t = maxi(0, int(c.t) - 1)
 	var load := _load(w, c)
 	var still: Array = []
@@ -503,18 +601,17 @@ static func _board(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary) -> 
 			L.total = L.t
 		still.append(L)
 	c.litters = still
-	c.erase("pick")
-	if still.size() == TEAMS or int(c.t) > 0 or (w.tick + int(c.id)) % 5 != 0:   # `waiting` goes through all the wounded
-		return
-	var near := waiting(w, int(c.owner), int(c.id)).filter(func(u): return Vector2(u.pos).distance_to(e.pos) <= float(T.reach) + 1.0)
-	var u := {} if load.size() + still.filter(func(L): return L.leg != "in").size() >= slots(c) else _nearest(near, e.pos)
-	if not u.is_empty():
-		var from := door(c, e)
-		var ticks := maxi(1, int(T.walk) * ceili(from.distance_to(u.pos)))
-		still.append({"id": int(u.id), "leg": "out", "from": from, "to": Vector2(u.pos), "t": ticks, "total": ticks})
-		c.t = int(T.stagger)
-	elif still.is_empty():
-		_up(c, e)
+	if still.size() == int(T.teams) or int(c.t) > 0 or (w.tick + int(c.id)) % 5 != 0:   # `waiting` goes through all the wounded
+		return true
+	var near := around(w, c, e)
+	var u := {} if load.size() + still.filter(func(L): return L.leg != "in").size() >= most else _nearest(near, e.pos)
+	if u.is_empty():
+		return not still.is_empty()
+	var from := door(c, e)
+	var ticks := _walk(T, from, u.pos)
+	still.append({"id": int(u.id), "leg": "out", "from": from, "to": Vector2(u.pos), "t": ticks, "total": ticks})
+	c.t = int(T.stagger)
+	return true
 
 
 ## Where a litter team is now, and whether somebody lies on the stretcher.

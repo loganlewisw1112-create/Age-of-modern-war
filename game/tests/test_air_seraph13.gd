@@ -69,6 +69,12 @@ func test_by_order_only_when_auto_is_off() -> void:
 	_care(w, ids, 900, func(): return c.state == "out" and c.act == "home")
 	check_eq(Seraph13.patients(w, c).map(func(u): return int(u.id)).has(ids[2]), true, "he is aboard")
 	check(not Medical._state(w).wounded.is_empty(), "wounded on the books")
+	_until(w, 1500, "home", func(): return c.state == "stowed" and Seraph13.patients(w, c).is_empty())
+	var near := _hurt(w, _spot(w, e, 6), 1, 100000)[0] as int
+	var far := _hurt(w, _spot(w, e, 26), 1, 100000)[0] as int
+	_ok(w, _fly(c, "medevac", {"unit_ids": [far]}), "go for the far one")
+	_care(w, [near, far], 2500, func(): return c.state == "out" and c.act == "home")
+	check_eq(Seraph13.patients(w, c).map(func(u): return int(u.id)), [far], "him alone: it does not stop at the one it passes")
 
 
 func test_the_order_for_a_place_takes_all_who_lie_there() -> void:
@@ -358,6 +364,7 @@ func test_it_lands_beside_them_and_fetches_one_after_the_other() -> void:
 	var legs := {}
 	var jumped := false
 	var was := {}
+	var first := []
 	for i in 1500:
 		_go(w, 1)
 		var lie := ids.filter(func(id): return not w.entities[id].has("evac_by")).size()
@@ -366,6 +373,8 @@ func test_it_lands_beside_them_and_fetches_one_after_the_other() -> void:
 			last = lie
 		var now := {}
 		for L in AirWing13.craft_page(w, int(c.id), 0).litters:
+			if not was.has(L.id):
+				first.append(w.tick)
 			legs[L.leg] = true
 			now[L.id] = L.pos
 			check(int(L.progress) >= 0 and int(L.progress) <= 100, "progress in percent")
@@ -377,6 +386,7 @@ func test_it_lands_beside_them_and_fetches_one_after_the_other() -> void:
 			break
 	check_eq(steps, [1, 1, 1, 1, 1, 1], "the group on the ground gets smaller one by one")
 	check_eq(teams, 2, "two teams")
+	check(int(first[1]) - int(first[0]) >= int(Craft13.kind(c).stagger), "the second sets out after the first (%s)" % [first])
 	check_eq(legs.size(), 3, "out, onto the stretcher, in")
 	check(not jumped, "they walk, they do not jump")
 	check_eq(Seraph13.patients(w, c).size(), 6, "all aboard when it leaves")
@@ -476,3 +486,27 @@ func test_numbers_nobody_gave_are_marked() -> void:
 			check(String(data.get("_note", "")).contains("PROVISIONAL"), "%s says which numbers are provisional" % file)
 	for id in C5.units():
 		check_eq(C5.units()[id].get("provisional"), true, "%s is marked" % id)
+
+
+## Only a Field Aid Station outside, and aboard who has lain too long for it: it does not fly there and back for nothing.
+func test_a_field_station_for_the_light_ones_only() -> void:
+	var w := _air_world()
+	var e := _medics(w, 1, false)
+	var ids := _hurt(w, _spot(w, e, 10), 2, 9000)
+	var c := _seraph(w, e)
+	var dead := _care(w, ids, 2500, func(): return Seraph13.patients(w, c).size() == 2)
+	for id in ids:
+		w.sys_state.medical.wounded[id] = Medical.light_ticks() - 1
+	w.spawn_building("a_field_hospital", 0, w.cell_of(_spot(w, e, 20)) + Vector2i(0, 8), true)
+	dead += _care(w, ids, 2500, func(): return c.state == "stowed")
+	check_eq(String(c.get("note", "")), "%s The Field Aid Station takes only the lightly wounded: they stay aboard, stable." % Hospital13.room_error(w, int(e.id)), "why they stay aboard")
+	var out := [false]
+	dead += _care(w, ids, 1200, func():
+		out[0] = out[0] or c.state != "stowed" and c.state != "service"
+		return false)
+	check(not out[0], "it stays below with them")
+	for u in Seraph13.patients(w, c):
+		u.left13 = 9000
+	dead += _care(w, ids, 4000, func(): return ids.all(func(id): return w.entities.has(id) and not w.entities[id].has("wounded")))
+	check(ids.all(func(id): return w.entities.has(id) and not w.entities[id].has("wounded")), "light ones it brings there")
+	check_eq(dead, [], "nobody died")

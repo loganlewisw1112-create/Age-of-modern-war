@@ -984,6 +984,8 @@ func spawn_unit(def_id: String, owner: int, pos: Vector2) -> int:
 		e.supp = 0.0
 		e.pinned = false
 		e.broken = false
+	if d.has("wing13"):
+		Network13.AirWing13.Craft13.plain(e)   # G13 slice 5
 	emit("EntitySpawned", {"id": id, "kind": "unit", "def": def_id, "owner": owner, "pos": pos})
 	return id
 

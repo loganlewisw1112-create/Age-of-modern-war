@@ -33,7 +33,9 @@
    "pack": {"launchers": {"n": 8, "ammo": 16}, "minigun": {"n": 600, "ammo": 20}, "doors": {"n": 800, "ammo": 10}, "flares": {"n": 6, "ammo": 6}},
    "caps": {"troops": {"foot": 16, "vehicle": 0}, "vehicle": {"foot": 8, "vehicle": 1}}, "swap": 400, "_swap": "the design sheet's 20 s",
    "jump_gap": 10, "drive_gap": 60, "down": 60, "corkscrew": 100, "wait": 1200, "slide": 1.0,
-   "flare_gap": 12, "jam_ticks": 60, "pop": 20, "salvo_gap": 10, "missions": ["drop", "extract", "land", "pad", "move"],
+   "flare_gap": 12, "jam_ticks": 60, "pop": 20, "salvo_gap": 10, "missions": ["drop", "extract", "deliver", "land", "pad", "move"],
+   "teams": 1, "ramp": true, "ramp_foot": 1.9, "reach": 8, "stretcher": 30, "walk": 12, "stagger": 0, "patience": 200, "unload": 100, "length": 5.5, "width": 2.5,
+   "_medic": "an extract takes wounded along (owner's design, point 11): one litter team, over the ramp, whose foot lies 7.6 m = 1.9 tiles behind the middle (approved sheets); its times are the Seraph's; length 22 m (approved sheets), width: the body with its pods, the wings are above their heads",
    "_defence": "flares and jammers as the Vanta gunship's (gap 0.6 s, cooldown 3 s)"
   },
   "basilisk": {
@@ -52,14 +54,14 @@
    "speed": 5.8, "dash": 7.8, "accel": 3.0, "turn": 90, "pivot": 60, "slow": 2.5, "_speed": "Gryphon 5.4 and 7.5",
    "fuel": 500, "burn": 50, "hover_burn": 30, "reserve": 50, "electric": true, "_fuel": "as the Gryphon: the same maglev pods run on charge",
    "band": "air_mid", "attack_band": "air_mid", "rise": 60, "spool": 40, "prep": 60, "pit": 80, "service": 300, "unstow": 0, "deck": 40, "climb": 20, "sink": 20, "_deck": "the cradle rolls onto the tube platform; nothing to arm: prep a third of the Gryphon's",
-   "down": 60, "corkscrew": 100, "reach": 8, "stretcher": 30, "walk": 12, "stagger": 40, "patience": 200, "hoist": 120, "unload": 100, "radius": 14, "length": 6.0, "width": 2.7,
+   "down": 60, "corkscrew": 100, "teams": 2, "reach": 8, "stretcher": 30, "walk": 12, "stagger": 40, "patience": 200, "hoist": 120, "unload": 100, "radius": 14, "length": 6.0, "width": 2.7,
    "_medic": "length and width: 24 m and 10.8 m (owner's sheets); two litter teams, walk a tile each way at 1.7 tiles a second, stretcher: onto it, stagger: the second team sets out 2 s later (the G7.1 Medevac Hook takes 6 s a man); patience: 10 s above a place somebody stands on; hoist: 6 s; radius: medical.gd's own pick-up area 14",
    "crew": 4, "medics": 6, "guards": 2, "missions": ["medevac", "deliver", "land", "pad", "move"]
   }
  },
- "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "patrol": 10, "scramble": 26, "scramble_calm": 200, "per_threat": 2,
+ "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "station_gap": 3, "patrol": 10, "scramble": 26, "scramble_calm": 200, "per_threat": 2,
    "_scramble": "range: inside ready_range 30, twice the Interceptor's sight 13",
-  "_anchor": "repair: hangar level 2 gives 10 hp a second; ranges: aircraft sight 12"},
+  "_anchor": "repair: hangar level 2 gives 10 hp a second; ranges: aircraft sight 12; station_gap: tiles between two that hold one point, more than the Basilisk's 9 m"},
  "units": {
   "a_ua01_wyvern": {"name": "UA-01 Wyvern", "role": "air", "armor": "light", "move_class": "air_high", "hp": 460, "speed": 10.8, "sight": 12, "pop": 4, "radius": 0.5, "is_air": true, "faction": "human_a", "stage_min": 10,
    "weapon": "ua_wyvern_missile", "leaves_wreck": true, "wing13": true, "provisional": true, "_anchor": "Strike Jet: 380 hp, 900 credits"},

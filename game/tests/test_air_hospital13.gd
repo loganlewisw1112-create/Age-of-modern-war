@@ -105,6 +105,9 @@ func test_its_own_lift() -> void:
 		Stores13.damage_lift(w, int(e.id), name, 100000)
 	Hospital13.damage_lift(w, int(e.id), 100000)
 	check(bool(H.lift.down), "damaged")
+	var stood := [String(H.lift.state), int(H.lift.t)]
+	_care(w, ids, 20)
+	check_eq([bool(H.lift.down), String(H.lift.state), int(H.lift.t)], [true] + stood, "it does not go on")
 	_care(w, ids, 100)
 	check_eq((H.lift.units as Array).size(), 4, "it stands where it is, with those in it")
 	check(Hospital13.room_error(w, int(e.id)).begins_with("The medical services lift is damaged"), "and says so")
@@ -193,13 +196,13 @@ func test_no_power_half_pace() -> void:
 	var t := int(H.pats[ids[0]].t)
 	_go(w, 40)
 	check_eq(t - int(H.pats[ids[0]].t), 40, "full pace")
+	e.understrike_floors[1].room.enabled = false   # the bunker's own reactor, and every power plant outside
 	for b in w.entities.values():
 		if int(b.owner) == 0 and b.get("kind", "") == "building" and float(Content.building(String(b.def)).get("power", 0)) > 0:
-			w.destroy(int(b.id), "test")
-	w.factions[0].power_free = false
-	_go(w, 25)
-	if Understrike.bunker_has_power(w, e):
-		return   # this fixture's bunker makes its own power
+			b.built = false
+	_go(w, 2)
+	if not check(not Understrike.bunker_has_power(w, e), "the power is out"):
+		return
 	t = int(H.pats[ids[0]].t)
 	_go(w, 40)
 	check_eq(t - int(H.pats[ids[0]].t), 20, "half pace")
@@ -214,6 +217,7 @@ func test_the_side_can_treat_its_wounded() -> void:
 	w.step()
 	check(Hospital13.serves(w, 0), "a hospital floor serves")
 	check(not Hospital13.serves(w, 1), "its own side only")
+	check(Medical.has_medical(w, 0), "so its soldiers are wounded, not dead")
 
 
 func test_page() -> void:

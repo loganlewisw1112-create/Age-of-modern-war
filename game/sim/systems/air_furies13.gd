@@ -165,10 +165,10 @@ static func tick(w: SimWorld) -> void:
 		if not holds(w, F):
 			_put_back(w, F)
 			continue
-		F.off = _wing().floor_off(w, F)
+		F.off = _wing().off_now(w, F)
 		_tick_feed(w, F)
 		_tick_fire(w, F)   # canisters on their way up leave whatever becomes of the floor
-		var power := U.bunker_has_power(w, w.entities[int(F.bunker)])
+		var power: bool = _wing().power(w, int(F.bunker))
 		if F.off != "" or w.tick % 2 == 1 and not power:
 			continue
 		_tick_lines(w, F)

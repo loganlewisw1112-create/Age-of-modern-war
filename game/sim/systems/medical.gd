@@ -106,7 +106,7 @@ static func has_medical(w: SimWorld, fid: int) -> bool:
 
 
 static func _med_unit_ok(u, fid: int, defs: Dictionary) -> bool:
-	if u == null or u.kind != "unit" or int(u.owner) != fid or bool(u.get("wounded", false)):
+	if u == null or u.kind != "unit" or int(u.owner) != fid or bool(u.get("wounded", false)) or u.has("wing13"):   # G13 slice 5: Hospital13.serves counts its Seraphs
 		return false
 	var dk := String(u.def)
 	var ok = defs.get(dk)
@@ -127,7 +127,7 @@ static func _scan_medical(w: SimWorld, fid: int, mc: Dictionary) -> bool:
 		var bd := Content.building(String(b.def))
 		if bool(bd.get("hospital", false)) or bool(bd.get("field_hospital", false)):
 			return true
-	if SimWorld.Network13.AirWing13.Hospital13.serves(w, fid):   # G13 slice 5: a hospital floor, a Seraph in its hangar
+	if SimWorld.Network13.AirWing13.Hospital13.serves(w, fid):   # G13 slice 5: a hospital floor, a Seraph with a hangar
 		return true
 	for u in SimIndex.units_by_owner(w).get(fid, []):
 		if _med_unit_ok(u, fid, defs) and w.entities.has(int(u.id)):
@@ -496,10 +496,15 @@ static func _pick_up(w: SimWorld, c: Dictionary, u: Dictionary, load: Array) -> 
 	w.emit("WoundedPickedUp", {"carrier": int(c.id), "id": int(u.id), "owner": int(c.owner)})
 
 
+## A wound is light while this much of the bleeding time is left: all a Field Hospital heals.
+static func light_ticks() -> int:
+	return bleed_ticks() - int(float(cfg().get("light_s", 30)) * 20.0)
+
+
 ## Field Hospital: heal light wounds, keep the rest aboard (forward). Hospital: heal everyone.
 static func _deliver(w: SimWorld, st: Dictionary, c: Dictionary, b: Dictionary, load: Array, ev: Dictionary) -> void:
 	var hosp := bool(Content.building(String(b.def)).get("hospital", false))
-	var light_left := bleed_ticks() - int(float(cfg().get("light_s", 30)) * 20.0)
+	var light_left := light_ticks()
 	var keep := []
 	var h71 := bool(Content.building(String(b.def)).get("hospital71", false))   # G7.1 J6: LP-only def flag (CNOPS71 CR seq 2138)
 	for id in load:

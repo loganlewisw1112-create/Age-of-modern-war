@@ -21,7 +21,7 @@ extends RefCounted
 const DIR := "res://assets/art/g13_air/"
 const SETS := ["wyvern", "gryphon", "basilisk", "seraph", "furies"]
 const BUDGET := 128 * 1024 * 1024     # bytes of texture; PROVISIONAL
-const GOAL := 96 * 1024 * 1024        # over this only what is drawn now is kept; PROVISIONAL
+const GOAL := 96 * 1024 * 1024        # over this, with the portals' pictures (others), only what is drawn now is kept; PROVISIONAL
 const IDLE_MS := 12000                # a chunk nobody drew for so long goes
 const FLOOR_MS := 300                 # the same for a floor picture: 10 to 20 MB a chunk and one floor on the screen; the part after the one shown is asked for early
 const LOOP_MS := 2600                 # a loop of up to three parts stays whole while its floor is shown (a part runs 2.2 s)
@@ -38,6 +38,7 @@ const TILE := 32
 static var _shared = null
 
 var budget := BUDGET
+var others := 0   # bytes of the portal, pad and litter pictures (air_surface13.gd): the goal is for all of the air wing together
 var threaded := true          # false: decode in line (tests, tools)
 var problems: Array = []      # plain reasons why a set or chunk was refused
 var _sets := {}               # id -> {man, dir, at}
@@ -592,7 +593,7 @@ func _leave(view: String, part: int) -> void:
 func _room_for(size: int, must: bool) -> bool:
 	if size > budget:
 		return false
-	if _bytes + size <= mini(budget, GOAL):
+	if _bytes + size <= mini(budget, GOAL - others):
 		return true
 	var now := _clock()
 	var order := _live.keys()
@@ -602,7 +603,7 @@ func _room_for(size: int, must: bool) -> bool:
 		var rb: int = rank.call(_live[b])
 		return ra < rb if ra != rb else int(_live[a].used) < int(_live[b].used))
 	for key in order:   # over the goal: what nobody draws right now
-		if _bytes + size <= mini(budget, GOAL) or int(rank.call(_live[key])) > 0:
+		if _bytes + size <= mini(budget, GOAL - others) or int(rank.call(_live[key])) > 0:
 			break
 		_drop(key)
 	if _bytes + size <= budget:

@@ -127,14 +127,14 @@ static func wait_reason(w: SimWorld, B: Dictionary, floor_id: int) -> String:
 
 ## Why a lift stands still, or "".
 static func lift_error(w: SimWorld, B: Dictionary, lift: Dictionary) -> String:
-	var name := String(C5.stores("lifts")[lift.name].name)
+	var L: Dictionary = C5.stores("lifts")[lift.name]
 	if bool(lift.down):
-		return "The %s is damaged: crews are repairing it." % name
+		return "The %s is damaged: crews are repairing it." % L.name
 	if not bool(lift.on):
-		return "The %s is stopped by your order." % name
-	if C5.stores("lifts")[lift.name].from == "deep" and _floor_error(w, B, int(B.deep)) != "":
+		return "The %s is stopped by your order." % L.name
+	if L.from == "deep" and _floor_error(w, B, int(B.deep)) != "":
 		return "The deep stores stand still: their floor is raided, held, damaged or switched off."
-	return "" if int(lift.to) < 0 or _floor_error(w, B, int(lift.to)) == "" else "The %s waits: the floor it goes to is shut." % name
+	return "" if int(lift.to) < 0 or _floor_error(w, B, int(lift.to)) == "" else "The %s waits: the floor it goes to is shut." % L.name
 
 
 static func _floor_error(w: SimWorld, B: Dictionary, floor_id: int) -> String:
@@ -154,7 +154,7 @@ static func tick(w: SimWorld) -> void:
 		var entrance: Dictionary = w.entities[bunker]
 		if int(entrance.owner) != int(B.owner):
 			continue
-		var power := U.bunker_has_power(w, entrance)
+		var power: bool = _wing().power(w, bunker)
 		if w.tick % 2 == 1 and not power:
 			continue
 		if look:
@@ -177,7 +177,16 @@ static func _intake(w: SimWorld, B: Dictionary, entrance: Dictionary) -> void:
 		B.why = "The deep stores are empty: not enough ammo in stock."
 
 
+## Lift `name` ends at floors of this type, or is loaded there.
+static func serves(name: String, type: String) -> bool:
+	var L: Dictionary = C5.stores("lifts")[name]
+	return (L.floors as Array).has(type) or type == "air_stores" and L.from == "deep"
+
+
 static func _mend(w: SimWorld, B: Dictionary, lift: Dictionary) -> void:
+	for floor in w.entities[int(B.bunker)].understrike_floors:
+		if floor.has("air_held13") and serves(String(lift.name), String(floor.get("room", {}).get("full13", ""))):
+			return
 	lift.hp = mini(rule("hp"), int(lift.hp) + rule("mend"))
 	if bool(lift.down) and int(lift.hp) * 2 >= rule("hp"):
 		lift.down = false
@@ -268,17 +277,19 @@ static func _pick(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictio
 	var fetch := -1
 	for id in _wing()._ids(B.racks):
 		var rack: Dictionary = B.racks[id]
-		if not (C5.stores("lifts")[lift.name].floors as Array).has(rack.type) or _floor_error(w, B, id) != "":
-			continue
-		if spent(rack) > 0:
-			fetch = id
 		var cap := int(C5.stores("racks")[rack.type])
 		var coming := 0
 		for other in B.lifts.values():
 			coming += int(other.ammo) if int(other.to) == id else 0
-		var part := (int(rack.ammo) + coming) * 100 / cap
-		if int(rack.ammo) + coming + F > cap:
+		var full := int(rack.ammo) + coming + F > cap
+		var empties := spent(rack) > 0
+		if full and not empties or not (C5.stores("lifts")[lift.name].floors as Array).has(rack.type) or _floor_error(w, B, id) != "":
+			continue   # the floor last: finding it costs the most, and a full rack wants nothing
+		if empties:
+			fetch = id
+		if full:
 			continue
+		var part := (int(rack.ammo) + coming) * 100 / cap
 		if id == int(B.first):
 			part = -1
 		if part < least:

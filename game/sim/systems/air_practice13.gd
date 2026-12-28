@@ -12,6 +12,7 @@ const AirWing13 = preload("res://sim/systems/air_wing13.gd")
 const START := {"credits": 20000, "ore": 4000, "fuel": 3000, "ammo": 1500, "timber": 1500}
 const CRAFTS := {"air_basilisk": 6, "air_wyvern": 3, "air_gryphon": 2, "air_seraph": 2}
 const DRONES := {"strix": 24, "harpy": 60, "halo": 36}
+const SUPPLY := 500   # what stands here already takes 84, and a side starts with 20: room to build and to replace
 const TROOPS := 8
 const WOUNDED := 4
 const FIELD := 16.0   # tiles from the bunker toward the middle of the map
@@ -20,6 +21,8 @@ const FIELD := 16.0   # tiles from the bunker toward the middle of the map
 static func setup(w: SimWorld, fid: int, a: Dictionary) -> void:
 	w.factions[fid].stage = maxi(int(w.factions[fid].stage), C5.STAGE)
 	w.credit(fid, START, "network13_practice")
+	for key in ["pop_cap", "pop_cap_floor"]:   # the floor: Economy counts the supply buildings again every tick
+		w.factions[fid][key] = maxi(int(w.factions[fid].get(key, 0)), SUPPLY)
 	for id in AirWing13.projects(w, fid):
 		if not (w.factions[fid].research.done as Array).has(id):
 			w.factions[fid].research.done.append(id)

@@ -1,6 +1,7 @@
 extends "res://tests/air13d_base.gd"
 ## G13 slice 5: the faction rule for the whole air wing (Modern Human only): every order and every building, by every way of test_fct13s4.
 
+const MapIO = preload("res://sim/map_io.gd")
 const MODERN_ONLY := "Only Modern Human bunkers can do this."
 const FIXTURE := "res://tests/fixtures/g12_save13.sav"
 const HUMAN_A := "human_a"
@@ -132,6 +133,64 @@ func test_rule5_editor_options_and_difficulty_change_nothing() -> void:
 				var orders := _orders(r, 0)
 				for t in orders:
 					check_eq(r.w.preview_command(orders[t]), MODERN_ONLY, "%s, instant %s, %s: %s" % [id, instant, difficulty, t])
+
+
+## The editor's list offers nothing of the wing. A map written by hand can still name every aircraft, drone and building of it: put down by the editor's own tab
+## under that name for every side and set into a match as the editor does it, they are nobody's ambulance, transport, gunship or way out of the ground.
+func test_rule5_placed_with_the_editor_they_serve_nobody() -> void:
+	var ed = load("res://presentation/editor/editor_scene.gd").new()
+	ed._ready()
+	ed.select_tab("units")
+	var ut = ed.tab_panel("units")
+	ut.set_player(0)
+	ut.fac_filter = Content.faction_ids().size() + 1   # all factions
+	ut.free_place = true
+	ut.fill_palette()
+	ut.set_mode("place")
+	check(ut.pick("rifleman"), "the list is filled")
+	var defs: Array = C5.units().keys() + C5.buildings().keys()
+	for i in defs.size():
+		check(not ut.pick(defs[i]), "%s is not offered by the editor" % defs[i])
+		ut.pick_kind = "building" if C5.buildings().has(defs[i]) else "unit"
+		ut.pick_def = defs[i]
+		ed.view.scripted_stroke([Vector2i(4 + 6 * (i % 6), 4 + 6 * (i / 6))])
+	var placed: Array = ut.ents().duplicate(true)
+	ed.free()
+	check_eq(placed.map(func(p): return String(p.def)), defs, "all placed")
+	for id in [HUMAN_A] + _others():
+		var w := _air_world()
+		w.factions[0].faction_def = id
+		var mine := {}
+		for ent in placed:
+			ent.owner_slot = 0
+			var n := MapIO.place_one(w, ent, 0)
+			if check(n >= 0, "%s: %s stands in the match" % [id, ent.def]):
+				mine[n] = String(ent.def)
+		check(not Medical.has_medical(w, 0), "%s: a Seraph without a hangar is no medical unit" % id)
+		w.spawn_building("a_hospital", 0, Vector2i(40, 40), true)
+		var hurt := _hurt(w, Vector2(12, 20), 3)
+		var man := w.spawn_unit("rifleman", 0, Vector2(14, 20))
+		for n in mine:
+			if w.entities[n].kind == "unit":
+				var foe: Dictionary = w.entities[w.spawn_unit("rifleman", 1, Vector2(w.entities[n].pos) + Vector2(2, 2))]
+				foe.hp = 1000000.0
+				foe.max_hp = 1000000.0
+				w.entities[n].hp = 1000000.0
+				w.entities[n].max_hp = 1000000.0
+				check(w.preview_command({"type": "set_auto_evac", "issuer": 0, "unit_id": n, "on": true}) != "", "%s: %s is sent for no wounded" % [id, mine[n]])
+				check(w.preview_command({"type": "load", "issuer": 0, "carrier": n, "unit_ids": [man]}) != "", "%s: %s takes nobody aboard" % [id, mine[n]])
+				check(w.preview_command({"type": "evacuate_casualty", "issuer": 0, "unit_id": n, "target": hurt[0]}) != "", "%s: %s evacuates nobody" % [id, mine[n]])
+				if bool(Content.unit(mine[n]).get("wing13", false)):
+					check(w.preview_command({"type": "air_mission", "issuer": 0, "craft_ids": [n], "kind": "move", "target": Vector2(20, 20)}) != "", "%s: %s flies no mission" % [id, mine[n]])
+		for i in 300:
+			w.run_ticks(1)
+			for ev in w.events:
+				check(not (ev.type == "ShotFired" and mine.has(int(ev.shooter))), "%s: %s fires" % [id, mine.get(int(ev.get("shooter", -1)), "")])
+				check(ev.type != "WoundedPickedUp", "%s: somebody was picked up" % id)
+		for key in [AirTube13.KEY, AirWing13.KEY, Basilisk13.KEY]:
+			var S: Dictionary = w.sys_state.get(key, {})
+			for part in ["tubes", "crafts", "floors", "ramps", "cradles"]:
+				check_eq((S.get(part, {}) as Dictionary).size(), 0, "%s: no %s come of it" % [id, part])
 
 
 func test_rule6_an_old_save_with_the_flag_added_gains_no_state() -> void:

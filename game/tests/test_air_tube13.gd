@@ -106,6 +106,30 @@ func test_built_in_order_and_paid() -> void:
 	_books_ok()
 
 
+## What is called off, or stops because the bunker is taken, never stood: no wreck of it. One that stood leaves its ruin.
+func test_a_site_given_up_leaves_no_ruin() -> void:
+	var w := _air_world()
+	var e: Dictionary = _bunkers(w, 1)[0]
+	_dig(w, e, 3)
+	var ruins := func(): return w.entities.values().filter(func(x): return x.kind == "wreck" and x.def in [C5.PORTAL, C5.PAD]).size()
+	for how in ["cancelled", "abandoned"]:
+		_ok(w, _air(e, "air_tube", {"floor_id": _floor_id(e, 2)}), "tube ordered")
+		var site := int(_tube(w, e).job.site)
+		_go(w, 5)
+		check(w.entities.has(site), "the site is there")
+		if how == "cancelled":
+			_ok(w, _air(e, "air_cancel"), "called off")
+		else:
+			e.owner = 1
+			_go(w, 1)
+		check_eq([w.entities.has(site), ruins.call()], [false, 0], "%s: gone, and no ruin" % how)
+		e.owner = 0
+		_go(w, 1)
+	check(AirTube13.build_now(w, e, 2, true), "portal and pad")
+	w.destroy(int(_tube(w, e).portal), "test", 1)
+	check_eq(ruins.call(), 1, "a portal that stood leaves one")
+
+
 func test_the_seven_floors_stand_in_the_owners_order() -> void:
 	var w := _air_world()
 	var e := _ready(w, 10)

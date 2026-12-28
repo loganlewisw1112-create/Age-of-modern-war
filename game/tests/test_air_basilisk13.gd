@@ -284,6 +284,83 @@ func test_saved_in_the_middle_of_a_catapult_shot() -> void:
 	_books_ok()
 
 
+## Six sent to one point: each comes to rest in a place of its own, a gap from the others, and stays there without flying on the spot.
+func test_a_group_comes_to_rest_on_one_station() -> void:
+	var w := _air_world()
+	var e := _full(w)
+	var at := _spot(w, e, 14)
+	var all: Array = []
+	for i in 6:
+		all.append(_craft(w, e, B))
+		_ok(w, _fly(all[i], "patrol", {"target": at}), "patrol")
+	_until(w, 1500, "all six at rest", func(): return all.all(func(c): return c.act == "mission" and c.leg == "hold" and float(c.v) == 0.0))
+	var pos: Array = all.map(func(c): return w.entities[int(c.id)].pos)
+	for i in 6:
+		check(Vector2(pos[i]).distance_to(at) < 3.5, "%d is over its station (%s)" % [i, pos[i]])
+		for j in i:
+			check(Vector2(pos[i]).distance_to(pos[j]) > 2.5, "%d and %d keep apart: %.2f tiles" % [j, i, Vector2(pos[i]).distance_to(pos[j])])
+	var fuel: Array = all.map(func(c): return int(c.fuel))
+	_go(w, 60)
+	check_eq(all.map(func(c): return w.entities[int(c.id)].pos), pos, "and there they stay")
+	for i in 6:
+		check_eq(int(fuel[i]) - int(all[i].fuel), 60 * int(Craft13.kind(all[i]).hover_burn), "%d burns what hovering costs" % i)
+	# at rest they still see and do everything: an order, an enemy, the way home
+	_ok(w, _fly(all[0], "move", {"target": at + Vector2(0, 6)}), "a new order")
+	_go(w, 60)
+	check(Vector2(w.entities[int(all[0].id)].pos).distance_to(at + Vector2(0, 6)) < 1.0, "obeyed (%s)" % [w.entities[int(all[0].id)].pos])
+	check(Basilisk13.quiet(w, 0), "nothing enemy flies: they look every half second")
+	var foe := int(_bandit(w, at + Vector2(5, 0)).id)
+	_go(w, 1)
+	check(not Basilisk13.quiet(w, 0), "now every quarter")
+	_until(w, 200, "the drone is shot down", func(): return not w.entities.has(foe))
+
+
+## Owner's rule for a station: a hover saves power, an orbit only while enemy anti-air reaches it. One at rest must notice that by itself.
+func test_at_rest_it_leaves_the_hover_when_anti_air_reaches_it() -> void:
+	var w := _air_world()
+	var e := _full(w)
+	var at := _spot(w, e, 14)
+	for type in [B, W, G]:
+		var c := _craft(w, e, type)
+		_ok(w, _fly(c, "move", {"target": at}), "%s: go there" % c.type)
+		_until(w, 1500, "%s at rest" % c.type, func(): return c.has("rest"))
+		var u: Dictionary = w.entities[int(c.id)]
+		u.hp = 1000000.0
+		u.max_hp = 1000000.0
+		var from := Vector2(u.pos)
+		var gun: Dictionary = w.entities[w.spawn_unit("ifv", 1, at + Vector2(0, -4))]
+		gun.stance = "hold"
+		gun.hp = 1000000.0
+		gun.max_hp = 1000000.0
+		_go(w, 22)
+		check(AirWing13.aa_covers(w, 0, u.pos), "its autocannon reaches it")
+		check(bool(c.orbit) and not c.has("rest"), "%s: from now on it circles" % c.type)
+		_go(w, 40)
+		check(float(c.v) > 1.0 and Vector2(u.pos).distance_to(from) > 1.0, "%s: on the move (%.1f tiles from its place, %.1f fast)" % [c.type, Vector2(u.pos).distance_to(from), float(c.v)])
+		w.destroy(int(gun.id), "test", 0)
+		_until(w, 400, "%s hovers again" % c.type, func(): return c.has("rest") and not bool(c.orbit))
+		_ok(w, _to(c, "air_home"), "%s home" % c.type)
+		_until(w, 1500, "%s below" % c.type, func(): return Craft13.below(c))
+
+
+## The air over the portal belongs to those who come home: a patrol ordered right there hangs beside it.
+func test_a_patrol_over_the_portal_keeps_nobody_out() -> void:
+	var w := _air_world()
+	var e := _full(w)
+	var guard := _craft(w, e, W)
+	var door := Craft13.portal_pos(w, int(e.id))
+	_ok(w, _fly(guard, "move", {"target": door}), "stay over the portal")
+	_until(w, 900, "it hangs there", func(): return guard.leg == "hold" and float(guard.v) == 0.0)
+	var d := Vector2(w.entities[int(guard.id)].pos).distance_to(door)
+	check(d >= 1.5 and d < 4.0, "beside the portal, not over it (%.1f tiles)" % d)
+	var other := _craft(w, e, W)
+	_ok(w, _fly(other, "move", {"target": _spot(w, e, 10)}), "another one goes out")
+	_until(w, 900, "it is out", func(): return other.leg == "hold")
+	_ok(w, _to(other, "air_home"), "and home")
+	_until(w, 900, "down the tube", func(): return Craft13.below(other))
+	check_eq(int(_count(evs, "AirCraftLost")), 0, "nobody lost")
+
+
 func test_lost_with_its_bunker() -> void:
 	var w := _air_world()
 	var e := _full(w)

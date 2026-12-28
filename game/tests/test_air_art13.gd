@@ -386,6 +386,9 @@ func test_floor_loads_its_loop_in_parts() -> void:
 	check_eq(a.stats().chunks, 3, "parts of the loop that are over go")
 	check(a.stats().bytes < 64 * 1024 * 1024, "%s holds %d bytes" % [v, a.stats().bytes])
 	check_eq(a.floor_frame_at(v, 0.14 * 5 + 0.01), 5, "140 ms a frame")
+	var b = _reader()
+	check(b.floor_ready(v, 0, true), "ready")
+	check_eq(b.stats().chunks, 2, "a loop that ends here does not load the part after it")
 
 
 ## A loop of many parts watched to its end: the part that is over goes as the next but one comes, so a floor never holds three parts of one.
@@ -498,6 +501,12 @@ func test_over_the_goal_only_what_is_drawn_stays() -> void:
 	a._bytes = 100 * 1048576
 	check(a._room_for(10 * 1048576, true) and a._live.keys() == ["now"], "the old one went: %s" % [a._live.keys()])
 	check(a._room_for(80 * 1048576, true) and a._live.keys() == ["now"], "over the goal with what is drawn, inside the budget")
+	var b = _reader()
+	for held in [0, 40 * 1048576]:   # the portals' pictures count too
+		b._live = {"old": {"bytes": 30 * 1048576, "used": b.clock_test - 1000, "turn": 0, "seen": 0, "k": 1, "keep": 99999}, "now": {"bytes": 20 * 1048576, "used": b.clock_test, "turn": 0, "seen": 0, "k": 1, "keep": 99999}}
+		b._bytes = 50 * 1048576
+		b.others = held
+		check(b._room_for(10 * 1048576, true) and b._live.has("old") == (held == 0), "portals hold %d: %s" % [held, b._live.keys()])
 	check(a._bytes == 40 * 1048576, "counted")
 
 

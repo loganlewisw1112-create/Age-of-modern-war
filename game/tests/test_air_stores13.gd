@@ -34,6 +34,13 @@ func test_loads_leave_ride_and_arrive() -> void:
 		if int(w.factions[0].stock.ammo) + Stores13.ammo_in(stores) != before or Stores13.frames_in(stores) != frames:
 			check(false, "ammo or frames are made or lost at tick %d" % w.tick)
 			break
+		for id in stores.racks:
+			var coming := 0
+			for lift in stores.lifts.values():
+				coming += int(lift.ammo) if int(lift.to) == id else 0
+			if int(stores.racks[id].ammo) + coming > int(C5.stores("racks")[stores.racks[id].type]):
+				check(false, "more is on its way than the rack holds (tick %d)" % w.tick)
+				return
 		full = [G, W, F].all(func(x): return int(_rack(w, e, x).ammo) == int(C5.stores("racks")[_rack(w, e, x).type]))
 		if full:
 			break
@@ -102,6 +109,52 @@ func test_a_shut_deep_floor_and_no_ammo() -> void:
 		_b(w, e).racks[id].merge({"ammo": 0, "frames": 0}, true)
 	_go(w, 60)
 	check(Stores13.draw(w, int(e.id), _floor_id(e, G), 10).contains("not enough ammo in stock"), "and an empty stock is said")
+
+
+func test_a_shut_floor_gets_nothing_and_the_next_one_is_served() -> void:
+	var w := _air_world()
+	var e := _full(w, ["air_stores"])
+	e.understrike_floors[G].room.enabled = false
+	_until(w, 1500, "the Wyverns' rack is filled", func(): return int(_rack(w, e, W).ammo) == int(C5.stores("racks").air_wyvern))
+	check_eq(int(_rack(w, e, G).ammo), 0, "nothing for a floor that is switched off")
+	check(_b(w, e).lifts.values().all(func(lift): return int(lift.to) != _floor_id(e, G)), "and no lift waits before it")
+
+
+## Two lifts serve the Wyverns: what one is bringing counts for the other.
+func test_what_is_on_its_way_counts() -> void:
+	var w := _air_world()
+	var e := _full(w, ["air_stores"])
+	_go(w, 5)
+	var stores := _b(w, e)
+	for lift in stores.lifts.values():
+		lift.merge({"state": "idle", "ammo": 0, "frames": 0, "to": -1, "t": 0}, true)
+	_rack(w, e, G).merge({"ammo": 120, "frames": 3}, true)
+	_rack(w, e, W).merge({"ammo": 80, "frames": 3}, true)   # one of them empty
+	stores.lifts.shared.merge({"state": "up", "t": 100, "to": _floor_id(e, W), "ammo": 80, "frames": 2}, true)
+	stores.pool.deep = Stores13.rule("frames_deep") - 8
+	_go(w, 60)
+	check_eq(int(stores.lifts.wyvern.to), -1, "the other one stays below")
+	_go(w, 200)
+	check_eq(int(_rack(w, e, W).ammo), int(C5.stores("racks").air_wyvern), "full, and not more")
+
+
+## No empty frame is left below: a car goes up for those that stand on a full rack.
+func test_empty_frames_are_fetched_from_a_full_rack() -> void:
+	var w := _air_world()
+	var e := _full(w, ["air_stores"])
+	_go(w, 5)
+	var stores := _b(w, e)
+	var F := Stores13.rule("frame")
+	var all := Stores13.rule("frames_deep")
+	for lift in stores.lifts.values():
+		lift.merge({"state": "idle", "ammo": 0, "frames": 0, "to": -1, "t": 0}, true)
+	var most := int(C5.stores("racks").air_gryphon)
+	stores.pool.deep = 0
+	_rack(w, e, G).merge({"ammo": most, "frames": all}, true)
+	_rack(w, e, W).merge({"ammo": 0, "frames": 0}, true)
+	_until(w, 600, "the empty frames go down and come up full", func(): return int(_rack(w, e, W).ammo) >= F)
+	check_eq(int(_rack(w, e, G).ammo), most, "the full rack keeps its load")
+	check_eq(Stores13.frames_in(stores), all, "no frame is lost")
 
 
 func test_basilisk_magazine_from_above() -> void:

@@ -65,6 +65,13 @@ static func _emit(w: SimWorld, type: String, c: Dictionary, data := {}) -> void:
 	w.emit(type, {"owners": [int(c.owner)], "id": int(c.id), "craft": String(c.type), "building_id": int(c.bunker), "floor_id": int(c.floor)}.merged(data, true))
 
 
+## SimWorld.spawn_unit: an aircraft put into the world by itself (editor, scenario). Without a hangar it is nobody's ambulance, transport or gunship: it flies
+## where it is sent and does nothing else. Medical, Transport and Wounds ask for `wing13`; its weapons are fired by its module only. `add` gives it a home.
+static func plain(e: Dictionary) -> void:
+	e.wing13 = {"type": "", "act": "", "alt": 0, "open": false, "cap": {}, "bank": 0, "sweep": 2}
+	e.cd_ticks = 1 << 30   # its weapons are never ready: Combat does not fire them
+
+
 ## A new aircraft in a hangar place of floor `f`, serviced and armed.
 static func add(w: SimWorld, f: Dictionary, type: String, place: int) -> Dictionary:
 	var T := C5.craft(type)
@@ -78,6 +85,7 @@ static func add(w: SimWorld, f: Dictionary, type: String, place: int) -> Diction
 	for part in T.get("pack", {}):
 		c.am[part] = int(T.pack[part].n)
 	unit.air_landed = true
+	unit.erase("cd_ticks")
 	unit.wing13 = {"type": type, "act": "", "alt": 0, "open": false, "cap": {}, "bank": 0, "sweep": 2}
 	if T.has("caps"):
 		c.setup = "troops"
@@ -227,8 +235,15 @@ static func _booking(w: SimWorld, c: Dictionary) -> Dictionary:
 	return AirTube13.booking(w, int(c.bunker), int(c.book))
 
 
+## Its bare row in the timetable: state, start, end, floor, why. In the tube nobody asks for more in every tick.
+static func _row(w: SimWorld, c: Dictionary) -> Dictionary:
+	return AirTube13.row_of(w, int(c.bunker), int(c.book))
+
+
 ## Everyone on the deck of floor `f` who shall go and is ready, in one booking: a Wyvern deck lets two go, one a floor behind the other.
 static func launch_deck(w: SimWorld, f: Dictionary) -> void:
+	if (f.deck as Array).max() < 0:
+		return
 	var group: Array = []
 	for id in f.deck:
 		var c := craft(w, id)
@@ -289,9 +304,8 @@ static func depth(w: SimWorld, c: Dictionary) -> float:
 
 
 static func _tick_launch(w: SimWorld, c: Dictionary) -> void:
-	var b := _booking(w, c)
-	var climb := int(kind(c).get("climb", C5.ticks("climb")))
-	if b.is_empty() or b.state == "wait" and String(b.error) != "":
+	var b := _row(w, c)
+	if b.is_empty() or b.state == "wait" and String(b.why) != "":
 		if b.is_empty() and bool(c.get("moved", false)):
 			lose(w, c, "launch_tube_lost")
 			return
@@ -303,7 +317,7 @@ static func _tick_launch(w: SimWorld, c: Dictionary) -> void:
 	if b.state == "wait":
 		return
 	c.moved = true
-	if w.tick >= int(b.cross[1]) - (int(c.n) - 1 - int(c.k)) * Plan.deck_gap(climb):
+	if w.tick >= int(Plan.cross(b)[1]) - (int(c.n) - 1 - int(c.k)) * Plan.deck_gap(int(kind(c).get("climb", C5.ticks("climb")))):
 		c.erase("moved")
 		leave_deck(w, c)
 		emerge(w, c, door_pos(w, c), false)
@@ -311,11 +325,11 @@ static func _tick_launch(w: SimWorld, c: Dictionary) -> void:
 
 
 static func _tick_lift_up(w: SimWorld, c: Dictionary) -> void:
-	var b := _booking(w, c)
+	var b := _row(w, c)
 	if below(c):
 		if b.is_empty() and bool(c.get("moved", false)):
 			lose(w, c, "pad_lift_lost")
-		elif b.is_empty() or b.state == "wait" and String(b.error) != "":
+		elif b.is_empty() or b.state == "wait" and String(b.why) != "":
 			_unbook(w, c)
 			c.book = -1
 			c.state = "deck"
@@ -536,11 +550,52 @@ static func hold(w: SimWorld, c: Dictionary, e: Dictionary, at: Vector2) -> void
 	if w.tick % 20 == 7:   # all of them in the same tick: aa_covers goes through every unit once a tick and side
 		c.orbit = dist(e, at) < 12.0 and SimWorld.Network13.AirWing13.aa_covers(w, int(c.owner), Vector2(e.pos))
 	if not bool(c.orbit):
-		steer(w, c, e, at, true)
+		if dist(e, at) >= 12.0:
+			steer(w, c, e, at, true)
+			return
+		if not c.has("station") or c.station[0] != at or w.tick - int(c.station[1]) > 20:
+			c.station = [at, w.tick, hover_place(w, c, at)]
+		c.station[1] = w.tick
+		steer(w, c, e, c.station[2], true)
 		return
 	var r := 4.0 if String(kind(c).body) == "jet" else 2.5
 	var a := (Vector2(e.pos) - at).angle() + 0.6
 	steer(w, c, e, clamp_in(w, at + Vector2.from_angle(a) * r), false, maxf(float(kind(c).slow) + 1.0, float(kind(c).speed) * 0.5))
+
+
+## Its place on a station: who holds the same point hangs round it in rings, the first free place from the middle, and keeps it. All on one point, Movement pushes them apart, they pull back in, and none
+## ever comes to rest. The air over the doors of its bunker stays free: somebody hanging there would keep out everybody who comes home.
+static func hover_place(w: SimWorld, c: Dictionary, at: Vector2) -> Vector2:
+	var taken := _doors(w, c)
+	for o in state(w).crafts.values():
+		if o.id != c.id and o.owner == c.owner and o.has("station") and o.station[0] == at and w.tick - int(o.station[1]) <= 20 and not below(o):
+			taken.append(o.station[2])
+	var gap := C5.wing_rule("station_gap")
+	for n in 100:
+		var p := at
+		var ring := 0
+		var i := n
+		while i > 0:   # ring 1 has six places, ring 2 twelve ...
+			ring += 1
+			if i <= 6 * ring:
+				p = at + Vector2.from_angle(TAU * float(i) / float(6 * ring)) * float(ring * gap)
+				break
+			i -= 6 * ring
+		p = clamp_in(w, p)
+		if not taken.any(func(q): return p.distance_to(q) < float(gap) / 2.0):
+			return p
+	return at
+
+
+## The portals and the pad of its bunker.
+static func _doors(w: SimWorld, c: Dictionary) -> Array:
+	var tube := AirTube13.tube_of(w, int(c.bunker))
+	var ids: Array = [int(tube.get("portal", -1)), int(tube.get("pad", -1))]
+	for ways in [w.sys_state[Basilisk13.KEY].ramps, w.sys_state[Basilisk13.KEY].cradles]:
+		for r in ways.values():
+			if int(r.bunker) == int(c.bunker):
+				ids.append(int(r.portal))
+	return ids.filter(func(id): return w.entities.has(id)).map(func(id): return w.entities[id].pos)
 
 
 ## Climbs or sinks by at most 3 decimetres a tick; true at that height.
@@ -622,6 +677,7 @@ static func start_mission(w: SimWorld, c: Dictionary, m: Dictionary) -> void:
 	c.mission = m
 	c.again = {}
 	c.leg = ""
+	c.erase("rest")
 	if String(c.state) != "out":
 		take_off(w, c)
 	elif String(c.act) != "rise":
@@ -642,6 +698,7 @@ static func send_home(w: SimWorld, c: Dictionary, resume := false) -> void:
 	c.again = c.mission if resume and module(c).unfinished(w, c) else {}
 	c.mission = {}
 	c.leg = ""
+	c.erase("rest")
 	c.wait = 0
 	if String(c.state) in ["pad", "field"]:
 		take_off(w, c)
@@ -770,7 +827,7 @@ static func _tick_arrival(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 
 
 static func _tick_sink(w: SimWorld, c: Dictionary) -> void:
-	var b := _booking(w, c)
+	var b := _row(w, c)
 	if b.is_empty():
 		lose(w, c, "launch_tube_lost" if c.state == "sink" else "pad_lift_lost")
 		return
@@ -795,7 +852,9 @@ static func _no_way(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 
 
 static func _set_down(w: SimWorld, c: Dictionary, e: Dictionary) -> bool:
-	var spot := landing_spot(w, c, w.cell_of(e.pos), 24)
+	var spot := landing_spot(w, c, w.cell_of(e.pos), 8)
+	if spot.x < 0:
+		spot = landing_spot(w, c, w.cell_of(e.pos), 24, false)   # its fuel is going: uneven ground is better than none
 	if spot.x < 0 or int(c.fuel) == 0 and Vector2(spot).distance_to(e.pos) > 8.0:
 		return false
 	c.spot = Vector2(spot)
@@ -809,14 +868,29 @@ static func _begin_land(c: Dictionary, what: String) -> void:
 	c.t = 60
 
 
-## The open cell nearest to `near` on which it fits, or (-1, -1).
-static func landing_spot(w: SimWorld, c: Dictionary, near: Vector2i, reach: int) -> Vector2i:
+## The open cell nearest to `near` on which it fits, or (-1, -1); level under the whole aircraft (owner's design, point 6: clear and flat).
+static func landing_spot(w: SimWorld, c: Dictionary, near: Vector2i, reach: int, level := true) -> Vector2i:
 	var def := {"lz_size": int(Content.unit(String(kind(c).unit)).get("lz_size", 3))}
 	for r in reach + 1:
 		for cell in SimWorld.Construction.ring_cells(near, 1, r) if r > 0 else [near]:
-			if SimWorld.Air.landing_ok(w, cell, def, int(c.id)) and not _someone_at(w, c, cell):
+			if SimWorld.Air.landing_ok(w, cell, def, int(c.id)) and (not level or _level(w, c, cell)) and not _someone_at(w, c, cell):
 				return cell
 	return Vector2i(-1, -1)
+
+
+## One height and no slope from nose to tail, whichever way it stands.
+static func _level(w: SimWorld, c: Dictionary, cell: Vector2i) -> bool:
+	if not w.map.has("height"):
+		return true
+	var half := float(kind(c).get("length", Content.unit(String(kind(c).unit)).get("lz_size", 3))) / 2.0
+	var r := floori(half + 0.5)
+	var high := SimWorld.Elevation.height_at(w, cell)
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var at := cell + Vector2i(dx, dy)
+			if SimWorld.Elevation.height_at(w, at) != high or SimWorld.Elevation.ramp_at(w, at):
+				return false
+	return true
 
 
 static func _someone_at(w: SimWorld, c: Dictionary, cell: Vector2i) -> bool:
@@ -914,11 +988,35 @@ static func _show(c: Dictionary, e: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------- tick
+## At rest in its place over its station, with nobody to shoot at: from here on only its fuel runs (c.rest a tick), until it looks round again.
+static func _settled(c: Dictionary, e: Dictionary) -> bool:
+	return c.leg == "hold" and c.state == "out" and c.act == "mission" and c.v == 0.0 and not bool(c.orbit) and c.mission.kind in ["move", "patrol"] and int(c.alt) == cruise_alt(c) \
+			and not c.has("salvo") and (c.get("list", []) as Array).is_empty() and c.has("station") and dist(e, c.station[2]) < 0.6 and int(c.fuel) > 0
+
+
+## It looks round when its module does: every tenth tick, a Basilisk every fifth while anything enemy flies. Anti-air that reaches it (asked with all the others, as
+## in hold) and an order wake it at once.
+static func _on_station(w: SimWorld, c: Dictionary, e: Dictionary) -> bool:
+	if not c.has("rest") or c.leg != "hold" or c.act != "mission" or c.has("salvo") or not e.order.has("air13"):
+		return false
+	if w.tick % 20 == 7 and SimWorld.Network13.AirWing13.aa_covers(w, int(c.owner), Vector2(e.pos)):
+		return false
+	var n := (w.tick + int(c.id)) % 10
+	if n == 0 or n == 5 and c.type == "basilisk" and not Basilisk13.quiet(w, int(c.owner)):
+		return false
+	c.fuel = maxi(0, int(c.fuel) - int(c.rest))
+	e.cd_ticks = 5
+	e.cooldown = 0.25
+	return int(c.fuel) > 0
+
+
 static func tick_one(w: SimWorld, c: Dictionary, work: bool) -> void:
 	if not below(c):
 		var e: Dictionary = w.entities.get(int(c.id), {})
 		if e.is_empty():
 			forget(w, c, "shot_down")
+			return
+		if _on_station(w, c, e):
 			return
 		SimWorld.HotState.touch(w, int(c.id))
 		if c.state == "lift_up":
@@ -933,6 +1031,10 @@ static func tick_one(w: SimWorld, c: Dictionary, work: bool) -> void:
 				_show(c, w.entities[int(c.id)])
 		if w.entities.has(int(c.id)) and not below(c):
 			module(c).guns(w, c, w.entities[int(c.id)])
+			if _settled(c, w.entities[int(c.id)]):
+				c.rest = int(kind(c).hover_burn)
+			else:
+				c.erase("rest")
 		return
 	match String(c.state):
 		"launch":

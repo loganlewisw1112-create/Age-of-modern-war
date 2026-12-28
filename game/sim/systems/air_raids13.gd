@@ -6,6 +6,7 @@ extends RefCounted
 ##   break the pad lift. The portals' own guns shoot at them (AirTube13._tick_guns, Basilisk13._tick_guns).
 ## Floors: raiders who hold an air floor sabotage its tube and its lift, and haul: Human B carries ammo and medical stores off and strips an aircraft of its
 ##   weapons; the Machine destroys what it finds, aircraft too. A floor held for two minutes is wrecked with all that stands in it. Nothing changes hands.
+## No crew mends what raiders stand at (AirTube13.raided, held): the work goes on when they are gone.
 ## State only while it happens: tube.raid13 {building id: {by, since, last, strength}}, floor.air_held13 {by, since, last}. No orders to anybody, no random source.
 ## Events: AirSiteRaided, AirFloorHeld, AirFloorLooted, AirFloorWrecked.
 
@@ -129,7 +130,7 @@ static func _sabotage(w: SimWorld, tube: Dictionary, floor: Dictionary, r: Dicti
 	if type == "air_hospital":
 		_wing().Hospital13.damage_lift(w, bunker, amount, by)
 	for name in C5.stores("lifts"):
-		if (C5.stores("lifts")[name].floors as Array).has(type) or type == "air_stores" and C5.stores("lifts")[name].from == "deep":
+		if _wing().Stores13.serves(name, type):
 			_wing().Stores13.damage_lift(w, bunker, name, amount, by)
 
 

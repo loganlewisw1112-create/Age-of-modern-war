@@ -137,6 +137,15 @@ static func booking(w: SimWorld, bunker: int, id: int) -> Dictionary:
 	return {}
 
 
+## The bare row of a booking, or {}: for those who only ask how far it is, in every tick.
+static func row_of(w: SimWorld, bunker: int, id: int) -> Dictionary:
+	var lanes: Dictionary = tube_of(w, bunker).get("lanes", {})
+	for name in lanes:
+		if lanes[name].rows.has(id):
+			return lanes[name].rows[id]
+	return {}
+
+
 ## The aircraft was lost, or its order is taken back: its segments are free, and everyone behind it moves up.
 static func cancel(w: SimWorld, bunker: int, id: int) -> void:
 	var lanes: Dictionary = tube_of(w, bunker).get("lanes", {})
@@ -628,6 +637,16 @@ static func _sync_shaft(w: SimWorld, tube: Dictionary) -> void:
 		rec.shafts.append(FloorTypes13.new_shaft("central_tube", 0, int(tube.bottom), _tube_floors(w.entities[int(tube.bunker)])))
 
 
+## A site that is given up never stood: no wreck of it stays (as Construction does at cancel_building).
+static func _drop_site(w: SimWorld, site: int, cause: String) -> void:
+	if not w.entities.has(site):
+		return
+	w.destroy(site, cause)
+	var wreck: Dictionary = w.entities.get(w.next_id - 1, {})
+	if wreck.get("kind", "") == "wreck" and int(wreck.tick) == w.tick:
+		w.entities.erase(int(wreck.id))
+
+
 ## Half back once work has begun on it, all of it before; sections already dug stay and are not paid back.
 static func _cancel_job(w: SimWorld, tube: Dictionary) -> void:
 	var job: Dictionary = tube.job
@@ -635,8 +654,7 @@ static func _cancel_job(w: SimWorld, tube: Dictionary) -> void:
 	for k in job.paid:
 		back[k] = int(job.paid[k]) / 2
 	tube.job = {}
-	if w.entities.has(int(job.site)):
-		w.destroy(int(job.site), "cancelled")
+	_drop_site(w, int(job.site), "cancelled")
 	w.credit(int(tube.owner), back, "air_cancel")
 	_emit(w, "AirBuildCancelled", tube, {"what": String(job.what)})
 
@@ -771,11 +789,33 @@ static func _tick_floors(w: SimWorld) -> void:
 ## Why a floor's gate to its tube is shut, or "". A floor with raiders shuts its own gate only: the tube goes on past it.
 static func gate_error(entrance: Dictionary, index: int) -> String:
 	var floor: Dictionary = entrance.understrike_floors[index]
+	if floor_works(floor):
+		return ""
 	if floor.has("raid") or floor.has("occupied_by"):
 		return "Raiders are on B%d: its launch gate is shut." % (index + 1)
 	if not U.sector_operational(floor):
 		return "Crews are repairing B%d." % (index + 1)
-	return "The B%d floor is switched off." % (index + 1) if SimWorld.Stock13.floor_off(floor.get("room", {})) else ""
+	return "The B%d floor is switched off." % (index + 1)
+
+
+## Neither raided nor held, whole and switched on. Asked for every floor in every tick: one call, no words.
+static func floor_works(floor: Dictionary) -> bool:
+	return not (floor.has("raid") or floor.has("occupied_by")) and int(floor.get("repair_ticks", 0)) == 0 and not (floor.has("room") and SimWorld.Stock13.floor_off(floor.room))
+
+
+## What the gates found in this tick: {tick, bunker: {floor id: true} of those that work}. Written here only, never by somebody who asks.
+static func _found_now(w: SimWorld, bunker: int, works: Dictionary) -> void:
+	var known: Dictionary = w.cache.get("air13_works", {})
+	if int(known.get("tick", -1)) != w.tick:
+		known = {"tick": w.tick}
+		w.cache["air13_works"] = known
+	known[bunker] = works
+
+
+## For the wing's own tick, right after the gates: this floor works. False also when nobody looked at its bunker in this tick: then ask the floor itself.
+static func works_now(w: SimWorld, bunker: int, floor_id: int) -> bool:
+	var known: Dictionary = w.cache.get("air13_works", {})
+	return int(known.get("tick", -1)) == w.tick and known.get(bunker, {}).has(floor_id)
 
 
 # ---------------------------------------------------------------- tick (Network13.tick, last)
@@ -804,8 +844,7 @@ static func tick(w: SimWorld) -> void:
 ## Another side holds the bunker: nothing of the tube works for it, and what flew in it is lost. It wakes when its builder takes the bunker back.
 static func _foreign(w: SimWorld, tube: Dictionary) -> void:
 	if not (tube.job as Dictionary).is_empty():
-		if w.entities.has(int(tube.job.site)):
-			w.destroy(int(tube.job.site), "abandoned")
+		_drop_site(w, int(tube.job.site), "abandoned")
 		tube.job = {}
 	for name in _sorted(tube.lanes):
 		_lose_rows(w, tube, name, true)
@@ -817,11 +856,15 @@ static func _foreign(w: SimWorld, tube: Dictionary) -> void:
 
 static func _tick_gates(w: SimWorld, tube: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(tube.bunker)]
+	var floors: Array = entrance.understrike_floors
 	var shut := {}
-	for i in (entrance.understrike_floors as Array).size():
-		var why := gate_error(entrance, i)
-		if why != "":
-			shut[i] = why
+	var works := {}
+	for i in floors.size():
+		if floor_works(floors[i]):
+			works[int(floors[i].id)] = true
+		else:
+			shut[i] = gate_error(entrance, i)
+	_found_now(w, int(tube.bunker), works)
 	if shut != tube.shut:
 		tube.shut = shut
 		_reshut(w, tube)
@@ -885,7 +928,7 @@ static func _tick_pad(w: SimWorld, tube: Dictionary) -> void:
 
 
 static func _tick_lanes(w: SimWorld, tube: Dictionary) -> void:
-	var slow := not U.bunker_has_power(w, w.entities[int(tube.bunker)])
+	var slow: bool = not SimWorld.Network13.AirWing13.power(w, int(tube.bunker))
 	for name in _sorted(tube.lanes):
 		var lane: Dictionary = tube.lanes[name]
 		var broken: Dictionary = lane.get("own_broken", {})
@@ -895,6 +938,8 @@ static func _tick_lanes(w: SimWorld, tube: Dictionary) -> void:
 			broken = {Plan.PORTAL: true}
 		_set_iris(lane, w.tick, "slow", slow)   # a power cut slows the iris (owner: it never stops a floor)
 		var out := Plan.tick(lane, w.tick, broken)
+		if is_same(out, Plan.QUIET):
+			continue
 		for id in out.began:
 			_emit(w, "AirBookingBegan", tube, {"booking": id, "lane": name, "kind": lane.rows[id].kind, "who": lane.rows[id].who, "floor": lane.rows[id].floor})
 		for id in out.ended:
@@ -909,8 +954,12 @@ static func _tick_lanes(w: SimWorld, tube: Dictionary) -> void:
 ## Broken tube sections: nothing passes them, so every floor at or below one waits.
 static func _broken(tube: Dictionary) -> Dictionary:
 	var out := {}
-	for i in (tube.sects as Array).size():
-		if int(tube.sects[i]) <= 0 or tube.get("mend", {}).has(i):
+	var mend: Dictionary = tube.get("mend", {})
+	var sects: Array = tube.sects
+	if mend.is_empty() and (sects.is_empty() or sects.min() > 0):
+		return out
+	for i in sects.size():
+		if sects[i] <= 0 or mend.has(i):
 			out[i] = true
 	return out
 
@@ -943,6 +992,17 @@ static func damage_part(w: SimWorld, bunker: int, part: Variant, amount: int, by
 	return true
 
 
+## Raiders set charges at this building, or hold this floor: no crew works there. Otherwise a small party would never break anything (its charges and the mending
+## are worth about the same).
+static func raided(tube: Dictionary, building: int) -> bool:
+	return tube.get("raid13", {}).has(building)
+
+
+static func held(entrance: Dictionary, floor: int) -> bool:
+	var floors: Array = entrance.get("understrike_floors", [])
+	return floor >= 0 and floor < floors.size() and (floors[floor] as Dictionary).has("air_held13")
+
+
 ## Crews mend one part at a time: the player's first, else sections from the top, portal, lift, pad. A broken section or lift works again at half its hp.
 static func _repair(w: SimWorld, tube: Dictionary) -> void:
 	var R := C5.part("repair")
@@ -951,7 +1011,7 @@ static func _repair(w: SimWorld, tube: Dictionary) -> void:
 		return
 	match part:
 		"tube":
-			var i := _worst_section(tube)
+			var i := _worst_section(w, tube)
 			var full := int(C5.part("section").hp)
 			tube.sects[i] = mini(full, int(tube.sects[i]) + int(R.section))
 			if tube.get("mend", {}).has(i) and int(tube.sects[i]) * 2 >= full:
@@ -968,9 +1028,11 @@ static func _repair(w: SimWorld, tube: Dictionary) -> void:
 
 
 ## A broken section first, the topmost; then the topmost with any damage; -1 none.
-static func _worst_section(tube: Dictionary) -> int:
+static func _worst_section(w: SimWorld, tube: Dictionary) -> int:
 	var hurt := -1
 	for i in (tube.sects as Array).size():
+		if i == 0 and raided(tube, int(tube.portal)) or held(w.entities[int(tube.bunker)], i):
+			continue
 		if tube.get("mend", {}).has(i):
 			return i
 		if hurt < 0 and int(tube.sects[i]) < int(C5.part("section").hp):
@@ -981,12 +1043,12 @@ static func _worst_section(tube: Dictionary) -> int:
 static func _hurt(w: SimWorld, tube: Dictionary, part: String) -> bool:
 	match part:
 		"tube":
-			return _worst_section(tube) >= 0
+			return _worst_section(w, tube) >= 0
 		"lift":
-			return int(tube.pad) >= 0 and int(tube.lift) < int(C5.part("pad").lift_hp)
+			return int(tube.pad) >= 0 and int(tube.lift) < int(C5.part("pad").lift_hp) and not raided(tube, int(tube.pad))
 		"portal", "pad":
 			var b: Dictionary = w.entities.get(int(tube[part]), {})
-			return not b.is_empty() and float(b.hp) < float(b.max_hp)
+			return not b.is_empty() and float(b.hp) < float(b.max_hp) and not raided(tube, int(b.id))
 	return false
 
 

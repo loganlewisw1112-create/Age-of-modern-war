@@ -8,6 +8,7 @@ signal menu_requested
 const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
+const AirPage13 = preload("res://presentation/hud/air_page13.gd")  # G13 slice 5: the air wing's cards and alerts
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
@@ -716,6 +717,7 @@ func _refresh() -> void:
 	if t12:
 		_timber.text = T12Hud.bar_text(w, _pf())
 	F12Hud.refresh(self, _food12, w, _pf())   # G12 food
+	AirPage13.watch(self, w)   # G13 slice 5: aircraft that cannot leave or come home
 	var fuel := int(f.stock.get("fuel", 0))
 	var ammo := int(f.stock.get("ammo", 0))
 	_fuel.text = "FUEL %d%s" % [fuel, " LOW" if fuel < 100 else ""]
@@ -907,6 +909,7 @@ func _refresh_selection(w: SimWorld) -> void:
 		_insp_info.text = info
 		_append_high_ground(w, ents)
 		_set_card_for(e, ents, w)
+		AirPage13.surface_lines(self, w, e)   # G13 slice 5: an aircraft, portal or pad says its own
 	else:
 		var counts: Dictionary = {}
 		var hp := 0.0
@@ -1034,6 +1037,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 			sig += FreightPage13.stock_sig(self, w, ents[0])   # G13: the Stock page's rows and picks
 		else:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
+	sig += AirPage13.sig(self, w)   # G13 slice 5
 	var qsig := ""
 	if mode == "building":
 		var items: Array = []
@@ -1127,6 +1131,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_research_buttons(bid)
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
+		AirPage13.building_card(self, b)   # G13 slice 5: launch portal, pad
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1154,6 +1159,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 		return
 	if bunker.page == "network" and SimWorld.Network13.plays(_world(), _pf()):   # G13 NET-03
 		NetworkPage13.build(self, e)
+		return
+	if AirPage13.build(self, e):   # G13 slice 5: an air wing card is open, or the floor is an air floor
 		return
 	if bunker.page == RailPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
 		RailPage13.build(self, e)
@@ -1189,6 +1196,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		FreightPage13.add_floor_buttons(self, e)   # G13 slice 2: Stock, carrier, upgrade buttons
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
+		AirPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 5
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1570,6 +1578,8 @@ func _on_train_pressed(bid: int, item: String) -> void:
 
 
 func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
+	if AirPage13.unit_card(self, ids):   # G13 slice 5: only aircraft or drones are selected
+		return
 	if g2_cmd.add_page(ids):   # G6.1 (SQUAD61): formation / stance sub-card
 		return
 	var stop := _card_button("Stop", "", "S", "")
@@ -1692,7 +1702,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					reason = w.preview_command(order)
 					if rec.cmd.type == "understrike_module_action":
 						var installed: Dictionary = floor.get("room", {})
-						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0
+						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0 and not String(installed.type).begins_with("air_")   # G13 slice 5: an air floor has no module action
 						match String(order.type):
 							"queue_unit":
 								btn.text = "Train Rifle Squad"
@@ -2199,6 +2209,8 @@ func _on_events(events: Array) -> void:
 	var pf := _pf()
 	objectives.update(w, pf, events)
 	for ev in events:
+		if AirPage13.event(self, w, ev):   # G13 slice 5
+			continue
 		if String(ev.get("type", "")).begins_with("Network13") or String(ev.get("type", "")).begins_with("Rail13"):   # G13: grouped bunker-network alerts (C14)
 			_g13_alert(w, ev)
 			continue

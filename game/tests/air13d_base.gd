@@ -52,7 +52,7 @@ func _where(w: SimWorld, id: int) -> Array:
 	if w.entities.has(id):
 		out.append("outside")
 	for c in w.sys_state[AirWing13.KEY].crafts.values():
-		if (c.unit.get("cargo", []) as Array).any(func(u): return int(u.id) == id):
+		if (Craft13.unit_of(w, c).get("cargo", []) as Array).any(func(u): return int(u.id) == id):
 			out.append("aboard")
 	for u in Hospital13.units(w):
 		if int(u.id) == id:

@@ -29,6 +29,7 @@ const RISE := {"wyvern": 3.0, "gryphon": 4.0, "basilisk": 1.2, "seraph": 3.5}
 const LAND := 3.0
 const DOWN := 3.0                # seconds of a landing on open ground from 2 m up: wheels, then the ramp (aircraft.json `down`)
 const UP := 1.5                  # and of the way up from there
+const ALONE := {"wyvern": 600, "basilisk": 600, "gryphon": 300, "seraph": 300, "furies": 120}   # decimetres an aircraft without a hangar flies at (Craft13.cruise_alt)
 const LOW := {"seraph": 0.5}     # seconds into its landing clip where it is that low
 const HOVER := 2.2               # tiles a second: slower than this a craft stands on its lift
 const TURN := 0.75               # seconds from lift to wings
@@ -57,13 +58,17 @@ var lift: Dictionary = {}        # unit id -> pixels it is drawn above its groun
 var items: Array = []            # this frame's pictures: a Callable each
 var shine: Array = []            # where on the canvas one of them has a light in it (Rect2)
 var light = null                 # air_light13.gd: at night the lights are drawn over the tint
-var litter = AirLitter13.new(self)   # the people round a Seraph on the ground
+var litter = AirLitter13.new(self)   # the people round a Seraph or a Gryphon on the ground
 var crashes: Array = []
 var fxs: Array = []
 var ruins: Array = []
 var counts := {"portals": 0, "pads": 0, "craft": 0, "tube": 0, "wrecks": 0}
 var _shown: Dictionary = {}      # portals of others this side has found
 var _known: Dictionary = {}      # every portal found so far, also one that is gone
+var _winched: Dictionary = {}    # wounded a Seraph is winching up: its picture has him, the unit on the ground is not drawn beside it
+var _alone: Dictionary = {}      # aircraft of no hangar (editor, scenario) that the entity layer has asked for
+var _asked := false              # one of them since the last look
+var _of = null                   # the world that was read last
 var _tick := -1
 var _read := 0.0
 var _parts: Dictionary = {}      # json file -> its dictionary
@@ -71,6 +76,7 @@ var _tex: Dictionary = {}        # file -> [texture, last drawn]
 var _wait: Dictionary = {}       # file -> [worker task, what it decoded]: a picture on its way
 var late := 0                    # pictures a frame had to wait for (measuring, tests)
 var _ground: Dictionary = {}     # building id -> the ground's colour there
+var _map: Array = []             # the map's [width, height, terrain bytes] as last read between two steps: a picture is drawn while the next step may change w.map
 var _spots: Dictionary = {}      # unit id -> [centre on the canvas, reach]
 var _tall: Dictionary = {}       # building id -> [depth on the canvas, its picture's Rect2, metres it stands]: what can hide a low aircraft
 
@@ -106,7 +112,7 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for f in _wait:
-			WorkerThreadPool.wait_for_task_completion(int(_wait[f][0]))
+			_wait_for(int(_wait[f][0]))
 
 
 func _process(delta: float) -> void:
@@ -133,10 +139,16 @@ func _look() -> void:
 		_tick = int(w.tick)
 		_read = t
 		read(w, int(mv.player_fid))
+	elif _asked and w != null and (not mv.has_method("world_readable") or mv.world_readable()):
+		_lone(w, {})
 
 
 func read(w, fid: int) -> void:
 	AirFloor13.read(w)
+	_map = [] if w.map.is_empty() else [int(w.map.w), int(w.map.h), w.map.terrain]
+	if w != _of:
+		_of = w
+		_fallen(w, fid)
 	var old := works
 	works = {}
 	_shown = {}
@@ -182,6 +194,7 @@ func read(w, fid: int) -> void:
 				_tall.erase(id)
 	var was := wing
 	wing = {}
+	_winched.clear()
 	for id in Craft13.state(w).crafts:
 		var c: Dictionary = Craft13.state(w).crafts[id]
 		if Craft13.below(c):
@@ -195,14 +208,46 @@ func read(w, fid: int) -> void:
 			s = s.merged({"act": "rise"}, true)
 		_craft(e, String(c.type), s, was.get(id, {}))
 		_arrive(w, c, wing[int(id)], was.get(id, {}))
-		if String(c.type) == "seraph":
+		if AirLitter13.needed(c):
 			wing[int(id)].teams = AirLitter13.teams(w, c)
 			for f in ["litter/litter.png", "litter/litter@2x.png"]:   # wanted as soon as it lands
 				_fetch(f)
+			if String(c.get("leg", "")) == "hoist":
+				var all := float(Craft13.kind(c).hoist)
+				wing[int(id)].merge({"hoist": clampf(1.0 - float(c.t) / all, 0.0, 1.0), "step": 1.0 / all, "out": String(c.goal) == "bring"})
+				if c.has("pick"):
+					_winched[int(c.pick)] = true
 	for id in w.sys_state.get("air_furies13", {}).get("flights", {}):
 		var e: Dictionary = w.entities.get(int(id), {})
 		if not e.is_empty() and e.has("fury13"):
 			_craft(e, "furies", {"act": String(e.fury13.leg), "alt": _fury_alt(w, e, was.get(id, {})), "name": "%s_%s" % [e.fury13.type, NOSE.get(String(e.fury13.nose), "j")]}, was.get(id, {}))
+	_lone(w, was)
+
+
+## A match that is seen for the first time, also a loaded one: what fell in the last two minutes still lies there. The world keeps a wreck of every building, with its
+## tick (world._spawn_wreck); from then on the events tell.
+func _fallen(w, fid: int) -> void:
+	ruins.clear()
+	for e in w.entities.values():
+		if e.kind == "wreck" and is_flat(String(e.def)) and float(int(w.tick) - int(e.tick)) < RUIN_S * TPS:
+			_falls(String(e.def), e.pos, int(e.from_owner) == fid, float(int(w.tick) - int(e.tick)) / TPS)
+
+
+func _falls(d: String, pos: Vector2, seen: bool, ago := 0.0) -> void:
+	ruins.append({"def": d, "size": int(IRIS.get(d, 8)), "pos": pos, "t": t - ago, "seen": seen})
+
+
+## An aircraft without a hangar (put down in the editor or by a scenario) is in nobody's books: it flies where it is sent, with the pictures of its kind.
+func _lone(w, was: Dictionary) -> void:
+	_asked = false
+	for id in _alone.keys():
+		var e: Dictionary = w.entities.get(id, {})
+		if e.is_empty():
+			_alone.erase(id)
+		elif not wing.has(id) and not e.has("fury13") and String(e.get("wing13", {}).get("type", "")) == "":
+			var type := String(UNITS.get(String(e.def), "furies"))
+			var own := String(e.def).split("_")   # a_ua05a_strix, a_ua05a_strix_j
+			_craft(e, type, {"alt": ALONE[type], "name": "" if type != "furies" else "%s_%s" % [own[2], "j" if own.size() > 3 else {"strix": "w", "harpy": "g", "halo": "h"}[own[2]]]}, was.get(id, {}))
 
 
 ## Drones fly at 12 m: up to it out of the portal, down to it over the last tiles home. In decimetres.
@@ -391,8 +436,10 @@ func on_event(ev: Dictionary) -> void:
 					works[id].flash = t
 		"EntityDestroyed":
 			var d := String(ev.get("def", ""))
-			if d == PAD or IRIS.has(d) and (_shown.has(int(ev.id)) or int(ev.get("owner", -1)) == int(mv.player_fid)):
-				ruins.append({"def": d, "size": int(IRIS.get(d, 8)), "pos": ev.pos, "t": t, "seen": int(ev.get("owner", -1)) == int(mv.player_fid) or _sees(ev.pos)})
+			if String(ev.get("cause", "")) in ["cancelled", "abandoned"]:
+				pass   # it never stood there
+			elif d == PAD or IRIS.has(d) and (_shown.has(int(ev.id)) or int(ev.get("owner", -1)) == int(mv.player_fid)):
+				_falls(d, ev.pos, int(ev.get("owner", -1)) == int(mv.player_fid) or _sees(ev.pos))
 			if is_craft(d) and (lift.has(int(ev.id)) or _sees(ev.pos)):   # drawn a moment ago: seen to fall, also when it was the only eye there
 				var c: Dictionary = wing.get(int(ev.id), {})
 				var type := String(UNITS.get(d, "furies"))
@@ -521,9 +568,18 @@ func push_static(el, e: Dictionary, g: Vector2, mod: Color, live := true) -> boo
 ## An aircraft of the entity layer's unit loop. True: drawn here.
 func push_craft(el, id: int, dname: String, sp: Vector2, z: float, mod: Color) -> bool:
 	if not is_craft(dname):
-		return false
+		if _winched.is_empty() or not _winched.has(id):
+			return false
+		var n: int = el.vis_units.size()
+		if n > 0 and n == el.vis_sp.size() and int(el.vis_units[n - 1].id) == id:   # the entity layer has just listed him: no health bar over empty ground either
+			el.vis_units.resize(n - 1)
+			el.vis_sp.resize(n - 1)
+		return true
 	var c: Dictionary = wing.get(id, {})
 	if c.is_empty():
+		if not _alone.has(id):
+			_alone[id] = true
+			_asked = true
 		return false
 	var u := _u()
 	var alt := alt_of(c, u)
@@ -627,13 +683,13 @@ static func pose(c: Dictionary, now: float, a, u := 1.0) -> Array:
 		var from := float(LOW.get(type, 0.0))
 		var span: float = a.seconds_of(type, "land") - from
 		return ["land", from + minf(age / DOWN, 1.0) * span * 0.999, false] if act == "down" else ["land", age / UP * span * 0.999, true]
-	if type == "seraph" and act == "hoist":   # one litter after another
-		return ["hoist", fmod(age, a.seconds_of(type, "hoist")), false]
+	if type == "seraph" and act == "hoist":   # the litter goes down and up once for every man, in the time the rules give it; at a hospital the other way round
+		return ["hoist", minf(float(c.get("hoist", 0.0)) + float(c.get("step", 0.0)) * (u - 1.0), 0.999) * a.seconds_of(type, "hoist"), bool(c.get("out", false))]
 	if type == "seraph" and act == "corkscrew":
 		return ["spiral", now, false]
 	if float(c.alt) <= 0.0:   # on the pad or on open ground
 		if type in ["gryphon", "seraph"]:
-			return ["unload", now, false] if type == "gryphon" and act in ["out", "board"] else ["land", 99.0, false]   # a Seraph's doors stay open; its people: air_litter13.gd
+			return ["unload", now, false] if type == "gryphon" and act == "out" and (c.get("teams", []) as Array).is_empty() else ["land", 99.0, false]   # doors and ramp stay open; litter teams: air_litter13.gd
 		return ["home" if type == "basilisk" else "launch", 99.0 if type == "basilisk" else 0.0, false]
 	if type == "gryphon" and act == "jump":
 		return ["drop", age, false]
@@ -666,10 +722,9 @@ static func pose(c: Dictionary, now: float, a, u := 1.0) -> Array:
 
 
 func ground_kind(p: Vector2) -> String:
-	var w = mv.get("_world")
-	if w == null or w.map.is_empty() or p.x < 0 or p.y < 0 or p.x >= float(w.map.w) or p.y >= float(w.map.h):
+	if _map.is_empty() or p.x < 0 or p.y < 0 or p.x >= float(_map[0]) or p.y >= float(_map[1]):
 		return "dust"
-	match int(w.map.terrain[floori(p.y) * int(w.map.w) + floori(p.x)]):   # the terrain never changes size; one byte, read only
+	match int(_map[2][floori(p.y) * int(_map[0]) + floori(p.x)]):
 		Terrain.WATER, Terrain.SHALLOW, Terrain.DEEP, Terrain.FORD: return "water"
 		Terrain.FOREST: return "leaves"
 	return "dust"
@@ -750,10 +805,21 @@ func _pictures() -> void:
 	for f in _tex.keys():
 		if t - float(_tex[f][1]) > IDLE_S:
 			_tex.erase(f)
+	if art != null and art.get("others") != null:
+		art.others = bytes()
+
+
+## Waits for a worker that reads a picture. In an exported game it gets the picture from the renderer (ArtCatalog.decode), and the renderer answers only when this
+## thread serves it: waiting without that, both would stand for ever.
+static func _wait_for(id: int) -> void:
+	while not WorkerThreadPool.is_task_completed(id):
+		RenderingServer.force_sync()
+		OS.delay_usec(200)
+	WorkerThreadPool.wait_for_task_completion(id)
 
 
 func _land(f: String) -> int:
-	WorkerThreadPool.wait_for_task_completion(int(_wait[f][0]))
+	_wait_for(int(_wait[f][0]))
 	var img: Image = _wait[f][1][0]
 	_wait.erase(f)
 	_tex[f] = [ImageTexture.create_from_image(img) if img != null else null, t]
@@ -840,15 +906,14 @@ func ground_color(e: Dictionary) -> Color:
 	if _ground.has(id):
 		return _ground[id]
 	var tl = mv.get("terrain_layer")
-	var w = mv.get("_world")
 	var sum := Vector3.ZERO
 	var n := 0.0
-	if tl != null and w != null and tl.has_method("_tile_for"):
+	if tl != null and not _map.is_empty() and tl.has_method("_tile_for"):
 		for k in 9:
 			var c := Vector2i(e.pos) + Vector2i(k % 3 - 1, k / 3 - 1) * (int(e.get("size", 6)) / 3)
-			if c.x < 0 or c.y < 0 or c.x >= int(w.map.w) or c.y >= int(w.map.h):
+			if c.x < 0 or c.y < 0 or c.x >= int(_map[0]) or c.y >= int(_map[1]):
 				continue
-			var img: Image = tl._tile_for(int(w.map.terrain[c.y * int(w.map.w) + c.x]), 0, c.x, c.y)
+			var img: Image = tl._tile_for(int(_map[2][c.y * int(_map[0]) + c.x]), 0, c.x, c.y)
 			if img == null or img.is_compressed():
 				continue
 			for i in 48:

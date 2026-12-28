@@ -55,6 +55,12 @@ func _dots(w: SimWorld, mv, at: Vector2) -> Color:
 	return c
 
 
+## Sight anew for both sides (Fog.tick does it on two ticks of its round only).
+func _sight(w: SimWorld) -> void:
+	SimWorld.Fog.recompute(w, 0)
+	SimWorld.Fog.recompute(w, 1)
+
+
 func test_an_undiscovered_portal_is_nowhere() -> void:
 	var w := _air_world()
 	var e := _base(w)
@@ -75,14 +81,15 @@ func test_an_undiscovered_portal_is_nowhere() -> void:
 		check(hit == null or int(hit.id) != int(portal.id), "not selectable at %s" % q)
 	check_eq(_dots(w, v.mv, portal.pos).a, 0.0, "not on the minimap")
 	var near := w.spawn_unit("rifleman", 1, portal.pos + Vector2(0, 3))   # its very middle in sight, and nobody has found it yet: that takes a step of the world
-	SimWorld.Fog.tick(w)
+	_sight(w)
 	RenderSnap.build(w)
 	v.mv.snap = RenderSnap.latest(w)
 	check(v.mv.cell_visible(Vector2i(portal.pos)) and v.s.hides(portal), "in plain sight, not found")
 	check_eq(_dots(w, v.mv, portal.pos).a, 0.0, "nor then on the minimap")
 	w.entities.erase(near)
 	w.entities.erase(scout)
-	SimWorld.Fog.tick(w)
+	_sight(w)
+	check(not SimWorld.Fog._entity_visible0(w, 1, portal), "nobody looks")
 	RenderSnap.build(w)
 	v.mv.snap = RenderSnap.latest(w)
 	check_eq(_dots(w, v.mv, portal.pos).a, 0.0, "nor there as a memory when nobody looks")
@@ -92,6 +99,8 @@ func test_an_undiscovered_portal_is_nowhere() -> void:
 	check(v.s.ruins.is_empty(), "nor does its end give it away")
 	_drop(v)
 	AirTube13.mark_found(w, 1, int(e.id))
+	w.spawn_unit("rifleman", 1, portal.pos + Vector2(0, 11.5))   # and a scout looks at it again
+	_sight(w)
 	v = _view(w, 1)
 	check(not v.s.hides(portal) and v.mv.entity_visible(portal), "found: it is seen")
 	check(v.s.works.has(int(portal.id)), "and read")
@@ -273,11 +282,16 @@ func test_a_landing_on_the_pad_and_a_launch_from_it() -> void:
 	var last := {}
 	var seen := {}
 	var again := false
+	var deck := -1.0   # how deep the lift's platform stood a tick ago
 	for i in 4000:
 		w.step()
 		_see(w, v, el)
 		art.finish()
 		var d := _drawn(w, v, el, int(c.id))
+		var r: Dictionary = v.s.works[pad]
+		if r.busy and deck >= 0.0:
+			check(absf(float(r.lift0) - deck) < 0.01, "the platform goes on from where it was: %.2f after %.2f" % [r.lift0, deck])
+		deck = float(r.lift) if r.busy else -1.0
 		if not d.is_empty() and not last.is_empty():
 			var what := "%s to %s at tick %d (%s)" % [last, d, i, c.state]
 			check(absf(float(d.get("h0", last.h)) - float(last.h)) < 2.5, "where one picture ends the next begins: " + what)

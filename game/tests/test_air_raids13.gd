@@ -96,13 +96,15 @@ func test_raiders_do_nothing_to_a_portal_they_do_not_know() -> void:
 	check(tube.get("raid13", {}).has(int(tube.portal)), "once they know it they begin")
 	var evs0 := _seen("AirSiteRaided")
 	check(evs0 >= 1, "the owner is told")
-	var hp := int(tube.sections[0].hp) if tube.has("sections") else 0
+	var hp := int(tube.sects[0])
 	_go(w, 230)
-	check(not tube.has("sections") or int(tube.sections[0].hp) < hp or bool(tube.sections[0].get("broken", false)), "a charge goes down the tube")
+	check(int(tube.sects[0]) < hp, "a charge goes down the tube")
+	_until(w, 700, "they add up: nobody mends it under their eyes", func(): return int(tube.sects[0]) <= hp - 400)
 	for t in foes:
 		w.destroy(int(t.id), "test")
 	_go(w, 25)
 	check(not tube.has("raid13"), "gone when they are gone")
+	_until(w, 900, "now it is mended", func(): return int(tube.sects[0]) == hp)
 
 
 func test_two_raiders_are_too_few_and_their_owner_does_not_raid_himself() -> void:
@@ -111,9 +113,24 @@ func test_two_raiders_are_too_few_and_their_owner_does_not_raid_himself() -> voi
 	var e := _medics(w, 1)
 	var tube := _tube(w, e)
 	AirTube13.mark_found(w, 1, int(e.id))
+	tube.guns.mode = "hold"   # under fire they would run
 	_raiders(w, _beside(e, w.entities[int(tube.portal)], 3.0), 2)
 	_go(w, 60)
 	check(not tube.has("raid13"), "two do nothing")
+	var at := _beside(e, w.entities[int(tube.portal)], 3.0)
+	var down: Dictionary = _raiders(w, at + Vector2(-0.5, 0.0), 1)[0]
+	down.wounded = true
+	_go(w, 60)
+	check(bool(down.get("wounded", false)) and not tube.has("raid13"), "nor do two and one who lies wounded")
+	var third: Dictionary = _raiders(w, at + Vector2(0.3, 0.3), 1)[0]
+	_go(w, 60)
+	check(tube.has("raid13"), "three do")
+	while (w.tick + int(e.id)) % AirRaids13.rule("scan") != 0:
+		_go(w, 1)
+	SimWorld.SimIndex.of(w, "unit")
+	w.destroy(int(third.id), "test")   # he falls in the same tick in which they are counted
+	AirRaids13.tick(w)
+	check(not tube.has("raid13"), "one who has just fallen does not count")
 
 
 func test_raiders_on_the_pad_stop_the_landings() -> void:
@@ -123,10 +140,37 @@ func test_raiders_on_the_pad_stop_the_landings() -> void:
 	var tube := _tube(w, e)
 	check_eq(AirTube13.pad_error(w, int(e.id)), "", "open")
 	tube.guns.mode = "hold"
-	_raiders(w, _beside(e, w.entities[int(tube.pad)], 1.0), 3)
+	var pad: Dictionary = w.entities[int(tube.pad)]
+	pad.hp = float(pad.max_hp) - 500.0
+	_raiders(w, _beside(e, pad, 1.0), 3)
 	_go(w, 25)
 	check_eq(AirTube13.pad_error(w, int(e.id)), "Raiders hold the aircraft pad.", "nobody lands among them")
-	_until(w, 2500, "the pad lift breaks", func(): return AirTube13.lift_error(w, int(e.id)) != "")
+	_until(w, 2500, "the pad lift breaks", func(): return bool(tube.lift_down))
+	check(w.entities.has(int(tube.pad)), "under a pad that still stands")
+	check(float(pad.hp) <= float(pad.max_hp) - 480.0, "and that nobody mends (%d)" % int(pad.hp))
+
+
+## Three men's charges are worth less than what the crews mend in that time: while they are there nobody mends.
+func test_nobody_mends_where_raiders_are() -> void:
+	var w := _air_world()
+	_foe(w, "human_b")
+	var e := _medics(w, 1)
+	AirTube13.build_floor_now(w, e, e.understrike_floors[B - 1], "air_stores")
+	_go(w, 25)
+	var tube := _tube(w, e)
+	var ramp := Basilisk13.ramp(w, _floor_id(e, Q))
+	var med: Dictionary = _hosp(w, e).lift
+	var arms: Dictionary = Stores13.of(w, int(e.id)).lifts.shared
+	var broken := func(): return [int(tube.sects[G]) == 0, bool(ramp.broken), bool(med.down), bool(arms.down)]
+	for floor in [G, Q, H7]:
+		_hold(e, floor)
+	_go(w, 1500)
+	check_eq(broken.call(), [true, true, true, true], "three men break the tube, the cradle tube, the medical lift and the weapons lift")
+	for floor in [G, Q, H7]:
+		for key in ["occupied_by", "occupation_strength"]:
+			e.understrike_floors[floor].erase(key)
+	_go(w, 1500)
+	check_eq(broken.call(), [false, false, false, false], "and all are mended when they are gone")
 
 
 func test_the_portals_guns_shoot_at_raiders() -> void:
@@ -139,6 +183,17 @@ func test_the_portals_guns_shoot_at_raiders() -> void:
 	var foes := _raiders(w, _beside(e, b, 3.5), 3)
 	_go(w, 200)
 	check(foes.any(func(t): return float(t.hp) < 100000.0), "they are hit")
+
+
+func test_raiders_at_the_cradle_portal() -> void:
+	var w := _air_world()
+	_foe(w, "human_b")
+	var e := _medics(w, 1)
+	var r := Basilisk13.ramp(w, _floor_id(e, Q))
+	Basilisk13._mark_found(w, 1, r)
+	_tube(w, e).guns.mode = "hold"
+	_raiders(w, _beside(e, w.entities[int(r.portal)], 2.5), 3)
+	_until(w, 900, "their charges add up: nobody mends the tube below them", func(): return int(r.tube) <= 350)
 
 
 func test_human_b_holds_a_floor_sabotages_and_loots() -> void:

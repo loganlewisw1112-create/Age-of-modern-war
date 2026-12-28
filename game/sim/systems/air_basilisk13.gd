@@ -289,6 +289,8 @@ static func damage_ramp(w: SimWorld, floor_id: int, amount: int) -> bool:
 static func _mend(w: SimWorld, r: Dictionary, entrance: Dictionary) -> void:
 	if not U.bunker_has_power(w, entrance) and w.tick % 40 != 0:
 		return
+	if AirTube13.raided(AirTube13.tube_of(w, int(r.bunker)), int(r.portal)) or AirTube13.held(entrance, Floor11.floor_index(entrance, int(r.id))):
+		return
 	var P := C5.part(String(r.lane))
 	if int(r.tube) < int(P.tube_hp):
 		r.tube = mini(int(P.tube_hp), int(r.tube) + int(P.repair))
@@ -575,6 +577,11 @@ static func _area(w: SimWorld, c: Dictionary) -> Dictionary:
 	if c.mission.has("target"):
 		return {"at": Vector2(c.mission.target), "r": float(C5.wing_rule("patrol")) + 4.0}
 	return {"at": door(w, int(c.floor), int(c.bunker)) if w.entities.has(int(c.bunker)) else Vector2(w.entities[int(c.id)].pos), "r": float(C5.wing_rule("scramble")) + 4.0}
+
+
+## Nothing enemy that its side sees flies: no missile, no aircraft.
+static func quiet(w: SimWorld, fid: int) -> bool:
+	return missiles(w, fid).is_empty() and air_enemies(w, fid).is_empty()
 
 
 ## The nearest threat of its area with the fewest others after it. Missiles first: they cannot wait.
