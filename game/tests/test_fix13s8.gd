@@ -147,7 +147,13 @@ func test_all_inside_the_mission_waits() -> void:
 		check_eq(bt._do(w, "ugv_store", {"unit_ids": g[7], "building_id": int(g[3].id)}), "", "both are called in")
 		_keeps(g, func(): return not w.entities.has(g[7][0]) and not w.entities.has(g[7][1]), m + ": the officer does not call them back out")
 		var was := [String(g[6].phase), String(g[6].result)]
+		var age: int = w.tick - int(g[6].mission.get("t0", w.tick))
 		_keeps(g, func(): return w.tick % 400 == 0, m + ": waits", 401)
+		for i in 100:
+			w.step()
+		if m != "hold_zone":   # the plain missions have no time limit
+			check(g[6].mission.has("t0"), m + ": has a time limit")
+			check(absi(w.tick - int(g[6].mission.get("t0", w.tick)) - age) <= Ops.EVAL_EVERY, "%s: its time limit stands still too: %d, was %d" % [m, w.tick - int(g[6].mission.get("t0", 0)), age])
 		check_eq([String(g[6].phase), String(g[6].result)], was, m + ": nothing is won or lost meanwhile")
 		check(Ops.waits(w, g[6]), m + ": the card can say so")
 		check_eq(_mission(g), "All units of this officer are in the UGV Bay or the Hangar: send them out first.", "a new mission needs somebody")
@@ -339,6 +345,35 @@ func test_the_same_vehicle_again() -> void:
 		_take(a)
 
 
+## A new order while it sets down takes the place of the one before, with its apron bay.
+func test_the_bay_of_the_order_before() -> void:
+	for what in ["again", "carry", "home", "land"]:
+		var g := _setting("open")
+		var a = g[0]
+		var w: SimWorld = g[1]
+		var u := {"unit_ids": [int(g[3].id)]}
+		var apron: Array = w.sys_state.anvil13.yards[int(g[2].id)].apron
+		var second := {"target_id": int(g[5].id)}
+		check_eq(a._do(w, "anvil_carry", u.merged(second).merged({"building_id": int(g[2].id)})), "", what + ": the second tank to the apron")
+		check_eq(apron.count(int(g[5].id)), 1, what + ": a bay is kept")
+		match what:
+			"again":
+				check_eq(a._do(w, "anvil_carry", u.merged(second).merged({"building_id": int(g[2].id)})), "", what)
+			"carry":
+				check_eq(a._do(w, "anvil_carry", u.merged(second)), "", what)
+			"home":
+				check_eq(a._do(w, "anvil_home", u), "", what)
+			"land":
+				check_eq(a._do(w, "anvil_land", u.merged({"target": Vector2(44.5, 52.5)})), "", what)
+		check_eq(apron.count(int(g[5].id)), 1 if what == "again" else 0, what + ": the bay")
+		a._same(w, 40, what)
+		if what == "again":
+			_no_failure(g, func(): return not w.entities.has(int(g[5].id)), what + ": the second is lifted")
+			_no_failure(g, func(): return w.entities.has(int(g[5].id)), what + ": and set down")
+			check(_near(g[5], Anvil13.bay_pos(w.sys_state.anvil13.yards[int(g[2].id)], apron.find(int(g[5].id)), 1), 0.6), what + ": on its bay")
+		_take(a)
+
+
 ## Stop and Move take back what should come next, with its apron bay.
 func test_stop_and_move_while_it_sets_down() -> void:
 	for ph in ["lower", "open"]:
@@ -392,6 +427,27 @@ func test_two_ships_do_not_plan_the_same_tank() -> void:
 	check_eq(g[0]._do(w, "anvil_carry", {"unit_ids": [other, int(g[3].id)], "target_id": int(g[5].id), "target": Vector2(44.5, 50.5)}), "", "the place, with both selected")
 	check(not w.entities[other].anvil13.has("job"), "the ship that was asked keeps it")
 	_no_failure(g, func(): return w.entities.has(int(g[5].id)) and _near(g[5], Vector2(44.5, 50.5)), "done")
+	_take(g[0])
+
+
+## With both ships selected the place goes to the one that was asked, also when the other one is nearer to the tank.
+func test_the_asked_ship_though_the_other_is_nearer() -> void:
+	var g := _setting("lower")
+	var w: SimWorld = g[1]
+	var other: Dictionary = w.entities[w.sys_state.anvil13.yards[int(g[2].id)].ships[1]]
+	var ids := []
+	for d in [Vector2(7, 0), Vector2(0, 7), Vector2(-7, 0), Vector2(0, -7)]:
+		ids.append(int(w.spawn_unit("mbt", 0, (Vector2(other.pos) + d).snapped(Vector2(1, 1)) + Vector2(0.5, 0.5))))
+	w.run_ticks(2)
+	check(g[3].anvil13.ph in ["lower", "open"], "still sets down")
+	ids = ids.filter(func(i): return w.entities.has(i) and Vector2(w.entities[i].pos).distance_to(other.pos) < Vector2(w.entities[i].pos).distance_to(g[3].pos))
+	ids = ids.filter(func(i): return w.preview_command({"type": "anvil_carry", "issuer": 0, "unit_ids": [int(g[3].id)], "target_id": i}) == "")
+	check(not ids.is_empty(), "a tank nearer to the other ship")
+	if not ids.is_empty():
+		check_eq(g[0]._do(w, "anvil_carry", {"unit_ids": [int(g[3].id)], "target_id": ids[0]}), "", "one ship is asked")
+		check_eq(g[0]._do(w, "anvil_carry", {"unit_ids": [int(other.id), int(g[3].id)], "target_id": ids[0], "target": Vector2(44.5, 50.5)}), "", "the place, with both selected")
+		check(not other.anvil13.has("job"), "the other one stays")
+		check(Anvil13._picks(g[3], ids[0]), "the one that was asked keeps it")
 	_take(g[0])
 
 
@@ -569,6 +625,14 @@ func test_the_ship_fills_the_apron() -> void:
 	w.spawn_unit("rifleman", 0, Anvil13.bay_pos(row, 2, 1))
 	check_eq(Anvil13.drop_reason(w, g[3], third, Anvil13.bay_pos(row, 2, 1), true, true), Anvil13.R_UNITS, "a soldier on the bay")
 	check_eq(Anvil13.drop_reason(w, g[3], third, Anvil13.bay_pos(row, 1, 1), true, true), Anvil13.R_UNITS, "a tank on the bay")
+	var man := Vector2.INF
+	for e in w.entities.values():
+		if e.def == "rifleman" and Vector2(e.pos).distance_to(Anvil13.bay_pos(row, 2, 1)) < 0.5:
+			man = e.pos
+	check(man != Vector2.INF, "the soldier stands there")
+	var away: Vector2 = (Anvil13.bay_pos(row, 2, 1) - Anvil13.bay_pos(row, 1, 1)).normalized()
+	check(Anvil13._crowded(w, man + away * 0.7, 0.5, [], true), "0.7 tiles from it is in the way")
+	check(not Anvil13._crowded(w, man + away * 0.8, 0.5, [], true), "0.8 tiles is not")
 	_take(g[0])
 
 
