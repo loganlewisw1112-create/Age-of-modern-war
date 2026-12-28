@@ -32,6 +32,7 @@ const COMMANDS := ["air_tube", "air_pad", "air_floor", "air_cancel", "air_portal
 const PARTS := ["", "tube", "portal", "lift", "pad"]
 const ID_FIELDS := ["issuer", "building_id", "floor_id"]
 const LOOK_TICKS := 20
+const NONE := {}
 
 
 # ---------------------------------------------------------------- switch and small helpers
@@ -56,7 +57,10 @@ static func _sorted(d: Dictionary) -> Array:
 
 ## The tube record of a bunker, or {}. One without a shaft (bottom -1) only carries a floor's own lanes.
 static func tube_of(w: SimWorld, bunker: int) -> Dictionary:
-	return w.sys_state.get(KEY, {}).get("tubes", {}).get(bunker, {})
+	if not w.sys_state.has(KEY):   # asked many times a tick: nothing is made for the answer
+		return {}
+	var tubes: Dictionary = w.sys_state[KEY].tubes
+	return tubes[bunker] if tubes.has(bunker) else {}
 
 
 static func _record(w: SimWorld, bunker: int) -> Dictionary:
@@ -821,7 +825,9 @@ static func gate_error(entrance: Dictionary, index: int) -> String:
 
 ## Neither raided nor held, whole and switched on. Asked for every floor in every tick: one call, no words.
 static func floor_works(floor: Dictionary) -> bool:
-	return not (floor.has("raid") or floor.has("occupied_by")) and int(floor.get("repair_ticks", 0)) == 0 and not (floor.has("room") and SimWorld.Stock13.floor_off(floor.room))
+	if floor.has("raid") or floor.has("occupied_by") or int(floor.get("repair_ticks", 0)) != 0:
+		return false
+	return not floor.has("room") or not floor.room.has("full13") or not SimWorld.Stock13.floor_off(floor.room)
 
 
 ## What the gates found in this tick: {tick, bunker: {floor id: true} of those that work}. Written here only, never by somebody who asks.
@@ -833,10 +839,16 @@ static func _found_now(w: SimWorld, bunker: int, works: Dictionary) -> void:
 	known[bunker] = works
 
 
+## All floors of a bunker that work, for the same use: {floor id: true}.
+static func found_now(w: SimWorld, bunker: int) -> Dictionary:
+	var known: Variant = w.cache.get("air13_works")
+	return known[bunker] if known != null and known.tick == w.tick and known.has(bunker) else {}
+
+
 ## For the wing's own tick, right after the gates: this floor works. False also when nobody looked at its bunker in this tick: then ask the floor itself.
 static func works_now(w: SimWorld, bunker: int, floor_id: int) -> bool:
-	var known: Dictionary = w.cache.get("air13_works", {})
-	return int(known.get("tick", -1)) == w.tick and known.get(bunker, {}).has(floor_id)
+	var known: Variant = w.cache.get("air13_works")
+	return known != null and known.tick == w.tick and known.has(bunker) and known[bunker].has(floor_id)
 
 
 # ---------------------------------------------------------------- tick (Network13.tick, last)
@@ -881,8 +893,10 @@ static func _tick_gates(w: SimWorld, tube: Dictionary) -> void:
 	var shut := {}
 	var works := {}
 	for i in floors.size():
-		if floor_works(floors[i]):
-			works[int(floors[i].id)] = true
+		var floor: Dictionary = floors[i]
+		var plain: bool = not (floor.has("raid") or floor.has("occupied_by") or floor.has("repair_ticks")) and not (floor.has("room") and (floor.room.has("off13") or floor.room.has("enabled")))
+		if plain or floor_works(floor):   # plain: nothing on it that floor_works could find
+			works[int(floor.id)] = true
 		else:
 			shut[i] = gate_error(entrance, i)
 	_found_now(w, int(tube.bunker), works)
@@ -895,9 +909,11 @@ static func _tick_gates(w: SimWorld, tube: Dictionary) -> void:
 static func _tick_portal(w: SimWorld, tube: Dictionary) -> void:
 	if int(tube.portal) < 0:
 		return
+	var portal: Dictionary = w.entities.get(int(tube.portal), {})
+	if not portal.is_empty() and int(portal.hp) == int(tube.hp):
+		return   # as in nearly every tick
 	var P := C5.part("portal")
 	var lane: Dictionary = tube.lanes[CENTRAL]
-	var portal: Dictionary = w.entities.get(int(tube.portal), {})
 	if portal.is_empty():
 		tube.portal = -1
 		tube.portal_low = false
@@ -908,8 +924,6 @@ static func _tick_portal(w: SimWorld, tube: Dictionary) -> void:
 		_emit(w, "AirPortalLost", tube)
 		return
 	var hp := int(portal.hp)
-	if hp == int(tube.hp):
-		return
 	var was := _guns_left(portal, int(tube.hp))
 	var full := int(portal.max_hp)
 	var edge := full * int(P.collar_percent) / 100
@@ -952,15 +966,19 @@ static func _tick_lanes(w: SimWorld, tube: Dictionary) -> void:
 	var slow: bool = not SimWorld.Network13.AirWing13.power(w, int(tube.bunker))
 	for name in _sorted(tube.lanes):
 		var lane: Dictionary = tube.lanes[name]
-		var broken: Dictionary = lane.get("own_broken", {})
+		var broken: Dictionary
 		if name == CENTRAL:
 			broken = _broken(tube)
 		elif name == PAD_LANE and (bool(tube.lift_down) or bool(tube.pad_low)):
 			broken = {Plan.PORTAL: true}
-		_set_iris(lane, w.tick, "slow", slow)   # a power cut slows the iris (owner: it never stops a floor)
-		var out := Plan.tick(lane, w.tick, broken)
-		if is_same(out, Plan.QUIET):
+		else:
+			broken = lane.get("own_broken", NONE)
+		var iris: Dictionary = lane.iris
+		if not iris.is_empty() and iris.slow != slow:
+			_set_iris(lane, w.tick, "slow", slow)   # a power cut slows the iris (owner: it never stops a floor)
+		if Plan.quiet(lane, broken):
 			continue
+		var out := Plan.tick(lane, w.tick, broken)
 		for id in out.began:
 			_emit(w, "AirBookingBegan", tube, {"booking": id, "lane": name, "kind": lane.rows[id].kind, "who": lane.rows[id].who, "floor": lane.rows[id].floor})
 		for id in out.ended:
@@ -974,11 +992,11 @@ static func _tick_lanes(w: SimWorld, tube: Dictionary) -> void:
 
 ## Broken tube sections: nothing passes them, so every floor at or below one waits.
 static func _broken(tube: Dictionary) -> Dictionary:
-	var out := {}
-	var mend: Dictionary = tube.get("mend", {})
+	var mend: Dictionary = tube.get("mend", NONE)
 	var sects: Array = tube.sects
 	if mend.is_empty() and (sects.is_empty() or sects.min() > 0):
-		return out
+		return NONE
+	var out := {}
 	for i in sects.size():
 		if sects[i] <= 0 or mend.has(i):
 			out[i] = true

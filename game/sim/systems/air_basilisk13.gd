@@ -55,8 +55,10 @@ static func setup(w: SimWorld) -> void:
 
 ## The own tube of this floor, ramp or cradle, or {}.
 static func ramp(w: SimWorld, floor_id: int) -> Dictionary:
-	var S: Dictionary = w.sys_state.get(KEY, {})
-	return S.get("ramps", {}).get(floor_id, S.get("cradles", {}).get(floor_id, {}))
+	if not w.sys_state.has(KEY):
+		return {}
+	var S: Dictionary = w.sys_state[KEY]
+	return S.ramps[floor_id] if S.ramps.has(floor_id) else S.cradles[floor_id] if S.cradles.has(floor_id) else {}
 
 
 static func all(w: SimWorld) -> Dictionary:
@@ -374,7 +376,7 @@ static func air_enemies(w: SimWorld, fid: int) -> Array:
 		var out: Array = []
 		for id in SimWorld.Airdef.sub_list(w, "air"):
 			var t: Dictionary = w.entities[id]
-			if w.is_enemy(fid, int(t.owner)) and not bool(t.get("air_landed", false)) and (Attack13.seen(w, fid, t) or SimWorld.Airdef.radar_covers(w, fid, t.pos)):
+			if int(t.owner) != fid and w.is_enemy(fid, int(t.owner)) and not bool(t.get("air_landed", false)) and (Attack13.seen(w, fid, t) or SimWorld.Airdef.radar_covers(w, fid, t.pos)):
 				out.append(t)
 		known.by[fid] = out
 	return (known.by[fid] as Array).filter(func(t): return w.entities.has(int(t.id)))
@@ -383,7 +385,9 @@ static func air_enemies(w: SimWorld, fid: int) -> Array:
 ## Enemy missiles on their way: [{n, pos, at, t}], nearest to landing first come first by number.
 static func missiles(w: SimWorld, fid: int) -> Array:
 	var out: Array = []
-	for s in w.sys_state.get("strikes", {}).get("shots", []):
+	if not w.sys_state.has("strikes"):
+		return out
+	for s in w.sys_state.strikes.get("shots", []):
 		if MISSILES.has(String(s.kind)) and w.is_enemy(fid, int(s.owner)):
 			out.append({"n": int(s.n), "pos": Vector2(s.from).lerp(s.at, 1.0 - float(s.t) / float(s.total)), "at": s.at, "t": int(s.t)})
 	return out
@@ -572,11 +576,12 @@ static func _aim(w: SimWorld, c: Dictionary) -> Dictionary:
 		"moving": bool(t.get("moving", false)) or t.has("wing13"), "drone": bool(d.get("launched_drone", false)) or SimWorld.Counterdrone.is_drone(w, t), "e": t}
 
 
-## Where it looks for targets: {at, r}.
+## Where it looks for targets: {at, r}. On guard, round the bunker like the scramble itself (threats), so that whatever calls it up is also hunted: the ramp portal can
+## stand 20 tiles to one side.
 static func _area(w: SimWorld, c: Dictionary) -> Dictionary:
 	if c.mission.has("target"):
 		return {"at": Vector2(c.mission.target), "r": float(C5.wing_rule("patrol")) + 4.0}
-	return {"at": door(w, int(c.floor), int(c.bunker)) if w.entities.has(int(c.bunker)) else Vector2(w.entities[int(c.id)].pos), "r": float(C5.wing_rule("scramble")) + 4.0}
+	return {"at": Vector2(w.entities[int(c.bunker)].pos) if w.entities.has(int(c.bunker)) else Vector2(w.entities[int(c.id)].pos), "r": float(C5.wing_rule("scramble")) + 4.0}
 
 
 ## Nothing enemy that its side sees flies: no missile, no aircraft.
@@ -626,7 +631,7 @@ static func tick(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		K.send_home(w, c, true)
 		return
 	var t := _aim(w, c)
-	if t.is_empty() and m.kind != "intercept" and (w.tick + int(c.id)) % 5 == 0:
+	if t.is_empty() and m.kind != "intercept" and (w.tick + int(c.id)) % 5 == 0 and not quiet(w, int(c.owner)):
 		_pick(w, c, e)
 		t = _aim(w, c)
 	if t.is_empty():

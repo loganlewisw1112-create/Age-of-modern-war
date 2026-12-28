@@ -47,7 +47,7 @@ static func setup(w: SimWorld) -> void:
 
 
 static func state(w: SimWorld) -> Dictionary:
-	return w.sys_state.get(KEY, {"floors": {}, "flights": {}, "scan": {}})
+	return w.sys_state[KEY] if w.sys_state.has(KEY) else {"floors": {}, "flights": {}, "scan": {}}
 
 
 static func floor_of(w: SimWorld, id: int) -> Dictionary:
@@ -177,16 +177,20 @@ static func tick(w: SimWorld) -> void:
 			continue
 		F.off = _wing().off_now(w, F)
 		_fit(F)
-		_tick_feed(w, F)
-		_tick_fire(w, F)   # canisters on their way up leave whatever becomes of the floor
+		if int(F.feed.book) >= 0 or (w.tick + int(F.id)) % 5 == 0:
+			_tick_feed(w, F)
+		if F.mag.state == "fire":
+			_tick_fire(w, F)   # canisters on their way up leave whatever becomes of the floor
 		var power: bool = _wing().power(w, int(F.bunker))
 		if F.off != "" or w.tick % 2 == 1 and not power:
 			continue
 		_tick_lines(w, F)
 		_tick_serve(w, F)
-		_tick_bench(w, F)
+		if F.strips != "" or w.tick % 20 < 2:
+			_tick_bench(w, F)
 		_tick_chain(w, F)
-		_tick_magazine(w, F)
+		if F.mag.state != "fire" and (F.mag.state != "ready" or not (F.orders as Array).is_empty()):
+			_tick_magazine(w, F)
 		if _wing().turn(w.tick + id, swarm("scan"), power):
 			_tick_guard(w, F)
 	Drones13.tick(w, S)

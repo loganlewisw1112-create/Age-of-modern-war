@@ -191,15 +191,12 @@ static func path_of(P: Dictionary) -> Array:
 ## Red, yellow, green; then who came first; then the id.
 static func _order(H: Dictionary) -> Array:
 	var ids := (H.pats as Dictionary).keys()
-	ids.sort_custom(func(a, b):
-		var p: Dictionary = H.pats[a]
-		var q: Dictionary = H.pats[b]
-		if bool(H.mass) and p.has("black") != q.has("black"):
-			return q.has("black")   # many wounded: those who can be saved come first
-		if p.tag != q.tag:
-			return RANK[p.tag] < RANK[q.tag]
-		return p.since < q.since if p.since != q.since else a < b)
-	return ids
+	var mass := bool(H.mass)
+	var keys: Array = ids.map(func(id):
+		var p: Dictionary = H.pats[id]
+		return [int(mass and p.has("black")), RANK[p.tag], p.since, id])   # many wounded: those who can be saved come first
+	keys.sort()
+	return keys.map(func(k): return k[3])
 
 
 static func stage_ticks(H: Dictionary, P: Dictionary, ward: String) -> int:
@@ -217,6 +214,10 @@ static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 	for P in H.pats.values():
 		taken[P.ward] += 1
 	H.why = ""
+	var W := C5.hospital("wards")
+	var beds_in := {}
+	for ward in taken:
+		beds_in[ward] = _ward(H, ward) if W.has(ward) else 0
 	for id in _order(H):
 		var P: Dictionary = H.pats[id]
 		if int(P.t) > 0:
@@ -233,8 +234,8 @@ static func _round(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 			taken[P.ward] -= 1
 			continue
 		var next: String = path_of(P)[int(P.step)]
-		var need := int(C5.hospital("wards")[next].doses)
-		P.why = "No bed is free." if taken[next] >= _ward(H, next) else "Not enough medical stores." if int(H.doses) < need else Ward13.stop(H, P, next)
+		var need := int(W[next].doses)
+		P.why = "No bed is free." if taken[next] >= beds_in[next] else "Not enough medical stores." if int(H.doses) < need else Ward13.stop(H, P, next)
 		if P.why != "":
 			H.why = P.why
 			continue
@@ -267,8 +268,9 @@ static func tick(w: SimWorld) -> void:
 	var look := w.tick % 20 == 0
 	if look:
 		_sync(w)
-	for id in _wing()._ids(_floors(w)):
-		var H: Dictionary = _floors(w)[id]
+	var all := _floors(w)
+	for id in _wing()._ids(all):
+		var H: Dictionary = all[id]
 		var entrance: Dictionary = w.entities[int(H.bunker)]
 		var power: bool = _wing().power(w, int(H.bunker))
 		var shut: bool = not (int(entrance.owner) == int(H.owner) and AirTube13.works_now(w, int(H.bunker), int(H.id))) and gate(w, H) != ""
@@ -276,10 +278,13 @@ static func tick(w: SimWorld) -> void:
 			continue
 		if look:
 			_mend(w, H)
+		var asks: bool = _wing().turn(w.tick + int(H.id), 5, power)
 		for lift in lifts(H):
-			_tick_lift(w, H, lift, entrance, power)
+			if asks or lift.state != "idle":
+				_tick_lift(w, H, lift, entrance, power)
 		for P in H.pats.values():
-			P.t = maxi(0, int(P.t) - 1)
+			if P.t != 0:
+				P.t = maxi(0, int(P.t) - 1)
 		if look:
 			_round(w, H, entrance)
 

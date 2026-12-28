@@ -28,13 +28,18 @@ const Seraph13 = preload("res://sim/systems/air_seraph13.gd")
 const KEY := "air_wing13"
 const Q := 1.0 / 1024.0
 const DT := 1.0 / 20.0
+const ASIDE := 5.5   # tiles from its door within which an aircraft waits its turn (the ring of a hover is 3 tiles out, an orbit 4)
+const AFTER := "Another aircraft goes in before it."
+const COME_IN := 60   # ticks before its time that it leaves the ring for the door: three tiles at a hover
 const BELOW := ["stowed", "service", "repair", "tow", "deck", "launch", "sink", "lift_up", "lift_down", "car"]   # car: slice 9, in a maglev car or on its way to one
+const ALTS := {"air_high": 600, "air_mid": 300, "air_low": 100}   # decimetres it cruises at
+const BUSY := ["down", "out", "up", "board", "jump"]   # legs near the ground: low fuel waits
 const MODULES := {"attack": Attack13, "lift": Lift13, "hunt": Basilisk13, "medic": Seraph13}   # each: mission_error, begin, tick, guns, docked, page; the medic's stow, unstow and gone move the wounded aboard
 
 
 # ---------------------------------------------------------------- records
 static func state(w: SimWorld) -> Dictionary:
-	return w.sys_state.get(KEY, {"crafts": {}, "floors": {}, "shots": []})
+	return w.sys_state[KEY] if w.sys_state.has(KEY) else {"crafts": {}, "floors": {}, "shots": []}
 
 
 static func craft(w: SimWorld, id: int) -> Dictionary:
@@ -42,11 +47,11 @@ static func craft(w: SimWorld, id: int) -> Dictionary:
 
 
 static func kind(c: Dictionary) -> Dictionary:
-	return C5.craft(String(c.type))
+	return C5._types[c.type]
 
 
 static func module(c: Dictionary) -> GDScript:
-	return MODULES[String(kind(c).module)]
+	return MODULES[C5._types[c.type].module]
 
 
 static func factory(w: SimWorld, c: Dictionary) -> Dictionary:
@@ -535,8 +540,10 @@ static func steer(w: SimWorld, c: Dictionary, e: Dictionary, goal: Vector2, stop
 		c.v = 0.0
 		c.bank = 0
 		return true
-	var turn := deg_to_rad(float(T.pivot if v < float(T.slow) else T.turn))
-	var diff := wrapf(to.angle() - float(e.facing), -PI, PI)
+	var slow := v < float(T.slow)
+	var turn := deg_to_rad(float(T.pivot if slow else T.turn))
+	var facing := float(e.facing)
+	var diff := wrapf(to.angle() - facing, -PI, PI)
 	var step := clampf(diff, -turn * DT, turn * DT)
 	var top := float(T.speed) if speed < 0.0 else speed
 	if stop:
@@ -544,8 +551,9 @@ static func steer(w: SimWorld, c: Dictionary, e: Dictionary, goal: Vector2, stop
 	if absf(diff) > 0.35 and d < 2.2 * top / turn:
 		top = minf(top, 1.2)   # inside its own turning circle: slow onto the lift and turn there
 	v = move_toward(v, top, float(T.accel) * DT)
-	e.facing = snappedf(wrapf(float(e.facing) + step, -PI, PI), Q)
-	e.pos = clamp_in(w, Vector2(e.pos) + Vector2.from_angle(float(e.facing)) * v * DT)
+	facing = snappedf(wrapf(facing + step, -PI, PI), Q)
+	e.facing = facing
+	e.pos = clamp_in(w, Vector2(e.pos) + Vector2.from_angle(facing) * v * DT)
 	c.v = snappedf(v, Q)
 	c.bank = 0 if v < float(T.slow) or absf(step) < turn * DT * 0.9 else (35 if step > 0.0 else -35)
 	return not stop and d <= maxf(0.6, v * DT)
@@ -623,7 +631,7 @@ static func climb(c: Dictionary, alt: int, step := 6) -> bool:
 
 
 static func cruise_alt(c: Dictionary) -> int:
-	return {"air_high": 600, "air_mid": 300, "air_low": 100}[String(kind(c).band)]
+	return ALTS[kind(c).band]
 
 
 ## Fuel it needs to fly home from here, in thousandths, with its reserve.
@@ -634,11 +642,13 @@ static func bingo(w: SimWorld, c: Dictionary, e: Dictionary) -> int:
 
 
 static func _tick_out(w: SimWorld, c: Dictionary) -> void:
-	var e: Dictionary = w.entities[int(c.id)]
+	var id := int(c.id)
+	var e: Dictionary = w.entities[id]
 	var T := kind(c)
 	c.fuel = maxi(0, int(c.fuel) - int(T.hover_burn if float(c.v) < float(T.slow) else T.burn))
-	_orders(w, c, e)
-	if String(c.act) == "mission" and (w.tick + int(c.id)) % 10 == 0 and int(c.fuel) <= bingo(w, c, e) and not String(c.leg) in ["down", "out", "up", "board", "jump"]:
+	if not bool(e.order.get("air13", false)):
+		_orders(w, c, e)
+	if (w.tick + id) % 10 == 0 and c.act == "mission" and not BUSY.has(c.leg) and int(c.fuel) <= bingo(w, c, e):
 		send_home(w, c, true)
 		_emit(w, "AirLowFuel", c)
 	match String(c.act):
@@ -657,9 +667,9 @@ static func _tick_out(w: SimWorld, c: Dictionary) -> void:
 			_tick_home(w, c, e)
 		"land":
 			_tick_land(w, c, e)
-	if String(c.state) != "out" or not w.entities.has(int(c.id)):
+	if c.state != "out" or not w.entities.has(id):
 		return
-	if int(c.fuel) == 0 and String(c.act) != "land":
+	if int(c.fuel) == 0 and c.act != "land":
 		if not _set_down(w, c, e):
 			lose(w, c, "crashed")
 			return
@@ -772,7 +782,12 @@ static func _tick_home(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		_no_way(w, c, e)
 		return
 	climb(c, cruise_alt(c))
-	if not steer(w, c, e, aim.at, true) or (w.tick + int(c.id)) % 10 != 0:
+	var behind := dist(e, aim.at) <= ASIDE and _behind(w, c, aim.at)
+	if behind:
+		hold(w, c, e, aim.at)
+		if String(c.why) == "":
+			c.why = AFTER
+	if not behind and not steer(w, c, e, aim.at, true) or (w.tick + int(c.id)) % 10 != 0 or behind and String(aim.way) == "stand":
 		return
 	c.wait = int(c.wait) + 10
 	match String(aim.way):
@@ -783,7 +798,26 @@ static func _tick_home(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		"stand":
 			if AirTube13.pad_take(w, int(aim.bunker), int(c.id)):
 				c.stand = int(aim.bunker)
+				c.why = ""
 				_begin_land(c, "pad")
+
+
+## Another one of its side is before it at this door: booked for an earlier time, or longer overhead. It waits in the ring round the door (hold): two on one point
+## push each other off it for ever, and neither would ever be there.
+static func _behind(w: SimWorld, c: Dictionary, at: Vector2) -> bool:
+	var mine := _turn(w, c)
+	for o in state(w).crafts.values():
+		if int(o.id) != int(c.id) and int(o.owner) == int(c.owner) and o.state == "out" and o.act == "home" and w.entities.has(int(o.id)) and o.has("aim") and o.aim.at == at \
+				and dist(w.entities[int(o.id)], at) <= ASIDE and _turn(w, o) < mine:
+			return true
+	return false
+
+
+## The order in which those over one door go in: [no booking yet, start, less time overhead, id].
+static func _turn(w: SimWorld, c: Dictionary) -> Array:
+	var row := _row(w, c) if int(c.book) >= 0 else {}
+	var start := int(row.get("start", -1))
+	return [int(row.is_empty()), start if start >= 0 else 1 << 30, -int(c.wait), int(c.id)]
 
 
 static func _ask_tube(w: SimWorld, c: Dictionary) -> void:
@@ -796,6 +830,7 @@ static func _ask_tube(w: SimWorld, c: Dictionary) -> void:
 	var got: Dictionary = AirTube13.book(w, int(c.owner), int(c.bunker), "return", Basilisk13.return_rel(index) if T.has("catapult") else Plan.descend(index, int(T.get("deck", -1)), int(T.get("sink", -1))), opts)
 	if int(got.id) >= 0 and String(got.error) == "":
 		c.book = int(got.id)
+		c.why = ""
 		return
 	c.why = String(got.error)
 	if int(got.id) >= 0:
@@ -817,8 +852,9 @@ static func _ask_lift(w: SimWorld, c: Dictionary) -> void:
 
 ## Overhead with a booking: straight down when its time comes (owner, 4A).
 static func _tick_arrival(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
-	var b := _booking(w, c)
-	if b.is_empty() or b.state == "wait" and (String(b.error) != "" or b.lane == AirTube13.PAD_LANE and int(b.start) - w.tick > C5.wing_rule("gap_wait")):
+	var b := _row(w, c)
+	var pad: bool = b.get("kind", "") == "pad"
+	if b.is_empty() or b.state == "wait" and (String(b.why) != "" or pad and int(b.start) - w.tick > C5.wing_rule("gap_wait")):
 		_unbook(w, c)
 		c.book = -1
 		leave_deck(w, c)
@@ -826,10 +862,12 @@ static func _tick_arrival(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		c.erase("aim")   # its way shut before it went in: choose again
 		e.air_landed = false
 		return
-	var pad: bool = b.lane == AirTube13.PAD_LANE
-	var from := int(b.start) if pad else int(b.cross[0])
+	var from := int(b.start) if pad else int(Plan.cross(b)[0])
 	var at := pad_pos(w, int(c.bunker)) if pad else door_pos(w, c)
-	steer(w, c, e, at, true)
+	if from - w.tick > COME_IN and _behind(w, c, at):
+		hold(w, c, e, at)
+	else:
+		steer(w, c, e, at, true)
 	climb(c, 0 if w.tick >= from - 20 and b.state != "wait" else 150, 8)
 	if b.state == "wait" or w.tick < from:
 		return
@@ -988,18 +1026,16 @@ static func _tick_ground(w: SimWorld, c: Dictionary) -> void:
 
 ## What the views and target rules read on the unit itself.
 static func _show(c: Dictionary, e: Dictionary) -> void:
-	var landed := bool(e.air_landed)
-	if landed:
+	if bool(e.air_landed):
 		e.erase("band13")
 	else:
 		e.band13 = "air_low" if int(c.alt) < 150 else "air_mid" if int(c.alt) < 450 else "air_high"
-	var T := kind(c)
 	var act := String(c.act)
 	var show: Dictionary = e.wing13
 	show.act = act if act != "mission" else String(c.leg)
 	show.alt = int(c.alt)
-	show.bank = int(c.get("bank", 0))
-	show.sweep = 1 if float(c.v) > float(T.speed) + 0.5 else 0
+	show.bank = int(c.bank) if c.has("bank") else 0
+	show.sweep = 1 if float(c.v) > float(kind(c).speed) + 0.5 else 0
 	e.moving = false
 	e.cd_ticks = 5   # its module fires its weapons, never Combat
 	e.cooldown = 0.25
@@ -1008,8 +1044,8 @@ static func _show(c: Dictionary, e: Dictionary) -> void:
 # ---------------------------------------------------------------- tick
 ## At rest in its place over its station, with nobody to shoot at: from here on only its fuel runs (c.rest a tick), until it looks round again.
 static func _settled(c: Dictionary, e: Dictionary) -> bool:
-	return c.leg == "hold" and c.state == "out" and c.act == "mission" and c.v == 0.0 and not bool(c.orbit) and c.mission.kind in ["move", "patrol"] and int(c.alt) == cruise_alt(c) \
-			and not c.has("salvo") and (c.get("list", []) as Array).is_empty() and c.has("station") and dist(e, c.station[2]) < 0.6 and int(c.fuel) > 0
+	return c.leg == "hold" and c.state == "out" and c.act == "mission" and c.v == 0.0 and not bool(c.orbit) and (c.mission.kind == "move" or c.mission.kind == "patrol") and int(c.alt) == cruise_alt(c) \
+			and not c.has("salvo") and not (c.has("list") and not (c.list as Array).is_empty()) and c.has("station") and dist(e, c.station[2]) < 0.6 and int(c.fuel) > 0
 
 
 ## It looks round when its module does: every tenth tick, a Basilisk every fifth while anything enemy flies. Anti-air that reaches it (asked with all the others, as
@@ -1017,26 +1053,29 @@ static func _settled(c: Dictionary, e: Dictionary) -> bool:
 static func _on_station(w: SimWorld, c: Dictionary, e: Dictionary) -> bool:
 	if not c.has("rest") or c.leg != "hold" or c.act != "mission" or c.has("salvo") or not e.order.has("air13"):
 		return false
-	if w.tick % 20 == 7 and SimWorld.Network13.AirWing13.aa_covers(w, int(c.owner), Vector2(e.pos)):
+	var now := w.tick
+	if now % 20 == 7 and SimWorld.Network13.AirWing13.aa_covers(w, int(c.owner), Vector2(e.pos)):
 		return false
-	var n := (w.tick + int(c.id)) % 10
+	var n := (now + int(c.id)) % 10
 	if n == 0 or n == 5 and c.type == "basilisk" and not Basilisk13.quiet(w, int(c.owner)):
 		return false
-	c.fuel = maxi(0, int(c.fuel) - int(c.rest))
+	var fuel := maxi(0, int(c.fuel) - int(c.rest))
+	c.fuel = fuel
 	e.cd_ticks = 5
 	e.cooldown = 0.25
-	return int(c.fuel) > 0
+	return fuel > 0
 
 
 static func tick_one(w: SimWorld, c: Dictionary, work: bool) -> void:
-	if not below(c):
-		var e: Dictionary = w.entities.get(int(c.id), {})
-		if e.is_empty():
+	if (c.unit as Dictionary).is_empty():   # below(c)
+		var id := int(c.id)
+		if not w.entities.has(id):
 			forget(w, c, "shot_down")
 			return
+		var e: Dictionary = w.entities[id]
 		if _on_station(w, c, e):
 			return
-		SimWorld.HotState.touch(w, int(c.id))
+		SimWorld.HotState.touch(w, id)
 		if c.state == "lift_up":
 			_tick_lift_up(w, c)
 			return
@@ -1045,15 +1084,18 @@ static func tick_one(w: SimWorld, c: Dictionary, work: bool) -> void:
 		else:
 			c.t = int(c.t) - 1
 			_tick_ground(w, c)
-			if w.entities.has(int(c.id)) and c.state != "out" and not below(c):
-				_show(c, w.entities[int(c.id)])
-		if w.entities.has(int(c.id)) and not below(c):
-			module(c).guns(w, c, w.entities[int(c.id)])
-			if _settled(c, w.entities[int(c.id)]):
+			if w.entities.has(id) and c.state != "out" and not below(c):
+				_show(c, w.entities[id])
+		if w.entities.has(id) and not below(c):
+			e = w.entities[id]
+			module(c).guns(w, c, e)
+			if _settled(c, e):
 				c.rest = int(kind(c).hover_burn)
 			else:
 				c.erase("rest")
 		return
+	if c.state == "stowed" and int(c.t) == 0 and int(c.get("hold", 0)) == 0:
+		return   # most of those below
 	match String(c.state):
 		"launch":
 			_tick_launch(w, c)
@@ -1064,7 +1106,7 @@ static func tick_one(w: SimWorld, c: Dictionary, work: bool) -> void:
 		"sink", "lift_down":
 			_tick_sink(w, c)
 			return
-	if not work or c.state == "stowed" and int(c.t) == 0 and int(c.get("hold", 0)) == 0 or not has_home(w, c):
+	if not work or not has_home(w, c):
 		return   # held by raiders, or by another side: everything stands still; without power, half pace
 	if int(c.t) > 0:
 		c.t = int(c.t) - 1

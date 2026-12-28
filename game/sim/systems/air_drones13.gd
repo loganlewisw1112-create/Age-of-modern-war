@@ -92,7 +92,7 @@ static func scan(w: SimWorld, fid: int, at: Vector2, r: int, what: String) -> Ar
 			list = SimWorld.Network13.AirWing13.Basilisk13.air_enemies(w, fid).filter(func(t): return at.distance_to(t.pos) <= r and _hunted(t))
 		else:
 			list = Attack13.enemies(w, fid, at, float(r), r <= _rule("area")).filter(func(t): return SimWorld.Air.is_landed(t))
-		list.sort_custom(func(a, b): return a.id < b.id if at.distance_squared_to(a.pos) == at.distance_squared_to(b.pos) else at.distance_squared_to(a.pos) < at.distance_squared_to(b.pos))
+		list = Attack13.in_order(list, func(t): return at.distance_squared_to(t.pos))
 		hit = {"tick": w.tick, "ids": list.map(func(t): return int(t.id))}
 		all[key] = hit
 	return hit.ids

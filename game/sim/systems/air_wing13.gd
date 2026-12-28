@@ -268,33 +268,46 @@ static func tick(w: SimWorld) -> void:
 	Basilisk13.tick_ramps(w)
 	Stores13.tick(w)
 	Hospital13.tick(w)
+	var floors: Dictionary = S.floors
+	var crafts: Dictionary = S.crafts
+	var order := _ids(floors)
+	var even := w.tick % 2 == 0
 	var work := {}
-	for id in _ids(S.floors):
-		var f: Dictionary = S.floors[id]
-		f.off = off_now(w, f)
-		work[id] = f.off == "" and (w.tick % 2 == 0 or quick(w, f))
-	for id in _ids(S.crafts):
-		if S.crafts.has(id):
-			Craft13.tick_one(w, S.crafts[id], work.get(int(S.crafts[id].floor), false))
-	for id in _ids(S.floors):
-		if work[id]:
-			var f: Dictionary = S.floors[id]
+	var bunker := -1
+	var found := {}
+	for id in order:
+		var f: Dictionary = floors[id]
+		if int(f.bunker) != bunker:
+			bunker = int(f.bunker)
+			found = AirTube13.found_now(w, bunker)
+		f.off = "" if found.has(id) and int(w.entities[bunker].owner) == int(f.owner) else off_now(w, f)
+		work[id] = f.off == "" and (even or quick(w, f))
+	for id in _ids(crafts):
+		if crafts.has(id):
+			var c: Dictionary = crafts[id]
+			Craft13.tick_one(w, c, work.get(int(c.floor), false))
+	for id in order:
+		if work[id] and floors.has(id):
+			var f: Dictionary = floors[id]
 			_tick_line(w, f)
-			if turn(w.tick + id, 20, quick(w, f)):
-				Squad13.tick_floor(w, f)
-				_tick_ready(w, f)
-				_tick_service(w, f)
-			if int(f.cart) < 0 and turn(w.tick + id, 5, quick(w, f)):
-				_tick_cart(w, f)
-			Craft13.launch_deck(w, f)
+			var n: int = w.tick + id
+			if n % 5 < 2:   # no round below falls on another tick
+				if turn(n, 20, quick(w, f)):
+					Squad13.tick_floor(w, f)
+					_tick_ready(w, f)
+					_tick_service(w, f)
+				if int(f.cart) < 0 and turn(n, 5, quick(w, f)):
+					_tick_cart(w, f)
+			if (f.deck as Array).max() >= 0:
+				Craft13.launch_deck(w, f)
 	Furies13.tick(w)
 	AirRaids13.tick(w)   # DEF-07: last, on what this tick has left standing
 
 
 ## This bunker has power in this tick: half a dozen systems of the wing ask, and the answer goes through all its floors.
 static func power(w: SimWorld, bunker: int) -> bool:
-	var known: Dictionary = w.cache.get("air13_power", {})
-	if int(known.get("tick", -1)) != w.tick:
+	var known: Variant = w.cache.get("air13_power")
+	if known == null or known.tick != w.tick:
 		known = {"tick": w.tick}
 		w.cache["air13_power"] = known
 	if not known.has(bunker):
@@ -410,12 +423,16 @@ static func _tick_service(w: SimWorld, f: Dictionary) -> void:
 
 ## The one tow cart of the floor: off the deck first, then up to it, then into the repair bay.
 static func _tick_cart(w: SimWorld, f: Dictionary) -> void:
-	var all := crafts_of(w, int(f.id))
 	var idle: bool = (f.deck as Array).max() < 0
-	for c in all:
-		idle = idle and not bool(c.go) and c.level == "stowed" and not c.has("repair")
+	if idle:
+		var id := int(f.id)
+		for c in w.sys_state[KEY].crafts.values():
+			if int(c.floor) == id and (bool(c.go) or c.level != "stowed" or c.has("repair")):
+				idle = false
+				break
 	if idle:
 		return   # nobody on the deck, nobody wants up or into the repair bay
+	var all := crafts_of(w, int(f.id))
 	var deck := (f.deck as Array).filter(func(id): return int(id) >= 0).map(func(id): return Craft13.craft(w, id)).filter(func(c): return c.get("state", "") == "deck")
 	var free := (f.deck as Array).count(-1)
 	var coming := all.filter(func(c): return c.state == "out" and c.act == "home" and int(c.book) < 0 and String(Craft13.kind(c).home) == "tube" and not (f.deck as Array).has(int(c.id))).size()

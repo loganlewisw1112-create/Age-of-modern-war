@@ -2403,7 +2403,7 @@ func _on_events(events: Array) -> void:
 				var fid := int(ev.get("faction", ev.get("fid", ev.get("owner", -1))))
 				var nm := String(w.factions[fid].name) if w.factions.has(fid) else "A side"
 				var rel := "Ally " if G3.is_ally(w, pf, fid) else ("" if fid == pf else "Enemy ")
-				_push_alert("%s%s has been eliminated." % [rel, nm], HT.RED if rel == "Ally " or fid == pf else HT.AMBER)
+				_push_alert(("You have been eliminated." if fid == pf else "%s%s has been eliminated." % [rel, nm]), HT.RED if rel == "Ally " or fid == pf else HT.AMBER)
 			"MatchEnded":
 				var wt := int(ev.get("winner_team", G3.team_of(w, int(ev.get("winner", -1)))))
 				_push_alert("Match ended: Team %d wins." % (wt + 1) if wt >= 0 else "Match ended.", HT.AMBER)

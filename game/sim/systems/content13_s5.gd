@@ -116,7 +116,10 @@ const DIR := "res://content13/air/"
 static var _portals := _read("portals")
 static var _timings := _read("timings")
 static var _aircraft := _read("aircraft")   # AIR-03, 04, 08, 10: aircraft, their factories, weapons and research
+static var _types: Dictionary = _aircraft.get("types", {})
+static var _factories: Dictionary = _aircraft.get("factories", {})
 static var _drones := _read("drones")   # AIR-07: the Furies, their store, magazine and flight
+static var _weapons: Dictionary = _aircraft.get("weapons", {}).merged(_drones.get("weapons", {}))
 static var _stores := _read("stores")   # AIR-11: weapons lifts and the deep stores
 static var _hospital := _read("hospital")   # AIR-12: wards, the medical services lift, medical stores; DEF-07: raids
 
@@ -143,7 +146,7 @@ static func _clean(v: Variant) -> Variant:
 
 ## portal | section | pad | repair.
 static func part(id: String) -> Dictionary:
-	return _portals.get(id, {})
+	return _portals[id] if _portals.has(id) else {}
 
 
 ## A launch-control time in ticks.
@@ -158,12 +161,12 @@ static func buildings() -> Dictionary:
 
 ## An aircraft type of the wing ("wyvern", "gryphon" ...), or {}.
 static func craft(type: String) -> Dictionary:
-	return _aircraft.get("types", {}).get(type, {})
+	return _types[type] if _types.has(type) else {}
 
 
 ## The factory and hangar of an air floor type, or {} for a floor that builds no aircraft.
 static func factory(floor_type: String) -> Dictionary:
-	return _aircraft.get("factories", {}).get(floor_type, {})
+	return _factories[floor_type] if _factories.has(floor_type) else {}
 
 
 static func wing_rule(id: String) -> int:
@@ -191,7 +194,7 @@ static func units() -> Dictionary:
 
 
 static func weapons() -> Dictionary:
-	return _aircraft.get("weapons", {}).merged(_drones.get("weapons", {}))
+	return _weapons
 
 
 static func research() -> Dictionary:

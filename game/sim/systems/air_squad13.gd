@@ -19,7 +19,7 @@ static func crew(f: Dictionary) -> int:
 
 ## Below half its crew a floor works at half speed, as without power; never slower.
 static func enough(f: Dictionary) -> bool:
-	return crew(f) >= C5.wing_rule("crew_half")
+	return not f.has("crew") or crew(f) >= C5.wing_rule("crew_half")
 
 
 static func hit(w: SimWorld, floor_id: int) -> void:
