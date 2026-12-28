@@ -28,6 +28,9 @@ const Seraph13 = preload("res://sim/systems/air_seraph13.gd")
 const KEY := "air_wing13"
 const Q := 1.0 / 1024.0
 const DT := 1.0 / 20.0
+const ASIDE := 5.5   # tiles from its door within which an aircraft waits its turn (the ring of a hover is 3 tiles out, an orbit 4)
+const AFTER := "Another aircraft goes in before it."
+const COME_IN := 60   # ticks before its time that it leaves the ring for the door: three tiles at a hover
 const BELOW := ["stowed", "service", "repair", "tow", "deck", "launch", "sink", "lift_up", "lift_down"]
 const MODULES := {"attack": Attack13, "lift": Lift13, "hunt": Basilisk13, "medic": Seraph13}   # each: mission_error, begin, tick, guns, docked, page; the medic's stow, unstow and gone move the wounded aboard
 
@@ -772,7 +775,12 @@ static func _tick_home(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		_no_way(w, c, e)
 		return
 	climb(c, cruise_alt(c))
-	if not steer(w, c, e, aim.at, true) or (w.tick + int(c.id)) % 10 != 0:
+	var behind := dist(e, aim.at) <= ASIDE and _behind(w, c, aim.at)
+	if behind:
+		hold(w, c, e, aim.at)
+		if String(c.why) == "":
+			c.why = AFTER
+	if not behind and not steer(w, c, e, aim.at, true) or (w.tick + int(c.id)) % 10 != 0 or behind and String(aim.way) == "stand":
 		return
 	c.wait = int(c.wait) + 10
 	match String(aim.way):
@@ -783,7 +791,26 @@ static func _tick_home(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		"stand":
 			if AirTube13.pad_take(w, int(aim.bunker), int(c.id)):
 				c.stand = int(aim.bunker)
+				c.why = ""
 				_begin_land(c, "pad")
+
+
+## Another one of its side is before it at this door: booked for an earlier time, or longer overhead. It waits in the ring round the door (hold): two on one point
+## push each other off it for ever, and neither would ever be there.
+static func _behind(w: SimWorld, c: Dictionary, at: Vector2) -> bool:
+	var mine := _turn(w, c)
+	for o in state(w).crafts.values():
+		if int(o.id) != int(c.id) and int(o.owner) == int(c.owner) and o.state == "out" and o.act == "home" and w.entities.has(int(o.id)) and o.has("aim") and o.aim.at == at \
+				and dist(w.entities[int(o.id)], at) <= ASIDE and _turn(w, o) < mine:
+			return true
+	return false
+
+
+## The order in which those over one door go in: [no booking yet, start, less time overhead, id].
+static func _turn(w: SimWorld, c: Dictionary) -> Array:
+	var row := _row(w, c) if int(c.book) >= 0 else {}
+	var start := int(row.get("start", -1))
+	return [int(row.is_empty()), start if start >= 0 else 1 << 30, -int(c.wait), int(c.id)]
 
 
 static func _ask_tube(w: SimWorld, c: Dictionary) -> void:
@@ -796,6 +823,7 @@ static func _ask_tube(w: SimWorld, c: Dictionary) -> void:
 	var got: Dictionary = AirTube13.book(w, int(c.owner), int(c.bunker), "return", Basilisk13.return_rel(index) if T.has("catapult") else Plan.descend(index, int(T.get("deck", -1)), int(T.get("sink", -1))), opts)
 	if int(got.id) >= 0 and String(got.error) == "":
 		c.book = int(got.id)
+		c.why = ""
 		return
 	c.why = String(got.error)
 	if int(got.id) >= 0:
@@ -829,7 +857,10 @@ static func _tick_arrival(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	var pad: bool = b.lane == AirTube13.PAD_LANE
 	var from := int(b.start) if pad else int(b.cross[0])
 	var at := pad_pos(w, int(c.bunker)) if pad else door_pos(w, c)
-	steer(w, c, e, at, true)
+	if from - w.tick > COME_IN and _behind(w, c, at):
+		hold(w, c, e, at)
+	else:
+		steer(w, c, e, at, true)
 	climb(c, 0 if w.tick >= from - 20 and b.state != "wait" else 150, 8)
 	if b.state == "wait" or w.tick < from:
 		return

@@ -406,7 +406,7 @@ static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
 		lifts.append(lift.merged({"title": String(C5.stores("lifts")[name].name), "why": lift_error(w, B, lift), "percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total))}, true))
 	var racks: Array = []
 	for id in _wing()._ids(B.racks):
-		racks.append({"floor_id": id, "type": B.racks[id].type, "ammo": int(B.racks[id].ammo), "cap": int(C5.stores("racks")[B.racks[id].type]), "spent": spent(B.racks[id]), "wait": wait_reason(w, B, id)})
+		racks.append({"floor_id": id, "type": B.racks[id].type, "ammo": int(B.racks[id].ammo), "cap": int(C5.stores("racks")[B.racks[id].type]), "spent": spent(B.racks[id]), "wait": "" if int(C5.stores("racks")[B.racks[id].type]) - int(B.racks[id].ammo) < rule("frame") else wait_reason(w, B, id)})   # loads are whole frames: with less than one missing it waits for nothing
 	return {"deep": int(B.deep), "shelf": int(B.shelf), "want": int(B.want), "shelf_cap": rule("shelf"), "first": int(B.first), "lifts": lifts, "racks": racks, "pool": (B.pool as Dictionary).duplicate(), "why": String(B.why)}.merged(Bank13.page(B))
 
 

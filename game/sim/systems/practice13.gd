@@ -184,6 +184,8 @@ static func tick(w: SimWorld) -> void:
 		_tick_s2(w, net, p.s2)
 	if p.has("s4"):
 		preload("res://sim/systems/practice13_s4.gd").tick(w, p.s4)
+	if p.has("s5"):
+		preload("res://sim/systems/air_practice13.gd").tick(w, p.s5)   # slice 5: the Machine's flights
 	if String(p.cave_in) != "armed":
 		return
 	var ids: Array = net.trips.keys()

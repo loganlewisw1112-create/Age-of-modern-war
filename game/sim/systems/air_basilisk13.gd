@@ -572,11 +572,12 @@ static func _aim(w: SimWorld, c: Dictionary) -> Dictionary:
 		"moving": bool(t.get("moving", false)) or t.has("wing13"), "drone": bool(d.get("launched_drone", false)) or SimWorld.Counterdrone.is_drone(w, t), "e": t}
 
 
-## Where it looks for targets: {at, r}.
+## Where it looks for targets: {at, r}. On guard, round the bunker like the scramble itself (threats), so that whatever calls it up is also hunted: the ramp portal can
+## stand 20 tiles to one side.
 static func _area(w: SimWorld, c: Dictionary) -> Dictionary:
 	if c.mission.has("target"):
 		return {"at": Vector2(c.mission.target), "r": float(C5.wing_rule("patrol")) + 4.0}
-	return {"at": door(w, int(c.floor), int(c.bunker)) if w.entities.has(int(c.bunker)) else Vector2(w.entities[int(c.id)].pos), "r": float(C5.wing_rule("scramble")) + 4.0}
+	return {"at": Vector2(w.entities[int(c.bunker)].pos) if w.entities.has(int(c.bunker)) else Vector2(w.entities[int(c.id)].pos), "r": float(C5.wing_rule("scramble")) + 4.0}
 
 
 ## Nothing enemy that its side sees flies: no missile, no aircraft.
