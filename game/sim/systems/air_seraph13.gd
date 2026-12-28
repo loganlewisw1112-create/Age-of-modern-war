@@ -18,6 +18,7 @@ const Lift13 = preload("res://sim/systems/air_lift13.gd")
 const U = preload("res://sim/systems/understrike11.gd")
 const C5 = preload("res://sim/systems/content13_s5.gd")
 
+const GOING := ["go", "corkscrew", "flare", "hoist"]
 const PLAIN := ["move", "pad", "land"]   # flown exactly as the Gryphon does
 const HOT := 8.0         # enemies this near the wounded: it does not land
 const HOIST_ALT := 60    # the approved sheet: 6 m
@@ -480,7 +481,7 @@ static func tick(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	var T: Dictionary = K.kind(c)
 	var at := Vector2(c.at)
 	var d := Vector2(e.pos).distance_to(at)
-	if c.leg in ["go", "corkscrew", "flare", "hoist"] and not _goal_stands(w, c):
+	if GOING.has(c.leg) and not _goal_stands(w, c):
 		_next(w, c, e)
 		return
 	match String(c.leg):
@@ -577,12 +578,12 @@ static func _walk(T: Dictionary, from: Vector2, to: Vector2) -> int:
 ## It leaves when the last stretcher is in.
 static func _board(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary) -> void:
 	c.erase("pick")
-	if not carry(w, c, e, T, slots(c)):
+	if not carry(w, c, e, T, -1):
 		_up(c, e)
 
 
 ## The litter teams fetch one after the other, the nearest first: out to him, onto the stretcher (from then on he is off the ground and in their care, by medical.gd's
-## own books), and in with him. `most`: how many it may have aboard. False when all are in and nobody is left to fetch.
+## own books), and in with him. `most`: how many it may have aboard, -1: as many as it has stretchers. False when all are in and nobody is left to fetch.
 static func carry(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary, most: int) -> bool:
 	c.t = maxi(0, int(c.t) - 1)
 	var load := _load(w, c)
@@ -603,6 +604,8 @@ static func carry(w: SimWorld, c: Dictionary, e: Dictionary, T: Dictionary, most
 	c.litters = still
 	if still.size() == int(T.teams) or int(c.t) > 0 or (w.tick + int(c.id)) % 5 != 0:   # `waiting` goes through all the wounded
 		return true
+	if most < 0:
+		most = slots(c)
 	var near := around(w, c, e)
 	var u := {} if load.size() + still.filter(func(L): return L.leg != "in").size() >= most else _nearest(near, e.pos)
 	if u.is_empty():

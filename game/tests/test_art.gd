@@ -24,6 +24,14 @@ static func _g5_art(def: String) -> bool:
 const GEN = preload("res://tools/gen_art.gd")
 
 
+## Forgets the loaded sheets and cut frames. With every def of the game held at once this file grew to 17 GB of memory (2026-12-28) and the page
+## file filled the disk; every def is still checked, one after the other.
+static func _drop() -> void:
+	AC.hd_clear()
+	for cache: Dictionary in [AC._imgs, AC._texs, AC._sheets, AC._frames, AC._spt]:
+		cache.clear()
+
+
 func _real(t, what: String) -> bool:
 	return check(t != null and t is Texture2D and t != AC._ph() and t.get_width() > 0, "placeholder/null art: " + what)
 
@@ -77,6 +85,7 @@ func test_entities_every_def() -> void:
 		check(a.get_image().get_data() != b.get_image().get_data(), "team colour visibly changes " + def)
 		if Content.unit(def).get("leaves_wreck", false):
 			_real(AC.entity_sprite({"kind": "wreck", "def": def, "facing": 1.0, "size": 1}, blue, 0).texture, "wreck " + def)
+		_drop()
 	for def in Content.ids("buildings"):
 		if int(Content.building(def).get("size", 0)) <= 0 or Content.building(def).get("neutral_structure", false):
 			continue  # bridge_span: drawn per cell via bridge_overlay (see test_bridge_overlay)
@@ -93,6 +102,7 @@ func test_entities_every_def() -> void:
 			seen[t] = true
 		check_eq(seen.size(), 3, "3 distinct construction looks for " + def)
 		_real(AC.entity_sprite({"kind": "wreck", "def": def, "size": size}, blue, 0).texture, "rubble " + def)
+		_drop()
 	for res in ["salvage", "ore"]:
 		_real(AC.entity_sprite({"kind": "resource", "def": res, "res": res, "amount": 100}, blue, 0).texture, "resource " + res)
 	var bad: Dictionary = AC.entity_sprite({"kind": "unit", "def": "no_such_def"}, blue, 0)
@@ -208,6 +218,7 @@ func test_faction_coverage() -> void:
 			check(AC._image(String(spec.get("mask", ""))) != null, "team mask for " + def)
 			if u.get("leaves_wreck", false):
 				check(man.get("vehicle_wrecks", {}).has(def), "wreck sheet for " + def)
+			_drop()
 		for def in Content.ids("buildings"):
 			var b: Dictionary = Content.building(def)
 			if String(b.get("faction", "")) != fid or b.get("neutral_structure", false) or b.get("g6", false):
@@ -220,6 +231,7 @@ func test_faction_coverage() -> void:
 				var s: Dictionary = entry.states.get(st, {})
 				check(AC._image(String(s.get("file", ""))) != null, "%s state %s" % [def, st])
 			_real(AC.icon(def), "%s: icon for building %s" % [fid, def])
+			_drop()
 		for id in Content.ids("production"):
 			if String(Content.production(id).get("faction", "")) == fid and not _is_g6(String(id)):
 				_real(AC.icon(id), "%s: icon for production item %s" % [fid, id])
