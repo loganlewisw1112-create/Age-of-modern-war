@@ -19,6 +19,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const C5 = preload("res://sim/systems/content13_s5.gd")
 const Plan = preload("res://sim/systems/air_plan13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")
 
 const KEY := "air_tube13"
 const NOT_ON := "The air wing is not on in this match."
@@ -494,8 +495,9 @@ static func _taken(w: SimWorld, at: Vector2i, n: int) -> PackedInt32Array:
 		var e: Dictionary = w.entities[id]
 		if e.kind == "building":
 			var from := Vector2i(e.cell) - at
-			for y in range(maxi(0, from.y), mini(n, from.y + int(e.size))):
-				for x in range(maxi(0, from.x), mini(n, from.x + int(e.size))):
+			var wh := Foot13.of(e)   # slice 8: not every building is square
+			for y in range(maxi(0, from.y), mini(n, from.y + wh.y)):
+				for x in range(maxi(0, from.x), mini(n, from.x + wh.x)):
 					bad[y * n + x] = 1
 		elif e.kind == "resource":
 			var r := w.cell_of(e.pos) - at
@@ -647,12 +649,31 @@ static func _drop_site(w: SimWorld, site: int, cause: String) -> void:
 		w.entities.erase(int(wreck.id))
 
 
-## Half back once work has begun on it, all of it before; sections already dug stay and are not paid back.
-static func _cancel_job(w: SimWorld, tube: Dictionary) -> void:
+## What Stop Building pays back: nothing for the sections that are done, half of the step in work, all of what has not begun. Counted from what is still
+## to do, not from the job's price: so it holds for a job saved in its middle too. Never more than was paid.
+static func back_of(tube: Dictionary) -> Dictionary:
 	var job: Dictionary = tube.job
+	var todo: Array = []
+	if String(job.step) == "section":
+		for i in maxi(0, int(job.to) - int(tube.bottom)):
+			todo.append("section")
+		if int(job.site) >= 0:
+			todo.append("portal")
+	else:
+		todo.append(String(job.step))
 	var back := {}
 	for k in job.paid:
-		back[k] = int(job.paid[k]) / 2
+		var n := 0
+		for i in todo.size():
+			var price := int(C5.part(todo[i]).cost.get(k, 0))
+			n += price / 2 if i == 0 else price
+		back[k] = mini(n, int(job.paid[k]))
+	return back
+
+
+static func _cancel_job(w: SimWorld, tube: Dictionary) -> void:
+	var job: Dictionary = tube.job
+	var back := back_of(tube)
 	tube.job = {}
 	_drop_site(w, int(job.site), "cancelled")
 	w.credit(int(tube.owner), back, "air_cancel")

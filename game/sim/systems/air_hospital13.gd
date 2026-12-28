@@ -1,11 +1,11 @@
 extends RefCounted
 ## G13 slice 5 AIR-12: the hospital floor. The soldiers a Seraph (or a Gryphon, by an extract) brings in are treated here and go back to the bunker's reserve; medical.gd says who is wounded,
-## how badly, and what a healed one gets back (Medical.heal). Its own medical services lift, in its own shaft, brings stretchers down from the Seraph floor and
-## crates of medical stores, made up out of the bunker's stock, from the top. It has nothing to do with the weapons lifts (air_stores13.gd).
+## how badly, and what a healed one gets back (Medical.heal). Two casualty lifts bring the stretchers down from the aircraft floors (owner's answer 14),
+## the medical services lift, in its own shaft, crates of medical stores, made up out of the bunker's stock, from the top. None of them has to do with the weapons lifts (air_stores13.gd).
 ## sys_state.air_hospital13 = {ver, floors {floor id: H}}, only when cfg.airwing13. Numbers: content13/air/hospital.json.
-##   H {id, bunker, owner, pats {unit id: P}, doses, want (what the stores are kept at), mass (mass-casualty mode), lift, why}
+##   H {id, bunker, owner, pats {unit id: P}, doses, want (what the stores are kept at), mass (mass-casualty mode), cars [the two casualty lifts], lift (the services lift; its `on` switches all three), why}
 ##   P {unit (its record: it is nowhere else), tag red | yellow | green, step, ward "hall" | theatre | icu | ward, t (ticks left there), since, why}
-##   lift {hp, down, on, state idle | load | ride | unload | back, t, total, what "" | stretchers | stores, units [records], doses, from (floor id, -1 the top)}
+##   lift {hp, down, on, state idle | load | ride | unload | back, t, total, what "" | stretchers | stores, units [records], doses, from (floor id, -1 the top)}; the same for each car. A save from before the cars may have stretchers in its services lift: it delivers them.
 ## Way through: red theatre, intensive care, recovery; yellow recovery; green a short stay in recovery. Red goes first. Each stage takes doses; without a bed or
 ##   without stores a patient waits where he is, stable: nobody bleeds in here. Raided, held, damaged or switched off, all stands still; no power, half pace.
 ## Hook for slice 3 (residents and civilians, another branch): `admit` takes any unit record, and `tag_of` reads only left13.
@@ -69,12 +69,30 @@ static func _sync(w: SimWorld) -> void:
 			there[int(floor.id)] = true
 			if not all.has(int(floor.id)):
 				all[int(floor.id)] = {"id": int(floor.id), "bunker": bunker, "owner": int(w.entities[bunker].owner), "pats": {}, "doses": 0, "want": int(C5.hospital("stores").want), "mass": false, "why": "",
-					"lift": {"hp": int(C5.hospital("lift").hp), "down": false, "on": true, "state": "idle", "t": 0, "total": 0, "what": "", "units": [], "doses": 0, "from": -1}}
+					"lift": _new_lift(), "cars": [_new_lift(), _new_lift()]}
 	for id in _wing()._ids(all):
 		if not there.has(id):
 			_drop(w, all[id], SimWorld.NEUTRAL)
 		else:
 			Ward13.fit(all[id])
+			if not all[id].has("cars"):
+				all[id].cars = [_new_lift(), _new_lift()]
+
+
+static func _new_lift() -> Dictionary:
+	return {"hp": int(C5.hospital("lift").hp), "down": false, "on": true, "state": "idle", "t": 0, "total": 0, "what": "", "units": [], "doses": 0, "from": -1}
+
+
+## The casualty lifts, then the services lift.
+static func lifts(H: Dictionary) -> Array:
+	return (H.get("cars", []) as Array) + [H.lift]
+
+
+static func _riding(H: Dictionary) -> Array:
+	var out: Array = []
+	for lift in lifts(H):
+		out.append_array(lift.units)
+	return out
 
 
 ## The floor is gone, and all who lay in it.
@@ -96,10 +114,10 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 
 
 static func units_of(H: Dictionary) -> Array:
-	return _wing()._ids(H.pats).map(func(id): return H.pats[id].unit) + (H.lift.units as Array)
+	return _wing()._ids(H.pats).map(func(id): return H.pats[id].unit) + _riding(H)
 
 
-## Every soldier in a hospital floor or its lift (AirWing13.units_below: supply and the count of units).
+## Every soldier in a hospital floor or its lifts (AirWing13.units_below: supply and the count of units).
 static func units(w: SimWorld) -> Array:
 	var out: Array = []
 	for id in _wing()._ids(_floors(w)):
@@ -117,7 +135,7 @@ static func beds(H: Dictionary) -> int:
 
 
 static func free_beds(H: Dictionary) -> int:
-	return beds(H) - (H.pats as Dictionary).size() - (H.lift.units as Array).size()
+	return beds(H) - (H.pats as Dictionary).size() - _riding(H).size()
 
 
 ## Why this floor stands still, or "".
@@ -128,10 +146,12 @@ static func gate(w: SimWorld, H: Dictionary) -> String:
 	return AirTube13.gate_error(entrance, Floor11.floor_index(entrance, int(H.id)))
 
 
+## Why no stretcher comes down, or "": one casualty lift is enough.
 static func lift_error(H: Dictionary) -> String:
-	if bool(H.lift.down):
-		return "The medical services lift is damaged: crews are repairing it."
-	return "" if bool(H.lift.on) else "The medical services lift is stopped by your order."
+	if not bool(H.lift.on):
+		return "The medical lifts are stopped by your order."
+	var cars: Array = H.get("cars", [])
+	return "Both casualty lifts are damaged: crews are repairing them." if not cars.is_empty() and cars.all(func(car): return bool(car.down)) else ""
 
 
 ## Why a Seraph of this bunker cannot hand over its wounded here now, or "".
@@ -256,7 +276,8 @@ static func tick(w: SimWorld) -> void:
 			continue
 		if look:
 			_mend(w, H)
-		_tick_lift(w, H, entrance, power)
+		for lift in lifts(H):
+			_tick_lift(w, H, lift, entrance, power)
 		for P in H.pats.values():
 			P.t = maxi(0, int(P.t) - 1)
 		if look:
@@ -265,24 +286,30 @@ static func tick(w: SimWorld) -> void:
 
 static func _mend(w: SimWorld, H: Dictionary) -> void:
 	var L := C5.hospital("lift")
-	if int(H.lift.hp) >= int(L.hp):
-		return
-	H.lift.hp = mini(int(L.hp), int(H.lift.hp) + int(L.mend))
-	if bool(H.lift.down) and int(H.lift.hp) * 2 >= int(L.hp):
-		H.lift.down = false
-		_emit(w, "AirMedLiftUp", H)
+	for lift in lifts(H):
+		if int(lift.hp) >= int(L.hp):
+			continue
+		lift.hp = mini(int(L.hp), int(lift.hp) + int(L.mend))
+		if bool(lift.down) and int(lift.hp) * 2 >= int(L.hp):
+			lift.down = false
+			_emit(w, "AirMedLiftUp", H)
 
 
+## A charge in the lift hall: the first of the three that still has something to break.
 static func damage_lift(w: SimWorld, bunker: int, amount: int, by := -1) -> bool:
 	var H := of(w, bunker)
-	if H.is_empty() or amount <= 0 or int(H.lift.hp) <= 0:
+	if H.is_empty() or amount <= 0:
 		return false
-	H.lift.hp = maxi(0, int(H.lift.hp) - amount)
-	if int(H.lift.hp) > 0 or bool(H.lift.down):
-		return false
-	H.lift.down = true
-	_emit(w, "AirMedLiftDown", H, {"by": by})
-	return true
+	for lift in lifts(H):
+		if int(lift.hp) <= 0:
+			continue
+		lift.hp = maxi(0, int(lift.hp) - amount)
+		if int(lift.hp) > 0 or bool(lift.down):
+			return false
+		lift.down = true
+		_emit(w, "AirMedLiftDown", H, {"by": by})
+		return true
+	return false
 
 
 static func _go(lift: Dictionary, state: String, ticks: int) -> void:
@@ -291,13 +318,15 @@ static func _go(lift: Dictionary, state: String, ticks: int) -> void:
 	lift.total = ticks
 
 
-static func _tick_lift(w: SimWorld, H: Dictionary, entrance: Dictionary, power: bool) -> void:
-	var lift: Dictionary = H.lift
-	if lift_error(H) != "":
+static func _tick_lift(w: SimWorld, H: Dictionary, lift: Dictionary, entrance: Dictionary, power: bool) -> void:
+	if bool(lift.down) or not bool(H.lift.on):
 		return   # it stands where it is, with whoever is in it
 	if lift.state == "idle":
 		if _wing().turn(w.tick + int(H.id), 5, power):
-			_pick(w, H, entrance)
+			if is_same(lift, H.lift):
+				_crate(w, H, entrance)
+			else:
+				_pick(w, H, lift, entrance)
 		return
 	lift.t = int(lift.t) - 1
 	if int(lift.t) > 0:
@@ -322,9 +351,8 @@ static func _tick_lift(w: SimWorld, H: Dictionary, entrance: Dictionary, power: 
 			_go(lift, "idle", 0)
 
 
-## Stretchers before stores: an aircraft standing on its floor with wounded aboard, by id; else a crate when the shelves are below what they are kept at.
-static func _pick(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
-	var lift: Dictionary = H.lift
+## A casualty lift goes to an aircraft standing on its floor with wounded aboard, by id.
+static func _pick(w: SimWorld, H: Dictionary, lift: Dictionary, entrance: Dictionary) -> void:
 	var L := C5.hospital("lift")
 	var crafts: Dictionary = w.sys_state[_wing().KEY].crafts
 	for id in _wing()._ids(crafts):
@@ -343,12 +371,17 @@ static func _pick(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
 		lift.from = int(c.floor)
 		_go(lift, "load", int(L.load))
 		return
+
+
+## The services lift fetches a crate when the shelves are below what they are kept at.
+static func _crate(w: SimWorld, H: Dictionary, entrance: Dictionary) -> void:
+	var lift: Dictionary = H.lift
 	var S := C5.hospital("stores")
 	if int(H.doses) + int(S.doses) <= int(H.want) and Stock13.spend_at(w, entrance, S.cost, "air_hospital"):
 		lift.doses = int(S.doses)
 		lift.what = "stores"
 		lift.from = -1
-		_go(lift, "load", int(L.load))
+		_go(lift, "load", int(C5.hospital("lift").load))
 
 
 # ---------------------------------------------------------------- orders
@@ -425,10 +458,13 @@ static func page(w: SimWorld, building: int, fid: int) -> Dictionary:
 	var orders := {}
 	for cmd in [["mass", {"type": "air_mass", "on": not bool(H.mass)}], ["lift", {"type": "air_medlift", "on": not bool(H.lift.on)}]]:
 		orders[cmd[0]] = validate_command(w, {"issuer": fid, "building_id": building}.merged(cmd[1]))
-	var lift: Dictionary = H.lift
 	return {"floor_id": int(H.id), "beds": beds(H), "free": free_beds(H), "wards": wards, "patients": list, "doses": int(H.doses), "want": int(H.want), "most": int(C5.hospital("stores").most), "crate": C5.hospital("stores").cost, "mass": bool(H.mass),
-		"off": gate(w, H), "why": String(H.why), "orders": orders, "lift": {"state": String(lift.state), "what": String(lift.what), "stretchers": (lift.units as Array).size(), "doses": int(lift.doses), "from": int(lift.from),
-			"percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total)), "hp": int(lift.hp), "on": bool(lift.on), "why": lift_error(H)}}.merged(Ward13.page(H))
+		"off": gate(w, H), "why": String(H.why), "orders": orders, "cars": (H.get("cars", []) as Array).map(_lift_page), "lift": _lift_page(H.lift).merged({"on": bool(H.lift.on), "why": lift_error(H)})}.merged(Ward13.page(H))
+
+
+static func _lift_page(lift: Dictionary) -> Dictionary:
+	return {"state": String(lift.state), "what": String(lift.what), "stretchers": (lift.units as Array).size(), "doses": int(lift.doses), "from": int(lift.from),
+		"percent": 100 - int(lift.t) * 100 / maxi(1, int(lift.total)), "hp": int(lift.hp), "down": bool(lift.down)}
 
 
 static func check(w: SimWorld) -> Array[String]:

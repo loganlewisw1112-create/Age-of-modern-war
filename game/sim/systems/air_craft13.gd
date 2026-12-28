@@ -223,6 +223,8 @@ static func lift_error(w: SimWorld, c: Dictionary) -> String:
 
 
 static func _unbook(w: SimWorld, c: Dictionary) -> void:
+	if String(c.state) == "out" and w.entities.has(int(c.id)):
+		w.entities[int(c.id)].air_landed = false   # called away in the last second of its touchdown: it flies again
 	if int(c.book) >= 0:
 		var id := int(c.book)
 		c.book = -1

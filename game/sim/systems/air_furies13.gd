@@ -634,8 +634,8 @@ static func mix_error(w: SimWorld, F: Dictionary, cmd: Dictionary) -> String:
 	var off: String = _wing().floor_off(w, F)
 	if off != "":
 		return off
-	if (F.orders as Array).size() >= 8:
-		return "Eight salvos are waiting already."
+	if (F.orders as Array).size() + n > 8:
+		return "At most eight salvos can wait."
 	var now: Dictionary = F.get("recipe", each(2))
 	var types: Array = TYPES.filter(func(t): return int(now[t]) > 0)
 	if types.is_empty():
@@ -654,12 +654,18 @@ static func mix_error(w: SimWorld, F: Dictionary, cmd: Dictionary) -> String:
 	return why
 
 
+## Each salvo is an order of its own: each comes out as it was chosen.
 static func _mix(w: SimWorld, F: Dictionary, cmd: Dictionary) -> void:
+	for i in int(cmd.get("count", 1)):
+		_mix_one(w, F, cmd)
+
+
+static func _mix_one(w: SimWorld, F: Dictionary, cmd: Dictionary) -> void:
 	var id := int(cmd.get("target_id", -1))
 	var parts: Array = []
 	var n := 0
 	for t in TYPES:
-		var k := mini(int(F.recipe[t]) * int(cmd.get("count", 1)), int(F.stock[t]))
+		var k := mini(int(F.recipe[t]), int(F.stock[t]))
 		if k > 0:
 			parts.append({"type": t, "nose": String(F.nose[t]), "n": k, "target_id": id if id >= 0 and Drones13.target_error(w, int(F.owner), t, w.entities[id]) == "" else -1})
 			n += k

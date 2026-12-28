@@ -127,6 +127,7 @@ static func _sabotage(w: SimWorld, tube: Dictionary, floor: Dictionary, r: Dicti
 		_wing().Basilisk13.damage_ramp(w, int(floor.id), amount)
 	elif bool(C5.FLOORS[type].get("tube", false)):
 		AirTube13.damage_part(w, bunker, Floor11.floor_index(w.entities[bunker], int(floor.id)), amount, by)
+	_wing().Squad13.hit(w, int(floor.id))
 	if type == "air_hospital":
 		_wing().Hospital13.damage_lift(w, bunker, amount, by)
 	for name in C5.stores("lifts"):

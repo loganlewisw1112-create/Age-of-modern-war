@@ -32,7 +32,8 @@ func _states(w: SimWorld, e: Dictionary) -> Array:
 		out.append("magazine %s" % F2.mag.state)
 	var H := _hosp(w, e)
 	if not H.is_empty():
-		out.append("medlift %s %s" % [H.lift.state, H.lift.what])
+		for lift in Hospital13.lifts(H):
+			out.append("medlift %s %s" % [lift.state, lift.what])
 		for P in H.pats.values():
 			out.append("ward %s" % P.ward)
 	for f in w.sys_state[AirWing13.KEY].floors.values():

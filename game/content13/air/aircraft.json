@@ -7,12 +7,12 @@
   "air_gryphon": {"craft": "gryphon", "cells": 3, "cell_ticks": 440, "bays": 6, "store": 0, "deck": 1, "tow": 160, "store_tow": 0,
    "hangar": {"bays": 3, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 2, "cells": 20},
    "_anchor": "3 stations and 6 bays: approved floor; 3 x 440 ticks against the VTOL Dropship's 1000; tow includes the tunnel and the turntable"},
-  "air_basilisk": {"craft": "basilisk", "cells": 4, "cell_ticks": 150, "bays": 24, "store": 0, "deck": 4, "tow": 70, "store_tow": 0,
+  "air_basilisk": {"craft": "basilisk", "cells": 5, "cell_ticks": 120, "bays": 24, "store": 0, "deck": 4, "tow": 70, "store_tow": 0,
    "hangar": {"bays": 8, "cost": {"credits": 700, "ore": 180, "timber": 175}, "ticks": 900, "most": 1, "cells": 20},
-   "_anchor": "24 places and four sleds: owner; 4 x 150 ticks against the Interceptor's 600; tow: the crane must feed a catapult that fires every 80 ticks"},
+   "_anchor": "24 places, four sleds and five stations: owner, approved floor; 5 x 120 ticks against the Interceptor's 600; tow: the crane must feed a catapult that fires every 80 ticks"},
   "air_seraph": {"craft": "seraph", "cells": 1, "cell_ticks": 1600, "bays": 2, "store": 0, "deck": 1, "tow": 80, "store_tow": 0, "comes_with": 2, "locked": true,
    "hangar": {"bays": 2, "cost": {"credits": 3600, "ore": 840, "timber": 900}, "ticks": 4800, "most": 1, "cells": 0},
-   "_anchor": "two on the flight floor, no line without the module, which builds one and stores two at about double the floor's cost (1800 / 420 / 450): owner; module time: twice the floor's 2400 ticks; one aircraft 1600 ticks against the VTOL Dropship's 1000"}
+   "_anchor": "two on the flight floor, no line without the module; its approved build line is one jig in which one aircraft is made (later than the answer of three stations), and it stores two at about double the floor's cost (1800 / 420 / 450): owner; module time: twice the floor's 2400 ticks; one aircraft 1600 ticks against the VTOL Dropship's 1000"}
  },
  "types": {
   "wyvern": {
@@ -59,7 +59,7 @@
    "crew": 4, "medics": 6, "guards": 2, "missions": ["medevac", "deliver", "land", "pad", "move"]
   }
  },
- "rules": {"calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "station_gap": 3, "patrol": 10, "scramble": 26, "scramble_calm": 200, "per_threat": 2,
+ "rules": {"crew_half": 50, "crew_hit": 25, "crew_new": 1, "rearm": 2, "_crew": "PROVISIONAL: a raid's charge costs a quarter of the crew, one percent comes back each second; two ammo fill a soldier's magazines", "calm": 400, "ready_range": 30, "alert_range": 18, "repair_hp": 10, "repair_below": 85, "alert_fuel": 2, "alert_every": 200, "queue": 8, "board": 40, "light_hp": 300, "tow_vehicle": 200, "gap_wait": 600, "field_retry": 100, "aa_near": 3, "station_gap": 3, "patrol": 10, "scramble": 26, "scramble_calm": 200, "per_threat": 2,
    "_scramble": "range: inside ready_range 30, twice the Interceptor's sight 13",
   "_anchor": "repair: hangar level 2 gives 10 hp a second; ranges: aircraft sight 12; station_gap: tiles between two that hold one point, more than the Basilisk's 9 m"},
  "units": {
@@ -75,6 +75,7 @@
  "weapons": {
   "ua_basilisk_missile": {"class": "at", "damage": 110, "range": 10, "cooldown": 1.5, "accuracy": 0.88, "guided": true, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "air_only": true, "splash": 0.0, "provisional": true, "_anchor": "aam_missile 70 damage, range 9, 3 s: four of these in all"},
   "ua_basilisk_gun": {"class": "autocannon", "damage": 16, "range": 4, "cooldown": 0.2, "accuracy": 0.65, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "air_only": true, "rounds": 10, "provisional": true, "_anchor": "heli_hmg 14 damage, 0.5 s"},
+  "ua_wyvern_cluster": {"class": "artillery", "damage": 60, "range": 8, "cooldown": 1.0, "accuracy": 0.9, "guided": true, "splash": 2.4, "provisional": true, "_anchor": "the other loadout (owner's answer 10): fragments over 2.4 tiles against troops; under half the missile's 130"},
   "ua_wyvern_missile": {"class": "at", "damage": 130, "range": 8, "cooldown": 1.0, "accuracy": 0.9, "guided": true, "splash": 1.0, "provisional": true, "_anchor": "Strike Jet payload 260 with splash 2: two missiles make one"},
   "ua_wyvern_cannon": {"class": "autocannon", "damage": 18, "range": 5, "cooldown": 0.1, "accuracy": 0.6, "splash": 0.0, "rounds": 10, "provisional": true, "_anchor": "heli_hmg 14 damage each 0.5 s: a strafing pass lasts about a second"},
   "ua_gryphon_missile": {"class": "at", "damage": 60, "range": 8, "cooldown": 0.5, "accuracy": 0.85, "guided": true, "anti_air": true, "anti_air_low": true, "anti_air_high": true, "splash": 0.0, "provisional": true, "_anchor": "aam_missile 70 damage, range 9"},

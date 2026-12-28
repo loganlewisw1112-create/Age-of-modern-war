@@ -58,7 +58,7 @@ func test_salvo_of_six_then_the_pause() -> void:
 	for i in 11:
 		if i != 5:
 			check_eq(at[i + 1] - at[i], C5.ticks("drone_gap"), "one at a time")
-	check(at[6] - at[5] >= 160 + 60, "the pause holds the next salvo back (%d ticks)" % (at[6] - at[5]))
+	check(at[6] - at[5] >= 160 and at[6] - at[5] < 160 + 60, "the gas recharge alone holds the next salvo back (owner's answer 15) (%d ticks)" % (at[6] - at[5]))
 	check_eq(int(f.stock.strix), 8, "out of the store")
 	check(AirTube13.tube_of(w, int(e.id)).lanes[AirTube13.CENTRAL].rows.is_empty(), "by the cells in the collar, not the tube")
 	_books_ok()
@@ -162,6 +162,22 @@ func test_halos_hunt_drones() -> void:
 	_books_ok()
 
 
+## Hit by a drone that comes after it in the same tick: its record goes with it, in every tick.
+func test_no_record_without_a_drone() -> void:
+	var w := _air_world()
+	var e := _full(w, ["air_furies"])
+	var f := _fury(w, e)
+	for i in 3:   # theirs, whose own bunker is gone
+		Drones13.launch(w, {"id": -5, "owner": 1, "bunker": int(e.id)}, {"type": "strix", "nose": "bomblet", "target": _spot(w, e, 12), "target_id": -1}, i)
+	var foes: Array = w.sys_state[Furies13.KEY].flights.keys()
+	Furies13.stock_now(w, int(f.id), "halo", 12)
+	var bad: Array = []
+	_until(w, 1500, "one of them is down", func():
+		bad.append_array(Furies13.check(w))
+		return foes.any(func(id): return not w.entities.has(id)) and int(f.used) > 0)
+	check_eq(bad, [], "the books are right in every tick")
+
+
 func test_jammer_noses() -> void:
 	var w := _air_world()
 	var e := _full(w, ["air_furies"])
@@ -211,6 +227,7 @@ func test_lost_portal_and_lost_bunker() -> void:
 	check(_drones(w).size() <= 4, "the rest stay below (%d out)" % _drones(w).size())
 	check_eq(int(f.stock.strix) + _drones(w).size(), 12, "back in the store")
 	check(Furies13.page(w, int(e.id), int(f.id), 0).why != "", "with a reason")
+	check_eq(String(f.mag.state), "cool", "a broken-off salvo has used its gas too")
 	_books_ok()
 	w.destroy(int(e.id), "test", 1)
 	_go(w, 1900)

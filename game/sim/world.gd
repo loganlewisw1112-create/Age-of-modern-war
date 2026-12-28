@@ -257,7 +257,7 @@ const COMMANDS := {
 	"air_portal": Network13.AirTube13, "air_guns": Network13.AirTube13, "air_repair": Network13.AirTube13,
 	"air_build": Network13.AirWing13, "air_unbuild": Network13.AirWing13, "air_keep": Network13.AirWing13, "air_hangar": Network13.AirWing13, "air_auto": Network13.AirWing13,
 	"air_mission": Network13.AirWing13, "air_home": Network13.AirWing13, "air_ready": Network13.AirWing13, "air_turn": Network13.AirWing13, "air_rebase": Network13.AirWing13,
-	"air_setup": Network13.AirWing13, "air_load": Network13.AirWing13, "air_unload": Network13.AirWing13, "air_fire": Network13.AirWing13,
+	"air_setup": Network13.AirWing13, "air_load": Network13.AirWing13, "air_unload": Network13.AirWing13, "air_fire": Network13.AirWing13, "air_pack": Network13.AirWing13, "air_squad": Network13.AirWing13,
 	"air_ramp": Network13.AirWing13.Basilisk13, "air_scramble": Network13.AirWing13.Basilisk13, "air_rule": Network13.AirWing13.Basilisk13,   # AIR-05
 	"air_drone_build": Network13.AirWing13.Furies13, "air_drone_keep": Network13.AirWing13.Furies13, "air_drone_launch": Network13.AirWing13.Furies13, "air_drone_cancel": Network13.AirWing13.Furies13,   # AIR-07
 	"air_drone_home": Network13.AirWing13.Furies13, "air_drone_auto": Network13.AirWing13.Furies13, "air_drone_nose": Network13.AirWing13.Furies13, "air_drone_mix": Network13.AirWing13.Furies13,

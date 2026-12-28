@@ -15,12 +15,14 @@ const ORDERS := {
 	"air_build": [4, {"count": 1}, true], "air_unbuild": [4, {}, false], "air_keep": [4, {"keep": 2}, true], "air_hangar": [2, {}, true], "air_auto": [4, {"on": false}, true],
 	"air_mission": ["craft", {"kind": "move"}, true], "air_home": ["craft", {}, false], "air_ready": ["craft", {"level": "alert"}, true], "air_turn": ["craft", {"turn": "short"}, false],
 	"air_rebase": ["craft", {"floor_id": "4"}, false], "air_setup": ["craft", {"setup": "troops"}, false], "air_load": ["craft", {"troop_ids": [1]}, false], "air_unload": ["craft", {}, false],
-	"air_fire": ["craft", {"target_id": 1}, false],
+	"air_fire": ["craft", {"target_id": 1}, false], "air_pack": ["craft", {"pack": "cluster"}, false], "air_squad": ["craft", {"troop_ids": [1]}, false],
 	"air_ramp": [3, {}, false], "air_scramble": [3, {}, true], "air_rule": [3, {"rule": "all"}, false],
 	"air_lift": ["bunker", {"lift": "ammo", "on": false}, false], "air_first": ["bunker", {"floor_id": "4"}, false], "air_shelf": ["bunker", {"amount": 100}, true],
 	"air_drone_build": [6, {"drone": "harpy", "count": 1}, true], "air_drone_keep": [6, {"drone": "harpy", "keep": 10}, true], "air_drone_launch": [6, {"drone": "harpy", "count": 1}, false],
 	"air_drone_cancel": [6, {}, false], "air_drone_home": [6, {}, false], "air_drone_auto": [6, {"drone": "harpy", "on": false}, true], "air_drone_nose": [6, {"drone": "harpy", "nose": "x"}, false],
 	"air_medlift": ["bunker", {"on": false}, true], "air_medstock": ["bunker", {"amount": 80}, true], "air_mass": ["bunker", {"on": true}, true],
+	"air_drone_mix": [6, {"drone": "harpy", "count": 1}, true], "air_fuel": ["bunker", {"amount": 100}, true], "air_bank": ["bunker", {"on": true}, true],
+	"air_blood": ["bunker", {"amount": 30}, true], "air_quarantine": ["bunker", {"on": false}, true],
 }
 
 

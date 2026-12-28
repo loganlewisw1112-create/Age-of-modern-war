@@ -183,7 +183,7 @@ func test_a_full_hospital_sends_it_to_one_on_the_surface() -> void:
 	var ids := _hurt(w, _spot(w, e, 12), 2)
 	var c := _seraph(w, e)
 	_care(w, ids, 1500, func(): return String(c.get("note", "")) != "")
-	check(String(c.note).begins_with("The medical services lift is stopped by your order. It takes them to the "), "it says why and where: %s" % c.get("note", ""))
+	check(String(c.note).begins_with("The medical lifts are stopped by your order. It takes them to the "), "it says why and where: %s" % c.get("note", ""))
 	check_eq(_seen("AirHospitalFull"), 1, "and tells the player")
 	var dead := _care(w, ids, 3000, func(): return ids.all(func(id): return w.entities.has(id) and not w.entities[id].has("wounded")))
 	check_eq(dead, [], "nobody died")

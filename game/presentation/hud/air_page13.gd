@@ -36,6 +36,8 @@ const DOING := {"strike": "attacking", "patrol": "on patrol", "move": "flying to
 	"land": "landing where you said", "pad": "flying to the pad", "guard": "guarding the bunker", "intercept": "chasing an aircraft", "medevac": "fetching wounded"}
 ## What the floor does by itself, where it is more than bringing aircraft to the deck.
 const DARK := "No power: everything here runs at half speed."
+const CARRIED := "Power is short: the energy bank runs the air floors."
+const POWER_FIX := "Build a Power room or restore surface power."
 const AUTO := {"basilisk": ["Defence", "Auto: when a threat comes near, ready Basilisks are shot up by themselves and come home when it is gone."],
 	"seraph": ["Rescue", "Auto: a Seraph flies out by itself for wounded soldiers. By hand: only on your order."]}
 const LEVELS := {"stowed": "stowed", "ready": "ready on deck", "alert": "on alert"}
@@ -220,8 +222,9 @@ static func card(w: SimWorld, fid: int, st: Dictionary, sel: Array = []) -> Dict
 			var f := _floor(w, id)
 			if not f.is_empty() and _mine(w, fid, int(f.bunker)):
 				out = _floor_card(w, fid, f, st)
-				if not out.is_empty() and not U.bunker_has_power(w, w.entities[int(f.bunker)]):
-					(out.lines as Array).push_front(DARK)
+				var short_of := power_words(w, w.entities[int(f.bunker)]) if not out.is_empty() else ""
+				if short_of != "":
+					out.lines = [short_of, POWER_FIX] + (out.lines as Array)
 	if out.is_empty():   # the wing, also when what the card was about is gone
 		out = _wing_card(w, fid, int(st.get("page", 0)))
 	return out
@@ -373,6 +376,9 @@ static func _hangar_card(w: SimWorld, fid: int, ps: Array) -> Dictionary:
 	for t in [["", "After Landing: Auto", "It is refuelled, serviced or repaired as it needs."], ["pit", "Refuel and Rearm", "After landing it is refuelled and rearmed with its engines running, and can leave again at once."],
 			["service", "Full Service", "After landing it goes to its hangar for a full service."], ["repair", "Repair", "It goes to the repair bay: now, if it stands in the bunker and is damaged, else after landing."]]:
 		out.append(_now(_b(t[1], "after landing", t[2], "air_o_repair" if t[0] == "repair" else "air_o_auto" if t[0] == "" else "air_o_service", _one(ps, "air_turn", {"turn": t[0]})), ps.all(func(q): return String(q.turn) == t[0]), "It has this order already."))
+	if p.type == "wyvern":
+		var frag: bool = p.pack == "cluster"
+		out.append(_b("Load: %s" % ("Fragments" if frag else "Missiles"), "next: %s" % ("missiles" if frag else "fragments"), "Missiles: hard hits against vehicles and buildings.\nFragments: weaker, but they strike everybody within two tiles. The load is changed in the bunker.", "air_o_nose", _one(ps, "air_pack", {"pack": "" if frag else "cluster"})))
 	var floors: Dictionary = w.sys_state[AirWing13.KEY].floors
 	for id in AirWing13._ids(floors):
 		var f: Dictionary = floors[id]
@@ -427,6 +433,10 @@ static func _cabin_card(w: SimWorld, p: Dictionary, sel: Array) -> Dictionary:
 				cars.append([u, f])
 	for c in cars.slice(0, 3):
 		out.append(_b("Board %s" % unit_name(String(c[0].def)), "from %s" % depth(w, int(e.id), int(c[1].id)), "This light vehicle is towed into the cabin.", String(c[0].def), _one(ps, "air_load", {"vehicle_id": int(c[0].id)})))
+	if int(p.squad) > 0:
+		out.append(_b("Dismiss Squad", "%d soldiers" % int(p.squad), "This aircraft no longer has a squad of its own.", "air_o_stop", _one(ps, "air_squad", {"troop_ids": []})))
+	else:
+		out.append(_b("Make It Their Squad", "%d soldiers" % ids.size(), "These soldiers belong to this aircraft: whenever it stands on alert they sit aboard, ready to go.", "air_o_ready", _one(ps, "air_squad", {"troop_ids": ids})))
 	out.append(_b("Everybody Off", "%d aboard" % (p.cargo as Array).size(), "Those aboard get off: into the bunker's reserve, or onto the ground where it stands.", "air_o_drop", _one(ps, "air_unload")))
 	var troops := int(p.cap.vehicle) == 0
 	var other: Dictionary = C5.craft("gryphon").caps["vehicle" if troops else "troops"]
@@ -496,7 +506,7 @@ static func _tube_card(w: SimWorld, fid: int, bunker: int, at := -1) -> Dictiona
 			if f == goals[-1] and (int(p.bottom) < 0 or i <= int(p.bottom)):
 				out.append(_site(w, fid, "Pick Portal Site", cmd))
 	if not (p.job as Dictionary).is_empty():
-		out.append(_b("Stop Building", "what is not built is paid back", "Crews stop: the sections that are done stay.", "air_o_stop", {"cmd": {"type": "air_cancel", "building_id": bunker}}))
+		out.append(_b("Stop Building", "what is not built is paid back", "Crews stop: the sections that are done stay. The part in work pays half back, what has not begun pays all.", "air_o_stop", {"cmd": {"type": "air_cancel", "building_id": bunker}}))
 	if int(p.bottom) >= 0:
 		out.append(_b("Aircraft Pad", "pad and lift", "The landing pad on the surface and its lift.", "a_g13_air_pad", _go("pad", bunker)))
 		out.append(_b("Launch Control", "who flies when", "Every booked launch and return, and what the others wait for.", "air_o_times", _go("times", bunker)))
@@ -554,7 +564,7 @@ static func _pad_card(w: SimWorld, fid: int, bunker: int) -> Dictionary:
 		out.append(_b("Build Pad", HT.cost_text(p.pad_cost), "A pad of 32 m with a lift down to the hangar floors.\nCost: %s" % HT.cost_text_long(p.pad_cost), "a_g13_air_pad", {"cmd": cmd}))
 		out.append(_site(w, fid, "Pick Pad Site", cmd))
 	if not (p.job as Dictionary).is_empty():
-		out.append(_b("Stop Building", "paid back", "Crews stop.", "air_o_stop", {"cmd": {"type": "air_cancel", "building_id": bunker}}))
+		out.append(_b("Stop Building", "half paid back", "Crews stop. Half of the price comes back.", "air_o_stop", {"cmd": {"type": "air_cancel", "building_id": bunker}}))
 	out.append(_b("Launch Tube", "portal, guns", "The launch tube and its portal.", "air_tube", _go("tube", bunker)))
 	return {"title": "AIRCRAFT PAD  ·  %s" % bunker_name(w, bunker), "lines": lines, "buttons": out, "icon": "a_g13_air_pad", "back": {"view": "tube", "id": bunker, "page": 0}}
 
@@ -631,6 +641,13 @@ static func rack_line(w: SimWorld, fid: int, at: Dictionary) -> String:
 	return ""
 
 
+## Why its air floors are slow or on the bank, or "". Also when the bunker's own grid serves the lights but has cut off an air floor (power13.gd).
+static func power_words(w: SimWorld, entrance: Dictionary) -> String:
+	if AirWing13.Stores13.Bank13.grid_power(w, entrance):
+		return ""
+	return CARRIED if AirWing13.Stores13.Bank13.carries(w, int(entrance.id)) else DARK
+
+
 ## Ticks until the next aircraft leaves the line, -1 when it is empty.
 static func line_left(p: Dictionary) -> int:
 	for i in range((p.line as Array).size() - 1, -1, -1):
@@ -656,6 +673,8 @@ static func _factory_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
 		lines.append("Two Seraphs belong to this floor. A lost one is built in the module only.")
 	else:
 		lines.append("Build line empty" if busy == 0 and int(p.queue) == 0 else "Building %d, next in %s%s" % [busy, secs(line_left(p)), "  ·  %d waiting" % int(p.queue) if int(p.queue) > 0 else ""])
+	if int(p.crew) < 100:
+		lines.append("Crew %d%% after a raid%s" % [int(p.crew), ": half speed" if int(p.crew) < C5.wing_rule("crew_half") else ""])
 	lines.append("Hangar %d of %d  ·  deck %d of %d" % [(p.crafts as Array).size(), int(p.places), (p.deck as Array).filter(func(i): return int(i) >= 0).size(), (p.deck as Array).size()])
 	if int(p.store) > 0:   # the approved hall has a bay more than it parks in
 		var wings := int(p.places) - int(p.bays) - int(p.store)
@@ -747,9 +766,10 @@ static func _mag_words(p: Dictionary) -> String:
 			return "Magazine: firing, %d left" % int(m.get("left", 0))
 		"cool":
 			return "Magazine: gas recharging, %s" % secs(int(m.t))
-		"load":
-			return "Magazine: loading"
-	return "Magazine: six ready"
+	var n := 0
+	for t in AirWing13.Furies13.TYPES:
+		n += int(p.chain[t])
+	return "Magazine: %d of %d canisters on the chain" % [n, int(p.chain_places)]
 
 
 static func _furies_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
@@ -774,6 +794,13 @@ static func _furies_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
 	for t in F.TYPES:
 		out.append(_b(F.NAMES[t], "%d in, %d out" % [int(p.stock[t]) + int(p.worn[t]), int(p.out[t])], {"strix": "Flies far and dives on a target. Only on your order.", "harpy": "Hovers and drops grenades: goes up by itself against ground troops.", "halo": "Hunts drones and helicopters: goes up by itself."}[t], "a_ua05_" + t,
 			_go("drone", int(at.floor.id), {"drone": t})))
+	var mix: Array = F.TYPES.filter(func(t): return int(p.recipe[t]) > 0).map(func(t): return "%d %s" % [int(p.recipe[t]), F.NAMES[t]])
+	var pick := {"cmd": _cmd(at, "air_drone_launch", {"drone": "mix", "count": 1}).cmd, "want": "salvo", "words": "MIXED SALVO: click an enemy or a place. Esc cancels."}
+	var go := _b("Mixed Salvo", ", ".join(mix) if not mix.is_empty() else "nothing chosen", "One salvo with several types. Open a type to choose how many of it go along.\nA type that cannot attack what you click flies there and looks for a target of its own.", "air_o_salvo", {"pick": pick})
+	var no := probe(w, fid, pick.cmd)
+	if no != "":
+		go.why = no
+	out.append(go)
 	out.append(_b("Call All Home", "%d in the air" % flying, "Every drone of this floor comes back to the store.", "air_o_home", _cmd(at, "air_drone_home")))
 	out.append(_b("Cancel Salvos", "%d waiting" % (p.orders as Array).size(), "Salvos that have not left the magazine are taken back.", "air_o_stop", _cmd(at, "air_drone_cancel", {"order_id": -1})))
 	return {"title": _title(w, at), "lines": lines, "buttons": out, "icon": "us_air_furies", "own": true}
@@ -791,7 +818,9 @@ static func _drone_card(w: SimWorld, fid: int, at: Dictionary, t: String) -> Dic
 	var lines: Array = ["%d ready, %d being rearmed, %d in the air" % [int(p.stock[t]), int(p.worn[t]), int(p.out[t])], _mag_words(p)]
 	if String(p.off) != "" or String(p.why) != "":
 		lines.push_front(String(p.off) if String(p.off) != "" else String(p.why))
-	lines.append("Nose: %s" % NOSES.get(nose, nose))
+	lines.append("Nose: %s  ·  %d on the chain" % [NOSES.get(nose, nose), int(p.chain[t])])
+	if int(p.broken[t]) > 0 or p.bench == t:
+		lines.append("Strip-down bench: %s" % ("making one out of two" if p.bench == t else "%d damaged, two make one" % int(p.broken[t])))
 	var out: Array = []
 	var pick := {"cmd": _cmd(at, "air_drone_launch", {"drone": t, "nose": nose, "count": 6}).cmd, "want": "air" if t == "halo" else "salvo", "words": "LAUNCH %s: click %s. Esc cancels." % [name.to_upper(), "an enemy aircraft or drone" if t == "halo" else "an enemy or a place"]}
 	if t == "halo":
@@ -805,6 +834,14 @@ static func _drone_card(w: SimWorld, fid: int, at: Dictionary, t: String) -> Dic
 	out.append(_b("Nose: %s" % cap(NOSES.get(nose, nose)), "next: %s" % NOSES.get(next, next), "What the next ones carry.", "air_o_nose", _cmd(at, "air_drone_nose", {"drone": t, "nose": next})))
 	out.append(_b("Build Six", HT.cost_text(p.costs[t]), "A batch of six.\nCost: %s" % HT.cost_text_long(p.costs[t]), "a_ua05_" + t, _cmd(at, "air_drone_build", {"drone": t, "count": 1})))
 	out.append_array(_keep(at, "air_drone_keep", int(p.keep[t]), batch * 2, "drones", {"drone": t}))
+	var mine := int(p.recipe[t])
+	for step in [-1, 1]:
+		var b := _b("Mix: One %s" % ("Fewer" if step < 0 else "More"), "%d of six" % mine, "How many of these go up in a Mixed Salvo.", "air_o_less" if step < 0 else "air_o_more", _cmd(at, "air_drone_mix", {"drone": t, "count": maxi(0, mine + step)}))
+		var err := "None of them is in the mix." if mine + step < 0 else probe(w, fid, b.cmd)
+		if err != "":
+			b.erase("cmd")
+			b.why = err
+		out.append(b)
 	if (p.auto as Dictionary).has(t):
 		out.append(_b("Launch: %s" % ("Auto" if bool(p.auto[t]) else "On Order"), "", "Auto: they go up by themselves when a threat comes in range.", "air_o_auto", _cmd(at, "air_drone_auto", {"drone": t, "on": not bool(p.auto[t])})))
 	out.append(_b("Call Home", "%d in the air" % int(p.out[t]), "These drones come back to the store.", "air_o_home", _cmd(at, "air_drone_home", {"drone": t})))
@@ -821,19 +858,27 @@ static func _hospital_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
 			lines.append(why)
 	var ward := func(k: String) -> String: return "%d/%d" % [int(p.wards[k].taken), int(p.wards[k].beds)]
 	lines.append("Theatres %s  ·  intensive care %s  ·  recovery %s" % [ward.call("theatre"), ward.call("icu"), ward.call("ward")])
+	lines.append("Quarantine %s  ·  prosthetics %s  ·  morgue %d" % [ward.call("quarantine"), ward.call("fitting"), int(p.dead)])
 	lines.append("%s, %d beds free" % [plural((p.patients as Array).size(), "patient"), int(p.free)])
 	var stuck: Array = (p.patients as Array).filter(func(x): return String(x.why) != "")
 	if not stuck.is_empty():
 		lines.append("%s: %s" % [plural(stuck.size(), "waits", "wait"), stuck[0].why])
-	lines.append("Treatments on the shelves %d" % int(p.doses))
+	lines.append("Treatments %d  ·  blood %d bags%s" % [int(p.doses), int(p.blood), "" if int(p.blood) >= 2 else ": operations take twice as long"])
 	var l: Dictionary = p.lift
-	lines.append(String(l.why) if String(l.why) != "" else "Medical lift: %s" % {"idle": "free", "load": "loading", "ride": "moving", "unload": "unloading", "back": "going back"}.get(String(l.state), l.state))
+	var doing := func(x: Dictionary) -> String: return "damaged" if bool(x.down) else {"idle": "free", "load": "loading", "ride": "moving", "unload": "unloading", "back": "going back"}[String(x.state)]
+	lines.append(String(l.why) if String(l.why) != "" else "Casualty lifts: %s  ·  stores lift: %s" % [", ".join((p.cars as Array).map(doing)), doing.call(l)])
 	var out: Array = []
-	out.append(_b("Extra Beds: %s" % ("On" if bool(p.mass) else "Off"), "", "Six more recovery beds for many wounded at once. The same staff: each takes a quarter longer.", "air_o_beds", _cmd(at, "air_mass", {"on": not bool(p.mass)})))
-	out.append(_b("Medical Lift: %s" % ("On" if bool(l.on) else "Off"), "", "It brings wounded down from the Seraph floor and medical crates.", "air_o_lift", _cmd(at, "air_medlift", {"on": not bool(l.on)})))
+	out.append(_b("Extra Beds: %s" % ("On" if bool(p.mass) else "Off"), "", "For many wounded at once: six more recovery beds, but each takes a quarter longer.\nLightly wounded walk back to duty at once at 60% health. The dying wait until last and may not live.", "air_o_beds", _cmd(at, "air_mass", {"on": not bool(p.mass)})))
+	out.append(_b("Medical Lifts: %s" % ("On" if bool(l.on) else "Off"), "", "Two casualty lifts bring the wounded down from the aircraft, a third lift brings medical crates.", "air_o_lift", _cmd(at, "air_medlift", {"on": not bool(l.on)})))
 	for b in _keep(at, "air_medstock", int(p.want), 20, "treatments", {}, "amount"):
+		b.title = "Medicine: " + ("Less" if b.icon == "air_o_less" else "More")
 		b.tip = "How many treatments the shelves are kept at. A crate of eight costs %s." % HT.cost_text_long(p.crate)
 		out.append(b)
+	for b in _keep(at, "air_blood", int(p.blood_want), 10, "bags", {}, "amount"):
+		b.title = "Blood: " + ("Less" if b.icon == "air_o_less" else "More")
+		b.tip = "How many bags the blood bank is kept at. An operation takes two. A bag costs %s." % HT.cost_text_long(C5.hospital("depth").blood_cost)
+		out.append(b)
+	out.append(_b("Quarantine: %s" % ("On" if bool(p.isolate) else "Off"), "", "On: infected soldiers are cleaned behind the airlock first, two at a time.\nOff: they go straight to a bed, and each makes another patient ill, who stays longer.", "air_o_rule", _cmd(at, "air_quarantine", {"on": not bool(p.isolate)})))
 	var why_not := String(p.off)
 	for id in w.sys_state[AirWing13.KEY].floors:
 		var f: Dictionary = w.sys_state[AirWing13.KEY].floors[id]
@@ -850,6 +895,9 @@ static func _stores_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
 	if String(p.why) != "":
 		lines.append(String(p.why))
 	lines.append("Shelves %d of %d ammo, kept at %d" % [int(p.shelf), int(p.shelf_cap), int(p.want)])
+	if p.has("energy"):
+		lines.append("Energy bank %d%%, enough for %s%s" % [percent(int(p.energy), int(p.full)), plural(int(p.launches), "launch", "launches"), "  ·  running the air floors" if bool(p.carry) else ""])
+		lines.append("Fuel tanks %d of %d, kept at %d" % [int(p.fuel), int(p.fuel_most), int(p.fuel_want)])
 	for r in p.racks:
 		lines.append("%s rack %d/%d%s" % [_floor_name(r.type), int(r.ammo), int(r.cap), "  ·  " + short(String(r.wait), 50) if String(r.wait) != "" and int(r.ammo) < int(r.cap) else ""])
 	var out: Array = []
@@ -865,8 +913,15 @@ static func _stores_card(w: SimWorld, fid: int, at: Dictionary) -> Dictionary:
 		return "emptiest"
 	out.append(_b("First: %s" % cap(word.call(int(p.first))), "next: %s" % word.call(next), "Which floor's rack the lifts fill first.", "air_o_rule", _cmd(at, "air_first", {"floor_id": next})))
 	for b in _keep(at, "air_shelf", int(p.want), 200, "ammo", {}, "amount"):
+		b.title = "Ammo: " + ("Less" if b.icon == "air_o_less" else "More")
 		b.tip = "How much ammo is brought down from the bunker's stock onto these shelves."
 		out.append(b)
+	if p.has("energy"):
+		for b in _keep(at, "air_fuel", int(p.fuel_want), 100, "fuel", {}, "amount"):
+			b.title = "Fuel: " + ("Less" if b.icon == "air_o_less" else "More")
+			b.tip = "How much fuel the tanks are kept at. The aircraft of this bunker fill up from them first."
+			out.append(b)
+		out.append(_b("Bank: %s" % ("Launches Only" if bool(p.hold) else "Launches and Floors"), "", "The energy bank pays for every launch. Empty, launches take longer.\nLaunches and Floors: in a power shortage it also keeps the air floors at full speed for a while.", "air_o_auto", _cmd(at, "air_bank", {"on": not bool(p.hold)})))
 	return {"title": _title(w, at), "lines": lines, "buttons": out, "icon": "us_air_stores", "own": true}
 
 
@@ -1236,6 +1291,13 @@ static func stuck(w: SimWorld, fid: int, names := {}) -> Array:
 	for a in out:
 		var who: String = a.who[0] if a.who.size() == 1 else "%d aircraft" % a.who.size()
 		a.text = "%s cannot %s: %s" % [who, "come home" if a.bad else "leave", a.why]
+	var tubes: Dictionary = AirTube13.state(w).tubes
+	for id in AirWing13._ids(tubes):
+		var e: Dictionary = w.entities.get(id, {})
+		var floors: Array = [] if int(e.get("owner", -1)) != fid or int(tubes[id].owner) != fid else (e.understrike_floors as Array).filter(func(x): return C5.FLOORS.has(String(x.get("room", {}).get("type", ""))))
+		var why := power_words(w, e) if not floors.is_empty() else ""
+		if why != "":
+			out.append({"key": "power|%d|%s" % [id, why], "bad": why == DARK, "at": [id, int(floors[0].id)], "who": [], "why": why, "text": "%s: %s %s" % [bunker_name(w, id), "air floors run at half speed." if why == DARK else "the energy bank runs the air floors.", POWER_FIX]})
 	return out
 
 
@@ -1309,7 +1371,7 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int, names := {}, lost := {}
 		"AirWeaponsLiftDown":
 			return _line("arms:%d" % b, "%s: a weapons lift is out. Rearming stops." % at)
 		"AirMedLiftDown":
-			return _line("med:%d" % b, "%s: the medical lift is out." % at)
+			return _line("med:%d" % b, "%s: a medical lift is out." % at)
 		"AirScramble":
 			return _line("scramble:%d" % f, "%s: %s up against %s." % [at, plural(int(ev.count), "Basilisk"), plural(int(ev.threats), "threat")], "yellow", f) if bool(ev.get("auto", false)) else {}
 		"AirSiteRaided":

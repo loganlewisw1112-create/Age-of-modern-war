@@ -39,7 +39,7 @@ const RAMP_IN := 30.0            # ticks from the rim of the Basilisk's ramp to 
 const TOUCH := 55.0              # ticks of a landing on the pad's lift, the last half after the lift is its own
 const CRASH := 1.0
 const NOSE_AT := {"wyvern": 1.7, "gryphon": 2.0, "basilisk": 1.5}   # tiles ahead of its middle
-const HIT := {"ua_wyvern_missile": ["wyvern", "missile"], "ua_wyvern_cannon": ["wyvern", "cannon"], "ua_gryphon_missile": ["gryphon", "impact"], "ua_gryphon_frag": ["gryphon", "impact"],
+const HIT := {"ua_wyvern_missile": ["wyvern", "missile"], "ua_wyvern_cluster": ["wyvern", "missile"], "ua_wyvern_cannon": ["wyvern", "cannon"], "ua_gryphon_missile": ["gryphon", "impact"], "ua_gryphon_frag": ["gryphon", "impact"],
 	"ua_gryphon_minigun": ["gryphon", "hits"], "ua_gryphon_doorgun": ["gryphon", "hits"], "ua_basilisk_missile": ["basilisk", "aam"], "ua_basilisk_gun": ["basilisk", "guns"],
 	"ua_strix_warhead": ["furies", "warhead"], "ua_strix_bomblet": ["furies", "grenade"], "ua_harpy_grenade": ["furies", "grenade"], "ua_harpy_dive": ["furies", "dive"], "ua_halo_charge": ["furies", "prox"]}
 const NOSE := {"warhead": "w", "bomblet": "b", "grenade": "g", "dive": "d", "charge": "h", "jammer": "j"}

@@ -337,7 +337,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if err != "":
 		return err
 	var B := of(w, int(cmd.building_id))
-	if B.is_empty() or (B.lifts as Dictionary).is_empty():
+	if cmd.type in ["air_fuel", "air_bank"] and not B.has("bank"):
+		return Bank13.order_error(B, cmd)
+	if B.is_empty() or (B.lifts as Dictionary).is_empty() and not B.has("bank"):
 		return "This bunker has no weapons lift."
 	if int(B.owner) != int(cmd.issuer):
 		return "This floor was built by another side: it does not work for you."

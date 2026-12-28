@@ -22,6 +22,7 @@ const Hospital13 = preload("res://sim/systems/air_hospital13.gd")
 const AirRaids13 = preload("res://sim/systems/air_raids13.gd")
 const Combat = preload("res://sim/systems/combat.gd")
 
+const Squad13 = preload("res://sim/systems/air_squad13.gd")
 const KEY := "air_wing13"
 const NOT_VALID := "This order is not valid."
 const FLOOR_ORDERS := ["air_build", "air_unbuild", "air_keep", "air_hangar", "air_auto"]
@@ -266,7 +267,7 @@ static func tick(w: SimWorld) -> void:
 	for id in _ids(S.floors):
 		var f: Dictionary = S.floors[id]
 		f.off = off_now(w, f)
-		work[id] = f.off == "" and (w.tick % 2 == 0 or power(w, int(f.bunker)))
+		work[id] = f.off == "" and (w.tick % 2 == 0 or quick(w, f))
 	for id in _ids(S.crafts):
 		if S.crafts.has(id):
 			Craft13.tick_one(w, S.crafts[id], work.get(int(S.crafts[id].floor), false))
@@ -274,10 +275,11 @@ static func tick(w: SimWorld) -> void:
 		if work[id]:
 			var f: Dictionary = S.floors[id]
 			_tick_line(w, f)
-			if turn(w.tick + id, 20, power(w, int(f.bunker))):
+			if turn(w.tick + id, 20, quick(w, f)):
+				Squad13.tick_floor(w, f)
 				_tick_ready(w, f)
 				_tick_service(w, f)
-			if int(f.cart) < 0 and turn(w.tick + id, 5, power(w, int(f.bunker))):
+			if int(f.cart) < 0 and turn(w.tick + id, 5, quick(w, f)):
 				_tick_cart(w, f)
 			Craft13.launch_deck(w, f)
 	Furies13.tick(w)
@@ -291,8 +293,13 @@ static func power(w: SimWorld, bunker: int) -> bool:
 		known = {"tick": w.tick}
 		w.cache["air13_power"] = known
 	if not known.has(bunker):
-		known[bunker] = U.bunker_has_power(w, w.entities[bunker]) or Stores13.Bank13.carries(w, bunker)
+		known[bunker] = Stores13.Bank13.grid_power(w, w.entities[bunker]) or Stores13.Bank13.carries(w, bunker)
 	return known[bunker]
+
+
+## Full speed: power, and half of its crew at least.
+static func quick(w: SimWorld, f: Dictionary) -> bool:
+	return Squad13.enough(f) and power(w, int(f.bunker))
 
 
 ## Once every `every` ticks. Without power only every second tick is worked: the round that falls on the other one comes a tick later.
@@ -659,6 +666,10 @@ static func craft_error(w: SimWorld, c: Dictionary, cmd: Dictionary) -> String:
 			if not Craft13.module(c).has_method("fire_error"):
 				return "It has no launchers to aim."
 			return Craft13.module(c).fire_error(w, c, int(cmd.get("target_id", -1)), String(cmd.get("missile", "at")))
+		"air_pack":
+			return Squad13.pack_error(w, c, cmd)
+		"air_squad":
+			return Squad13.squad_error(w, c, cmd)
 	return NOT_VALID
 
 
@@ -709,6 +720,10 @@ static func _apply_craft(w: SimWorld, c: Dictionary, cmd: Dictionary) -> void:
 				SimWorld.Transport.unload(w, e, (e.cargo as Array).map(func(u): return int(u.id)), e.pos, "unload")
 		"air_fire":
 			Craft13.module(c).fire(w, c, int(cmd.target_id), String(cmd.get("missile", "at")))
+		"air_pack":
+			Squad13.set_pack(w, c, String(cmd.pack))
+		"air_squad":
+			Squad13.set_squad(w, c, cmd)
 
 
 ## A mission for an aircraft wherever it is: below, it is brought to the deck and launched when its turn comes.
@@ -810,6 +825,7 @@ static func disembark(w: SimWorld, c: Dictionary) -> void:
 			if not entrance.has("understrike_infantry"):
 				entrance.understrike_infantry = []
 			u.understrike_floor_id = int(c.floor)
+			Squad13.rearm(w, c, u)
 			entrance.understrike_infantry.append(u)
 			continue
 		var at := {}
@@ -843,7 +859,7 @@ static func craft_page(w: SimWorld, id: int, fid: int) -> Dictionary:
 	return {"id": id, "type": String(c.type), "name": String(T.name), "unit": String(T.unit), "building_id": int(c.bunker), "floor_id": int(c.floor), "state": String(c.state), "act": String(c.act), "leg": String(c.leg),
 		"t": int(c.t), "to": String(c.to), "place": int(c.place), "level": String(c.level), "lock": bool(c.lock), "go": bool(c.go), "armed": bool(c.armed), "hold": int(c.get("hold", 0)), "leave": c.has("leave"),
 		"repair": c.has("repair"), "hp": float(e.get("hp", 0.0)), "max_hp": float(e.get("max_hp", 1.0)), "fuel": int(c.fuel) / 1000, "fuel_max": int(T.fuel), "loads": loads, "mission": (c.mission as Dictionary).duplicate(true),
-		"again": not (c.again as Dictionary).is_empty(), "way": String(c.way), "turn": String(c.turn), "why": String(c.why), "depth": Craft13.depth(w, c), "outside": not Craft13.below(c), "missions": T.missions}.merged(Craft13.module(c).page(w, c))
+		"again": not (c.again as Dictionary).is_empty(), "way": String(c.way), "turn": String(c.turn), "why": String(c.why), "depth": Craft13.depth(w, c), "outside": not Craft13.below(c), "missions": T.missions}.merged(Craft13.module(c).page(w, c)).merged({"pack": String(c.get("pack", "")), "squad": Squad13.alive(w, c)})
 
 
 ## A factory floor for its screen and its view; {} when it is not one, or not fid's.
@@ -854,7 +870,7 @@ static func page(w: SimWorld, building: int, floor_id: int, fid: int) -> Diction
 	var F := C5.factory(String(f.type))
 	return {"type": String(f.type), "craft": String(F.craft), "cost": C5.craft(String(F.craft)).cost, "line": (f.line as Array).duplicate(), "cell_ticks": int(F.cell_ticks), "queue": int(f.queue), "keep": int(f.keep),
 		"places": places(f).size(), "bays": int(F.bays), "store": int(F.store), "halls": int(f.halls), "halls_most": int(F.hangar.most), "hall_ticks": int(f.hall_t), "hall_cost": F.hangar.cost, "deck": (f.deck as Array).duplicate(),
-		"cart": int(f.cart), "repair": int(f.repair), "auto": bool(f.auto), "alarm": String(f.alarm), "off": String(f.off), "why": String(f.why), "build_error": build_error(w, f, 1), "locked": locked(f),
+		"cart": int(f.cart), "repair": int(f.repair), "auto": bool(f.auto), "alarm": String(f.alarm), "crew": Squad13.crew(f), "off": String(f.off), "why": String(f.why), "build_error": build_error(w, f, 1), "locked": locked(f),
 		"crafts": crafts_of(w, floor_id).map(func(c): return craft_page(w, int(c.id), fid))}
 
 

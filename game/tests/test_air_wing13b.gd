@@ -118,6 +118,31 @@ func test_pad_first_type_and_the_other_way() -> void:
 	_books_ok()
 
 
+## Called away in the last second of its touchdown on the pad: it flies again, and enemy anti-air sees it do so.
+func test_called_away_while_it_touches_down() -> void:
+	for order in ["move", "tube", "rebase"]:
+		var w := _air_world()
+		var pair := _bunkers(w, 2)
+		for x in pair:
+			_fit(w, x)
+		var c := _out(w, pair[0], G)
+		_ok(w, _to(c, "air_home", {"way": "pad"}), "home by the pad")
+		_until(w, 2500, "its wheels touch", func(): return c.state == "out" and bool(w.entities[int(c.id)].air_landed))
+		if not check_eq(String(c.state), "out", "%s: caught in the touchdown" % order):
+			return
+		match order:
+			"move":
+				_ok(w, _fly(c, "move", {"target": _spot(w, pair[0], 14)}), "a new order")
+			"tube":
+				_ok(w, _to(c, "air_home", {"way": "tube"}), "the other way")
+			"rebase":
+				_ok(w, _to(c, "air_rebase", {"building_id": int(pair[1].id), "floor_id": _floor_id(pair[1], G)}), "another hangar")
+		_go(w, 40)
+		check(int(c.alt) > 0 and not bool(w.entities[int(c.id)].air_landed), "%s: it is up (%d) and flies" % [order, int(c.alt)])
+		check(AirWing13.flying(w).has(int(c.id)) and w.entities[int(c.id)].has("band13"), "%s: enemy anti-air finds it" % order)
+		_books_ok()
+
+
 func test_held_below_a_break_and_lost_with_the_portal() -> void:
 	var w := _air_world()
 	var e := _base(w)

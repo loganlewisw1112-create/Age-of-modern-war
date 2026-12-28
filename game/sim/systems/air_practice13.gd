@@ -35,6 +35,10 @@ static func setup(w: SimWorld, fid: int, a: Dictionary) -> void:
 		return
 	for i in C5.ORDER.size():
 		AirTube13.build_floor_now(w, a, floors[first + i], C5.ORDER[i])
+	if bool(w.cfg.get("civil13", false)):   # the bunker runs its own grid: seven air floors, the Workshop and the Barracks want one Power room (156 of 167 units)
+		var deep := floors.size() + 1
+		floors.append(U._new_floor(w, a, deep, U.rock_at(w, a.cell, deep)))
+		floors.back().room = {"id": w._new_id(), "type": "power", "remaining_ticks": 0}
 	AirWing13._sync(w)
 	for type in C5.ORDER:
 		for f in w.sys_state[AirWing13.KEY].floors.values():

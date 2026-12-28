@@ -160,6 +160,9 @@ static func tick(w: SimWorld, S: Dictionary) -> void:
 			continue
 		if R.vx != 0.0 or R.vy != 0.0:
 			HotState.set_pos(w, id, _snap(SimWorld.Airfield.clamp_in(w, Vector2(e.pos.x + R.vx, e.pos.y + R.vy))))
+	for id in ids:   # hit by one that came after it in this tick
+		if S.flights.has(id) and not w.entities.has(id):
+			_gone(w, S.flights[id], false, "shot_down")
 
 
 static func _snap(p: Vector2) -> Vector2:

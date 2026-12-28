@@ -1,5 +1,5 @@
 extends "res://tests/air13d_base.gd"
-## G13 slice 5 AIR-12: the hospital floor: triage, wards, medical stores, its services lift, and what becomes of its patients when it is lost.
+## G13 slice 5 AIR-12: the hospital floor: triage, wards, medical stores, its three lifts, and what becomes of its patients when it is lost.
 
 
 ## Puts `n` wounded with `left` ticks of bleeding left straight into the hall.
@@ -98,22 +98,35 @@ func test_its_own_lift() -> void:
 	var H := _hosp(w, e)
 	var ids := _hurt(w, _spot(w, e, 8), 6)
 	var c := _seraph(w, e)
-	_care(w, ids, 1500, func(): return H.lift.state == "ride")
-	check_eq((H.lift.units as Array).size(), 4, "four stretchers in the car")
-	check_eq(Seraph13.patients(w, c).size(), 2, "two wait in the aircraft")
+	_care(w, ids, 1500, func(): return H.cars[0].state == "ride")
+	var rides := func(): return H.cars.map(func(x): return (x.units as Array).size())
+	check_eq([rides.call(), Seraph13.patients(w, c).size()], [[4, 2], 0], "four stretchers in one casualty lift, two in the other: nobody waits aboard")
+	check_eq(Hospital13.free_beds(H), 9, "their beds are kept")
+	H.want = int(H.doses) + 8
+	_care(w, ids, 10)
+	check_eq([String(H.lift.what), rides.call()], ["stores", [4, 2]], "the services lift fetches its crate at the same time")
+	_ok(w, _air(e, "air_medlift", {"on": false}), "all three stop")
+	var held: Array = Hospital13.lifts(H).map(func(x): return [String(x.state), int(x.t)])
+	_care(w, ids, 20)
+	check_eq(Hospital13.lifts(H).map(func(x): return [String(x.state), int(x.t)]), held, "by one order")
+	_ok(w, _air(e, "air_medlift", {"on": true}), "and go on")
 	for name in C5.stores("lifts"):
 		Stores13.damage_lift(w, int(e.id), name, 100000)
 	Hospital13.damage_lift(w, int(e.id), 100000)
-	check(bool(H.lift.down), "damaged")
-	var stood := [String(H.lift.state), int(H.lift.t)]
+	check_eq(H.cars.map(func(x): return bool(x.down)) + [bool(H.lift.down)], [true, false, false], "one is damaged")
+	check_eq(Hospital13.room_error(w, int(e.id)), "", "the other still runs")
+	Hospital13.damage_lift(w, int(e.id), 100000)
+	check_eq(H.cars.map(func(x): return bool(x.down)) + [bool(H.lift.down)], [true, true, false], "both")
+	var stood: Array = H.cars.map(func(x): return [String(x.state), int(x.t)])
 	_care(w, ids, 20)
-	check_eq([bool(H.lift.down), String(H.lift.state), int(H.lift.t)], [true] + stood, "it does not go on")
+	check_eq(H.cars.map(func(x): return [String(x.state), int(x.t)]), stood, "they do not go on")
 	_care(w, ids, 100)
-	check_eq((H.lift.units as Array).size(), 4, "it stands where it is, with those in it")
-	check(Hospital13.room_error(w, int(e.id)).begins_with("The medical services lift is damaged"), "and says so")
-	var dead := _care(w, ids, 1500, func(): return Hospital13.units(w).size() == 6 and H.lift.units.is_empty())
+	check_eq(rides.call(), [4, 2], "they stand where they are, with those in them")
+	check(H.lift.state != "idle" or int(H.doses) >= int(H.want), "the services lift goes its way")
+	check_eq(Hospital13.room_error(w, int(e.id)), "Both casualty lifts are damaged: crews are repairing them.", "and it says so")
+	var dead := _care(w, ids, 1500, func(): return Hospital13.units(w).size() == 6 and rides.call() == [0, 0])
 	check_eq(dead, [], "nobody died")
-	check(not bool(H.lift.down), "mended")
+	check(not bool(H.cars[0].down) and not bool(H.cars[1].down), "mended")
 	check_eq(Hospital13.units(w).size() + _reserve(e, ids).size(), 6, "all six are down")
 
 
@@ -149,7 +162,7 @@ func test_patients_cost_supply_and_die_with_their_floor() -> void:
 	var H := _hosp(w, e)
 	var riding: Dictionary = H.pats[ids[3]].unit
 	H.pats.erase(ids[3])
-	H.lift.merge({"state": "ride", "t": 30, "total": 40, "what": "stretchers", "units": [riding]}, true)
+	H.cars[1].merge({"state": "ride", "t": 30, "total": 40, "what": "stretchers", "units": [riding]}, true)
 	w.destroy(int(e.id), "shot", 1)
 	var dead := _care(w, ids, 2)
 	check_eq(dead.size(), 4, "the bunker is lost and they with it, in their beds and in the lift, each counted once")

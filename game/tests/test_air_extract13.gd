@@ -157,7 +157,7 @@ func test_full_wards_and_a_hospital_on_the_surface() -> void:
 				told.append(String(ev.why))
 		return hurt.all(func(id): return w.entities.has(id) and not w.entities[id].has("wounded")))
 	check_eq(told.size(), 1, "told once")
-	check(told.size() == 1 and String(told[0]).begins_with("The medical services lift is stopped by your order. It takes them to the "), "why, and where to: %s" % [told])
+	check(told.size() == 1 and String(told[0]).begins_with("The medical lifts are stopped by your order. It takes them to the "), "why, and where to: %s" % [told])
 	check(hurt.all(func(id): return w.entities.has(id) and Vector2(w.entities[id].pos).distance_to(surf.pos) < 8.0), "healed at that hospital")
 	dead += _care(w, fit + hurt, 4000, func(): return c.state == "stowed")
 	check_eq(_reserve(e, fit).size(), 2, "the others came home with it")
@@ -206,9 +206,10 @@ func test_two_trips() -> void:
 	_care(w, more + hurt, 6000, func(): return c.leg == "up")
 	check_eq((Craft13.unit_of(w, c).get("cargo", []) as Array).size() + Seraph13.patients(w, c).size(), 16, "full: who was called has his seat")
 	_care(w, more + hurt, 6000, func(): return Craft13.below(c))
-	var lift: Dictionary = _hosp(w, e).lift
+	var cars: Array = _hosp(w, e).cars
 	var stuck := func():
-		lift.merge({"hp": 0, "down": true}, true)
+		for car in cars:
+			car.merge({"hp": 0, "down": true}, true)
 		return not Craft13.below(c)
 	_care(w, more + hurt, 1500, stuck)
 	check(Craft13.below(c) and not Seraph13.patients(w, c).is_empty(), "nobody takes them off: it waits below")
@@ -296,7 +297,7 @@ func _copy(w: SimWorld) -> SimWorld:
 
 # ---------------------------------------------------------------- a Field Aid Station on the surface (medical.gd: it heals only the lightly wounded)
 const AID := "The Field Aid Station takes only the lightly wounded"
-const STOPPED := "The medical services lift is stopped by your order. "
+const STOPPED := "The medical lifts are stopped by your order. "
 
 
 func _aid(w: SimWorld, e: Dictionary) -> Dictionary:

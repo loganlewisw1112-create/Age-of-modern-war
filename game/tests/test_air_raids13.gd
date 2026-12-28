@@ -159,13 +159,14 @@ func test_nobody_mends_where_raiders_are() -> void:
 	_go(w, 25)
 	var tube := _tube(w, e)
 	var ramp := Basilisk13.ramp(w, _floor_id(e, Q))
-	var med: Dictionary = _hosp(w, e).lift
+	var med: Dictionary = _hosp(w, e).cars[0]
 	var arms: Dictionary = Stores13.of(w, int(e.id)).lifts.shared
 	var broken := func(): return [int(tube.sects[G]) == 0, bool(ramp.broken), bool(med.down), bool(arms.down)]
 	for floor in [G, Q, H7]:
 		_hold(e, floor)
 	_go(w, 1500)
-	check_eq(broken.call(), [true, true, true, true], "three men break the tube, the cradle tube, the medical lift and the weapons lift")
+	check(int(_fac(w, e, G).get("crew", 100)) < 100, "and hurt its crew")
+	check_eq(broken.call(), [true, true, true, true], "three men break the tube, the cradle tube, a medical lift and the weapons lift")
 	for floor in [G, Q, H7]:
 		for key in ["occupied_by", "occupation_strength"]:
 			e.understrike_floors[floor].erase(key)
@@ -242,7 +243,7 @@ func test_the_machine_destroys_what_it_holds() -> void:
 	var doses := int(H.doses)
 	_go(w, 230)
 	check(int(H.doses) < doses, "medical stores are destroyed")
-	check(bool(H.lift.down) or int(H.lift.hp) < int(C5.hospital("lift").hp), "and its lift is blown")
+	check(bool(H.cars[0].down) or int(H.cars[0].hp) < int(C5.hospital("lift").hp), "and its lift is blown")
 
 
 func test_a_held_floor_is_wrecked_after_two_minutes() -> void:

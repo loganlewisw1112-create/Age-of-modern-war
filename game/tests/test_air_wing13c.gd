@@ -142,6 +142,11 @@ func test_rebase_to_another_bunker() -> void:
 	_until(w, 2500, "in the other bunker", func(): return Craft13.below(c) and c.state in ["stowed", "service"])
 	check_eq([int(c.bunker), int(c.floor)], [int(pair[1].id), to], "that is its hangar now")
 	check_eq([AirWing13.crafts_of(w, _floor_id(pair[0], W)).size(), AirWing13.crafts_of(w, to).size()], [0, 1], "counted there")
+	while AirWing13.free_place(w, _fac(w, pair[0], W)) >= 0:
+		_craft(w, pair[0], W)
+	_ok(w, _fly(c, "move", {"target": _spot(w, pair[1], 6)}), "up again")
+	_until(w, 1500, "outside", func(): return c.state == "out")
+	check_eq(w.preview_command(_to(c, "air_rebase", {"building_id": int(pair[0].id), "floor_id": _floor_id(pair[0], W)})), "That hangar is full.", "its old place is taken")
 	_books_ok()
 
 

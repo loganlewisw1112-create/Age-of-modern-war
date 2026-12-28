@@ -281,7 +281,7 @@ func test_each_button_sends_exactly_its_order() -> void:
 	is_cmd.call(_st("drone", fl.air_furies, {"drone": "strix"}), "Nose: Warhead", {"type": "air_drone_nose", "drone": "strix", "nose": "bomblet"}.merged(at.call("air_furies")))
 	is_cmd.call(_st("drone", fl.air_furies, {"drone": "harpy"}), "Build Six", {"type": "air_drone_build", "drone": "harpy", "count": 1}.merged(at.call("air_furies")))
 	is_cmd.call(_st("floor", fl.air_hospital), "Extra Beds: Off", {"type": "air_mass", "on": true}.merged(at.call("air_hospital")))
-	is_cmd.call(_st("floor", fl.air_hospital), "Medical Lift: On", {"type": "air_medlift", "on": false}.merged(at.call("air_hospital")))
+	is_cmd.call(_st("floor", fl.air_hospital), "Medical Lifts: On", {"type": "air_medlift", "on": false}.merged(at.call("air_hospital")))
 	var p: Dictionary = _of_type(w, "wyvern")[1]
 	var id := int(p.id)
 	is_cmd.call(_craft_st(p), "Call Off", {"type": "air_home", "craft_ids": [id], "way": ""})
@@ -969,5 +969,18 @@ func test_a_floor_without_power_says_so() -> void:
 	w.run_ticks(2)
 	check(not Understrike.bunker_has_power(w, e), "the power is out")
 	for st in floors:
-		check_eq(Page.card(w, 0, st).lines[0], Page.DARK, "it comes first")
+		check_eq((Page.card(w, 0, st).lines as Array).slice(0, 2), [Page.DARK, Page.POWER_FIX], "it comes first, and what to build")
 		check(not (Page.card(w, 0, st).buttons as Array).is_empty(), "the orders stay")
+	e.understrike_floors[1].room.enabled = true
+	check(Page.power_words(w, e) == "" and Page.stuck(w, 0).is_empty(), "power again: nothing is said")
+	e.understrike_floors[W].room.cut13 = true   # the bunker's own grid (slice 3) serves the lights and has cut off an air floor
+	check_eq(Page.card(w, 0, floors[1]).lines[0], Page.DARK, "a cut by the bunker's own grid is told too")
+	var told := Page.stuck(w, 0)
+	check_eq(told.size(), 1, "one line for the bunker")
+	check(String(told[0].text).contains("half speed") and String(told[0].text).contains("Build a Power room") and String(told[0].text).length() <= 90, "what is wrong and what to build: %s" % told[0].text)
+	_dig(w, e, 8)
+	AirTube13.build_floor_now(w, e, e.understrike_floors[S], "air_stores")
+	AirWing13.Stores13._sync(w)
+	AirWing13.Stores13.of(w, int(e.id)).bank.carry = true
+	check_eq(Page.card(w, 0, floors[1]).lines[0], Page.CARRIED, "with the energy bank it runs on, and that is said")
+	check(String(Page.stuck(w, 0)[0].text).contains("energy bank"), "also in the alert: %s" % Page.stuck(w, 0)[0].text)

@@ -315,6 +315,27 @@ func test_a_shut_portal_is_undiscovered() -> void:
 	check(AirTube13.found_by(w2, 1, int(f.id)), "troops right beside it find it")
 
 
+## Slice 8's buildings are not all square: nothing of the launch works stands on their long end.
+func test_not_on_a_long_building() -> void:
+	const Foot13 = preload("res://sim/systems/foot13.gd")
+	var w := _air_world({"strike13": true})
+	var e: Dictionary = _bunkers(w, 1)[0]
+	_dig(w, e, 4)
+	var n := int(Content.building(C5.PORTAL).size)
+	var own := Rect2i(Vector2i(e.cell) + Vector2i(-6, 8), Foot13.of_def(Content.building("a_ugv_works")))
+	check(own.size.x != own.size.y, "a UGV Works is not square")
+	var open := func() -> Array:
+		var out: Array = []
+		for y in range(own.position.y - n + 1, own.end.y):
+			for x in range(own.position.x - n + 1, own.end.x):
+				if w.preview_command(_air(e, "air_tube", {"floor_id": _floor_id(e, 3), "cell": Vector2i(x, y)})) == "":
+					out.append(Vector2i(x, y))
+		return out
+	check(not open.call().is_empty(), "open ground before")
+	w.spawn_building("a_ugv_works", 0, own.position, true)
+	check_eq(open.call(), [], "no place on it afterwards")
+
+
 func test_guns_and_point_defence() -> void:
 	var w := _air_world()
 	var e := _ready(w)

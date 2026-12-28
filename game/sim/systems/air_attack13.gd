@@ -139,8 +139,13 @@ static func _valid(w: SimWorld, c: Dictionary, s: Dictionary) -> Dictionary:
 	return t if t.kind == "building" or w.tick - int(c.seen) <= LOST_TICKS else {}
 
 
+## What hangs in its bay: the missile, or the other loadout (Squad13).
+static func bay(c: Dictionary) -> String:
+	return SimWorld.Network13.AirWing13.Squad13.weapon(c)
+
+
 static func _target(w: SimWorld, c: Dictionary, e: Dictionary) -> Dictionary:
-	var s := ws(MISSILE)
+	var s := ws(bay(c))
 	var t := _valid(w, c, s)
 	if not t.is_empty() or c.mission.has("target_id") or (w.tick + int(c.id)) % 10 != 0:
 		return t
@@ -202,7 +207,7 @@ static func _attack(w: SimWorld, c: Dictionary, e: Dictionary, t: Dictionary, K:
 			if (w.tick + int(c.id)) % 20 == 0 and _mode(w, c, t) == "strafe":
 				c.leg = "run"
 				return
-			if Vector2(c.at).distance_to(at) > float(ws(MISSILE).range):
+			if Vector2(c.at).distance_to(at) > float(ws(bay(c)).range):
 				c.at = K.clamp_in(w, at + (Vector2(e.pos) - at).normalized() * float(T.station))
 			if K.steer(w, c, e, c.at, true):
 				K.turn_to(c, e, (at - Vector2(e.pos)).angle())
@@ -233,7 +238,7 @@ static func guns(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 	e.wing13.door = w.tick < int(c.get("door", 0))
 	if String(c.act) != "mission" or not String(c.leg) in ["station", "run"]:
 		return
-	var s := ws(MISSILE)
+	var s := ws(bay(c))
 	var t := _valid(w, c, s)
 	if t.is_empty() or not seen(w, int(c.owner), t):
 		return
@@ -244,7 +249,7 @@ static func guns(w: SimWorld, c: Dictionary, e: Dictionary) -> void:
 		c.door = w.tick + 15   # the bay opens only to fire
 		e.wing13.door = true
 		c.am.missiles = int(c.am.missiles) - 1
-		shoot(w, e, MISSILE, t, "bay")
+		shoot(w, e, bay(c), t, "bay")
 	if String(c.leg) == "run" and int(c.am.cannon) > 0 and off < 0.25 and d <= float(ws(CANNON).range) and w.tick >= int(c.get("cd_c", 0)) and w.entities.has(int(t.id)):
 		c.cd_c = w.tick + 2
 		c.am.cannon = maxi(0, int(c.am.cannon) - int(Content.weapon(CANNON).rounds))

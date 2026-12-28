@@ -39,12 +39,22 @@ static func tick(w: SimWorld, B: Dictionary, entrance: Dictionary) -> void:
 	if not _works(w, B):
 		K.carry = false
 		return
-	var grid: bool = U.bunker_has_power(w, entrance)
+	var grid := grid_power(w, entrance)
 	K.carry = not grid and not bool(K.hold) and int(K.e) >= (rule("reserve") if bool(K.carry) else rule("carry_from"))
 	K.e = clampi(int(K.e) + (rule("charge") if grid else -rule("carry") if bool(K.carry) else rule("trickle")), 0, rule("full"))
 	var n := mini(rule("fuel_step"), int(B.fuel_want) - int(B.fuel))
 	if n > 0 and Stock13.spend_at(w, entrance, {"fuel": n}, "air_stores"):
 		B.fuel = int(B.fuel) + n
+
+
+## The bunker has power, and its own grid (power13.gd) has cut off none of the air floors.
+static func grid_power(w: SimWorld, entrance: Dictionary) -> bool:
+	if not U.bunker_has_power(w, entrance):
+		return false
+	for f in entrance.get("understrike_floors", []):
+		if f.has("room") and f.room.has("cut13") and C5.FLOORS.has(String(f.room.get("type", ""))):
+			return false
+	return true
 
 
 ## The bank runs this bunker's air floors now (AirWing13.power).

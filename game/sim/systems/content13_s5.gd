@@ -5,6 +5,12 @@ extends RefCounted
 ## Tubes, portals and timings: content13/air/*.json, read once when this script loads (B-328: the view and the sim read them at the same time).
 
 const STAGE := 10            # owner: the air wing's chains start at Stage 10
+## An air floor on its bunker's own grid (power13.gd): the air wing counts as Defense (owner's answer 7). It draws this share of its `power`: 15 for a factory, between
+## Security (10) and the Workshop room (20). So a bunker with all seven runs with one Power room, with every
+## other room too with two; at full value it took five. PROVISIONAL
+const GRID_CLASS := "defense"
+const GRID_PERCENT := 30
+const GRID_WHY := "Not enough power for the %s floor: it works at half speed."
 const PITCH := 6             # tiles from floor to floor: 24 m (owner, 2026-12-10)
 const PORTAL := "a_g13_air_portal"
 const PAD := "a_g13_air_pad"
@@ -100,6 +106,11 @@ const AIR_STORES := {
 ## The owner's order, shallow to deep (2026-12-10): the only one in which no room, tube or shaft cuts another. Ordinary floors may stand between.
 const ORDER := ["air_basilisk", "air_seraph", "air_hospital", "air_gryphon", "air_wyvern", "air_furies", "air_stores"]
 const FLOORS := {"air_basilisk": AIR_BASILISK, "air_seraph": AIR_SERAPH, "air_hospital": AIR_HOSPITAL, "air_gryphon": AIR_GRYPHON, "air_wyvern": AIR_WYVERN, "air_furies": AIR_FURIES, "air_stores": AIR_STORES}
+
+## What a room of this type draws on its bunker's own grid: [class, units], [] when it is no air floor.
+static func grid_row(type: String) -> Array:
+	return [GRID_CLASS, int(FLOORS[type].power) * GRID_PERCENT / 100] if FLOORS.has(type) else []
+
 
 const DIR := "res://content13/air/"
 static var _portals := _read("portals")
