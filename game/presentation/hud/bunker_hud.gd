@@ -234,13 +234,25 @@ static func group_alerts(hud) -> void:
 ## Back Rooms in the north-west. Never above ALERT_TOP.
 static func place_alerts(hud) -> void:
 	var content := hud._left_scroll.get_child(0) as Control
-	var need: float = maxf(content.get_combined_minimum_size().y, content.size.y)   # the size is the wrapped height, the minimum may lag a frame
+	var need: float = maxf(alerts_high(hud), maxf(content.get_combined_minimum_size().y, content.size.y))   # the size is the wrapped height, the minimum may lag a frame, and both lag a new line until the next refresh
 	var cs: Vector2 = hud.layer.canvas_size()
 	var bottom: float = cs.y - hud.BOTTOM_H - 12.0
 	if hud._hover_lbl != null:   # B-223: the floor's info line (hover text) takes the row above the bottom panel; the alert lines end above it
 		bottom = cs.y + hud._hover_lbl.offset_top - 2.0
 	hud._left_scroll.position.y = maxf(ALERT_TOP, bottom - need)
 	hud._left_scroll.size.y = minf(maxf(hud._left_scroll.size.y, need), bottom - hud._left_scroll.position.y)   # never into the bottom card
+
+
+## How high the shown alert lines are once they are wrapped, measured from their text: a new two-line alert lay half behind the bottom panel until the next refresh.
+static func alerts_high(hud) -> float:
+	var high := 0.0
+	for l in hud._alert_box.get_children():
+		if l.visible:
+			var f: Font = l.get_theme_font("font")
+			var fs: int = l.get_theme_font_size("font_size")
+			var rows := roundf(f.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, l.custom_minimum_size.x, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y / f.get_height(fs))
+			high += rows * (f.get_height(fs) + l.get_theme_constant("line_spacing")) + 2.0
+	return high
 
 
 func hover_text() -> String:
@@ -475,6 +487,9 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := fal
 			if bool(o.get("reinforce", false)):
 				return "Reinforcing B%d" % dest
 			return "%s to B%d%s" % [verb, dest, wait_tail(o)]
+	var train: Dictionary = SimWorld.Network13.Rail13.Trains13.train_of(w, u) if w != null else {}   # G13 slice 4
+	if not train.is_empty():
+		return "Waiting for %s to %s" % [train.name, SimWorld.Network13.Rail13.name_of(w, int(train.job.to))]
 	return "Ready" if not u.has("force13") else "In the reaction force: ready"   # G13 slice 4
 
 

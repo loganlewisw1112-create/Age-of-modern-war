@@ -354,7 +354,7 @@ func test_a_vehicle_that_does_not_come() -> void:
 	var train := _train(w, bs[1], MOTORAIL)
 	var tank := _park(w, bs[0], "mbt")
 	_ok(w, _cmd("network13_send_vehicle", bs[0], {"vehicle_id": int(tank.id), "to_bunker": int(bs[1].id), "by": "rail"}), "send")
-	tank.erase("uorder")
+	_ok(w, _cmd("understrike_order", bs[0], {"bunker_unit_ids": [int(tank.id)], "order": "stop"}), "stop")
 	_run(w, 2500, func(): return (train.job as Dictionary).is_empty() and String(train.state) == "idle")
 	check_eq(int(train.at), int(bs[1].id), "home empty")
 	check_eq(_on_floor(bs[0], int(tank.id)), 0, "the tank stayed")

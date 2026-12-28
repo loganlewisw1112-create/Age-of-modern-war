@@ -2180,8 +2180,10 @@ func _update_alerts() -> void:
 	while not _alerts.is_empty() and now - float(_alerts[0].born) > ALERT_LIFE:
 		_alerts.pop_front()
 	var shown := _alerts.slice(maxi(0, _alerts.size() - ALERT_MAX))
+	var changed := false
 	for i in ALERT_MAX:
 		var l: Label = _alert_box.get_child(i)
+		changed = changed or l.text != (String(shown[i].text) if i < shown.size() else "")
 		if i < shown.size():
 			var a: Dictionary = shown[i]
 			l.text = String(a.text)
@@ -2194,6 +2196,8 @@ func _update_alerts() -> void:
 		else:
 			l.text = ""
 			l.visible = false
+	if changed and bunker.active:   # the lines change every frame, the refresh comes every REFRESH_SECS: a new second line lay behind the bottom panel until then
+		bunker.place_alerts(self)
 
 
 func _owner_of(w: SimWorld, ev: Dictionary) -> int:

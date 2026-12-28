@@ -736,6 +736,8 @@ static func _tick_unit(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> v
 	var threat := _nearest(raiders, unit.ufp)
 	var careful: bool = not threat.is_empty() and w.sys_state.has("network13") and SimWorld.Network13.Trips13.defends_careful(w, entrance, unit)   # B-327 (G13)
 	var engaged := false
+	if not threat.is_empty() and w.sys_state.has("network13") and SimWorld.Network13.Command13.behind_gate(entrance, floor, unit):
+		threat = {}   # G13 slice 4: the shut gate lies between them
 	if not threat.is_empty() and String(order.get("type", "")) != "move":
 		var dist: float = (threat.pos as Vector2).distance_to(unit.ufp)
 		if dist <= ENGAGE + 1.5:

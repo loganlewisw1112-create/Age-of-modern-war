@@ -467,6 +467,7 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 		var v := Floor11.find_unit(entrance, vid)
 		if not v.is_empty():
 			end_park_wait(v)
+			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
 			(SimWorld.Network13.trip_of(w, vid) as Dictionary).erase(HOLD_LATER)   # B-336: the newest order counts
 			if not passenger_of(v).is_empty():
 				end_park_wait(passenger_of(v))

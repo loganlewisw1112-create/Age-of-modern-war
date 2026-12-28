@@ -442,6 +442,23 @@ static func _note_fight(entrance: Dictionary, post: Dictionary) -> void:
 	post.out.sort()
 
 
+## A vehicle of the force in the sally port or its bays while the gates are shut: raiders neither see it nor are shot at until the
+## lock is breached. It counts in the defence all the same.
+static func behind_gate(entrance: Dictionary, floor: Dictionary, unit: Dictionary) -> bool:
+	if not unit.has(FLAG) or not Floor11.locked(floor) or floor != _floor1(entrance) or String(floor.get("room", {}).get("full13", "")) != ROOM \
+			or int(floor.get("raid", {}).get("breach13", 0)) >= LOCK_BREACH or not Floor11.is_vehicle(entrance, unit):
+		return false
+	for item in SimWorld.FullFloor13.FloorTypes13.TYPES[ROOM].hall_items:
+		if item.name in ["sally port", "QRF vehicle bays"] and Rect2(item.rect[0], item.rect[1], item.rect[2], item.rect[3]).has_point(unit.ufp):
+			return true
+	return false
+
+
+## The gate has shut on a vehicle that was on its way out to fight at home: it stands in the gateway, off its bay.
+static func _caught(entrance: Dictionary, unit: Dictionary, here: Dictionary, order: Dictionary) -> bool:
+	return order.is_empty() and _hostile(here) and behind_gate(entrance, here, unit) and not _in_bay(here, unit)
+
+
 ## Standing order 2, once a second.
 static func _send(w: SimWorld, entrance: Dictionary, post: Dictionary) -> void:
 	for id in (post.members as Array).duplicate():   # killed, or gone from the bunker
@@ -471,8 +488,13 @@ static func _send(w: SimWorld, entrance: Dictionary, post: Dictionary) -> void:
 			if not target.is_empty():
 				_say(why, "%s is on Hold." % _name(unit))
 			continue
-		if not order.is_empty() and not order.has(FLAG):
-			continue   # the player's order first
+		if not order.is_empty() and not order.has(FLAG) or unit.has("rail13_board"):
+			continue   # the player's order first (sent by train: Trains13.BOARD_KEY)
+		if _caught(entrance, unit, here, order):   # back to its bay
+			var full := _order(w, entrance, unit, here, "move", k)
+			if full != "":
+				_say(why, full)
+			continue
 		if target.is_empty() and here == _floor1(entrance) and _hostile(here):   # Send is off: it fights on at home
 			continue
 		if target.is_empty():
@@ -620,7 +642,7 @@ static func _state(entrance: Dictionary, post: Dictionary, unit: Dictionary) -> 
 	var order: Dictionary = unit.get("uorder", {})
 	if String(order.get("type", "")) == "hold":
 		return "hold"
-	if not order.is_empty() and not order.has(FLAG):
+	if not order.is_empty() and not order.has(FLAG) or unit.has("rail13_board"):
 		return "under orders"
 	if int(post.target) >= 0:
 		return "fighting" if int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(post.target) else ("on its way" if post.out.has(int(unit.id)) else "ready")

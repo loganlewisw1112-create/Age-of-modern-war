@@ -167,7 +167,7 @@ static func add_surface_buttons(hud, ids: Array) -> void:
 
 static func surface_sig(w: SimWorld, ents: Array) -> String:
 	var unit := _one(w, ents)
-	return "" if unit.is_empty() else "|bo" + str(Signature13.card(w, unit).get("modes", []).map(func(m): return [m.on, m.speed, m.error]))
+	return "" if unit.is_empty() else "|bo" + BorerParts13.bore_error(unit) + str(Signature13.card(w, unit).get("modes", []).map(func(m): return [m.on, m.speed, m.error]))   # a cutter that goes from worn to broken keeps its speed
 
 
 ## The inspector's words for one borer, "" for anything else and for another side's.

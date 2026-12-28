@@ -843,13 +843,16 @@ func test_s4_a_new_look_waits_behind_the_last_whole_picture() -> void:
 func test_s4_no_box_round_a_full_floor_that_raiders_hold() -> void:
 	var s := _fixture(true)
 	var bg: Color = UnderFloorView.BG
+	var sheets := 0
 	for type in ["security", "workshop", "storage"]:
 		var man: Dictionary = FFV.manifest(type)
 		for mode in man.draws:
-			for state in man.draws[mode]:
+			for state in man.draws[mode].keys().filter(func(k): return man.draws[mode][k].has("ground")):
+				sheets += 1
 				var img := Image.load_from_file(ProjectSettings.globalize_path((FFV.DIR % type) + String(man.draws[mode][state].ground.file)))
 				check(img.get_pixel(1, 1).to_rgba32() == bg.to_rgba32() and img.get_pixel(1, img.get_height() - 2).to_rgba32() == bg.to_rgba32(), "%s %s %s: the sheet's own ground is the view's" % [type, mode, state])
 	var v := _view(s.w, s.e)
+	check_eq(sheets, 18, "three floors, two views, three looks")
 	var look := func() -> Color:
 		v._look_key = []   # the frame counter stands still in the suite
 		return v._behind(s.f)

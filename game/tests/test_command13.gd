@@ -290,6 +290,7 @@ func _after_the_raid(w: SimWorld, send: bool) -> Dictionary:
 	if send:
 		_stand(w, e, "send")
 	_raid(w, floor)
+	floor.raid.breach13 = Command13.LOCK_BREACH   # through the blast lock: before that the force stays behind the shut gates
 	_run(w, 900, func(): return _bay_gap(floor, car) > 0.9 or not floor.has("raid"))
 	_run(w, 25, func(): return not floor.has("raid"))
 	if floor.has("raid"):
@@ -338,6 +339,53 @@ func test_a_vehicle_without_a_free_bay_waits_and_says_so() -> void:
 	_run(w, 900, func(): return _home(w, r.e))
 	check(_home(w, r.e) and (r.car.ufp as Vector2).distance_to(FullFloor13.bay_points(r.floor)[0]) < 0.8, "the free one takes it: %s" % r.car.ufp)
 	check_eq(_card(w, r.e).blocked, [], "nothing left to say")
+
+
+## Raiders before the shut gates of B1: `ticks` ticks, or until `done`; neither side wins meanwhile.
+func _siege(w: SimWorld, floor: Dictionary, ticks: int, done := Callable()) -> void:
+	for i in ticks:
+		if not floor.has("raid") or (done.is_valid() and done.call()):
+			return
+		floor.raid.strength = 8
+		floor.raid.breach13 = 0
+		floor.raid.pressure = 0
+		w.step()
+
+
+## Behind the shut gates a vehicle of the force stays in its bay and does not shoot; caught in the gateway it goes back (seen in the
+## practice match, 2026-12-25: it stood unseen in the shut gate all the raid long). Through the breached lock it fights.
+func test_the_shut_gate_keeps_a_vehicle_in_its_bay() -> void:
+	for send in [true, false]:
+		var w := _world()
+		var e := _post(w)
+		var floor: Dictionary = e.understrike_floors[0]
+		var car := _park(w, e, "ifv", 0)
+		_join(w, e, [int(car.id)])
+		_run(w, 900, func(): return _home(w, e))
+		if send:
+			_stand(w, e, "send")
+		var shot := func(): return int(car.get("ufire", -1))
+		var before: int = shot.call()
+		var at: Vector2 = car.ufp
+		_raid(w, floor, 8)
+		_siege(w, floor, 100)
+		check(floor.has("raid") and Floor11.locked(floor), "send %s: the raid shuts the doors" % send)
+		check(car.ufp == at and shot.call() == before, "send %s: it stays in its bay: %s, was %s" % [send, car.ufp, at])
+		check_eq(_card(w, e).force[0].state, "fighting", "send %s: and counts in the defence" % send)
+		floor.erase("lockdown")   # the player's own switch
+		_siege(w, floor, 200, func(): return _bay_gap(floor, car) > 1.4)
+		check(floor.has("raid") and _bay_gap(floor, car) > 1.4, "send %s: the doors open: it drives out into the gateway: %s" % [send, car.ufp])
+		floor.lockdown = true
+		_siege(w, floor, 200, func(): return _bay_gap(floor, car) < 0.8 and not car.has("uorder"))
+		check(floor.has("raid") and _bay_gap(floor, car) < 0.8, "send %s: they shut on it: back in a bay: %s, %.2f from one" % [send, car.ufp, _bay_gap(floor, car)])
+		at = car.ufp
+		before = shot.call()
+		_siege(w, floor, 60)
+		check(floor.has("raid") and car.ufp == at and shot.call() == before, "send %s: and stays: %s, was %s" % [send, car.ufp, at])
+		floor.raid.breach13 = Command13.LOCK_BREACH
+		_run(w, 100, func(): return shot.call() > before)
+		check(shot.call() > before, "send %s: the lock is breached: it fights" % send)
+		_books_ok()
 
 
 func test_force_limits_and_refusals() -> void:

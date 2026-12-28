@@ -125,6 +125,7 @@ static func start(w: SimWorld, bunker: int, ids: Array, to: Variant) -> void:
 		bays += _rail().bays_of(unit)
 		if bool(lift.up):
 			Floor11._dequeue(entrance, int(unit.id))
+			_rail().Trains13.let_go(w, unit)   # it no longer waits for a train
 			unit.uorder = {"type": "move", "floor_id": int(st.floor_id), "target": C4.LIFT_POINT, "path": [], "phase": "plan", RIDE_KEY: int(lift.run)}
 		else:
 			unit.order = {"type": "idle"}

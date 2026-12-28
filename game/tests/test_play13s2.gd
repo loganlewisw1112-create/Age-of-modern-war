@@ -530,7 +530,7 @@ func test_s4_the_lockdown_line_lies_on_no_vehicle_of_a_full_floor() -> void:
 				v.free()
 
 
-## "vehicles in transit" belongs to the lift's line: with a hull on its place it takes a free spot one step away when there is one, sideways too, and does
+## "vehicles in transit" belongs to the lift's line: with a hull on its place it takes the free spot nearest to that place, sideways too, and does
 ## not drop to the far side of the hull among the soldiers (720 play, a reaction force in the lift).
 func test_s4_vehicles_in_transit_stays_by_the_lift() -> void:
 	var o = Orders.new()
@@ -559,14 +559,22 @@ func test_s4_vehicles_in_transit_stays_by_the_lift() -> void:
 			continue
 		var others: Array = v.drawn.filter(func(t): return t.box != box).map(func(t): return t.box) + [v._units[0].rect]
 		check(not others.any(func(r): return (r as Rect2).intersects(box)), "hull %s: on nothing (%s)" % [v._units[0].rect, box])
-		var near := []
-		for step in [Vector2(-32, 0), Vector2(32, 0), Vector2(0, 16), Vector2(0, -16), Vector2(-32, 16), Vector2(32, 16), Vector2(-32, -16), Vector2(32, -16)]:
-			var spot := Rect2(own.position + step, own.size)
-			if v.content_rect.encloses(spot) and not others.any(func(r): return (r as Rect2).intersects(spot)):
-				near.append(step)
-		if not near.is_empty() and v._units[0].rect.intersects(own):
-			one_step += 1
-			check(box.position.distance_to(own.position) < 36.0, "hull %s: %s is free, it went %s" % [v._units[0].rect, str(near), box.position - own.position])
+		# its own place: under the lift, never less than 15 px below the lift's line, which steps aside for the hull too
+		var lift: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("LIFT"))[0].box
+		var base: Vector2 = v.to_screen(Vector2(UnderFloorView.LIFT.position.x + 2.5, UnderFloorView.LIFT.position.y + 5.5))
+		var place := Vector2(base.x - own.size.x * 0.5, maxf(base.y, lift.position.y + 13.0 + 15.0) - 12.0)
+		var near := INF   # how far the nearest free spot is, with the margin the view keeps round its words (label_box: 2 px at the sides, 3 below)
+		var here := false
+		for col in range(-2, 3):
+			for row in range(-4, 5):
+				var spot := Rect2(place + Vector2(32.0 * float(col), 16.0 * float(row)), own.size).grow_individual(2.0, 0.0, 2.0, 3.0)
+				if v.content_rect.encloses(spot) and not v._units[0].rect.intersects(spot) \
+						and not v.drawn.any(func(t): return t.box != box and (t.box as Rect2).grow_individual(2.0, 0.0, 2.0, 3.0).intersects(spot)):
+					near = minf(near, Vector2(32.0 * float(col), 16.0 * float(row)).length())
+					here = here or (col == 0 and row == 0)
+		if is_finite(near):
+			one_step += 0 if here else 1
+			check(box.position.distance_to(place) < near + 0.5, "hull %s: a free spot is %.1f px from its place, it went %.1f (%s)" % [v._units[0].rect, near, box.position.distance_to(place), box.position - place])
 	check(one_step >= 2, "hulls with a free spot beside the place were seen (%d)" % one_step)
 	v.free()
 

@@ -76,7 +76,14 @@ static func trains_before(w: SimWorld, fid: int, link_id: int) -> Array:
 	return Rail13.sorted(trains).filter(func(i):
 		var t: Dictionary = trains[i]
 		return int(t.lk) < 0 and int(t.owner) == fid and Trains13.order_error(w, {"issuer": fid, "train_id": int(i), "order": "recall"}) == "" \
-			and SimWorld.Network13.Trips13.find_route(w, int(t.at), Trains13._target(t), String(t.kind)).any(func(l): return int(l) == link_id))
+			and _way_on(w, t).any(func(l): return int(l) == link_id))
+
+
+## The links a standing train still has to pass for its job: to where the load waits, and with it to where it goes.
+static func _way_on(w: SimWorld, t: Dictionary) -> Array:
+	var Trips13 = SimWorld.Network13.Trips13
+	var out: Array = Trips13.find_route(w, int(t.at), Trains13._target(t), String(t.kind))
+	return out + Trips13.find_route(w, int(t.job.from), int(t.job.to), String(t.kind)) if String(t.leg) == "source" else out
 
 
 static func _trains_words(w: SimWorld, ids: Array) -> String:

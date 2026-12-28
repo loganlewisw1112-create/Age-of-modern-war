@@ -154,6 +154,19 @@ func test_the_owner_steps_play_through() -> void:
 	check(not _happened("Rail13TrainLost"), "no train was lost")
 
 
+## Send by Train from Bunker 2 while the train stands in Bunker 1: the vehicle waits for it and arrives in Bunker 3.
+func test_a_vehicle_waits_for_the_train_from_bunker_1() -> void:
+	var w := _world()
+	var bs := _bunkers(w)
+	var train: Dictionary = w.sys_state.rail13.trains.values()[0]
+	check_eq(int(train.at), int(bs[0].id), "the train stands in Bunker 1")
+	var id := int(bs[1].understrike_floors[1].vehicles[0].id)
+	_do(w, {"type": "network13_send_vehicle", "building_id": int(bs[1].id), "vehicle_id": id, "to_bunker": int(bs[2].id), "by": "rail"}, "Send by Train")
+	_until(w, func(): return _floor_no(bs[2], id) >= 0, 3500, "the vehicle in Bunker 3")
+	_until(w, func(): return String(train.state) == "idle", 2000, "the train home")
+	check_eq(Network13.count_check(w), [], "all counted once")
+
+
 func _at(w: SimWorld, e: Dictionary, key: String) -> int:
 	return Stock13.stock_of(w, e, key)
 
