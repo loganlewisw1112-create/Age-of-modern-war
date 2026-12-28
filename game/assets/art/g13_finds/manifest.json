@@ -1,6 +1,36 @@
 {
 	"ad_pass": false,
 	"approved": false,
+	"cards": {
+		"cave_salamander": {
+			"at": [
+				-52,
+				-57
+			],
+			"cols": 4,
+			"file": "cave_salamander.png",
+			"frames": 12,
+			"hz": 8,
+			"size": [
+				303,
+				108
+			]
+		},
+		"horseshoe_bat": {
+			"at": [
+				-6,
+				-25
+			],
+			"cols": 4,
+			"file": "horseshoe_bat.png",
+			"frames": 12,
+			"hz": 12,
+			"size": [
+				228,
+				207
+			]
+		}
+	},
 	"chambers": {
 		"cavern": {
 			"blocked": [
@@ -103,8 +133,8 @@
 				"worked": "open"
 			},
 			"work_point": [
-				3.5,
-				3.4
+				5,
+				5.4
 			]
 		},
 		"crystal_body": {
@@ -191,7 +221,7 @@
 			},
 			"work_point": [
 				3.5,
-				3.4
+				1.45
 			]
 		},
 		"cut_stone": {
@@ -464,7 +494,7 @@
 			},
 			"work_point": [
 				3.5,
-				3.4
+				1.45
 			]
 		},
 		"plates": {
@@ -678,7 +708,7 @@
 			},
 			"work_point": [
 				3.5,
-				3.4
+				1.45
 			]
 		},
 		"ribs": {
@@ -852,7 +882,628 @@
 			]
 		}
 	},
+	"icons": {
+		"exotics": "exotics.png",
+		"geolab": "geolab.png",
+		"lab": "lab.png",
+		"quartz": "quartz.png",
+		"refinery": "refinery.png"
+	},
+	"marks": {
+		"supported": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_cavern": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_cavern.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_crystal_body": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_crystal_body.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_cut_stone": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_cut_stone.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_hot_ground": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_hot_ground.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_ore_body": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_ore_body.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_plates": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_plates.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_quartz_vein": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_quartz_vein.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_ribs": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_ribs.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"supported_void": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_supported_void.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_cavern": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_cavern.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_crystal_body": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_crystal_body.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_cut_stone": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_cut_stone.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_hot_ground": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_hot_ground.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_ore_body": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_ore_body.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_plates": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_plates.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_quartz_vein": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_quartz_vein.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_ribs": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_ribs.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"tentative_void": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_tentative_void.png",
+			"size": [
+				112,
+				58
+			]
+		},
+		"unknown": {
+			"at": [
+				56,
+				29
+			],
+			"file": "mark_unknown.png",
+			"size": [
+				112,
+				58
+			]
+		}
+	},
+	"props": {
+		"pallet_exotics_0": {
+			"at": [
+				20,
+				12
+			],
+			"file": "pallet_exotics_0.png",
+			"size": [
+				40,
+				22
+			]
+		},
+		"pallet_exotics_1": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_exotics_1.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_exotics_2": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_exotics_2.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_exotics_3": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_exotics_3.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_exotics_4": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_exotics_4.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_quartz_0": {
+			"at": [
+				20,
+				12
+			],
+			"file": "pallet_quartz_0.png",
+			"size": [
+				40,
+				22
+			]
+		},
+		"pallet_quartz_1": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_quartz_1.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_quartz_2": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_quartz_2.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_quartz_3": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_quartz_3.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"pallet_quartz_4": {
+			"at": [
+				20,
+				20
+			],
+			"file": "pallet_quartz_4.png",
+			"size": [
+				40,
+				30
+			]
+		},
+		"tub_crystal_body_0": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_crystal_body_0.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_crystal_body_1": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_crystal_body_1.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_crystal_body_2": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_crystal_body_2.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_crystal_body_3": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_crystal_body_3.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_crystal_body_4": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_crystal_body_4.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_ore_body_0": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_ore_body_0.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_ore_body_1": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_ore_body_1.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_ore_body_2": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_ore_body_2.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_ore_body_3": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_ore_body_3.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_ore_body_4": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_ore_body_4.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_quartz_vein_0": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_quartz_vein_0.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_quartz_vein_1": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_quartz_vein_1.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_quartz_vein_2": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_quartz_vein_2.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_quartz_vein_3": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_quartz_vein_3.png",
+			"size": [
+				48,
+				35
+			]
+		},
+		"tub_quartz_vein_4": {
+			"at": [
+				23,
+				23
+			],
+			"file": "tub_quartz_vein_4.png",
+			"size": [
+				48,
+				35
+			]
+		}
+	},
 	"read": "life format (presentation/view/life_view13.gd): ground picture, atlas of 16 px tiles, quads per layer and band; bands are the room's own x + y; origin = the pixel of tile (0, 0) in the picture",
+	"signs": {
+		"cavern": {
+			"at": [
+				80,
+				39
+			],
+			"file": "sign_cavern.png",
+			"size": [
+				159,
+				81
+			]
+		},
+		"crystal_body": {
+			"at": [
+				69,
+				35
+			],
+			"file": "sign_crystal_body.png",
+			"size": [
+				139,
+				69
+			]
+		},
+		"cut_stone": {
+			"at": [
+				102,
+				65
+			],
+			"file": "sign_cut_stone.png",
+			"size": [
+				201,
+				95
+			]
+		},
+		"hot_ground": {
+			"at": [
+				101,
+				80
+			],
+			"cols": 4,
+			"file": "sign_hot_ground.png",
+			"frames": 12,
+			"hz": 6,
+			"size": [
+				194,
+				133
+			]
+		},
+		"ore_body": {
+			"at": [
+				81,
+				41
+			],
+			"file": "sign_ore_body.png",
+			"size": [
+				159,
+				84
+			]
+		},
+		"plates": {
+			"at": [
+				85,
+				55
+			],
+			"file": "sign_plates.png",
+			"size": [
+				171,
+				98
+			]
+		},
+		"quartz_vein": {
+			"at": [
+				69,
+				35
+			],
+			"file": "sign_quartz_vein.png",
+			"size": [
+				139,
+				69
+			]
+		},
+		"ribs": {
+			"at": [
+				72,
+				44
+			],
+			"file": "sign_ribs.png",
+			"size": [
+				145,
+				81
+			]
+		},
+		"void": {
+			"at": [
+				89,
+				44
+			],
+			"file": "sign_void.png",
+			"size": [
+				179,
+				89
+			]
+		}
+	},
 	"source": "tools/art/g13_s6_rooms.gd",
 	"status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
 	"tile": 16,

@@ -306,6 +306,11 @@
         "model": "tools/art/g13_finds_vehicles.gd",
         "scale": "4 m/tile, 9.8 px/m"
       },
+      "hd": {
+        "file": "units/a_g13_splitter@2x.png",
+        "k": 2,
+        "mask": "units/a_g13_splitter@2x_mask.png"
+      },
       "mask": "units/a_g13_splitter_mask.png",
       "pivot": [
         48,
@@ -325,6 +330,10 @@
             "fill_crystal_body_2",
             "fill_crystal_body_3"
           ],
+          "hd": {
+            "file": "units/a_g13_splitter_fill@2x.png",
+            "k": 2
+          },
           "layer": true
         },
         "flow": {
@@ -408,6 +417,10 @@
           ],
           "fw": 103,
           "grid": true,
+          "hd": {
+            "file": "units/a_g13_splitter_flow@2x.png",
+            "k": 2
+          },
           "layer": true,
           "pivot": [
             43,
@@ -429,6 +442,11 @@
             "unload_6",
             "unload_7"
           ],
+          "hd": {
+            "file": "units/a_g13_splitter_states@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_splitter_states@2x_mask.png"
+          },
           "mask": "units/a_g13_splitter_states_mask.png"
         },
         "work": {
@@ -464,6 +482,11 @@
           ],
           "fw": 103,
           "grid": true,
+          "hd": {
+            "file": "units/a_g13_splitter_work@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_splitter_work@2x_mask.png"
+          },
           "mask": "units/a_g13_splitter_work_mask.png",
           "pivot": [
             43,

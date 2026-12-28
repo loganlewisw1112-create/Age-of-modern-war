@@ -15,9 +15,24 @@ const PATCH := [
 	["\t\tquit(1)\n", ""],
 	["_type != \"storage\" and _type != \"workshop\"", "_type != \"lab\""],
 	["layout_%s_v1.json\" % [_type, _type]))\n", "layout_%s_v1_1.json\" % [_type, _type]))\n"],
+	["return load(\"res://tools/art/g13_floor_%s_stage.gd\" % _type)", "return load(\"res://tools/art/g13_s6_floor_%s_stage.gd\" % _type)"],
 	["const BLOCK_KINDS := [\"line\", \"store\", \"shop\", \"cell\", \"plant\", \"room\"]", "const BLOCK_KINDS := [\"store\", \"room\", \"airlock\", \"clean\", \"pass\", \"dock\"]"],
 	["kind line, store, shop, cell, plant or room (docs/g13/%s/layout_%s_v1.json", "kind store, room, airlock, clean, pass or dock (docs/g13/%s/layout_%s_v1_1.json"],
-	["\"workshop\": {\"dig\": true, \"fit\": true}}", "\"workshop\": {\"dig\": true, \"fit\": true}, \"lab\": {\"dig\": true, \"fit\": true}}"],
+	["\"workshop\": {\"dig\": true, \"fit\": true}}", "\"workshop\": {\"dig\": true, \"fit\": true}, \"lab\": {\"dig\": true, \"fit\": true}}"],      # A52: the art director's PASS of 2026-12-26 (board, answer s6.lab_stage_verdict); OWNER REVIEW PENDING
+	["\tif t == \"workshop\":   #", "\tif t == \"workshop\" or t == \"lab\":   #"],      # one dig and one fit loop, under both names the view asks for
+	# --flat: the running rooms picture has the shift change walking through the hall (g13_floor_lab_rooms.gd rotation_hall), the hall picture has not. So the two
+	# views are not one file here: each is worked out from its own scene and its own sheets. _same_views() below keeps the cutter's check for the still states.
+	["const FLAT_Z := 0.1 ", "var _fview := \"hall\"\nconst FLAT_Z := 0.1 "],
+	["\t\t\tfor q in [rec, _record(man.draws.rooms[st], String(rec.file).get_file())]:\n\t\t\t\tif FileAccess.get_md5(from + String(q.file)) != FileAccess.get_md5(from + String(rec.file)):\n\t\t\t\t\tpush_error(\"hall and rooms differ: %s\" % q.file)\n\t\t\t\t\treturn\n\t\t_lay_flat(man, st, from)\n",
+		"\t\t\tif not FileAccess.file_exists(from + String(rec.file)):\n\t\t\t\tpush_error(\"no layer %s\" % rec.file)\n\t\t\t\treturn\n\t\tfor v in [\"hall\", \"rooms\"]:\n\t\t\t_fview = v\n\t\t\t_lay_flat(man, st, from)\n"],
+	["\t_standin_prints = _standin_scan(scr, \"hall\")\n\tvar crop: Rect2i = K.CROP\n\tvar draw: Dictionary = man.draws.hall[st]\n\tvar recs := _hall_layers(draw)\n\tvar parts := ",
+		"\tscr = _script(_fview, st)\n\tspec = scr.spec()\n\tvar crop: Rect2i = K.CROP\n\tvar draw: Dictionary = man.draws[_fview][st]\n\tvar recs := _hall_layers(draw)\n\tvar parts := "],
+	["\"_\" + String(key[1])), st)\n\t\tfor view in [\"hall\", \"rooms\"]:\n", "\"_\" + String(key[1])), st)\n\t\tfor view in [_fview]:\n"],
+	["\tvar rec := _pack(frames, _out + \"hall_%s/\" % st, name, \"hall_\" + st, false)\n\tif not rec.is_empty():\n\t\tDirAccess.copy_absolute(_out + \"hall_%s/%s.png\" % [st, name], _out + \"rooms_%s/%s.png\" % [st, name])\n",
+		"\tvar rec := _pack(frames, _out + \"%s_%s/\" % [_fview, st], name, _fview + \"_\" + st, false)\n"],
+	# The room behind the north door reaches to column 1892 of the canvas (tile 21, -10). On 1800 it was cut off, so the views with the back rooms get 1960; the hall's tile (0, 0) stays at the same pixel.
+	["scr.spec()", "_wide(scr.spec())"],
+	["const FLAT_Z := 0.1 ", "static func _wide(s: Dictionary) -> Dictionary:\n\tif String(s.file).contains(\"rooms\"):\n\t\ts[\"canvas_w\"] = 1960\n\treturn s\n\n\nconst FLAT_Z := 0.1 "],
 ]
 
 
@@ -44,4 +59,16 @@ func _init() -> void:
 		cut._save_manifest(cut._load_manifest())
 	else:
 		cut.go()
+		if OS.get_cmdline_user_args().has("--flat"):
+			_same_views()
 	quit()
+
+
+## Emergency and shutdown have nobody walking through the hall: their hall layers must be the same picture in both views.
+func _same_views() -> void:
+	var dir := ProjectSettings.globalize_path("res://assets/art/g13_floor_lab/")
+	for st in ["emergency", "shutdown"]:
+		for f in ["shadow", "props_0", "props_1", "props_2", "props_3", "props_4"]:
+			if FileAccess.get_md5(dir + "hall_%s/%s.png" % [st, f]) != FileAccess.get_md5(dir + "rooms_%s/%s.png" % [st, f]):
+				push_error("hall and rooms differ: %s %s" % [st, f])
+	print("S6LAB the still states are the same picture in both views")

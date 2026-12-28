@@ -1,0 +1,346 @@
+{
+	"ad_pass": false,
+	"approved": false,
+	"buildings": {},
+	"group": "g13_ejector",
+	"icons": {
+		"a_g13_ejector": "icons/a_g13_ejector.png"
+	},
+	"infantry": {},
+	"props": {
+		"heap_0": {
+			"at": [
+				15,
+				10
+			],
+			"file": "heap_0.png",
+			"size": [
+				32,
+				18
+			]
+		},
+		"heap_1": {
+			"at": [
+				20,
+				13
+			],
+			"file": "heap_1.png",
+			"size": [
+				37,
+				23
+			]
+		},
+		"heap_2": {
+			"at": [
+				24,
+				17
+			],
+			"file": "heap_2.png",
+			"size": [
+				46,
+				28
+			]
+		},
+		"heap_3": {
+			"at": [
+				30,
+				20
+			],
+			"file": "heap_3.png",
+			"size": [
+				57,
+				35
+			]
+		},
+		"heap_4": {
+			"at": [
+				31,
+				23
+			],
+			"file": "heap_4.png",
+			"size": [
+				62,
+				40
+			]
+		}
+	},
+	"status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
+	"tile": [
+		64,
+		32
+	],
+	"vehicles": {
+		"a_g13_ejector": {
+			"anim12_unarmed": true,
+			"anim61": {
+				"damaged": "damaged_light",
+				"idle12": [
+					"idle",
+					"idle12_1",
+					"idle12_2"
+				],
+				"motion12": {
+					"kinds": [
+						"wheeled"
+					],
+					"ride": {
+						"bounces_per_cycle": 2,
+						"heave_m": 0.06
+					},
+					"roll": {
+						"deg_per_frame": 22.5,
+						"sym": 4,
+						"wheel_r_m": 0.86
+					}
+				},
+				"move12": [
+					"move12_0",
+					"move12_1",
+					"move12_2",
+					"move12_3",
+					"move12_4",
+					"move12_5",
+					"move12_6",
+					"move12_7"
+				],
+				"move12_tile": 1.4805,
+				"turn_l12": "turn_l12",
+				"turn_r12": "turn_r12",
+				"v": 1
+			},
+			"clips": {
+				"damaged_heavy": {
+					"frames": [
+						"damaged_heavy"
+					],
+					"hz": 0,
+					"loop": false,
+					"sheet": "states"
+				},
+				"damaged_light": {
+					"frames": [
+						"damaged_light"
+					],
+					"hz": 0,
+					"loop": false,
+					"sheet": "states"
+				},
+				"dump": {
+					"frames": [
+						"dump_0",
+						"dump_1",
+						"dump_2",
+						"dump_3",
+						"dump_4",
+						"dump_5",
+						"dump_6",
+						"dump_7",
+						"dump_8",
+						"dump_9"
+					],
+					"hz": 5,
+					"loop": false,
+					"note": "the plate drives the load out; the heap on the ground is assets/art/g13_ejector/props, drawn by the view 6 m behind the pivot",
+					"sheet": "states"
+				},
+				"gate_close": {
+					"frames": [
+						"back_0",
+						"back_1",
+						"back_2",
+						"back_3",
+						"back_4"
+					],
+					"hz": 5,
+					"loop": false,
+					"note": "plate back, gate up, then idle",
+					"sheet": "states"
+				},
+				"gate_open": {
+					"frames": [
+						"full",
+						"gate_0",
+						"gate_1",
+						"gate_2"
+					],
+					"hz": 6,
+					"loop": false,
+					"sheet": "states"
+				},
+				"idle": {
+					"frames": [
+						"idle"
+					],
+					"hz": 0,
+					"loop": true,
+					"sheet": "main"
+				},
+				"idle12": {
+					"frames": [
+						"idle",
+						"idle12_1",
+						"idle12_2"
+					],
+					"hz": 4,
+					"loop": true,
+					"sheet": "main"
+				},
+				"move12": {
+					"frames": [
+						"move12_0",
+						"move12_1",
+						"move12_2",
+						"move12_3",
+						"move12_4",
+						"move12_5",
+						"move12_6",
+						"move12_7"
+					],
+					"hz": 0,
+					"loop": true,
+					"sheet": "main"
+				},
+				"move12_full": {
+					"frames": [
+						"move12_full_0",
+						"move12_full_1",
+						"move12_full_2",
+						"move12_full_3",
+						"move12_full_4",
+						"move12_full_5",
+						"move12_full_6",
+						"move12_full_7"
+					],
+					"hz": 0,
+					"loop": true,
+					"sheet": "states"
+				},
+				"turn_l12": {
+					"frames": [
+						"turn_l12"
+					],
+					"hz": 0,
+					"loop": false,
+					"sheet": "main"
+				},
+				"turn_r12": {
+					"frames": [
+						"turn_r12"
+					],
+					"hz": 0,
+					"loop": false,
+					"sheet": "main"
+				},
+				"wreck": {
+					"frames": [
+						"wreck"
+					],
+					"hz": 0,
+					"loop": false,
+					"sheet": "states"
+				}
+			},
+			"facings": 8,
+			"fh": 126,
+			"file": "units/a_g13_ejector.png",
+			"fill": {
+				"frames": [
+					"idle",
+					"fill_1",
+					"fill_2",
+					"fill_3",
+					"full"
+				],
+				"note": "whole pictures, 0 to 100 percent",
+				"sheet": "states"
+			},
+			"frames": [
+				"idle",
+				"idle12_1",
+				"idle12_2",
+				"move12_0",
+				"move12_1",
+				"move12_2",
+				"move12_3",
+				"move12_4",
+				"move12_5",
+				"move12_6",
+				"move12_7",
+				"turn_l12",
+				"turn_r12"
+			],
+			"fw": 157,
+			"g7": {
+				"art": "G13 slice 6 (DISC-R1, IND-R1)",
+				"class": "vehicle",
+				"exporter": "tools/art/g13_s6_units.gd",
+				"mirror": -1,
+				"model": "tools/art/g13_finds_vehicles.gd",
+				"scale": "4 m/tile, 9.8 px/m"
+			},
+			"hd": {
+				"file": "units/a_g13_ejector@2x.png",
+				"k": 2,
+				"mask": "units/a_g13_ejector@2x_mask.png"
+			},
+			"mask": "units/a_g13_ejector_mask.png",
+			"pivot": [
+				78,
+				86
+			],
+			"sheets": {
+				"states": {
+					"file": "units/a_g13_ejector_states.png",
+					"frames": [
+						"damaged_light",
+						"damaged_heavy",
+						"wreck",
+						"fill_1",
+						"fill_2",
+						"fill_3",
+						"full",
+						"damaged_full",
+						"move12_full_0",
+						"move12_full_1",
+						"move12_full_2",
+						"move12_full_3",
+						"move12_full_4",
+						"move12_full_5",
+						"move12_full_6",
+						"move12_full_7",
+						"gate_0",
+						"gate_1",
+						"gate_2",
+						"dump_0",
+						"dump_1",
+						"dump_2",
+						"dump_3",
+						"dump_4",
+						"dump_5",
+						"dump_6",
+						"dump_7",
+						"dump_8",
+						"dump_9",
+						"back_0",
+						"back_1",
+						"back_2",
+						"back_3",
+						"back_4"
+					],
+					"hd": {
+						"file": "units/a_g13_ejector_states@2x.png",
+						"k": 2,
+						"mask": "units/a_g13_ejector_states@2x_mask.png"
+					},
+					"mask": "units/a_g13_ejector_states_mask.png"
+				}
+			},
+			"size_m": [
+				10.2,
+				3,
+				2.6
+			]
+		}
+	},
+	"version": 1
+}

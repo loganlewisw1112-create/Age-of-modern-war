@@ -29,7 +29,7 @@ const UNITS := {
 	"cask": {"size": [9.5, 2.6, 2.8], "kind": "wheeled", "wheels": [[3.7, 1.05, 0.55, 0.42], [-2.0, 1.05, 0.55, 0.42], [-3.4, 1.05, 0.55, 0.42]], "band": [[2.75, 4.6, 1.27, 1.12, 1.4]], "beacon": [3.1, 0.6, 2.69], "steer": 0.0,
 		"soot": [[3.3, 1.28, 1.1, 0.5], [4.3, 1.28, 1.2, 0.3], [-2.0, 1.27, 1.1, 0.4]], "top": [[3.5, 0.0, 2.7, 0.6], [-1.3, 0.2, 2.75, 0.5]], "fire": [2.0, 0.6, 1.3]},
 	"ejector": {"size": [10.2, 3.0, 2.6], "kind": "wheeled", "wheels": [[-2.9, 1.18, 0.86, 0.6], [2.05, 1.18, 0.86, 0.6]], "band": [[0.8, 3.45, 1.37, 1.2, 1.52]], "beacon": [1.5, -0.7, 2.6], "steer": 0.3,
-		"soot": [[2.2, 1.37, 1.2, 0.5], [3.2, 1.37, 1.1, 0.35], [-1.6, 1.48, 1.8, 0.7]], "top": [[3.1, 0.3, 1.74, 0.5], [1.8, -0.7, 2.61, 0.35]], "fire": [2.9, 0.4, 1.7]}}
+		"soot": [[3.4, 1.37, 1.25, 0.45], [4.6, 1.37, 1.1, 0.35], [-1.6, 1.48, 1.8, 0.7]], "top": [[4.4, 0.3, 1.74, 0.45], [3.15, -0.7, 2.61, 0.35]], "fire": [4.2, 0.5, 1.72]}}
 
 var _u := ""
 var _dir := ""
@@ -99,7 +99,7 @@ func _sheets() -> Dictionary:
 			for i in 10:      # it creeps to the rock, the hook goes back over the bed
 				wk.append(["out_%d" % i, {"saw": lerpf(6.6, 11.7, (i + 1) / 10.0), "run": i * 0.1, "hook": _path(1.0 - (i + 1) / 10.0, HOOK_HOME, 1.9), "lid": 0.001}])
 			for i in 8:
-				wk.append(["saw_%d" % i, {"saw": 11.7, "run": i / 24.0, "wire": true, "slab": true, "hook": HOOK_HOME[0], "lid": 0.001}])
+				wk.append(["saw_%d" % i, {"saw": 11.7, "run": i / 24.0, "wire": true, "hook": HOOK_HOME[0], "lid": 0.001, "beacon": 1 if i % 4 < 2 else 0}])
 			for k in BLOCKS:
 				for i in 10:
 					wk.append(["back_%s_%d" % [k, i], {"saw": lerpf(11.7, 6.6, (i + 1) / 10.0), "run": -i * 0.1, "block": k, "on": "saw", "lid": clampf((i - 4) / 5.0, 0.001, 1.0), "hook": _path((i + 1) / 10.0, HOOK_HOME, 1.35) if i < 9 else Vector3(7.96, 0.0, 1.12)}])
@@ -109,6 +109,11 @@ func _sheets() -> Dictionary:
 			for i in 6:       # the hook comes up empty, the lid slides back over the cask and is clamped
 				wk.append(["shut_%d" % i, {"saw": 6.6, "hook": Vector3(-1.3, 0.0, lerpf(1.9, 3.3, minf(1.0, i / 2.0))), "lid": clampf(1.0 - (i - 1) / 4.0, 0.001, 1.0)}])
 			out["work"] = {"frames": wk, "grid": true}
+			var bl: Array = []      # the block while it is still part of the rock: free to see (set, out), and with the saw at it (saw)
+			for k in BLOCKS:
+				bl.append(["marked_" + k, {"saw": 6.6, "hook": HOOK_HOME[0], "lid": 0.001, "rock": k, "base": {"saw": 6.6, "hook": HOOK_HOME[0], "lid": 0.001}}])
+				bl.append(["held_" + k, {"saw": 11.7, "wire": true, "hook": HOOK_HOME[0], "lid": 0.001, "rock": k, "base": {"saw": 11.7, "wire": true, "hook": HOOK_HOME[0], "lid": 0.001}}])
+			out["block"] = {"frames": bl, "grid": true, "layer": true}
 	return out
 
 
@@ -142,6 +147,20 @@ func _ride(i: int) -> Vector3:
 	return Vector3(0.06 * sin(2.0 * ph + 0.6), 0.006 * sin(2.0 * ph + 2.0), 0.006 * sin(ph + 1.0))
 
 
+## The body riding on its springs. A flat side that faces the screen's lower left lies on the very edge of a light step (0.3506 of 0.35, g7_cn_mesh.gd tone()), so the
+## smallest nod would flash the whole panel: a nod that would do that goes the other way.
+static func _tilt(T0: Dictionary, rd: Vector3) -> Dictionary:
+	var pit := rd.y
+	var rol := rd.z
+	for n in [Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
+		if M.tone(M.wdir(M.sub(T0, Vector3.ZERO, 0.0, pit, 0.0), n)) != M.tone(M.wdir(T0, n)):
+			pit = -pit
+	for n in [Vector3(0, 1, 0), Vector3(0, -1, 0)]:
+		if M.tone(M.wdir(M.sub(T0, Vector3.ZERO, 0.0, pit, rol), n)) != M.tone(M.wdir(T0, n)):
+			rol = -rol
+	return M.sub(T0, Vector3(0, 0, rd.x), 0.0, pit, rol)
+
+
 func _move_tile() -> float:
 	var r: float = 0.125 * 8.0 if UNITS[_u].kind == "tracked" else PI * float(UNITS[_u].wheels[0][2])
 	return 4.0 / r
@@ -158,7 +177,7 @@ func _build(S: Array, T0: Dictionary, a: Dictionary) -> void:
 	elif dmg == 3:
 		T = M.sub(T0, Vector3(0, 0, -0.22), 0.06, -0.035, 0.085)
 	elif rd != Vector3.ZERO:
-		T = M.sub(T0, Vector3(0, 0, rd.x), 0.0, rd.y, rd.z)
+		T = _tilt(T0, rd)
 	var steer := float(a.get("steer", 0.0))
 	match _u:
 		"splitter":
@@ -217,6 +236,8 @@ func _marks(S: Array, T: Dictionary, Tf: Dictionary, a: Dictionary) -> void:
 				var ang := spin + TAU * j / 4.0
 				var c := cos(ang)
 				var sn := sin(ang)
+				if not front and _u == "ejector" and sn > 0.2:      # that part of the rear tyre stands inside the body
+					continue
 				M.dline(pt, Tw, Vector3(c * r * 0.98, -hw + 0.03, r + sn * r * 0.98), Vector3(c * r * 0.98, hw - 0.03, r + sn * r * 0.98), PALE, Vector3(c, 0.0, sn))
 			for j in 2:
 				var ang := spin + PI * j / 2.0
@@ -298,7 +319,7 @@ func _spill(S: Array, T: Dictionary, n: int) -> void:
 		var q := fposmod(i * 0.29 + n * 0.37, 1.0)
 		var y := 1.1 * sin(i * 2.7)
 		var s: float = [0.13, 0.2, 0.1][i % 3]
-		var p := Vector3(-5.15 - 0.55 * sqrt(q) - 0.1 * (i % 3), y, 1.15 * (1.0 - q * q))
+		var p := Vector3(-5.1 - 2.4 * q, y * 0.95, 1.22 - 0.9 * q) if q < 0.5 else Vector3(-6.3 - 0.4 * (q - 0.5), y * 0.95, 0.77 * (1.0 - pow((q - 0.5) * 2.0, 2.0)))      # over the lowered gate, then down
 		V.lb(pt, T, p - Vector3(s, s, 0), p + Vector3(s, s, s * 1.6), (V.ST.ROCKS[i % V.ST.ROCKS.size()] as Color).lightened(0.06 * (i % 3)), Vector3(s * 0.4, s * 0.4, s * 0.4))
 
 
@@ -320,8 +341,13 @@ func _cask(S: Array, T: Dictionary, a: Dictionary) -> void:
 	L.tracks(S, Ts, -0.95, 0.85, 0.36, 0.18, 0.26)
 	var Tw := M.sub(Ts, Vector3(0, 0, 0.2))
 	V.wire_saw(pt, Tw, float(a.get("run", 0.0)), a.get("wire", false), 0.5, 1.95)
+	if a.get("wire", false):
+		_slurry(S, Tw, fposmod(float(a.get("run", 0.0)) * 3.0, 1.0))
 	for s: float in [-1.0, 1.0]:      # two fork arms under the block
-		V.lb(pt, Ts, Vector3(0.85, s * 0.26 - 0.05, 0.1), Vector3(1.8, s * 0.26 + 0.05, 0.16), V.FRAME)
+		if where is float:
+			V.lb(pt, Ts, Vector3(0.85, s * 0.26 - 0.05, 0.1), Vector3(1.8, s * 0.26 + 0.05, 0.16), V.FRAME)
+		else:      # folded up against the saw on the road
+			V.lb(pt, Ts, Vector3(0.86, s * 0.26 - 0.05, 0.12), Vector3(0.94, s * 0.26 + 0.05, 1.05), V.FRAME)
 	if where is float and a.has("run") and not a.get("wire", false):
 		for s: float in [-1.0, 1.0]:
 			for k in 4:
@@ -329,6 +355,30 @@ func _cask(S: Array, T: Dictionary, a: Dictionary) -> void:
 				M.dline(pt, Ts, Vector3(x, s * 0.46, 0.02), Vector3(x, s * 0.46, 0.12), PALE, Vector3(0, s, 0))
 	if a.get("on", "") == "saw":
 		_block(pt, Ts, col)
+	if a.has("rock"):
+		_block(pt, M.sub(T, Vector3(11.7, 0.0, 0.0)), {"cut_stone": V.STONE, "ribs": V.RIB, "plates": V.PLATE}[a.rock])
+
+
+## The saw cuts wet: water jumps off the wire where it leaves the stone, and grey slurry runs away over the floor. u = place in the loop of 8 pictures.
+static func _slurry(S: Array, T: Dictionary, u: float) -> void:
+	var pt := M.part(S, 1.1)
+	var wet := M.part(S, -0.4)
+	for r in [[0.62, Color8(120, 122, 116)], [0.4, Color8(150, 152, 144)]]:
+		var p: Array = []
+		for i in 10:
+			var an := TAU * i / 10.0
+			p.append(Vector3(1.05 + r[0] * 1.25 * cos(an), 0.72 + r[0] * 0.7 * sin(an), 0.0))
+		M.dpoly(wet, T, p, r[1], Vector3(0, 0, 1))
+	for i in 5:      # ripples that run off over it
+		var q := fposmod(u + i * 0.2, 1.0)
+		M.dpx(wet, T, Vector3(1.3 - 0.9 * q, 0.5 + 0.55 * q + 0.1 * sin(i * 2.3), 0.01), Color8(214, 220, 214))
+	for i in 12:
+		var q := fposmod(u + i * 0.25 + 0.04 * (i % 3), 1.0)
+		var side := sin(i * 2.4)
+		var from := Vector3(1.0, 0.12, 1.42) if i % 3 > 0 else Vector3(1.0, 0.12, 0.6)
+		var at := from + Vector3(-0.6 * q, 0.25 * q + 0.42 * side * q, (0.55 if i % 3 > 0 else 0.35) * q - 1.5 * q * q)
+		if at.z > 0.0:
+			M.dpx(pt, T, at, Color8(226, 238, 240) if i % 2 == 0 else Color8(178, 204, 212))
 
 
 ## The cut block, 0.72 m, sawn edges light so a black block still reads on black rock.
@@ -369,9 +419,10 @@ func _hurt(S: Array, T: Dictionary, u: Dictionary, dmg: int) -> void:
 		return
 	for i in 5:      # bent frame ends stick out
 		L.rod(pl, T, Vector3(fr[0] - 0.5 + 0.22 * i, fr[1] - 0.3 + 0.14 * (i % 3), fr[2]), Vector3(fr[0] - 0.6 + 0.3 * i, fr[1] - 0.4 + 0.2 * (i % 3), fr[2] + 0.35 + 0.2 * (i % 2)), 0.04, L.rp(Color8(92, 76, 64)))
-	for wh in u.wheels:      # burst tyres on the right side: a flat dark bag on the ground
+	for wh in u.wheels:      # burst tyres on the right side: the rubber lies flat round the rim
 		if wh[0] < 0.0 or dmg == 3:
-			L.bx(pl, T, wh[0] - wh[2] * 0.95, wh[0] + wh[2] * 0.95, wh[1] - wh[3] * 0.5, wh[1] + wh[3] * 0.62, 0.0, wh[2] * 0.55, L.rp(Color8(24, 24, 22)), Vector3(0.15, 0.15, 0.03), {})
+			L.cylz(pl, T, wh[0], wh[1] + 0.06, 0.0, 0.09, wh[2] * 0.82, L.rp(Color8(46, 46, 42)), 12)
+			L.cylz(pl, T, wh[0], wh[1] + 0.02, 0.09, 0.17, wh[2] * 0.6, L.rp(Color8(36, 36, 33)), 12)
 	if u.kind == "tracked":      # a thrown track lies beside the machine
 		for i in 6:
 			V.lb(pl, T, Vector3(-2.6 + 0.62 * i, 1.35 + 0.14 * sin(i * 1.4), 0.02), Vector3(-2.08 + 0.62 * i, 1.75 + 0.14 * sin(i * 1.4), 0.12), Color8(58, 56, 50))
@@ -458,6 +509,9 @@ func _render(sh: Dictionary, k: int, rows: Array) -> Array:
 			if sh.get("layer", false):
 				_only_new(c, _cell(f[1].get("base", {}), r, k))
 			var rect: Rect2i = (c.raw as Image).get_used_rect()
+			if rect.size == Vector2i.ZERO:      # a layer with nothing to draw in this frame
+				out.append({"rect": rect})
+				continue
 			out.append({"raw": (c.raw as Image).get_region(rect), "mask": (c.mask as Image).get_region(rect), "at": rect.position, "rect": rect})
 	return out
 
@@ -573,6 +627,7 @@ func _manifest(id: String, files: Dictionary, box: Rect2i) -> void:
 			c["shut"] = clip.call("work", _run("shut", 6), 5.0, false)
 			extra["order"] = ["set", "out", "saw", "back_<kind>", "lift_<kind>", "shut", "set backwards"]
 			extra["face_m"] = 13.6
+			extra["block"] = {"sheet": "block", "draw": "the marked block in the rock, over the machine at the same pivot: marked_<kind> during set and out, held_<kind> during saw; from back_<kind> on it is in the pictures"}
 	var u: Dictionary = UNITS[_u]
 	var main: Dictionary = files.main
 	var sheets := files.duplicate()

@@ -60,6 +60,257 @@ static func scene() -> Dictionary:
 		"lamps": [[X(6.5), Y(7.5)], [X(17.8), Y(4.0)], [X(27.5), Y(7.5)], [X(18.0), Y(15.0)], [X(30.5), Y(17.0)], [3.0, 8.0]]}
 
 
+# ------------------------------------------------------------------ the strip in the game: four bays, each at its own place
+## Bays 0 and 1 lie north of the corridor, 2 and 3 south of it. The same machines stand in all four. Bay 0 has the high back walls of the sheet; a wall that
+## would hide a bay behind it is cut down to 1.1 m like every inner wall (the west wall of 1, 2 and 3, the north wall of 2 and 3). 2 and 3 have their door in the north wall.
+## Used by tools/art/g13_s6_rooms.gd. PART: "all" = corridor and bay, "corridor" = only the corridor (what the bay's layers leave out).
+const AT := [[1, 2], [12, 2], [1, 9], [12, 9]]
+const PHASE := [0, 12, 37, 61]      # pictures of the loop of 108 each bay runs ahead: with all four at work carts pass side by side with 0.3 m, one behind the other with 2 m
+const CART_V := 8.1                 # tiles in a loop: 1.8 m/s
+const DARK := -4.0                  # where the main lab's floor has faded away in this picture: the carts come out of the dark and go back into it
+const LANE_IN := 8.02
+const LANE_OUT := 7.64
+static var SLOT := -1               # -1 = the design sheet's own picture
+static var PART := "all"
+static var CARTS := true
+static var ROCK := false            # the bay is not built: its door's place in the corridor wall is closed
+static var DOOR := 1.0              # the tunnel's door: 1 up, 0 down
+static var LONG := 8.0              # the corridor's end (3 = the stub before the first lab)
+
+
+static func low_n() -> bool:
+	return SLOT > 1
+
+
+static func low_w() -> bool:
+	return SLOT > 0
+
+
+static func bay_scene(slot: int) -> Dictionary:
+	SLOT = slot
+	BX = AT[slot][0]
+	BY = AT[slot][1]
+	LONG = 19.0 if BX > 1 else 8.0
+	var paint: Array = []
+	var blue := Color(0.35, 0.6, 0.95, 0.7)
+	if low_n():
+		paint += rect_segs(X(16.2), Y(0.2), X(18.7), Y(6.4), PAINT_DIM, 0.3)
+	else:
+		paint += rect_segs(X(16.2), Y(6.6), X(19.8), Y(20.0), PAINT_DIM, 0.3)
+	for lane in [cart_in(), cart_out()]:
+		var l: Array = (lane as Array).filter(func(q): return q.x > float(BX) and q.y > float(BY) and q.y < float(BY + BD))
+		var door := Vector2((l[0] if lane[0].x < 0.0 else l[l.size() - 1]).x, float(BY) if low_n() else float(BY + BD) - 0.02)
+		paint += LB._pl(([door] + l) if lane[0].x < 0.0 else (l + [door]), blue)
+	paint += hatch_segs(X(23.0), Y(9.0), X(29.0), Y(19.4), Color(0.86, 0.68, 0.24, 0.16), 0.5)
+	return {"name": "geolab%d" % slot, "canvas": [1800, 960], "org": [560, 230], "ground": _bay_ground, "paint": paint, "hall": _bay_hall, "sign": Vector2(BX + 0.35, BY + 0.35),
+		"machines": [{"at": [X(9.0), Y(9.0)]}, {"at": [X(12.0), Y(3.4)]}, {"at": [X(22.5), Y(3.4)]}, {"at": [X(26.0), Y(14.0)]}, {"at": [X(36.0), Y(13.0)]}, {"at": [X(5.5), Y(16.0)]}],
+		"lamps": [[X(6.5), Y(7.5)], [X(17.8), Y(4.0)], [X(27.5), Y(7.5)], [X(18.0), Y(15.0)], [X(30.5), Y(17.0)]]}
+
+
+## The picture box in pixels round tile (0, 0), sides on multiples of 16 so that the four bays share their tiles. A bay's box holds the bay alone: its carts are
+## pictures of their own (cart_list), "way" is the box they move in.
+static func box(kind: String) -> Rect2i:
+	match kind:
+		"strip":
+			return Rect2i(-528, -160, 1504, 816)
+		"corridor":
+			return Rect2i(-320, 48, 752, 432)
+		"0":
+			return Rect2i(-224, -176, 736, 480)
+		"1":
+			return Rect2i(144, 0, 720, 480)
+		"2":
+			return Rect2i(-432, 48, 512, 368)
+		"way":
+			return Rect2i(-448, -48, 1120, 640)
+	return Rect2i(-80, 224, 512, 368)
+
+
+static func cart_in() -> Array:
+	if low_n():
+		return [Vector2(DARK, LANE_IN), Vector2(X(16.7), LANE_IN), Vector2(X(16.7), Y(8.3)), Vector2(X(30.6), Y(8.3)), Vector2(X(30.6), Y(13.6))]
+	return [Vector2(DARK, LANE_IN), Vector2(X(18.9), LANE_IN), Vector2(X(18.9), Y(8.3)), Vector2(X(30.6), Y(8.3)), Vector2(X(30.6), Y(13.6))]
+
+
+static func cart_out() -> Array:
+	if low_n():
+		return [Vector2(X(30.6), Y(13.6)), Vector2(X(30.6), Y(6.8)), Vector2(X(18.25), Y(6.8)), Vector2(X(18.25), LANE_OUT), Vector2(DARK, LANE_OUT)]
+	return [Vector2(X(30.6), Y(13.6)), Vector2(X(30.6), Y(6.8)), Vector2(X(17.1), Y(6.8)), Vector2(X(17.1), LANE_OUT), Vector2(DARK, LANE_OUT)]
+
+
+## Full boxes come in, one in every loop (at .92), the hatch takes the box in (.94 to .985), the empty cart leaves at .08 and rides out again.
+static func bay_carts(S: Array) -> void:
+	for c in cart_list(PH):
+		if c.kind == "box":
+			sealed_box(S, M.sub(_T, w(Vector3(c.p.x, c.p.y, 0.0)), c.yaw))
+		else:
+			sealed_cart(S, c.p.x, c.p.y, c.yaw, c.kind == "full")
+
+
+static func _length(way: Array) -> float:
+	var out := 0.0
+	for i in way.size() - 1:
+		out += (way[i] as Vector2).distance_to(way[i + 1])
+	return out
+
+
+## The bay's carts at a moment of the loop: [{p: tile, yaw, kind: "full", "empty" or "box" (the box alone, on its way into the hatch)}].
+static func cart_list(ph: float) -> Array:
+	var out: Array = []
+	var way := cart_in()
+	var all := _length(way)
+	for j in range(ceili(all / CART_V) + 1, -1, -1):
+		var s := all - CART_V * maxf(0.0, 0.92 - ph + j)
+		if s > 0.0:
+			var a := along(way, s / all)
+			out.append({"p": a.p, "yaw": float(a.yaw), "kind": "full" if j > 0 or ph < 0.94 else "empty"})
+	if ph >= 0.94 and ph < 0.985:
+		out.append({"p": Vector2(X(30.6 + 1.8 * (ph - 0.94) / 0.045), Y(13.6)), "yaw": PI / 2.0, "kind": "box"})
+	way = cart_out()
+	all = _length(way)
+	for j in ceili(all / CART_V) + 1:
+		var s := CART_V * maxf(0.0, ph - 0.08 + j)
+		if s < all:
+			var b2 := along(way, s / all)
+			var back: bool = (b2.p as Vector2).x > X(30.0) and (b2.p as Vector2).y > Y(6.9)      # it leaves the hatch backwards, as far as the first corner
+			out.append({"p": b2.p, "yaw": PI / 2.0 if back else float(b2.yaw), "kind": "empty"})
+	return out
+
+
+## Concrete floor cut to a rectangle that does not lie on whole tiles.
+static func floor_cut(img: Image, x0: float, x1: float, y0: float, y1: float) -> void:
+	for ty in range(floori(y0), ceili(y1)):
+		for tx in range(floori(x0), ceili(x1)):
+			var t := _tile("conc", tx - BX + 1, ty - BY + 2)
+			var o := iso(tx, ty) - Vector2(32, 0)
+			for py in t.get_height():
+				for px in t.get_width():
+					var c := t.get_pixel(px, py)
+					if c.a < 0.5:
+						continue
+					var u := (float(px) + 0.5 - 32.0) / 32.0
+					var v := (float(py) + 0.5) / 16.0
+					var x := tx + (v + u) * 0.5
+					var y := ty + (v - u) * 0.5
+					if x >= x0 and x < x1 and y >= y0 and y < y1:
+						img.set_pixelv(Vector2i(o) + Vector2i(px, py), c)
+
+
+static func _corridor_ground(img: Image) -> void:
+	floor_tiles(img, 0, LONG, 7.5, 8.5)
+	var blue := Color(0.35, 0.6, 0.95, 0.7)
+	if LONG > 3.0:
+		_paint(img, LB._pl([Vector2(0.0, LANE_IN), Vector2(LONG - 1.9, LANE_IN)], blue) + LB._pl([Vector2(LONG - 1.9, LANE_OUT), Vector2(0.0, LANE_OUT)], blue))
+
+
+## The rock over the bay's high back walls. It lies outside the lab: the lab's lights and a power cut do not touch it (g13_s6_rooms.gd _shot).
+static func _bay_rock(img: Image) -> void:
+	if SLOT == 0:
+		rock_back(img, -1, BX + BW + 1, BY)
+	elif SLOT == 1:      # bay 0's rock runs on into this one's: no fade between them
+		for y in range(BY - 7, BY):
+			for x in range(BX - 3, BX + BW + 1):
+				rock_tile(img, x, y, WH, 0.78, clampf(1.05 - float(BY - y) * 0.15, 0.0, 1.0) * clampf(float(BX + BW + 1 - x) / 3.0, 0.0, 1.0))
+
+
+static func _bay_ground(img: Image) -> void:
+	_corridor_ground(img)
+	if PART == "corridor" or ROCK:
+		return
+	_bay_rock(img)
+	if BSTAGE == 1:
+		for y in range(BY, BY + BD):
+			for x in range(BX, BX + BW):
+				_blit(img, _tile("rock", x - BX + 1, y - BY + 2), iso(x, y) - Vector2(32, 0), Color(0.92, 0.92, 0.92, 1.0))
+	else:
+		for y in range(BY, BY + BD):
+			for x in range(BX, BX + BW):
+				_blit(img, _tile("conc", x - BX + 1, y - BY + 2), iso(x, y) - Vector2(32, 0), Color.WHITE)
+		if not low_n():
+			if not low_w():
+				_sprite(img, "wall_corner", Vector2(BX, BY))
+			for x in range(BX, BX + BW):
+				_sprite(img, "wall_x_" + _wall_deco(x - BX + 1), Vector2(x, BY))
+		if not low_w():
+			for y in range(BY, BY + BD):
+				_sprite(img, "wall_y_" + _wall_deco(y - BY + 5), Vector2(BX, y))
+	if low_n():
+		floor_cut(img, X(16.0), X(20.0), 8.5, 9.0)
+	else:
+		floor_cut(img, X(16.0), X(20.0), 7.0, 7.5)
+
+
+## The corridor with its cut walls; a gap at every door's place (a bay that is not built closes it with its look "rock").
+static func corridor(S: Array) -> void:
+	var pt := M.part(S, 0)
+	var con := Color8(136, 138, 130)
+	var cuts: Array = [0.0, LONG + 0.06]
+	if LONG > 3.0:
+		cuts = [0.0, 4.95, 6.05, LONG + 0.06] if LONG < 9.0 else [0.0, 4.95, 6.05, 15.95, 17.05, LONG + 0.06]
+	for i in range(0, cuts.size(), 2):
+		bx(pt, cuts[i], cuts[i + 1], 7.44, 7.5, 0.0, 1.1, con)
+		bx(pt, cuts[i], cuts[i + 1], 8.5, 8.56, 0.0, 1.1, con)
+	bx(pt, LONG, LONG + 0.06, 7.5, 8.5, 0.0, 2.6, con.darkened(0.15))
+	_portal(S, "x", 0.55, 7.5, 8.5, DOOR)
+
+
+static func bay_shell(S: Array) -> void:
+	var pt := M.part(S, 0)
+	var con := Color8(136, 138, 130)
+	if ROCK:
+		bx(pt, X(15.8), X(20.2), 8.5 if low_n() else 7.44, 8.56 if low_n() else 7.5, 0.0, 1.1, con)
+		return
+	var y1 := float(BY + BD)
+	if BSTAGE >= 2:
+		var gap := float(BY) - 0.06 if low_n() else y1
+		bx(pt, X(0.0), X(15.8), gap, gap + 0.06, 0.0, 1.1, con)
+		bx(pt, X(20.2), X(40.0), gap, gap + 0.06, 0.0, 1.1, con)
+		if low_n():
+			bx(pt, X(0.0), X(40.0), y1, y1 + 0.06, 0.0, 1.1, con)
+		bx(pt, X(40.0), X(40.0) + 0.06, float(BY) - (0.06 if low_n() else 0.0), y1 + 0.06, 0.0, 1.1, con)
+		if low_w():
+			bx(pt, X(0.0) - 0.06, X(0.0), float(BY) - (0.06 if low_n() else 0.0), y1 + 0.06, 0.0, 1.1, con)
+	_portal(S, "y", 8.75 if low_n() else 7.25, X(16.0), X(20.0), 1.0 if BSTAGE < 4 or WRECK or LSTATE == "work" else 0.0)
+
+
+static func _bay_hall(S: Array) -> void:
+	REC_SRC = "shell"
+	corridor(S)
+	if PART == "corridor":
+		return
+	bay_shell(S)
+	if not ROCK:
+		_bay_inside(S)
+
+
+static func corridor_scene() -> Dictionary:
+	SLOT = 0
+	return {"name": "corridor", "canvas": [1800, 960], "org": [560, 230], "ground": _corridor_ground, "paint": [], "hall": corridor, "machines": [], "lamps": [[3.0, 8.0], [10.5, 8.0], [18.0, 8.0]]}
+
+
+static func strip_scene() -> Dictionary:
+	return {"name": "strip", "canvas": [1800, 960], "org": [560, 230], "ground": _strip_ground, "paint": [], "hall": func(_S: Array) -> void: pass, "machines": [], "lamps": []}
+
+
+## The rock before anything is dug, cut level with the floors, with the survey lines of the four bays and the corridor; the main lab's hall runs on to the west.
+static func _strip_ground(img: Image) -> void:
+	for y in range(-6, 16):
+		for x in range(-4, 24):
+			if x < 0 and y >= 1 and y < 14:
+				continue
+			var a := clampf(minf(minf(float(24 - x) / 3.0, float(16 - y) / 3.0), minf(float(y + 7) / 4.0, float(x + 5) / 4.0)), 0.0, 1.0)
+			rock_tile(img, x, y, 0.0, 0.5, a)
+	floor_tiles(img, -4, -3, 3, 12, 0.5, 0.25)
+	floor_tiles(img, -3, -2, 2, 13, 0.62, 0.5)
+	floor_tiles(img, -2, -1, 1, 14, 0.8, 0.8)
+	floor_tiles(img, -1, 0, 1, 14, 0.95)
+	var ghost := Color(0.86, 0.68, 0.24, 0.32)
+	var g: Array = rect_segs(0, 7.5, 19, 8.5, ghost, 0.4)
+	for q in AT:
+		g += rect_segs(q[0], q[1], q[0] + BW, q[1] + BD, ghost, 0.4)
+	_paint(img, g)
+
+
 # ------------------------------------------------------------------ rock, tunnel, corridor and bay
 static func _ground(img: Image) -> void:
 	var dig := BSTAGE == 1
@@ -142,6 +393,10 @@ static func pad(S: Array, x0: float, x1: float, y0: float, y1: float, col: Color
 static func _hall_geo(S: Array) -> void:
 	REC_SRC = "shell"
 	shell(S)
+	_bay_inside(S)
+
+
+static func _bay_inside(S: Array) -> void:
 	if BSTAGE == 1:
 		dig_scene(S)
 		return
@@ -154,7 +409,10 @@ static func _hall_geo(S: Array) -> void:
 		return
 	REC_SRC = "carts"
 	if LSTATE == "work" and not WRECK:
-		carts(S)
+		if SLOT < 0:
+			carts(S)
+		elif CARTS:
+			bay_carts(S)
 	if LSTATE == "damaged" and not WRECK:
 		damage(S)
 	if WRECK:
@@ -386,13 +644,18 @@ static func plant(S: Array) -> void:
 		return
 	# main duct along the back wall, two risers feed it, then into the bag filter
 	var run := M.part(S, 1)
-	if WRECK:      # torn down in the middle
+	if low_n():      # the roof and the north wall are cut away here: only the hoods' own risers with a stub of the main duct
+		for q in [[8.8, 11.2], [20.4, 22.8], [27.6, 30.6]]:
+			if not WRECK or q[0] < 12.0:
+				cyh(run, v3(q[0], 1.5, 5.6), v3(q[1], 1.5, 5.6), 0.34, DUCT, 10)
+				cyh(run, v3(q[0], 1.5, 5.6), v3(q[0] + 0.12, 1.5, 5.6), 0.4, DUCT.darkened(0.25), 10)
+	elif WRECK:      # torn down in the middle
 		cyh(run, v3(1.0, 1.5, 5.6), v3(12.0, 1.5, 5.6), 0.34, DUCT, 10)
 		cyh(run, v3(12.4, 1.6, 5.2), v3(19.0, 3.4, 0.6), 0.34, DUCT.darkened(0.3), 10)
 	else:
 		cyh(run, v3(1.0, 1.5, 5.6), v3(30.6, 1.5, 5.6), 0.34, DUCT, 10)
 	var i := 2.0
-	while i < (11.0 if WRECK else 30.0):
+	while i < (11.0 if WRECK else 30.0) and not low_n():
 		cyh(run, v3(i, 1.5, 5.6), v3(i + 0.12, 1.5, 5.6), 0.4, DUCT.darkened(0.25), 10)
 		i += 3.0
 	# bag filter: legs, two hoppers, casing with bag doors, drum under a rotary valve
@@ -581,8 +844,11 @@ static func suite(S: Array) -> void:
 ## Orange robot cart with a sealed sample box (grey, clamped lid, yellow corners).
 static func sealed_cart(S: Array, x: float, y: float, yaw: float, box := true) -> void:
 	var T2 := amr(S, x, y, yaw)
-	if not box:
-		return
+	if box:
+		sealed_box(S, T2)
+
+
+static func sealed_box(S: Array, T2: Dictionary) -> void:
 	var pt := M.part(S, 1)
 	L.bx(pt, T2, -0.6, 0.6, -0.42, 0.42, 0.5, 1.15, L.rp(Color8(176, 186, 190)))
 	L.bx(pt, T2, -0.64, 0.64, -0.46, 0.46, 1.15, 1.27, L.rp(Color8(112, 124, 132)))
@@ -629,15 +895,19 @@ static func staff_geo(S: Array) -> void:
 ## Bare rock: the bay blasted out, muck being loaded, the corridor already lined.
 static func dig_scene(S: Array) -> void:
 	var pt := M.part(S, 0)
-	ST.rock_wall(pt, "y", float(BY), float(BX), float(BX + BW), 0.0, 7.2, 11, ST.ROCKS)
-	ST.rock_wall(pt, "x", float(BX), float(BY), float(BY + BD), 0.0, 7.2, 12, ST.ROCKS)
-	ST.mesh_wall(pt, "y", float(BY) + 0.02, float(BX), X(22.0), 0.6, 7.0)
+	if not low_n():
+		ST.rock_wall(pt, "y", float(BY), float(BX), float(BX + BW), 0.0, 7.2, 11, ST.ROCKS)
+	if not low_w():
+		ST.rock_wall(pt, "x", float(BX), float(BY), float(BY + BD), 0.0, 7.2, 12, ST.ROCKS)
+	if not low_n():
+		ST.mesh_wall(pt, "y", float(BY) + 0.02, float(BX), X(22.0), 0.6, 7.0)
 	var q := M.part(S, 1)
 	ST.mound(q, X(32.0), Y(6.5), 1.4, 0.8, 2.3, 5)
 	ST.mound(q, X(36.0), Y(12.5), 0.6, 0.8, 1.6, 6)
-	ST.lamp_string(q, v3(0.5, 0.6, 5.2), v3(39.0, 0.6, 5.2), 0.9)
-	ST.duct(q, v3(1.4, 0.8, 6.3), v3(27.0, 0.8, 6.3), 0.4)
-	ST.tyre_marks(M.part(S, -0.5), [v3(18.0, 20.0, 0.02), v3(18.0, 12.0, 0.02), v3(26.0, 9.0, 0.02)])
+	if not low_n():
+		ST.lamp_string(q, v3(0.5, 0.6, 5.2), v3(39.0, 0.6, 5.2), 0.9)
+		ST.duct(q, v3(1.4, 0.8, 6.3), v3(27.0, 0.8, 6.3), 0.4)
+	ST.tyre_marks(M.part(S, -0.5), [Vector2(X(18.0), Y(0.2 if low_n() else 20.0)), Vector2(X(18.0), Y(8.0 if low_n() else 12.0)), Vector2(X(26.0), Y(9.0))])
 	ST.lhd(S, X(24.6), Y(8.6), -0.1, -0.05, 0.05, 0.0, ST.ORANGE_M, 5)
 	ST.jumbo(S, X(9.0), Y(6.8), -PI / 2, 1.0, 0.5)
 	ST.crew(S, ST.HAT, X(14.0), Y(8.5), 5, true)
