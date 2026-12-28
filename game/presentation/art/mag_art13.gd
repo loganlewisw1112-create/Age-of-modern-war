@@ -10,6 +10,14 @@ extends RefCounted
 ##   art.draw(self, "maglev", on, origin, scale)                                 # what is not loaded yet is left out and asked for
 ##   art.film_at("maglev", "swap", seconds)                                      # one vehicle's whole way: [actor, frame], or [] when it is over
 ##   art.spot("maglev", 77.0, 9.0) / art.anchor("maglev", "train_a1", 14)        # px of the floor picture
+## More than the two floors (shared() has them all; a reader of one's own: open(), then add(dir) for each of MORE):
+##   maglev_heavy, maglev_throat: floors like the first two, their metres begin at HALL
+##   link: the empty link, its light, a train, a road vehicle, rest_front (the tunnel mouths: they hide what drives in; it is in rest())
+##   the approved clips (clips()): one actor, film; art.film_at(clip, "all", seconds) or a part of it (films(clip)); a clip has no floor, it lies on what is there
+##   cars_hall, cars_throat, cars_link: the train cars, put into the picture of a floor as guests:
+##     on += art.train("maglev", "a1", [["nose", "set"], ["supply", "south", "half"], ["vehicle", "run", "2"]], head, east)     # head: metres to the tip of the nose
+##     on += art.train("maglev_throat", "by", cars, head, east);  on += art.train("link", "", cars, head, east)
+##   Kinds: car_kinds(); state: run (hovering), set (on its skids), open, north, south (opened to that side of the hall); load: see looks().
 ## Actors at the same frame of the film are put together exactly as approved: where two of them hide each other a small joint picture is laid on top. It is drawn only
 ## while all the actors it belongs to are there, at that frame. Actors at different frames go on each other by their place in the hall.
 ## The approved art shows one view of the bunker, from the south-east (camera turn 0): has_turn() says so, and there is no picture for turns 1 to 3.
@@ -18,6 +26,7 @@ extends RefCounted
 ## thread and made into textures in pieces of 1 MB, for LAND_US in a frame. What was not drawn for IDLE_MS goes. Pool is the budget: hand the same one to every reader
 ## that shares it. The main thread never waits for a worker (a worker that needs the main thread would lock the game, as it did in slice 5's exported build).
 const DIR := "res://assets/art/g13_maglev/floors/"
+const MORE := ["res://assets/art/g13_maglev/heavy/", "res://assets/art/g13_maglev/throat/", "res://assets/art/g13_maglev/clips/", "res://assets/art/g13_maglev/cars/"]
 const FORMAT := "g13 maglev floor 1"
 const BUDGET := 128 * 1024 * 1024     # bytes of texture; PROVISIONAL
 const IDLE_MS := 1500                 # PROVISIONAL
@@ -27,6 +36,20 @@ const LAND_US := 1000                 # time for textures in one frame (at least
 const PIECE := 1024 * 1024            # bytes of one texture
 const LATER := 30                     # ticks until a chunk that found no room is tried again
 const TURNS := [0]
+const HALL := {"maglev_rooms": Vector2(12, -64), "maglev_heavy": Vector2(0, 116), "maglev_throat": Vector2(-200, 24)}      # f and r of the hall where a view begins
+const CAR_VIEW := {"maglev": "cars_hall", "maglev_rooms": "cars_hall", "maglev_throat": "cars_throat", "link": "cars_link"}
+const TRACKS := {"a1": 33.1, "a2": 78.9, "by": 110.4, "h1": 22.5, "h2": 89.5}      # r of a track's middle, metres of the hall (docs/g13/maglev/layout_v7.json)
+const NOSE := 20.0                    # metres: the nose car, the gap behind it, a car with its gangway, half a car (tools/art/g13_maglev_models.gd)
+const GAP := 0.32
+const PITCH := 18.6
+const HALF := 9.0
+const LIGHT := 8.4                    # metres the light of a running nose reaches beyond its tip
+const FRONT := {"maglev": "front_maglev", "maglev_throat": "front_maglev_throat"}      # what of the floor hides a train on a track
+const TOP := {"maglev": 2.6, "maglev_throat": 4.0}      # metres from the floor to the upper edge of a car's side
+const SIDE := 1.9
+const UNCUT := [-100000, 100000, -100000]
+const LINK_ENDS := 26.0               # the link's picture ends here on both sides of its middle
+const LINK_TRACK := -1.95             # r of the train's lane in the link
 
 
 ## Bytes of texture shared by several readers. A reader joins with two callables: bytes() -> int it holds, and give(size) -> int bytes it let go of (only what it does
@@ -92,6 +115,10 @@ static func shared():
 		var why: String = _shared.open()
 		if why != "":
 			push_warning("maglev art refused: " + why)
+		for dir in MORE:
+			why = _shared.add(dir)
+			if why != "":
+				push_warning("maglev art refused: " + why)
 	return _shared
 
 
@@ -103,6 +130,11 @@ func _init(budget: Pool = null) -> void:
 ## Reads the manifest. "" when it is good, or what is wrong with it.
 func open(dir := DIR) -> String:
 	_views = {}
+	return add(dir)
+
+
+## Reads one more manifest beside what is there. When something is wrong with it, nothing of it is taken.
+func add(dir: String) -> String:
 	_memo.clear()
 	var j := JSON.new()
 	var m = j.data if j.parse(FileAccess.get_file_as_string(dir + "manifest.json")) == OK else null
@@ -119,7 +151,7 @@ func open(dir := DIR) -> String:
 		var names: Array = v.actors.keys()
 		names.sort()
 		var d := {"path": dir + String(v.file), "size": Vector2i(int(v.size[0]), int(v.size[1])), "origin": Vector2(v.origin[0], v.origin[1]), "metre": Vector3(v.metre[0], v.metre[1], v.metre[2]),
-			"frames": int(v.frames), "key": int(v.key), "still": PackedInt64Array(v.still), "names": PackedStringArray(names), "actors": {}, "rest": [], "films": {}}
+			"axes": v.get("axes", []), "angles": v.get("angles", []), "routes": v.get("routes", {}), "mouths": v.get("mouths", {}), "provisional": bool(v.get("provisional", false)), "frames": int(v.frames), "key": int(v.key), "still": PackedInt64Array(v.still), "names": PackedStringArray(names), "actors": {}, "rest": [], "films": {}}
 		for a in names:
 			var s: Dictionary = v.actors[a]
 			var at := PackedVector2Array()
@@ -145,7 +177,10 @@ func open(dir := DIR) -> String:
 			if not d.actors.has(r[0]):
 				return "%s: there is no actor %s" % [name, r[0]]
 		out[name] = d
-	_views = out
+	for name in out:
+		if _views.has(name):
+			return "%s is there twice" % name
+	_views.merge(out)
 	return ""
 
 
@@ -194,7 +229,7 @@ func rest(view: String) -> Array:
 func whole(view: String, frame: int) -> Array:
 	var out: Array = []
 	for a in _views[view].names:
-		if not a.begins_with("rest_") and _views[view].actors[a].frames.has(frame):
+		if not a.begins_with("rest_") and not a.begins_with("bare_") and _views[view].actors[a].frames.has(frame):
 			out.append([a, frame])
 	return out
 
@@ -232,6 +267,9 @@ func film_at(view: String, film: String, seconds: float) -> Array:
 
 ## Metres along the hall (f), across it (r) and up -> px of the floor picture.
 func spot(view: String, f: float, r: float, up := 0.0) -> Vector2:
+	var x: Array = _views[view].axes
+	if not x.is_empty():
+		return _views[view].origin + Vector2(x[0][0], x[0][1]) * f + Vector2(x[1][0], x[1][1]) * r + Vector2(x[2][0], x[2][1]) * up
 	var m: Vector3 = _views[view].metre
 	return _views[view].origin + Vector2((f - r) * m.x, (f + r) * m.y - up * m.z)
 
@@ -243,6 +281,119 @@ func anchor(view: String, actor: String, frame: int) -> Vector2:
 	return Vector2.INF if i < 0 else a.at[i]
 
 
+## The same for a place given in the hall's metres, as docs/g13/maglev/layout_v7.json and the yard have them.
+func hall_spot(view: String, f: float, r: float, up := 0.0) -> Vector2:
+	var o: Vector2 = HALL.get(view, Vector2.ZERO)
+	return spot(view, f - o.x, r - o.y, up)
+
+
+# ================================================================== clips and cars
+## The approved clips that are played as they are.
+func clips() -> Array:
+	return _views.keys().filter(func(v): return _views[v].actors.has("film"))
+
+
+## True where the approved art has no picture of its own and the approved models were drawn for the game.
+func provisional(view: String) -> bool:
+	return _views[view].provisional
+
+
+## Every look of a car: "<kind>_<state>" or "<kind>_<load>_<state>".
+func looks(view := "cars_hall") -> PackedStringArray:
+	return _views[view].names
+
+
+static func car_kinds() -> Array:
+	return ["nose", "supply", "fuel", "vehicle", "troop", "bulk", "wyvern", "basilisk", "furies", "air_ammo"]
+
+
+## The look that shows a car best: with its load if it can be seen, else without; else on its way.
+func look(view: String, kind: String, state := "run", load := "") -> String:
+	var all: Dictionary = _views[view].actors
+	for q in [[load, state], ["", state], [load, "run"], ["", "run"], ["0", state], ["0", "run"]]:
+		var n: String = kind + ("_" + q[0] if q[0] != "" else "") + "_" + q[1]
+		if all.has(n):
+			return n
+	return ""
+
+
+## One car as a guest in the picture of a floor, for draw(): [look, frame, px of its middle, depth, car view, cut]. cut: [first px, last px at the
+## height of its near side, px down to which its near side reaches up]: what of it is drawn, where a wall cuts it (_place). f and r: metres of the hall (of
+## the link: along it and across it); degrees: where its nose points, 0 east, 90 south.
+func car(view: String, name: String, f: float, r: float, degrees := 0.0, up := 0.0, cut := UNCUT) -> Array:
+	var from: String = CAR_VIEW[view]
+	var best := 0
+	var off := 999.0
+	var ways: Array = _views[from].angles
+	for i in ways.size():
+		var d := absf(fposmod(degrees - float(ways[i]) + 180.0, 360.0) - 180.0)
+		if d < off:
+			off = d
+			best = i
+	return [name, best, Vector2i(hall_spot(view, f, r, up).round()), roundi(100.0 * (1.2248 * (r - (HALL.get(view, Vector2.ZERO) as Vector2).y) + 0.75 + 0.5 * up)), from, cut]
+
+
+## A whole train as guests. cars: [[kind, state, load], ...] from the nose on. head: metres of the hall (in the throat along the track, 0 where it enters the hall and less to the west; in
+## the link from its middle) to the tip of the nose. A car that is wholly outside the picture is left out, one that is partly in the tunnel is cut at the wall.
+## The last guest is what of the floor hides the train (pillars, lamps, shelters).
+func train(view: String, track: String, cars: Array, head: float, east := true) -> Array:
+	var out: Array = []
+	var on := 1.0 if east else -1.0
+	var ends := Vector2(-LINK_ENDS, LINK_ENDS) if view == "link" else (Vector2(-200, 0) if view == "maglev_throat" else Vector2(0, 192))
+	var at := NOSE * 0.5
+	for i in cars.size():
+		var c: Array = cars[i]
+		var half := NOSE * 0.5 if i == 0 else HALF
+		var name := look(CAR_VIEW[view], c[0], c[1] if c.size() > 1 else "run", String(c[2]) if c.size() > 2 else "")
+		var q := [head - on * at, LINK_TRACK if view == "link" else TRACKS.get(track, 0.0), 0.0]
+		if view == "maglev_throat":
+			q = throat(track, q[0])
+		at += (NOSE * 0.5 + GAP + HALF) if i == 0 else PITCH
+		if name == "" or q[0] + half <= ends.x or q[0] - half >= ends.y:
+			continue
+		var cut: Array = UNCUT.duplicate()
+		if view != "link":        # there rest_front hides it
+			var far := LIGHT if i == 0 else 0.0
+			if q[0] - half - (0.0 if east else far) < ends.x:
+				cut[0] = int(_views[FRONT[view]].mouths.get(track, UNCUT[0]))
+			if q[0] + half + (far if east else 0.0) > ends.y:
+				var p := hall_spot(view, ends.y, q[1] + SIDE, TOP[view])
+				cut[1] = roundi(p.x)
+				cut[2] = roundi(p.y)
+		var one := car(view, name, q[0], q[1], q[2] + (0.0 if east else 180.0), 0.0, cut)
+		one.append(q[0] + q[1])
+		out.append(one)
+	if out.is_empty():
+		return out
+	# of two cars the one nearer to the viewer lies on top, also where the track runs aslant: the depths go to the cars in that order
+	var deep := out.map(func(c): return c[3])
+	deep.sort()
+	var near := out.duplicate()
+	near.sort_custom(func(a, b): return a[6] < b[6])
+	var x := Vector2i(UNCUT[1], UNCUT[0])
+	for i in near.size():
+		near[i][3] = deep[i] + i
+		near[i].resize(6)
+		x = Vector2i(mini(x.x, near[i][2].x), maxi(x.y, near[i][2].x))
+	if FRONT.has(view) and _views.get(FRONT[view], {}).get("actors", {}).has(track):
+		var f: Dictionary = _views[FRONT[view]]
+		out.append([track, 0, Vector2i(f.origin), near.back()[3] + 1, FRONT[view], [x.x - int(size_of(CAR_VIEW[view]).x * 0.5), x.y + int(size_of(CAR_VIEW[view]).x * 0.5), UNCUT[2]]])
+	return out
+
+
+## [f, r, degrees] in the hall's metres of a place on a way through the throat ("a1", "a2", "by"): 0 is the hall's wall, less is west of it, along the track.
+func throat(way: String, metres: float) -> Array:
+	var p: Array = _views.cars_throat.routes[way]
+	var i := (float(p.size() - 1) - 6.0) + metres * 0.5      # a place every 2 m; the last lie 12 m inside the hall
+	var o: Vector2 = HALL.maglev_throat
+	if i < 0.0:                                             # further west the link runs straight
+		return [float(p[0][0]) + o.x + i * 2.0, float(p[0][1]) + o.y, 0.0]
+	var a: Array = p[mini(int(i), p.size() - 1)]
+	var b: Array = p[mini(int(i) + 1, p.size() - 1)]
+	var u := i - int(i)
+	return [lerpf(a[0], b[0], u) + o.x + maxf(0.0, i - (p.size() - 1)) * 2.0, lerpf(a[1], b[1], u) + o.y, lerpf(a[2], b[2], u)]
+
+
 # ================================================================== drawing
 ## Draws the empty terminal and the actors of `on` ([[actor, frame], ...]). False while something of it is still being loaded: that is left out.
 func draw(ci: CanvasItem, view: String, on: Array, at := Vector2.ZERO, s := 1.0, mod := Color.WHITE) -> bool:
@@ -252,11 +403,11 @@ func draw(ci: CanvasItem, view: String, on: Array, at := Vector2.ZERO, s := 1.0,
 	return got.ready
 
 
-## {ready, pieces: [[texture, place in the floor picture, part of the texture], ...]} back to front.
+## {ready, pieces: [[texture, place in the floor picture, part of the texture], ...], empty: how many of them are the empty floor} back to front.
 func pieces(view: String, on: Array) -> Dictionary:
 	var v: Dictionary = _views.get(view, {})
 	if v.is_empty():
-		return {"ready": false, "pieces": []}
+		return {"ready": false, "pieces": [], "empty": 0}
 	var was: Dictionary = _memo.get(view, {})
 	if not was.is_empty() and was.drops == drops and was.on == on:       # the same picture again: the film has 12 a second, the game more
 		for key in was.keys:
@@ -269,27 +420,41 @@ func pieces(view: String, on: Array) -> Dictionary:
 	var ready := not c.is_empty()
 	for q in c.get("layers", []):
 		out.append([q[0], q[1], Rect2i(Vector2i.ZERO, q[2])])
+	for b in v.names:                      # what of the link an actor brings itself when it is there
+		if b.begins_with("bare_") and not on.any(func(q): return q.size() == 2 and q[0] == b.trim_prefix("bare_") and v.actors[q[0]].frames.has(int(q[1]))):
+			c = _chunk(view, b, 0, v.actors[b].segs[0], v.actors[b].tile)
+			ready = ready and not c.is_empty()
+			if not c.is_empty():
+				_runs(out, c, 0, 1, v.actors[b].tile)
+	var empty := out.size()
 	var todo: Array = []
 	var there := {}                        # frame -> {number of an actor: true}
 	for q in on:
-		var a: Dictionary = v.actors.get(q[0], {})
+		var guest: bool = q.size() > 2
+		var from: String = q[4] if guest else view
+		var a: Dictionary = _views.get(from, {}).get("actors", {}).get(q[0], {})
 		var k := int(q[1])
 		var i: int = -1 if a.is_empty() else a.frames.find(k)
 		if i < 0:
 			continue
 		if not a.segs.is_empty():
-			c = _chunk(view, q[0], k / a.seg, a.segs[k / a.seg], a.tile)
+			c = _chunk(from, q[0], k / a.seg, a.segs[k / a.seg], a.tile)
 			if c.is_empty():
 				ready = false
 				continue
-			todo.append([a.z[i], a.n, c, k % a.seg, a.tile])
+			todo.append([q[3], a.n, c, k % a.seg, a.tile, q[2] - Vector2i(_views[from].origin), q[5]] if guest else [a.z[i], a.n, c, k % a.seg, a.tile])
+		if guest:
+			continue
 		if not there.has(k):
 			there[k] = {}
 		there[k][a.n] = true
 	todo.sort_custom(func(x, y): return x[0] < y[0] or x[0] == y[0] and x[1] < y[1])
 	for l in 2:                            # all shadows, then all bodies
 		for q in todo:
+			var n := out.size()
 			_runs(out, q[2], q[3], l, q[4])
+			if q.size() > 5:
+				_place(out, n, q[5], q[6])
 	var j: Dictionary = v.joints
 	var order := there.keys()
 	order.sort()
@@ -312,7 +477,7 @@ func pieces(view: String, on: Array) -> Dictionary:
 			continue
 		for i in want:
 			_runs(out, c, k % j.seg, i, j.tile)
-	var all_of_it := {"ready": ready, "pieces": out}
+	var all_of_it := {"ready": ready, "pieces": out, "empty": empty}
 	if ready:
 		_memo[view] = {"on": on.duplicate(true), "drops": drops, "keys": _used.keys(), "out": all_of_it}
 	return all_of_it
@@ -326,6 +491,25 @@ static func _runs(out: Array, c: Dictionary, frame: int, layer: int, t: int) -> 
 		var tile := tab[o] >> 8
 		var row: int = tile / c.cols
 		out.append([c.layers[row / c.rows][0], Vector2i(tab[o + 1] & 0xffff, tab[o + 1] >> 16), Rect2i(tile % c.cols * t, row % c.rows * t, (tab[o] & 0xff) * t, t)])
+
+
+## A guest's pieces from n on go to their place, and what lies left of x[0] or beyond the wall at x[1] is cut off. The wall stands across the track: over the near side of a car
+## its edge is upright, over the roof it runs up to the right, two px for each px of height.
+static func _place(out: Array, n: int, by: Vector2i, x: Array) -> void:
+	var mine := out.slice(n)
+	out.resize(n)
+	for p in mine:
+		p[1] += by
+		var to: Vector2i = p[1] + p[2].size
+		if p[1].x >= x[0] and to.x <= x[1]:
+			out.append(p)
+			continue
+		var step: int = 2 if to.x > x[1] and p[1].y < x[2] else p[2].size.y
+		for y in range(0, p[2].size.y, step):
+			var a := maxi(0, x[0] - p[1].x)
+			var b := mini(p[2].size.x, x[1] + clampi((x[2] - p[1].y - y) * 2, 0, int(SIDE * 16.0)) - p[1].x)
+			if b > a:
+				out.append([p[0], p[1] + Vector2i(a, y), Rect2i(p[2].position + Vector2i(a, y), Vector2i(b - a, mini(step, p[2].size.y - y)))])
 
 
 ## Asks for what `on` needs without drawing it, for example the first frames of a film that is about to start. True when all of it is loaded.

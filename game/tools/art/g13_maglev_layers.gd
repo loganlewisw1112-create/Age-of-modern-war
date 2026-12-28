@@ -1,5 +1,5 @@
 extends SceneTree
-## G13 slice 9 (s9-art1): the approved maglev floors (tools/art/g13_floor_maglev.gd, _rooms.gd through g13_floor_kit.gd), taken apart for the game. Nothing is redrawn:
+## G13 slice 9 (s9-art1): the approved maglev floors (tools/art/g13_floor_maglev.gd, _rooms.gd, _heavy.gd, _throat.gd through g13_floor_kit.gd), taken apart for the game. Nothing is redrawn:
 ## the kit builds every frame, and this looks at who each face of it belongs to. The empty terminal is the build with every actor's faces left out; an actor (a train, a
 ## vehicle, a table, a lift, a crane, a cart, a person) is the build with only its faces put back. tools/art/g13_maglev_pack.py puts the pieces together again, compares
 ## each frame with docs/g13/maglev/art and packs them.
@@ -11,7 +11,8 @@ extends SceneTree
 ## and prints its sha256; --truth=frame:actors builds a frame with only these actors, to compare the game's reader with. --audit draws nothing: it lists the
 ## actors and proves that nothing else moves.
 const DIR := "res://tools/art/"
-const VIEWS := ["maglev", "maglev_rooms"]
+const VIEWS := ["maglev", "maglev_rooms", "maglev_heavy", "maglev_throat"]
+const CRAFT := "res://docs/g14/blackline/studies/war_frigate_study/craft/"      # the Anvil and the Juggernaut of the approved heavy film
 const SEED := 3
 const FAR := 1 << 30
 
@@ -144,6 +145,39 @@ const PATCHES := [
 		["	if PH >= 0.05 and PH < 0.19:\n", "	@ACT = \"parts_crate\"\n	if PH >= 0.05 and PH < 0.19:\n"],
 		["	LIB.bx(rp, Tr, -1.0, 1.0, -0.7, 0.7, 0.1, 0.7, LIB.rp(Color8(214, 178, 60)))\n", "	@ACT = \"parts_robot\"\n	LIB.bx(rp, Tr, -1.0, 1.0, -0.7, 0.7, 0.1, 0.7, LIB.rp(Color8(214, 178, 60)))\n"],
 		["	vfig(S, 120.0, -52.5, 2, \"idle\")\n", "	@ACT = \"crew_parts\"\n	vfig(S, 120.0, -52.5, 2, \"idle\")\n	@ACT = \"\"\n"]]],
+	["g13_floor_maglev_heavy.gd", [   # the two models lie in docs/g14; the pods in the rack are actors: stock is only shown when it is there
+		["const AN_PATH := \"res://tools/art/g13_anvil_dropship_model.gd\"\n", "const AN_PATH := \"@CRAFTg13_anvil_dropship_model.gd\"\n"],
+		["const JG_PATH := \"res://tools/art/g13_juggernaut_model.gd\"\n", "const JG_PATH := \"@CRAFTg13_juggernaut_model.gd\"\n"],
+		["	var S2: Array = []\n	var pt = M.part(S2, 1.0)\n	var body = Color8(92, 104, 86)\n", "	var S2: Array = []\n	@ACT = \"train\"\n	var pt = M.part(S2, 1.0)\n	var body = Color8(92, 104, 86)\n"],
+		["	if anvil:\n		anvil_at(S2, T, hf - 33.2, TC, 0.6)\n", "	if anvil:\n		@ACT = \"train_anvil\"\n		anvil_at(S2, T, hf - 33.2, TC, 0.6)\n	@ACT = \"train_crates\"\n"],
+		["	_cut(S, S2, 999.0, fmax, fmin)\n", "	_cut(S, S2, 999.0, fmax, fmin)\n	@ACT = \"\"\n"],
+		["		LIB.cylz(pt, T, sf + 0.31, TR0 - 1.1, 4.6, 4.85, 0.14, LIB.rp(Color8(70, 230, 110) if go else Color8(240, 60, 50)), 8)\n", "		@ACT = \"signal_east\" if sf > 100.0 else \"signal_west\"\n		LIB.cylz(pt, T, sf + 0.31, TR0 - 1.1, 4.6, 4.85, 0.14, LIB.rp(Color8(70, 230, 110) if go else Color8(240, 60, 50)), 8)\n		@ACT = \"\"\n"],
+		["	jugg_at(S, T, 16.0, 142.0, 0.0, 0.0)\n", "	@ACT = \"jugg\"\n	jugg_at(S, T, 16.0, 142.0, 0.0, 0.0)\n	@ACT = \"\"\n"],
+		["	fig(S, WORKER, 30.0 / 4.0, vy(136.0), 2, \"idle\")\n	fig(S, WORKER, 30.0 / 4.0, vy(139.0), 1, \"act_0\" if PH > 0.3 and PH < 0.4 else \"idle\")\n", "	@ACT = \"crew_lift\"\n	fig(S, WORKER, 30.0 / 4.0, vy(136.0), 2, \"idle\")\n	fig(S, WORKER, 30.0 / 4.0, vy(139.0), 1, \"act_0\" if PH > 0.3 and PH < 0.4 else \"idle\")\n	@ACT = \"\"\n"],
+		["	var spp = M.part(S, 1.0)\n", "	var spp = M.part(S, 1.0)\n	@ACT = \"spmt\"\n"],
+		["	if bool(sp.loaded):\n		anvil_at(S, T, sf2, sr, dk, 0.0)\n", "	@ACT = \"spmt_anvil\"\n	if bool(sp.loaded):\n		anvil_at(S, T, sf2, sr, dk, 0.0)\n	@ACT = \"\"\n"],
+		["	if cz < 14.6:\n", "	@ACT = \"cradle\"\n	if cz < 14.6:\n"],
+		["	if PH >= 0.76 and PH < 0.98:\n		anvil_at(S, T, TUBE.x, TUBE.y, cz + 0.55, 0.0, 15.0)\n	fig(S, WORKER, 152.0 / 4.0, vy(147.0), 3, \"idle\")\n", "	@ACT = \"cradle_anvil\"\n	if PH >= 0.76 and PH < 0.98:\n		anvil_at(S, T, TUBE.x, TUBE.y, cz + 0.55, 0.0, 15.0)\n	@ACT = \"crew_tube\"\n	fig(S, WORKER, 152.0 / 4.0, vy(147.0), 3, \"idle\")\n	@ACT = \"\"\n"],
+		["	LIB.bx(pt, T, 103.0, 107.0, 148.18, 148.2, 7.35, 8.2, LIB.rp(bc))\n	fig(S, WORKER, 103.0 / 4.0, vy(150.5), 1, \"act_0\" if int(PH * 48.0) % 8 < 4 else \"idle\", 4.4)\n	fig(S, WORKER, 107.0 / 4.0, vy(151.5), 3, \"idle\", 4.4)\n", "	@ACT = \"board_phase\"\n	LIB.bx(pt, T, 103.0, 107.0, 148.18, 148.2, 7.35, 8.2, LIB.rp(bc))\n	@ACT = \"crew_cabin\"\n	fig(S, WORKER, 103.0 / 4.0, vy(150.5), 1, \"act_0\" if int(PH * 48.0) % 8 < 4 else \"idle\", 4.4)\n	fig(S, WORKER, 107.0 / 4.0, vy(151.5), 3, \"idle\", 4.4)\n	@ACT = \"\"\n"],
+		["			cargo_pod(pt, T, bf, 0.3)\n", "			@ACT = \"pod_%d\" % b\n			cargo_pod(pt, T, bf, 0.3)\n			@ACT = \"\"\n"],
+		["	for k in 12:\n		var a0 = TAU * k / 12.0\n", "	@ACT = \"scanner\"\n	for k in 12:\n		var a0 = TAU * k / 12.0\n"],
+		["	LIB.bx(pt, T, 44.6, 45.0, 148.8, 149.2, 0.0, 3.8,", "	@ACT = \"\"\n	LIB.bx(pt, T, 44.6, 45.0, 148.8, 149.2, 0.0, 3.8,"],
+		["	var lp = M.part(S, 1.3)\n", "	var lp = M.part(S, 1.3)\n	@ACT = \"pod_loader\"\n"],
+		["	if on_loader:\n", "	@ACT = \"pod_1\"\n	if on_loader:\n"],
+		["	var warn = PH >= 0.7 and PH < 0.98\n", "	var warn = PH >= 0.7 and PH < 0.98\n	@ACT = \"beacons\"\n"],
+		["	LIB.bx(pt, T, 166.0, 178.0, 134.02, 134.06, 9.0, 11.0, LIB.rp(Color8(30, 32, 34)))\n	LIB.bx(pt, T, 166.4, 177.6, 134.07, 134.1, 9.3, 10.7, LIB.rp(Color8(240, 70, 50) if warn else Color8(70, 200, 110)))\n", "	@ACT = \"\"\n	LIB.bx(pt, T, 166.0, 178.0, 134.02, 134.06, 9.0, 11.0, LIB.rp(Color8(30, 32, 34)))\n	@ACT = \"launch_board\"\n	LIB.bx(pt, T, 166.4, 177.6, 134.07, 134.1, 9.3, 10.7, LIB.rp(Color8(240, 70, 50) if warn else Color8(70, 200, 110)))\n	@ACT = \"\"\n"]]],
+	["g13_floor_maglev_throat.gd", [
+		["	trough_along(S, T, S1[0], S1[1], func(f): return lerpf(L0, r_branch(\"BY\", f), q1), {\"steel\": true, \"glow\": 0.0})\n", "	@ACT = \"switch_1\"\n	trough_along(S, T, S1[0], S1[1], func(f): return lerpf(L0, r_branch(\"BY\", f), q1), {\"steel\": true, \"glow\": 0.0})\n"],
+		["	trough_along(S, T, S2[0], S2[1], func(f): return lerpf(r_branch(\"A2\", f), r_branch(\"A1\", f), q2), {\"steel\": true, \"glow\": 0.0})\n", "	@ACT = \"switch_2\"\n	trough_along(S, T, S2[0], S2[1], func(f): return lerpf(r_branch(\"A2\", f), r_branch(\"A1\", f), q2), {\"steel\": true, \"glow\": 0.0})\n	@ACT = \"\"\n"],
+		["			LIB.rod(pt, T, Vector3(fk, base + 0.6, 0.6), Vector3(fk, rb - G.TW, 0.6), 0.16, LIB.rp(Color8(200, 204, 206)), 6)\n", "			@ACT = \"switch_1\" if bool(sw[4]) else \"switch_2\"\n			LIB.rod(pt, T, Vector3(fk, base + 0.6, 0.6), Vector3(fk, rb - G.TW, 0.6), 0.16, LIB.rp(Color8(200, 204, 206)), 6)\n			@ACT = \"\"\n"],
+		["			LIB.cylz(pt, T, fe + 0.8, lands[i] - G.TW - 0.3, 1.4, 1.65, 0.16, LIB.rp(Color8(70, 230, 110) if on else Color8(60, 30, 30)), 8)\n", "			@ACT = \"switch_1\" if bool(sw[4]) else \"switch_2\"\n			LIB.cylz(pt, T, fe + 0.8, lands[i] - G.TW - 0.3, 1.4, 1.65, 0.16, LIB.rp(Color8(70, 230, 110) if on else Color8(60, 30, 30)), 8)\n			@ACT = \"\"\n"],
+		["		LIB.cylz(pt, T, sf + 0.31, sr, 4.55, 4.8, 0.14, LIB.rp(Color8(70, 230, 110) if go else Color8(240, 60, 50)), 8)\n", "		@ACT = \"signal_\" + String(sg[2]).to_lower()\n		LIB.cylz(pt, T, sf + 0.31, sr, 4.55, 4.8, 0.14, LIB.rp(Color8(70, 230, 110) if go else Color8(240, 60, 50)), 8)\n		@ACT = \"\"\n"],
+		["	fig(S, WORKER, vx(-146.0), vy(52.0), 2, \"idle\")\n	fig(S, WORKER, vx(-188.0), vy(L0 - 4.4), 1, \"idle\")\n", "	@ACT = \"crew_hut\"\n	fig(S, WORKER, vx(-146.0), vy(52.0), 2, \"idle\")\n	@ACT = \"crew_portal\"\n	fig(S, WORKER, vx(-188.0), vy(L0 - 4.4), 1, \"idle\")\n	@ACT = \"\"\n"],
+		["	var pts = route_pts(route)\n	var placed", "	@ACT = \"train_\" + route.to_lower()\n	var pts = route_pts(route)\n	var placed"],
+		["			M.merge(S, S2, 1.0 + k * 0.001, 0.0, 20 + k)\n		k += 1\n", "			M.merge(S, S2, 1.0 + k * 0.001, 0.0, 20 + k)\n		k += 1\n	@ACT = \"\"\n"],
+		["			LIB.bx(pt, T, ip.x + 0.21, ip.x + 0.23, ip.y - 1.0 + j * 1.1, ip.y - 0.1 + j * 1.1, 4.75, 5.45, LIB.rp(col))\n", "			@ACT = \"route_%d\" % (i + 1)\n			LIB.bx(pt, T, ip.x + 0.21, ip.x + 0.23, ip.y - 1.0 + j * 1.1, ip.y - 0.1 + j * 1.1, 4.75, 5.45, LIB.rp(col))\n			@ACT = \"\"\n"],
+		["			LIB.bx(pt, T, cp.x - 1.2 + l * 0.7, cp.x - 0.8 + l * 0.7, cp.y + 0.51, cp.y + 0.53, 1.4, 1.65, LIB.rp(lc))\n", "			@ACT = \"cabinet_%d\" % (i2 + 1)\n			LIB.bx(pt, T, cp.x - 1.2 + l * 0.7, cp.x - 0.8 + l * 0.7, cp.y + 0.51, cp.y + 0.53, 1.4, 1.65, LIB.rp(lc))\n			@ACT = \"\"\n"],
+		["			M.dline(pt, T, Vector3(jf + 2.21, RV + 1.4, 6.4), Vector3(jf + 2.21, RV + 1.4 + cos(a) * 0.6, 6.4 + sin(a) * 0.6), Color8(40, 40, 40), Vector3(1, 0, 0))\n", "			@ACT = \"fans\"\n			M.dline(pt, T, Vector3(jf + 2.21, RV + 1.4, 6.4), Vector3(jf + 2.21, RV + 1.4 + cos(a) * 0.6, 6.4 + sin(a) * 0.6), Color8(40, 40, 40), Vector3(1, 0, 0))\n			@ACT = \"\"\n"]]],
 ]
 
 static var ACT := ""            # who is being drawn
@@ -174,10 +208,12 @@ func _init() -> void:
 		opt[s.get_slice("=", 0)] = s.substr(s.find("=") + 1) if s.contains("=") else "1"
 	var view := String(opt.get("view", ""))
 	if not VIEWS.has(view) or not opt.has("out"):
-		push_error("usage: -- --view=maglev|maglev_rooms --out=<abs dir> [--frames=a-b] [--whole] [--truth=frame:actors;...]")
+		push_error("usage: -- --view=maglev|maglev_rooms|maglev_heavy|maglev_throat --out=<abs dir> [--frames=a-b] [--whole] [--truth=frame:actors;...] | --front")
 		quit(1)
 		return
 	for f in PATCHES:
+		if String(f[0]).begins_with("g13_floor_maglev_") and f[0] != "g13_floor_%s.gd" % view:
+			continue
 		if not _stand_in(DIR + f[0], f[1]):
 			quit(1)
 			return
@@ -185,7 +221,7 @@ func _init() -> void:
 	M = load(DIR + "g7_cn_mesh.gd")
 	K = load(DIR + "g13_floor_kit.gd")
 	var ab := String(opt.get("frames", "0-47")).split("-")
-	quit(0 if _export(load(DIR + "g13_floor_%s.gd" % view), view, String(opt.out), int(ab[0]), int(ab[ab.size() - 1]), opt.has("whole"), String(opt.get("truth", "")), opt.has("audit")) else 1)
+	quit(0 if _export(load(DIR + "g13_floor_%s.gd" % view), view, String(opt.out), int(ab[0]), int(ab[ab.size() - 1]), opt.has("whole"), String(opt.get("truth", "")), opt.has("audit"), opt.has("front")) else 1)
 
 
 func _stand_in(path: String, swaps: Array) -> bool:
@@ -199,7 +235,7 @@ func _stand_in(path: String, swaps: Array) -> bool:
 		if code.count(w[0]) != n:
 			push_error("%s has changed, %d times: %s" % [path, code.count(w[0]), w[0]])
 			return false
-		code = code.replace(w[0], String(w[1]).replace("@", me + "."))
+		code = code.replace(w[0], String(w[1]).replace("@CRAFT", CRAFT).replace("@", me + "."))
 	var scr := GDScript.new()
 	scr.source_code = code
 	scr.take_over_path(path)
@@ -416,14 +452,14 @@ func _part(es: Array, r: Rect2, all: bool) -> Dictionary:
 
 
 # ================================================================== the run
-func _export(scr, view: String, out: String, a: int, b: int, whole: bool, truth: String, audit: bool) -> bool:
+func _export(scr, view: String, out: String, a: int, b: int, whole: bool, truth: String, audit: bool, front := false) -> bool:
 	ROOMS = view == "maglev_rooms"
 	var spec: Dictionary = scr.spec()
 	K.set_canvas(spec)
 	K._load_art()
 	_full = Rect2i(0, 0, K.CW, K.CH)
 	DirAccess.make_dir_recursive_absolute(out)
-	_file = FileAccess.open(out.path_join("%s_%d.lay" % [view, a]), FileAccess.WRITE)
+	_file = FileAccess.open(out.path_join(("front_%s_%d.lay" if front else "%s_%d.lay") % [view, a]), FileAccess.WRITE)
 	var n := int(spec.get("frames", 24))
 	var t0 := Time.get_ticks_msec()
 	var first := _scenes(spec, float(a) / n, true)     # the still parts, and what is drawn only at rest
@@ -440,6 +476,10 @@ func _export(scr, view: String, out: String, a: int, b: int, whole: bool, truth:
 				rest[act][st.name] = sp.acts[act]
 	if not audit:
 		_empty(spec, first)
+	if front:
+		_front(spec, view)
+		_file.close()
+		return true
 	_put({"kind": "view", "view": view, "file": spec.file, "frames": n, "key": spec.key, "size": [K.CW, K.CH], "origin": [K.ORG.x, K.ORG.y], "hall": [K.W, K.D], "tubes": spec.get("tubes", []).size()}, PackedByteArray())
 	var names := {}
 	if audit:
@@ -508,6 +548,53 @@ func _export(scr, view: String, out: String, a: int, b: int, whole: bool, truth:
 	_file.close()
 	print("MAG_LAYERS_DONE %s %d-%d" % [view, a, b])
 	return true
+
+
+## Metres from the hall's floor to the lower and the upper edge of the solid below: seen from here every car, its outline and what stands out over its sides lie inside.
+const SOLID := Vector2(-0.9, 4.6)
+
+
+## What of the empty floor hides a train on each track: a solid of a car's width and height all along the track stands in for every train. And the west openings: a train
+## shows as far as the south side of its opening, px. For the cars tools/art/g13_maglev_clips.gd draws one by one.
+func _front(spec: Dictionary, view: String) -> void:
+	_put({"kind": "view", "view": "front_" + view, "file": spec.file, "frames": 1, "key": 0, "size": [K.CW, K.CH], "origin": [K.ORG.x, K.ORG.y]}, PackedByteArray())
+	var lib = load(DIR + "g12_lib.gd")
+	var T: Dictionary = M.pose(K.ORG, 0.0)
+	var ways := {"a1": 33.1, "a2": 78.9, "by": 110.4}
+	if view == "maglev":
+		ways.merge({"h1": 22.5, "h2": 89.5})
+	for w in ways:
+		var solid: Array = []
+		if view == "maglev":
+			lib.bx(M.part(solid, 1.0), T, -8.0, 200.0, ways[w] - 1.9, ways[w] + 1.9, SOLID.x, SOLID.y, lib.rp(Color.WHITE))
+		else:
+			var thr = load(DIR + "g13_floor_maglev_throat.gd")
+			for i in 106:
+				var f := -206.0 + i * 2.0
+				var q0 := Vector2(f, thr.r_branch(String(w).to_upper(), f))
+				var q1 := Vector2(f + 2.0, thr.r_branch(String(w).to_upper(), f + 2.0))
+				var m := (q0 + q1) * 0.5 + Vector2(200.0, -24.0)
+				lib.bx(M.part(solid, 1.0), M.sub(T, Vector3(m.x, m.y, 0.0), (q1 - q0).angle()), -1.1, 1.1, -1.9, 1.9, 1.41 + SOLID.x, 1.41 + SOLID.y, lib.rp(Color.WHITE))
+		for p in solid:
+			p["obj"] = 9999
+		_render(_stage.hall, solid.duplicate(), _full)
+		var alone: PackedInt32Array = M._ids
+		_render(_stage.hall, _scene("hall", Rect2(_full), []) + solid, _full)
+		var both: PackedInt32Array = M._ids
+		var im := _bare.duplicate() as Image
+		var n := 0
+		for i in alone.size():
+			if alone[i] == 9999 and both[i] != 9999:
+				n += 1
+			else:
+				im.set_pixel(i % K.CW, i / K.CW, Color(0, 0, 0, 0))
+		var mouth := -100000
+		for t in spec.tubes:
+			var r: float = (ways[w] if view == "maglev" else 72.0 - 24.0) / 4.0
+			if String(t.get("axis", "")) == "w" and t.gate[0] < r and r < t.gate[1]:
+				mouth = roundi(K.ORG.x - float(t.gate[1]) * 32.0)
+		_put({"kind": "front", "track": w, "mouth": mouth}, im.get_data())
+		print("MAG_FRONT %s %s px=%d mouth=%d" % [view, w, n, mouth])
 
 
 func _mark(e: Dictionary) -> int:
@@ -601,10 +688,14 @@ func _actor(act: String, k: int, parts: Dictionary) -> int:
 
 
 func _put(head: Dictionary, raw: PackedByteArray) -> void:
+	put(_file, head, raw)
+
+
+static func put(file: FileAccess, head: Dictionary, raw: PackedByteArray) -> void:
 	var z := raw.compress(FileAccess.COMPRESSION_DEFLATE) if raw.size() > 0 else raw
 	head["bytes"] = z.size()
 	var h := JSON.stringify(head).to_utf8_buffer()
-	_file.store_32(h.size())
-	_file.store_buffer(h)
+	file.store_32(h.size())
+	file.store_buffer(h)
 	if z.size() > 0:
-		_file.store_buffer(z)
+		file.store_buffer(z)
