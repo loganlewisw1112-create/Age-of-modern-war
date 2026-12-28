@@ -17,14 +17,16 @@ const RARE_MAX := 3               # PROVISIONAL (owner's text of 2026-12-25): ra
 
 ## Every kind: weight in 100 (FINDS.md), what the eye sees (look), origin, the material it gives, its chamber, how much lies there, and the plain finding
 ## research may name. link: may lie on a link (no floor view there, so nothing that needs a look inside). signs: script13 decides (scripts.json carries).
+## work: where the machine stands in the chamber (tiles, facing north): the splitter's drill must reach the band at the back, the cask carrier
+## keeps clear of the drawn slabs (assets/art/g13_finds/manifest.json work_point). None: nothing to mine.
 ## amounts are multiples of 35 where possible, one share a chamber tile. PROVISIONAL, anchors: ore 1400 = a G13 link of 175 tiles in BORE_ORE 8;
 ## rare metals 280 = 56 floors of FullFloor13.on_floor_dug at depth 15; quartz 560 = 70 hoppers of 8 t (MATERIALS.md); casks: a cask is one unit there.
 const KINDS := {
-	"ore_body": {"weight": 40, "origin": "natural", "look": "rust-brown ore bands", "art": "c1", "material": "ore", "amount": 1400,
+	"ore_body": {"weight": 40, "origin": "natural", "look": "rust-brown ore bands", "art": "c1", "material": "ore", "amount": 1400, "work": Vector2(3.5, 1.45),
 		"template": "find_chamber", "link": true, "name": "Ore body", "finding": "Natural rock: a body of metal ore."},
-	"quartz_vein": {"weight": 16, "origin": "natural", "look": "white quartz vein", "art": "c2", "material": "quartz", "amount": 560,
+	"quartz_vein": {"weight": 16, "origin": "natural", "look": "white quartz vein", "art": "c2", "material": "quartz", "amount": 560, "work": Vector2(3.5, 1.45),
 		"template": "find_chamber", "link": true, "name": "Quartz vein", "finding": "Natural rock: a vein of clean quartz."},
-	"crystal_body": {"weight": 12, "origin": "natural", "look": "coarse pink and white crystal", "art": "c3", "material": "rare_metals", "amount": 280,
+	"crystal_body": {"weight": 12, "origin": "natural", "look": "coarse pink and white crystal", "art": "c3", "material": "rare_metals", "amount": 280, "work": Vector2(3.5, 1.45),
 		"template": "find_chamber", "link": true, "name": "Coarse-crystal body", "finding": "Natural rock: coarse crystal that carries rare metals."},
 	"void": {"weight": 10, "origin": "natural", "look": "open split in the rock", "art": "c4", "material": "", "amount": 0,
 		"template": "find_chamber", "link": true, "name": "Void", "finding": "Natural rock: an empty split, nothing to mine."},
@@ -32,11 +34,11 @@ const KINDS := {
 		"template": "find_cavern", "link": false, "name": "Wet cavern", "finding": "Natural rock: a cavern made by water, with life of its own."},
 	"hot_ground": {"weight": 7, "origin": "natural", "look": "hot ground", "art": "c6", "material": "", "amount": 0,
 		"template": "find_chamber", "link": true, "name": "Hot ground", "finding": "Natural rock heated from below: a source of power."},
-	"cut_stone": {"weight": 4, "origin": "ancient", "look": "cut and worn stone", "art": "c7", "material": "exotics", "amount": 6,
+	"cut_stone": {"weight": 4, "origin": "ancient", "look": "cut and worn stone", "art": "c7", "material": "exotics", "amount": 6, "work": Vector2(3.5, 3.4),
 		"template": "find_chamber", "link": false, "name": "Ancient stonework", "finding": "Made by people, long ago."},
-	"ribs": {"weight": 2, "origin": "nonhuman", "look": "ribs without a joint", "art": "c8", "material": "exotics", "amount": 5,
+	"ribs": {"weight": 2, "origin": "nonhuman", "look": "ribs without a joint", "art": "c8", "material": "exotics", "amount": 5, "work": Vector2(3.5, 3.4),
 		"template": "find_chamber", "link": false, "name": "Ribbed hall", "finding": "Not made by people."},
-	"plates": {"weight": 1, "origin": "unknown", "look": "black plates", "art": "c9", "material": "exotics", "amount": 4,
+	"plates": {"weight": 1, "origin": "unknown", "look": "black plates", "art": "c9", "material": "exotics", "amount": 4, "work": Vector2(3.5, 3.4),
 		"template": "find_chamber", "link": false, "name": "Black plates", "finding": "Unexplained: the tests agree on nothing."},
 }
 const NATURAL := "natural"
@@ -112,6 +114,11 @@ static func is_bay_recipe(item: String) -> bool:
 
 static func rare(kind: String) -> bool:
 	return String(KINDS[kind].origin) != NATURAL
+
+
+## Where a machine works a find of this kind, in chamber tiles, or Vector2.INF: nothing to mine.
+static func work_point(kind: String) -> Vector2:
+	return KINDS[kind].get("work", Vector2.INF)
 
 
 static func size_of(kind: String) -> Vector2i:

@@ -8,7 +8,9 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
+const Network13 = preload("res://sim/systems/network13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const Stock13 = preload("res://sim/systems/stock13.gd")
 const Finds13 = preload("res://sim/systems/finds13.gd")
 const C6 = preload("res://sim/systems/content13_s6.gd")
 
@@ -199,8 +201,25 @@ func test_opening_pays_digs_and_gives_a_chamber_a_vehicle_can_enter() -> void:
 		_say(w, _of(s, "find13_open", {"yes": true}), "It is already open.", "%s: open" % kind)
 		check(Finds13.chamber(w, 0, int(s.floor.id)).art != "", "%s: now the picture" % kind)
 		var goal := Vector2(s.find.at) + Vector2(C6.WINGS[C6.KINDS[kind].template].bay)
-		var path: Array = Floor11.find_path(s.floor, Vector2(goal.x, 3.0), goal, true)
-		check(not path.is_empty() and (path.back() as Vector2).is_equal_approx(goal), "%s: a vehicle gets in" % kind)
+		var places := [[goal, true]]
+		if kind != "cavern":
+			goal = Vector2(s.find.at) + C6.work_point(kind)
+			places = [[goal, true], [goal + Vector2(-1, 0), false], [goal + Vector2(1, 0), false]]   # the machine, and its men on both sides
+		for row in places:
+			var path: Array = Floor11.find_path(s.floor, Vector2(goal.x, 3.0), row[0], row[1])
+			check(not path.is_empty() and (path.back() as Vector2).is_equal_approx(row[0]), "%s: %s gets to %s" % [kind, "a machine" if row[1] else "a man", str(row[0])])
+
+
+func test_a_machine_fits_where_it_works() -> void:
+	for kind in C6.KINDS:
+		var at := C6.work_point(kind)
+		check_eq(at == Vector2.INF, int(C6.KINDS[kind].amount) == 0, "%s: a place to work where there is something to mine" % kind)
+		if at == Vector2.INF:
+			continue
+		var splitter: bool = C6.KINDS[kind].material != "exotics"
+		var hull := Vector2(2.2, 8.0) / 4.0 if splitter else Vector2(2.6, 9.5) / 4.0   # metres in tiles of 4 m (contract section 7), facing north
+		check(Rect2(Vector2.ZERO, Vector2(C6.size_of(kind))).encloses(Rect2(at - hull * 0.5, hull)), "%s: the hull stands inside the chamber" % kind)
+		check(not splitter or at.y - hull.y * 0.5 <= 0.5, "%s: the drill reaches the band at the back" % kind)
 
 
 func test_open_refusals_in_order() -> void:
@@ -215,7 +234,10 @@ func test_open_refusals_in_order() -> void:
 	_say(w, yes, "Restore bunker power before digging.", "power before cost")
 	s.floor.raid = {"owner": 1, "strength": 3, "pressure": 0}
 	_say(w, yes, "Secure this sector first.", "raid before power")
+	w.cfg.live_mode = true
+	_say(w, yes, "Excavation is unavailable in Live mode.", "Live mode before raid")
 	_say(w, _of(s, "find13_open"), Finds13.CONFIRM, "the confirm before that")
+	w.cfg.erase("live_mode")
 	s.floor.erase("raid")
 	w.sys_state.power13[int(s.b.id)].on = true
 	w.factions[0].stock.timber = have.timber
@@ -265,6 +287,46 @@ func test_a_confirmed_opening_counts_as_the_answer() -> void:
 	do_cmd(w, 0, _corridor(s, 5, 6))
 	var evs := _until(w, func(): return String(s.floor.works[-1].state) == "done", 400)
 	check(S.of_type(evs, "Find13Asks").is_empty() and int(s.find.cut) == 5, "the player has said yes to cutting into it")
+
+
+## The sim's own ledger checks (Stock13.check: nothing located that the ledger does not hold; Network13.count_check) after every step that
+## moves goods, with the timber of the price lying in this bunker and nowhere else.
+func test_the_books_hold_through_opening_giving_up_filling_and_an_upgrade() -> void:
+	var s := _site("plates")
+	var w: SimWorld = s.w
+	var store: Dictionary = s.b.understrike_floors.filter(func(f): return f != s.floor)[0]
+	store.room = {"id": w._new_id(), "type": "storage", "remaining_ticks": 0}
+	w.factions[0].stock.timber = 100
+	check_eq([Stock13.put(w, s.b, "timber", 100), Stock13.put(w, s.b, "ore", 50)], [100, 50], "stored in the bunker")
+	var books := func(what: String) -> void:
+		check_eq(Stock13.check(w) + Network13.count_check(w), [] as Array[String], what)
+	books.call("before")
+	Finds13._know(w, 0, s.find)
+	do_cmd(w, 0, S.cmd(s.b, "find13_survey", {"floor_id": int(store.id)}))
+	books.call("survey")
+	var had := S.money(w)
+	Network13.apply_command(w, _of(s, "find13_open", {"yes": true}))   # paid in this very call: no tick has put the books right yet
+	check_eq([Stock13.stock_of(w, s.b, "timber"), Stock13.stock_of(w, s.b, "ore")], [0, 0], "the bunker's own goods pay first")
+	check_eq([int(had.credits) - int(w.factions[0].credits), int(had.ore) - int(w.factions[0].stock.ore), int(w.factions[0].stock.timber)], [400, 80, 0], "and are paid once")
+	books.call("open")
+	_say(w, _of(s, "find13_open", {"yes": true}), "Crews are already opening it.", "the same order again")
+	do_cmd(w, 0, _withdraw(s, int(s.find.work_id)))
+	books.call("given up")
+	w.factions[0].stock.timber = 500
+	do_cmd(w, 0, _of(s, "find13_open", {"yes": true}))
+	_until(w, func(): return String(s.find.state) == "open", 1600)
+	books.call("opened")
+	do_cmd(w, 0, S.cmd(s.b, "network13_fill_work", {"floor_id": int(s.floor.id), "work_id": int(s.find.work_id)}))
+	books.call("filled")
+	var next := S.sound_floor(w, s.b) if s.floor != S.sound_floor(w, s.b) else S.add_floor(w, s.b)
+	s.floor = next
+	s.find = S.put(w, s.b, next, "plates")
+	do_cmd(w, 0, _upgrade(s, "workshop"))
+	next.room.up13.ticks = 2
+	S.run(w, 5)
+	do_cmd(w, 0, _of(s, "find13_decide", {"dig": false}))
+	check(not next.room.has("up13"), "the upgrade was withdrawn")
+	books.call("upgrade withdrawn")
 
 
 func test_a_plain_dig_order_opens_no_chamber() -> void:
@@ -397,9 +459,7 @@ func test_a_sample_from_a_link_is_free_again_when_its_bunker_falls() -> void:
 	w.destroy(int(s.b.id), "test", 1)
 	check(w.sys_state.finds13.finds.has(int(find.id)), "the find stays with the link")
 	check_eq([String(find.sample[0]), int(find.sample_left), int(find.bunker)], ["", 0, int(far.id)], "the other end works it from now on")
-	link.state = "open"   # bored through again
-	S.run(w, 25)
-	_say(w, S.cmd(far, "find13_sample", {"find_id": int(find.id)}), "", "and can take the sample")
+	_say(w, S.cmd(far, "find13_sample", {"find_id": int(find.id)}), "Secure this sector first.", "it can be ordered again once the link is safe: no sample counts as taken")
 
 
 func test_an_open_link_can_be_surveyed() -> void:
@@ -420,6 +480,10 @@ func test_an_open_link_can_be_surveyed() -> void:
 	link.state = "open"
 	var find := Finds13.make(w, {"where": "link", "bunker": int(s.b.id), "floor_id": -1, "link_id": int(link.id)}, "void", 4)
 	_say(w, order, "", "open")
+	var third := S.bunker(w, 0)
+	if check(not third.is_empty(), "a third bunker"):
+		Finds13.roll_all(w)
+		_say(w, S.cmd(third, "find13_survey", {"link_id": int(link.id)}), "Select an excavated floor or an open link.", "from a bunker it does not reach")
 	w.sys_state.network13.link_raids = {int(link.id): {"owner": 1, "cell": 4, "since": 0, "strength": 3}}
 	_say(w, order, "Secure this sector first.", "raided")
 	w.sys_state.network13.erase("link_raids")

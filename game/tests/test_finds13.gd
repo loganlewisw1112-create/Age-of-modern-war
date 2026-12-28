@@ -619,3 +619,24 @@ func test_every_order_ends_the_park_wait_of_a_vehicle_it_names() -> void:
 		unit[Trips13.PARK_WHY] = "Waiting: test."
 		SimWorld.Network13.apply_command(w, cmd(s.b, type, {"vehicle_id": int(unit.id)}))
 		check(not unit.has(Trips13.PARK_WHY), "%s ends it" % type)
+
+
+func test_the_sign_of_a_floor_find_stands_near_its_bunker_and_stays_there() -> void:
+	var s := scene()
+	var w: SimWorld = s.w
+	var find := put(w, s.b, s.b.understrike_floors[1], "void")
+	check_eq(signs_of(w), [], "no sign before it is known")
+	Finds13._know(w, 0, find)
+	var first := signs_of(w)
+	if check(first.size() == 1, "one sign"):
+		var off: Vector2i = first[0].cell - (Vector2i(s.b.cell) + Vector2i(1, 1))
+		check(maxi(absi(off.x), absi(off.y)) in [4, 5, 6] and mini(absi(off.x), absi(off.y)) <= 2, "4 to 6 tiles from the entrance: %s" % str(off))
+		check(w.in_bounds(first[0].cell), "on the map")
+	run(w, 45)
+	check_eq(signs_of(w), first, "the same place later")
+	s.b.owner = 1
+	check_eq([signs_of(w), Finds13.signs(w, 1)], [[], []], "a captured bunker's sign shows for neither side")
+
+
+static func signs_of(w: SimWorld) -> Array:
+	return Finds13.signs(w, 0)
