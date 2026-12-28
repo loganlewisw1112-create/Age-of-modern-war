@@ -30,6 +30,8 @@ func _states(w: SimWorld, e: Dictionary) -> Array:
 		out.append("lift %s %s" % [name, Stores13.of(w, int(e.id)).lifts[name].state])
 	for F2 in Furies13.state(w).floors.values():
 		out.append("magazine %s" % F2.mag.state)
+		if int(F2.chain_t) > 0:
+			out.append("magazine chain")   # a canister is being hung on it
 	var H := _hosp(w, e)
 	if not H.is_empty():
 		for lift in Hospital13.lifts(H):
@@ -134,6 +136,7 @@ func test_launch_catapult_salvo_and_loads() -> void:
 	var e := _full(w, ["air_basilisk", "air_furies", "air_stores"])
 	Stores13.fill_now(w, int(e.id))
 	Furies13.stock_now(w, _floor_id(e, F), "strix", 24)
+	_fury(w, e).chain.strix = 12   # the rest is hung on it while the match runs
 	for rack in Stores13.of(w, int(e.id)).racks.values():
 		rack.ammo = int(rack.ammo) / 2   # so that the weapons lifts run
 	_hawks(w, e, 3)
@@ -149,7 +152,7 @@ func test_launch_catapult_salvo_and_loads() -> void:
 	_ok(w, _to(gryphon, "air_home", {"way": "tube"}), "home")
 	_watch(w, e, 1500, func(): return gryphon.state == "service" and wyvern.state == "service")
 	_end(w)
-	_want(["wyvern launch", "gryphon launch", "basilisk launch", "wyvern out mission", "wyvern sink", "gryphon service", "gryphon sink", "lane ramp launch run", "lane central launch wait", "lane central launch run", "lift shared load", "lift shared up", "magazine fire", "magazine load", "magazine cool"])
+	_want(["wyvern launch", "gryphon launch", "basilisk launch", "wyvern out mission", "wyvern sink", "gryphon service", "gryphon sink", "lane ramp launch run", "lane central launch wait", "lane central launch run", "lift shared load", "lift shared up", "magazine fire", "magazine chain", "magazine cool"])
 
 
 func test_a_raid() -> void:
