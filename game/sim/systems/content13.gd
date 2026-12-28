@@ -87,6 +87,7 @@ const CARRY_FITS := ["a_apc", "a_command_vehicle", "a_g71_breacher", "a_g71_dron
 const UNITS_PATH := "res://content13/units13.json"
 const PRODUCTION_PATH := "res://content13/production13.json"
 const CARRIER := "a_g13_carrier"
+const ENTRANCE := "a_understrike_entrance"   # = Understrike11.ENTRANCE
 
 ## B-328 (orch round26b): filled whole when this script loads, before any match has a sim thread, and never written again: the view and the sim read them
 ## at the same time.
@@ -116,6 +117,16 @@ static func _read_units() -> Dictionary:
 	return out
 
 
+## A G13 unit of any slice by id: slice 6 keeps its own file, outside units_hash_part. {} when there is none.
+static func unit_row(id: String) -> Dictionary:
+	return units().get(id, C6.units().get(id, {}))
+
+
+## A G13 recipe of any slice by id, or {}.
+static func recipe_row(id: String) -> Dictionary:
+	return recipes().get(id, C6.recipes().get(id, {}))
+
+
 ## G13 production rows by recipe id (the shape of content/production.json rows).
 static func recipes() -> Dictionary:
 	return _prod_cache
@@ -130,12 +141,20 @@ static func production() -> Dictionary:
 static func unlocks(w: SimWorld, building_def: String) -> Array:
 	if not w.sys_state.has("network13"):
 		return []
-	return (production().get(building_def, []) as Array).duplicate()
+	var out: Array = (production().get(building_def, []) as Array).duplicate()
+	if building_def == ENTRANCE and w.sys_state.has("finds13"):
+		out.append_array(C6.recipes().keys())   # slice 6: the machines of the finds
+	return out
 
 
 ## True for a G13 recipe whose unit is built in a workshop bay (like a borer), never in the barracks.
 static func is_carrier_recipe(item: String) -> bool:
 	return item != "" and recipes().has(item) and (recipes()[item].get("spawns", []) as Array).has(CARRIER)
+
+
+## True for every G13 recipe built in a workshop bay: the carrier and the slice 6 machines.
+static func is_bay_recipe(item: String) -> bool:
+	return is_carrier_recipe(item) or C6.is_bay_recipe(item)
 
 
 ## True when a vehicle def fits on the carrier (CARRY_FITS).

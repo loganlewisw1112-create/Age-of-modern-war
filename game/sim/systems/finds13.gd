@@ -7,13 +7,15 @@ extends RefCounted
 ##   F {id, kind, where "floor" | "link", bunker (on a link: the end that works it), floor_id, link_id (-1 = none),
 ##    at (floor: chamber origin, link: index in link.route), amount, left, cut (tiles of it dug away by other works),
 ##    known {fid: tick}, identity {fid: 0..2}, sample {fid: "" | "taking" | "stored" | "spent"}, sample_left,
-##    state "closed" | "digging" | "open" | "worked_out" | "filled" | "lost", work_id, job {}, ask {} | {owner, by "work" | "upgrade", id}, yes {fid: true}}
+##    state "closed" | "digging" | "open" | "worked_out" | "filled" | "lost", work_id, job {} | {unit, owner, left, total (ticks of the cycle), phase
+##    "drive" | "work", pause}, ask {} | {owner, by "work" | "upgrade", id}, yes {fid: true}}
 ## A place is rolled once, from its own stream (match seed + place), so nothing built elsewhere moves a find. One find at most a place.
 ## SECRECY: kind and origin stay in here. A read function, event or refusal gives the look only (C6.KINDS look, art) and what the side found out:
 ##   name, kind name, material and finding from identity 2 on. A side without the find gets nothing, and a refusal never tells of an unknown find.
 ## G12 files reach this file only through SimWorld.Finds13.
 
 const U = preload("res://sim/systems/understrike11.gd")
+const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
@@ -30,7 +32,13 @@ const SECURE := "Secure this sector first."
 const IN_THE_WAY := "Something stands where the chamber goes: fill it in first."
 const CONFIRM := "Confirm: cutting into it cannot be undone."
 const HOLD := "Paused: something in the rock needs your decision."
-const NOT_BUILT := "Not built yet."
+const NEEDS_LAB := "Its material is not supported yet: research a sample in the Geology + materials lab."
+const NO_WAY := "No way for a vehicle leads there."
+const PAUSE_SECURE := "Paused: secure this sector."
+const PAUSE_WAY := "Paused: no way for a vehicle leads there."
+const MOVED := "Stopped: the machine was moved to other work."
+const LOST := "Stopped: the machine that worked here is gone."
+const LINK_CUT := "Stopped: the link is cut, the machine drives back."
 
 
 ## new_match, after Life13.setup.
@@ -332,7 +340,7 @@ static func on_work_filled(w: SimWorld, work: Dictionary) -> void:
 		return
 	find.state = "filled"
 	find.left = 0
-	find.job = {}
+	_halt(w, find)
 	if String(find.kind) == "cavern":
 		SimWorld.Cave13.harm(w, find, "fill", 0)
 
@@ -351,7 +359,7 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary) -> void:
 		if String(find.where) == "floor":
 			st.finds.erase(find_id)
 			continue
-		find.job = {}
+		find.job = {}   # its machine goes with the floors
 		_drop_sample(find)
 		for end in [int(_link(w, int(find.link_id)).get("a", -1)), int(_link(w, int(find.link_id)).get("b", -1))]:
 			var other := int(w.sys_state.network13.portals.get(end, {}).get("bunker", -1))
@@ -420,7 +428,11 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 			return "" if idle_workers(w, entrance) > 0 else "No worker is free to take it."
 		"find13_open":
 			return _open_error(w, cmd, entrance, find)
-	return NOT_BUILT   # find13_work, find13_stop: the extraction job (DISC-03)
+		"find13_work":
+			return _work_error(w, cmd, entrance, find)
+		"find13_stop":
+			return "" if not find.job.is_empty() and int(find.bunker) == int(entrance.id) else "No machine works here."
+	return "Unknown network order."
 
 
 static func _survey_key(cmd: Dictionary) -> String:
@@ -503,6 +515,13 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 				find.work_id = Works._start(w, entrance, floor_of(entrance, find), p)
 		"find13_decide":
 			_decide(w, entrance, find, fid, bool(cmd.dig))
+		"find13_work":
+			find.bunker = int(entrance.id)
+			var ticks := int(C6.CYCLES[C6.KINDS[find.kind].material][1])
+			find.job = {"unit": int(cmd.vehicle_id), "owner": fid, "left": ticks, "total": ticks, "phase": "drive", "pause": ""}
+			_send(w, entrance, find, Floor11.find_unit(entrance, int(cmd.vehicle_id)))
+		"find13_stop":
+			_halt(w, find)
 
 
 ## dig: the work goes on and what it cuts through is lost. Not dig: the work is withdrawn as Works._cancel does; an upgrade is stopped and
@@ -537,6 +556,8 @@ static func tick(w: SimWorld) -> void:
 	for id in _sorted(st.finds):
 		if int(st.finds[id].sample_left) > 0:
 			_tick_sample(w, st.finds[id])
+		if not st.finds[id].job.is_empty():
+			_tick_job(w, st.finds[id])
 
 
 ## Every SCAN_TICKS: a find whose link is gone goes too, and a question whose work, upgrade or owner is gone is no question any more.
@@ -547,6 +568,7 @@ static func _tidy(w: SimWorld) -> void:
 		if String(find.where) == "link" and _link(w, int(find.link_id)).is_empty():
 			for part in ["places", "surveyed", "surveys"]:
 				st[part].erase(place_of(find))
+			_halt(w, find)
 			st.finds.erase(id)
 		elif not find.ask.is_empty() and not _ask_stands(w, find):
 			find.ask = {}
@@ -624,6 +646,294 @@ static func _tick_sample(w: SimWorld, find: Dictionary) -> void:
 		SimWorld.Lab13.on_sample(w, entrance, fid, find)
 
 
+# ---------------------------------------------------------------- extraction (DISC-03): a machine works an opened find, cycle by cycle
+## The machine drives by an order written straight into it (uorder.find13), as Links13 sends a borer to the eye: full Storage and civil floors have no bay, so
+## an ordinary order would be refused there (contract X8). It stops and turns in the hall before the door and drives straight in, works while it stands on its
+## place, and what a cycle frees goes to the bunker when the cycle ends: until then it lies in the rock, so a stop never loses or makes anything.
+## The player's next order to the machine ends its work (ordered); a raid, a dark bunker or a shut way only makes it wait, with its reason.
+
+## Network13.busy: true for a machine that has a job at a find. Jam13 and the parking code leave it alone.
+static func works(w: SimWorld, unit_id: int) -> bool:
+	if not on(w):
+		return false
+	var finds: Dictionary = w.sys_state[KEY].finds
+	for id in finds:
+		if int(finds[id].job.get("unit", -1)) == unit_id:
+			return true
+	return false
+
+
+## Trips13.player_command: an order of the player to this vehicle. Only a better place in the lift queue leaves its job as it is.
+static func ordered(w: SimWorld, cmd: Dictionary, unit_id: int) -> void:
+	if String(cmd.type) == "understrike_prioritize_lift":
+		return
+	var finds: Dictionary = w.sys_state[KEY].finds
+	for id in finds:
+		if int(finds[id].job.get("unit", -1)) == unit_id:
+			finds[id].job = {}
+
+
+## Where the find is worked: {floor, goal, pid (the portal whose eye it is, or -1)}, {} when that place is gone. `find.bunker` is the end that works it.
+static func _place(w: SimWorld, entrance: Dictionary, find: Dictionary) -> Dictionary:
+	if String(find.where) == "floor":
+		var floor := floor_of(entrance, find)
+		return {} if floor.is_empty() else {"floor": floor, "pid": -1, "goal": Vector2(find.at) + C6.work_point(String(find.kind))}
+	var link := _link(w, int(find.link_id))
+	var pid: int = -1 if link.is_empty() else SimWorld.Network13.Links13._end_here(w, link, entrance)
+	var hall: Dictionary = {} if pid < 0 else SimWorld.Network13.Links13._portal_floor(w, pid)
+	return {} if hall.is_empty() else {"floor": hall, "pid": pid, "goal": SimWorld.Network13.Links13.eye(w, pid)}
+
+
+## True when a vehicle can drive straight from hall point `a` up through the door to `b` (same column).
+static func _straight(floor: Dictionary, a: Vector2, b: Vector2) -> bool:
+	var g := Floor11._grid(floor)
+	var c := Vector2i(floori(a.x), floori(a.y))
+	if not Floor11._enter(g, c, true):
+		return false
+	while c.y > floori(b.y):
+		var n := c + Vector2i(0, -1)
+		if not Floor11._enter(g, n, true) or not Floor11._cross(g, c, n, Floor11.locked(floor)):
+			return false
+		c = n
+	return true
+
+
+## The way of `unit` from `from` on the find's floor: to a point where it stops and turns, on the axis of the door, then straight in. [] when there is none.
+static func _lane(w: SimWorld, place: Dictionary, unit: Dictionary, from: Vector2) -> Array:
+	var goal: Vector2 = place.goal
+	var stops: Array = C6.STAGE_Y.map(func(y): return Vector2(goal.x, y)) if int(place.pid) < 0 else [SimWorld.Network13.Trips13.approach_point(w, int(place.pid), unit)]
+	for stop in stops:
+		if int(place.pid) < 0 and not _straight(place.floor, stop, goal):
+			continue
+		var path: Array = [stop] if from.distance_to(stop) < 0.05 else SimWorld.Network13.Trips13.floor_way(place.floor, unit, from, stop, w)
+		if not path.is_empty() and (path.back() as Vector2).is_equal_approx(stop):
+			return path + [goal]
+	return []
+
+
+## The floor a vehicle of this bunker is counted on, by its id.
+static func _stands_on(entrance: Dictionary, unit_id: int) -> Dictionary:
+	for floor in entrance.get("understrike_floors", []):
+		for v in floor.get("vehicles", []):
+			if int(v.id) == unit_id:
+				return floor
+	return {}
+
+
+## True when `unit` can drive to the find now: on its floor, or through the lift.
+static func _reaches(w: SimWorld, entrance: Dictionary, place: Dictionary, unit: Dictionary) -> bool:
+	var here := _stands_on(entrance, int(unit.id))
+	if place.is_empty() or here.is_empty() or not unit.has("ufp"):
+		return false
+	if Floor11.in_cabin(entrance, int(unit.id)):
+		return not _lane(w, place, unit, Floor11.lift_at(place.floor)).is_empty()
+	if int(here.id) == int(place.floor.id):
+		return _on_place(entrance, place, unit) or not _lane(w, place, unit, unit.ufp).is_empty()
+	return SimWorld.Network13.Trips13._lift_ok(unit) and not Floor11.find_path(here, unit.ufp, Floor11.lift_at(here), true).is_empty() \
+		and not _lane(w, place, unit, Floor11.lift_at(place.floor)).is_empty()
+
+
+static func _work_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary, find: Dictionary) -> String:
+	var state := String(find.state)
+	if state in ["closed", "digging"]:
+		return "Open the find first."
+	if state in ["filled", "lost"]:
+		return GONE
+	if int(find.identity[int(cmd.issuer)]) < 2:
+		return NEEDS_LAB
+	var machine := C6.machine_of(String(find.kind))
+	if machine == "":
+		return "There is nothing to mine here."
+	var id := int(cmd.get("vehicle_id", -1))
+	var unit := Floor11.find_unit(entrance, id)
+	if unit.is_empty() or String(unit.def) != machine:
+		return "This machine cannot work it: use a %s." % Content.unit(machine).name
+	if int(find.job.get("unit", -1)) == id:
+		return "This machine already works here."
+	if not find.job.is_empty():
+		return "Another machine works it."
+	if not SimWorld.Network13.trip_of(w, id).is_empty():
+		return "This machine is on its way to another bunker."
+	if state == "open" and String(find.where) == "link" and _link(w, int(find.link_id)).has("lining"):
+		return "The tunnel is being lined: wait until the borer has left the portal."
+	if state == "open" and not _reaches(w, entrance, _place(w, entrance, find), unit):
+		return NO_WAY
+	if C6.rare(String(find.kind)) and not (typeof(cmd.get("yes")) == TYPE_BOOL and bool(cmd.yes)):
+		return CONFIRM
+	return "" if state == "open" else "It is worked out."
+
+
+## True when the machine stands where it works.
+static func _on_place(entrance: Dictionary, place: Dictionary, unit: Dictionary) -> bool:
+	return int(_stands_on(entrance, int(unit.id)).get("id", -1)) == int(place.floor.id) and not Floor11.in_cabin(entrance, int(unit.id)) \
+		and (unit.ufp as Vector2).distance_to(place.goal) <= C6.WORK_REACH
+
+
+## The order that brings the machine to its place; none when it stands there already. On another floor it takes the lift first; on the find's floor its way is laid at once.
+static func _send(w: SimWorld, entrance: Dictionary, find: Dictionary, unit: Dictionary) -> void:
+	var place := _place(w, entrance, find)
+	Floor11._dequeue(entrance, int(unit.id))
+	if _on_place(entrance, place, unit):
+		unit.erase("uorder")
+		U._track(w, entrance)
+		return
+	unit.uorder = {"type": "move", "floor_id": int(place.floor.id), "target": place.goal, "path": [],
+		"phase": "lift" if Floor11.in_cabin(entrance, int(unit.id)) else "plan", "find13": int(find.id)}
+	unit.erase(SimWorld.Network13.Trips13.PARK_WHY)
+	unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
+	if int(_stands_on(entrance, int(unit.id)).id) == int(place.floor.id) and String(unit.uorder.phase) == "plan":
+		_lay(w, place, unit)
+	U._track(w, entrance)
+
+
+## Lays the way of a machine that stands on the find's floor, once an order (lane13): Floor11 alone would send it through the door aslant.
+static func _lay(w: SimWorld, place: Dictionary, unit: Dictionary) -> void:
+	unit.uorder.lane13 = true
+	var path := _lane(w, place, unit, unit.ufp)
+	if not path.is_empty():
+		unit.uorder.path = path
+		unit.uorder.phase = "final"
+
+
+## The job at this find ends: its machine stops where it is. One at a portal's eye drives off: it would shut the tunnel.
+static func _halt(w: SimWorld, find: Dictionary) -> void:
+	if find.job.is_empty():
+		return
+	var entrance: Dictionary = w.entities.get(int(find.bunker), {})
+	var id := int(find.job.unit)
+	find.job = {}
+	var floor := _stands_on(entrance, id)
+	if floor.is_empty():
+		return
+	var unit := Floor11.find_unit(entrance, id)
+	var way: bool = unit.get("uorder", {}).has("find13")
+	if way:
+		Floor11._dequeue(entrance, id)
+		unit.erase("uorder")
+	if String(find.where) == "link" and not Floor11.in_cabin(entrance, id) and not unit.has("uorder"):
+		var Trips13 = SimWorld.Network13.Trips13
+		Trips13._park_order(int(floor.id), unit, Trips13._park_spot(entrance, floor, unit, w))
+	U._track(w, entrance)
+
+
+static func _pause(w: SimWorld, find: Dictionary, reason: String) -> void:
+	if String(find.job.pause) == reason:
+		return
+	find.job.pause = reason
+	if reason != "":
+		w.emit("Find13Paused", _owners(int(find.job.owner), find).merged({"reason": reason}))
+
+
+static func _end(w: SimWorld, find: Dictionary, reason: String) -> void:
+	w.emit("Find13Paused", _owners(int(find.job.owner), find).merged({"reason": reason}))
+	_halt(w, find)
+
+
+## "" or why a machine on its place does not work now.
+static func _work_pause(w: SimWorld, entrance: Dictionary, find: Dictionary, floor: Dictionary) -> String:
+	if _secure(w, floor, int(find.link_id)) != "" or _secure(w, floor, -1) != "":
+		return PAUSE_SECURE
+	if not U.bunker_has_power(w, entrance):
+		return "Paused: no power in %s." % SimWorld.Network13.bunker_name(w, int(entrance.id))
+	return ""
+
+
+## A machine on its way is looked at every tick, one at work every C6.WORK_STEP ticks.
+static func _tick_job(w: SimWorld, find: Dictionary) -> void:
+	var job: Dictionary = find.job
+	if String(job.phase) == "work" and (w.tick + int(find.id)) % C6.WORK_STEP != 0:
+		return
+	var entrance: Dictionary = w.entities.get(int(find.bunker), {})
+	var id := int(job.unit)
+	var here := _stands_on(entrance, id)
+	if here.is_empty() or int(entrance.owner) != int(job.owner):   # destroyed, up on the surface, or the bunker changed hands
+		_end(w, find, LOST)
+		return
+	if String(find.where) == "link" and String(_link(w, int(find.link_id)).get("state", "")) != "open":
+		_end(w, find, LINK_CUT)
+		return
+	var place := _place(w, entrance, find)
+	if place.is_empty():
+		_end(w, find, LOST)
+		return
+	var unit := Floor11.find_unit(entrance, id)
+	var order: Dictionary = unit.get("uorder", {})
+	if not order.is_empty() and not order.has("find13"):   # G13 itself moved it: off a floor in fit-out, to a repair bay
+		_end(w, find, MOVED)
+		return
+	var on_floor := int(here.id) == int(place.floor.id) and not Floor11.in_cabin(entrance, id)
+	if _on_place(entrance, place, unit):
+		if String(job.phase) == "drive":
+			job.phase = "work"
+			return   # its first look at work comes on the find's own tick
+		var why := _work_pause(w, entrance, find, place.floor)
+		_pause(w, find, why)
+		if why == "":
+			job.left = int(job.left) - C6.WORK_STEP
+			if int(job.left) <= 0:
+				_cycle(w, entrance, find)
+		return
+	job.phase = "drive"
+	if not order.is_empty():
+		if on_floor and not order.has("lane13") and String(order.get("phase", "")) != "lift":   # off the lift
+			_lay(w, place, unit)
+		_pause(w, find, "")   # what holds it on its way stands in its own order (wait13)
+		return
+	if _secure(w, place.floor, -1) != "":   # it has no order: raiders drew it off, or its way was shut
+		_pause(w, find, PAUSE_SECURE)
+	elif (w.tick + int(find.id)) % C6.WORK_RETRY == 0:
+		if _reaches(w, entrance, place, unit):
+			_pause(w, find, "")
+			_send(w, entrance, find, unit)
+		else:
+			_pause(w, find, PAUSE_WAY)
+
+
+## A cycle is done: its goods leave the rock and are in the bunker in the same tick.
+static func _cycle(w: SimWorld, entrance: Dictionary, find: Dictionary) -> void:
+	var material := String(C6.KINDS[find.kind].material)
+	var n := mini(int(C6.CYCLES[material][0]), int(find.left))
+	find.left = int(find.left) - n
+	if SimWorld.Refine13.KEYS.has(material):
+		SimWorld.Refine13.add_raw(w, entrance, material, n)
+	else:   # ore and rare metals are today's goods: no refining, and what Storage cannot take goes up to the surface
+		w.credit(int(entrance.owner), {material: n}, "find13_" + material)
+		Stock13.put(w, entrance, material, n)
+	find.job.left = int(find.job.total)
+	if int(find.left) == 0:
+		find.state = "worked_out"
+		w.emit("Find13WorkedOut", _owners(int(entrance.owner), find))
+		_halt(w, find)
+
+
+## The slice 6 machines of a bunker: [{id, def, name, floor_id, find_id (the find it works, -1: free)}], by id. For the pages.
+static func machines(w: SimWorld, entrance: Dictionary) -> Array:
+	var out: Array = []
+	var jobs := {}
+	var finds: Dictionary = w.sys_state[KEY].finds
+	for id in finds:
+		if not finds[id].job.is_empty():
+			jobs[int(finds[id].job.unit)] = int(id)
+	for floor in entrance.get("understrike_floors", []):
+		for v in floor.get("vehicles", []):
+			if C6.units().has(String(v.def)):
+				out.append({"id": int(v.id), "def": String(v.def), "name": String(C6.units()[v.def].name), "floor_id": int(floor.id), "find_id": int(jobs.get(int(v.id), -1))})
+	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
+	return out
+
+
+## The page's row of the job at a find, {} when nobody works it: {unit, name, phase, percent and seconds of the cycle (-1 while it stands), pause}.
+static func _job_row(entrance: Dictionary, find: Dictionary) -> Dictionary:
+	if find.job.is_empty() or int(find.bunker) != int(entrance.id):
+		return {}
+	var job: Dictionary = find.job
+	var unit := Floor11.find_unit(entrance, int(job.unit))
+	var why := String(job.pause) if String(job.pause) != "" else String(unit.get("uorder", {}).get("wait13", ""))
+	var runs := String(job.phase) == "work" and why == ""
+	return {"unit": int(job.unit), "name": String(Content.unit(C6.machine_of(String(find.kind))).name), "phase": String(job.phase), "pause": why,
+		"percent": (int(job.total) - int(job.left)) * 100 / int(job.total), "seconds": ceili(int(job.left) * SimWorld.DT) if runs else -1}
+
+
 # ---------------------------------------------------------------- read functions (contract section 10): pure, nothing for a side that may not see
 static func _bunker_for(w: SimWorld, fid: int, bunker_id: int) -> Dictionary:
 	var entrance: Dictionary = w.entities.get(bunker_id, {})
@@ -638,6 +948,7 @@ static func page(w: SimWorld, fid: int, bunker_id: int) -> Array:
 	if entrance.is_empty():
 		return out
 	var finds: Dictionary = w.sys_state[KEY].finds
+	var fleet := machines(w, entrance)
 	for id in _sorted(finds):
 		var find := here(w, fid, entrance, int(id))
 		if find.is_empty():
@@ -652,10 +963,19 @@ static func page(w: SimWorld, fid: int, bunker_id: int) -> Array:
 			"name": Script13.site_name(w, find) if known else "", "kind_name": String(def.name) if known else "",
 			"material": String(C6.MATERIAL_WORDS.get(def.material, "")) if known else "", "finding": String(def.finding) if known else "",
 			"script_seed": Script13.script_seed(w, find), "signs": Script13.signs(w, fid, find),
+			"job": _job_row(entrance, find), "machine": String(Content.unit(C6.machine_of(String(find.kind))).get("name", "")) if known else "", "machines": [],
 			"asks": int(find.ask.get("owner", -1)) == fid, "confirm": CONFIRM if C6.rare(String(find.kind)) else "", "orders": {}}
 		var cmd := {"issuer": fid, "building_id": bunker_id, "find_id": int(id), "yes": true, "dig": true}
-		for order in ["find13_sample", "find13_open", "find13_decide"]:
+		for order in ["find13_sample", "find13_open", "find13_decide", "find13_stop"]:
 			row.orders[order] = validate(w, cmd.merged({"type": order}), entrance)
+		var free := ""   # find13_work as such: "" when one of the bunker's machines can take it, else the first reason
+		for m in fleet if known else []:
+			if String(m.def) == C6.machine_of(String(find.kind)):
+				var why := validate(w, cmd.merged({"type": "find13_work", "vehicle_id": int(m.id)}), entrance)
+				row.machines.append(m.merged({"order": why}))
+				free = why if free == "" else free
+		var can: bool = row.machines.any(func(m): return String(m.order) == "")
+		row.orders.find13_work = "" if can else free if free != "" else validate(w, cmd.merged({"type": "find13_work"}), entrance)
 		out.append(row)
 	return out
 
@@ -699,13 +1019,15 @@ static func marks(w: SimWorld, fid: int, floor_id: int) -> Array:
 		"art": String(C6.KINDS[find.kind].art) if level >= 1 else "", "state": String(find.state)}]
 
 
-## The find's chamber on this floor, or {} while it is closed: {find_id, art ("" until it stands open), state, rect, job_phase}.
+## The find's chamber on this floor, or {} while it is closed: {find_id, art ("" until it stands open), state, rect,
+## job_phase ("" | "drive" | "work"), pause (why the machine stands), work_at (floor tiles, facing north; Vector2.INF until the find is supported)}.
 static func chamber(w: SimWorld, fid: int, floor_id: int) -> Dictionary:
 	var find := at_place(w, "f:%d" % floor_id) if on(w) else {}
 	if find.is_empty() or String(find.state) == "closed" or not find.known.has(fid) or _bunker_for(w, fid, int(find.bunker)).is_empty():
 		return {}
 	return {"find_id": int(find.id), "art": String(C6.KINDS[find.kind].art) if String(find.state) != "digging" else "", "state": String(find.state),
-		"rect": rect_of(find), "job_phase": String(find.job.get("phase", ""))}
+		"rect": rect_of(find), "job_phase": String(find.job.get("phase", "")), "pause": String(find.job.get("pause", "")),
+		"work_at": Vector2(find.at) + C6.work_point(String(find.kind)) if int(find.identity[fid]) == 2 and C6.machine_of(String(find.kind)) != "" else Vector2.INF}
 
 
 ## Signs on the surface above the finds a side knows: [{find_id, cell, art}]. On a link: its cell. Behind a floor: a cell near the entrance.

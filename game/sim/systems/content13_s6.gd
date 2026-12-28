@@ -59,11 +59,32 @@ const WINGS := {
 		"vehicles": true, "icon": "us_portal", "bay": Vector2(3.5, 3.4), "function": "Chamber cut open round something found in the rock", "props": []},
 	"find_cavern": {"name": "Cavern", "size": Vector2i(10, 6), "door": 3, "cost": {"credits": 700, "ore": 140, "timber": 175}, "fit_ticks": 200,   # PROVISIONAL: the chamber's price a tile, by 60 tiles
 		"vehicles": true, "icon": "us_portal", "bay": Vector2(5.0, 4.4), "function": "Cavern opened to the hall", "props": []},
+	# PROVISIONAL (docs/g13/materials/MATERIALS.md): between the first and a further add-on lab; 55 s with the 28 s its 35 tiles take. On foot only (contract X9).
+	"refinery": {"name": "Refinery", "size": Vector2i(7, 5), "cost": {"credits": 700, "ore": 160, "timber": 175}, "fit_ticks": 540,
+		"vehicles": false, "icon": "us_power", "bay": Vector2(3.5, 2.5), "function": "Turns raw quartz into refined quartz, and opens casks of unclassified material in a sealed cell",
+		"props": REFINERY_BLOCKS},
 }
+## Machines the crew walks round, [sprite, x, y, w, h] in wing tiles: assets/art/g13_refinery/manifest.json "blocked" (test_refine13 compares).
+const REFINERY_BLOCKS := [["", 0.0, 0.0, 3, 2], ["", 4.0, 0.0, 3, 2], ["", 0.0, 3.0, 3, 1], ["", 4.0, 3.0, 3, 1], ["", 0.0, 4.0, 2, 1]]
 const FIND_WINGS := ["find_chamber", "find_cavern"]   # opened by find13_open only, never by a plain dig order
 ## Chamber origins tried in this order, against the hall wall in the slanted north zone (understrike_works11 diggable: x + y >= -3). At x 2 a portal
 ## still fits beside a chamber, at x 9 only; beside a cavern never.
 const PLACES := {"find_chamber": [2, 3, 4, 5, 6, 7], "find_cavern": [4, 3]}
+
+# ---------------------------------------------------------------- DISC-R1, DISC-03 extraction; IND-01 refinery
+const MACHINES := {"ore": "a_g13_splitter", "quartz": "a_g13_splitter", "rare_metals": "a_g13_splitter", "exotics": "a_g13_cask"}   # {material: the machine that works it} (contract X3)
+## {material: [units a cycle, ticks a cycle]}. A cycle is one hopper (MATERIALS.md: 8 t) or one cask. PROVISIONAL: every body of rock is 70 hoppers, 17.5
+## minutes for one splitter, so that two refineries keep up with it; a cask takes as long to cut as the sealed cell takes to open it.
+const CYCLES := {"ore": [20, 300], "quartz": [8, 300], "rare_metals": [4, 300], "exotics": [1, 1200]}
+const WORK_STEP := 10             # a machine at work is looked at twice a second, each find on its own tick
+const WORK_REACH := 0.75          # tiles: as Links13.AT_EYE, a borer at the face
+const WORK_RETRY := 20            # ticks between two looks for a way, as Trips13.RECHECK_TICKS
+const STAGE_Y := [2.2, 1.7, 2.7, 3.2, 1.2, 0.5]   # hall rows where a machine may stop and turn before it drives straight in through the door, the best first; 0.5: the lane along the wall, all that the bays and racks of a full Workshop or Storage leave free there
+## What a refinery does: raw goods of `raw` go in, up to `in` at a time and in whole `step`s, each step gives one unit, in `ticks` with a full crew.
+const LINES := {
+	"quartz": {"raw": "quartz", "in": 8, "step": 2, "ticks": 600, "name": "Quartz line"},     # PROVISIONAL (MATERIALS.md): 8 t raw give 4 refined in 30 s
+	"cell": {"raw": "exotics", "in": 1, "step": 1, "ticks": 1200, "name": "Sealed cell"},     # PROVISIONAL (MATERIALS.md): one cask in 60 s; exotics are opened nowhere else
+}
 
 # ---------------------------------------------------------------- tables of the later jobs of slice 6 (their own rows, each PROVISIONAL)
 const FLOORS := {                 # floor types beside C3.FLOORS (understrike11 room_def): name and function; price, time and power stand in FloorTypes13.TYPES
@@ -72,12 +93,14 @@ const FLOORS := {                 # floor types beside C3.FLOORS (understrike11 
 const POSTS := {                  # {room type, add-on type or wing template: [[job, workers]]}; one job of its own each, so a page can say who is missing
 	"lab": [["researcher", 4]],       # PROVISIONAL: a full floor counts C3.FULL_JOB_MULT times: 12, twice a small Workshop's crew and one residential floor in twenty
 	"geology": [["geologist", 6]],    # docs/g13/lab/GEOLAB.md: one per drawn post
+	"refinery": [["refiner", 3]],     # docs/g13/materials/MATERIALS.md: three staff posts
 }
 const LOADS := {                  # {room type, add-on type or wing template: [class, units]}
 	"lab": ["production", 60],        # PROVISIONAL (FULL_FLOORS section 9): as FloorTypes13.TYPES.lab.power, which wins
 	"geology": ["production", 25],    # PROVISIONAL (FULL_FLOORS section 9)
+	"refinery": ["production", 30],   # PROVISIONAL (MATERIALS.md)
 }
-const LABELS := {"lab": "Main Lab", "geology": "Geology + materials lab"}   # power page names beside C3.NAMES
+const LABELS := {"lab": "Main Lab", "geology": "Geology + materials lab", "refinery": "Refinery"}   # power page names beside C3.NAMES
 ## Add-on labs: one row each, its projects carry its key as their branch. first: with the tunnel and the corridor; next: a further one.
 const ADDONS := {
 	"geology": {"name": "Geology + materials lab", "function": "Finds out what a sample is, and runs the projects that need quartz or unclassified material",
@@ -177,6 +200,11 @@ static func is_bay_recipe(item: String) -> bool:
 
 static func rare(kind: String) -> bool:
 	return String(KINDS[kind].origin) != NATURAL
+
+
+## The machine (unit def) that works a find of this kind, "" when there is nothing to mine.
+static func machine_of(kind: String) -> String:
+	return String(MACHINES.get(String(KINDS[kind].material), ""))
 
 
 ## Where a machine works a find of this kind, in chamber tiles, or Vector2.INF: nothing to mine.

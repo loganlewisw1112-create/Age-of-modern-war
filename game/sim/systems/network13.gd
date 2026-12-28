@@ -228,7 +228,7 @@ static func busy(w: SimWorld, unit_id: int) -> bool:
 			return true
 		if link.has("lining") and int(link.lining.get("atlas", -1)) == unit_id:
 			return true
-	return not trip_of(w, unit_id).is_empty()
+	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id)   # slice 6: a machine that works a find
 
 
 ## Lift lane rule (C7, A15): the vehicle is on a trip that passes through `dest` (its portal floor on the way out, or
@@ -237,6 +237,8 @@ static func passing_to(w: SimWorld, unit: Dictionary, dest: Dictionary) -> bool:
 	if not on(w):
 		return false
 	var order: Dictionary = unit.get("uorder", {})
+	if (order.has("find13") or order.has("haul13")) and int(order.get("floor_id", -1)) == int(dest.id):
+		return true   # slice 6: a machine on its way to a find, a truck to the Storage floor: neither parks there
 	if not order.has("net13_trip"):
 		return false
 	var net: Dictionary = w.sys_state[KEY]

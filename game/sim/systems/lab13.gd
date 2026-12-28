@@ -262,8 +262,7 @@ static func _sample_error(w: SimWorld, fid: int, entrance: Dictionary, p: Dictio
 
 
 static func _pay_error(w: SimWorld, entrance: Dictionary, cost: Dictionary) -> String:
-	var why := Stock13.can_spend_at(w, entrance, cost)
-	return why if why != "" else SimWorld.Refine13.can_pay(w, entrance, cost)
+	return Stock13.can_spend_at(w, entrance, cost)   # with quartz and exotics (Refine13.can_pay)
 
 
 # ---------------------------------------------------------------- orders (contract section 4)
@@ -551,7 +550,6 @@ static func _start_addon(w: SimWorld, entrance: Dictionary, L: Dictionary, type:
 static func _start_project(w: SimWorld, entrance: Dictionary, L: Dictionary, slot: String, p: Dictionary) -> void:
 	if not Stock13.spend_at(w, entrance, p.cost, "lab13:" + String(p.id)):
 		return
-	SimWorld.Refine13.pay(w, entrance, p.cost)
 	var points := int(p.ticks) * C6.LAB_POINTS
 	_set_slot(L, slot, {"project": String(p.id), "branch": String(p.branch), "left": points, "total": points, "paid": (p.cost as Dictionary).duplicate(),
 		"pause": "", "find_id": int(p.find_id)})

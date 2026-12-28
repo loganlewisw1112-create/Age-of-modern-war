@@ -196,14 +196,14 @@ static func ids(name: String) -> Array:
 static func unit(id: String) -> Dictionary:
 	var d: Dictionary = table("units").get(id, {})
 	if d.is_empty():
-		return _content13().units().get(id, {})   # G13: only ids missing from the G12 table
+		return _content13().unit_row(id)   # G13: only ids missing from the G12 table
 	return d
 
 
 static func production(id: String) -> Dictionary:
 	var d: Dictionary = table("production").get(id, {})
 	if d.is_empty():
-		return _content13().recipes().get(id, {})   # G13: only ids missing from the G12 table
+		return _content13().recipe_row(id)   # G13: only ids missing from the G12 table
 	return d
 
 

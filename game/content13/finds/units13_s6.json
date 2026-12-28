@@ -1,3 +1,33 @@
 {
-	"_note": "Slice 6 unit definitions (job 5, s6-sim3). Not in units13.json: that file is part of the replay header of slices 1 to 5. Keys starting with _ are notes. Every number is PROVISIONAL."
+	"_note": "Slice 6 unit definitions (job 5, s6-sim3). Not in units13.json: that file is part of the replay header of slices 1 to 5. Keys starting with _ are notes. Every number is PROVISIONAL, set against a_g13_carrier (hp 700, speed 2.4); sizes in metres from docs/g13/materials/MATERIALS.md and docs/g13/spoil/SPOIL.md.",
+	"a_g13_splitter": {
+		"name": "Quartz Splitter-Loader",
+		"understrike_job": "Splits and loads rock in an opened chamber: metal ore, quartz or coarse crystal. Built in a Vehicle Workshop bay.",
+		"role": "logistics", "armor": "medium", "move_class": "vehicle", "hp": 700, "speed": 1.6, "sight": 6, "weapon": "", "pop": 0, "radius": 0.6,
+		"faction": "human_a", "leaves_wreck": true, "ammo_max": 0, "fuel_max": 500, "fuel_per_tile": 0.8,
+		"components": {"mobility": 100, "weapon": 100, "sensors": 100},
+		"understrike_bays": 1, "understrike_lift_class": "heavy",
+		"anim61": {"motion12": {"kinds": ["tracked"]}},
+		"provisional": true
+	},
+	"a_g13_cask": {
+		"name": "Cask Carrier",
+		"understrike_job": "Cuts one block of unclassified material free and seals it in a cask. Built in a Vehicle Workshop bay.",
+		"role": "logistics", "armor": "medium", "move_class": "vehicle", "hp": 700, "speed": 2.0, "sight": 6, "weapon": "", "pop": 0, "radius": 0.6,
+		"faction": "human_a", "leaves_wreck": true, "ammo_max": 0, "fuel_max": 500, "fuel_per_tile": 0.8,
+		"components": {"mobility": 100, "weapon": 100, "sensors": 100},
+		"understrike_bays": 1, "understrike_lift_class": "heavy",
+		"anim61": {"motion12": {"kinds": ["wheeled"]}},
+		"provisional": true
+	},
+	"a_g13_ejector": {
+		"name": "Spoil Ejector Truck",
+		"understrike_job": "Moves the rock the crews dig out. Built in a Vehicle Workshop bay.",
+		"role": "logistics", "armor": "medium", "move_class": "vehicle", "hp": 700, "speed": 2.2, "sight": 6, "weapon": "", "pop": 0, "radius": 0.6,
+		"faction": "human_a", "leaves_wreck": true, "ammo_max": 0, "fuel_max": 500, "fuel_per_tile": 0.8,
+		"components": {"mobility": 100, "weapon": 100, "sensors": 100},
+		"understrike_bays": 1, "understrike_lift_class": "heavy",
+		"anim61": {"motion12": {"kinds": ["wheeled"]}},
+		"provisional": true
+	}
 }

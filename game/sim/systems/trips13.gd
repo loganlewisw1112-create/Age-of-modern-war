@@ -28,7 +28,8 @@ const LEAD_TICKS := 4       # ticks of drive kept as slack at each end of the ri
 ## the sprites with RUN/tmp/fx5/size.gd). It includes the half width, so the run it gives is a little long, never short.
 const HALF_LEN := {"a_mb_atlas": 2.35, "a_mb_leviathan": 3.7, "ifv": 0.95, "a_mb_delver": 2.2, "a_mb_badger": 1.25, "a_mb_striker": 1.55,
 	"a_mb_watchdog": 1.55, "a_mb_ironclad": 2.2, "a_mb_titan": 2.0, "a_mb_wraith": 1.3, "a_mb_needle": 1.15, "a_mb_viper": 1.15, "a_mb_phantom": 1.8,
-	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1}
+	"mbt": 1.1, "logistics_truck": 0.95, "a_old_tank": 1.0, "a_apc": 0.95, "a_cg_apc": 2.1,
+	"a_g13_splitter": 1.5, "a_g13_cask": 1.7, "a_g13_ejector": 1.95}   # slice 6: measured from assets/art/g13_splitter, g13_cask, g13_ejector
 const RAID_CAUSE := "network13_raided"   # A43: UnitsLost / EntityDestroyed cause of a carrier the Machine destroys in a raided link
 const CAUSE_WORDS := {"cave_in": "cave-in", "damage": "collapse", "sabotage": "sabotage"}
 const TRAPPED_WORDS := "Both ends of the tunnel are in enemy hands."   # A23
@@ -462,6 +463,8 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 		var v := Floor11.find_unit(entrance, vid)
 		if not v.is_empty():
 			end_park_wait(v)
+			if w.sys_state.has("finds13"):
+				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find
 			(SimWorld.Network13.trip_of(w, vid) as Dictionary).erase(HOLD_LATER)   # B-336: the newest order counts
 			if not passenger_of(v).is_empty():
 				end_park_wait(passenger_of(v))
@@ -754,6 +757,8 @@ static func _send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		return "This vehicle is already on its way."
 	if is_carrier(unit) and _net(w).get("loads", {}).has(vid):
 		return "This carrier is busy."
+	if SimWorld.Finds13.works(w, vid):
+		return "This machine works a find: stop it first."   # slice 6
 	if SimWorld.Network13.busy(w, vid):
 		return "This borer is busy with another job."
 	if not _sorted(net.portals).any(func(p): return int(net.portals[p].bunker) == int(entrance.id)):
@@ -1482,7 +1487,7 @@ static func g13_drive(order: Dictionary) -> bool:
 	return G13_KEYS.any(func(k): return order.has(k))
 
 
-const G13_KEYS := ["net13_trip", PARK_KEY, "net13_bore", "net13_line"]   # s2-dbg42: the keys of the orders G13 writes: a trip leg, a park order, a borer's drive to the eye (Links13._send_to_eye)
+const G13_KEYS := ["net13_trip", PARK_KEY, "net13_bore", "net13_line", "find13", "haul13"]   # s2-dbg42 (slice 6: the last two): the keys of the orders G13 writes: a trip leg, a park order, a borer's drive to the eye (Links13._send_to_eye)
 const BLOCK_WAS := "block_was13"   # s2-dbg42: an order's own wait13 while a stand's reason shows (saved with the order; G13 only)
 
 
@@ -5072,7 +5077,7 @@ static func _job_event(w: SimWorld, trip: Dictionary, what: String) -> void:
 static func _goods_words(goods: Dictionary) -> String:
 	var parts: Array = []
 	for key in _sorted(goods):
-		parts.append("%d %s" % [int(goods[key]), String(key).replace("_", " ")])
+		parts.append("%d %s" % [int(goods[key]), SimWorld.Network13.Freight13._words(String(key))])
 	return ", ".join(parts)
 
 
