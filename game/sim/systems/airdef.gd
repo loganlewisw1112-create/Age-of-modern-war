@@ -154,6 +154,8 @@ static func source_active(w: SimWorld, e: Dictionary) -> bool:
 	if e.kind == "building":
 		if not bool(e.get("built", false)) or int(e.get("emp_until", -1)) > w.tick:
 			return false
+		if e.has("camo_net"):
+			return SimWorld.Network13.AirTube13.guards(w, e)   # G13 slice 5: a launch portal guards the sky only while it is open
 		if bool(Content.building(String(e.def)).get("requires_power", false)):
 			var f = w.factions.get(int(e.owner))
 			if f != null and int(f.get("power_use", 0)) > int(f.get("power_prod", 0)):
@@ -276,7 +278,7 @@ static func _mask_of(st: Dictionary, e: Dictionary) -> int:
 			bits |= B_JAM
 		if d.has("drone_cc"):
 			bits |= B_DCC
-	elif e.kind == "unit":
+	else:   # a wreck keeps the bits of its unit: after a load it can be the first of its def to be asked, and the units after it share its key
 		var d := Content.unit(String(e.def))
 		var air := bool(d.get("is_air", false)) or String(d.get("move_class", "")).begins_with("air")
 		if air:

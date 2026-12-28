@@ -87,6 +87,7 @@ const FOOT_U := 2.45        # landed craft footprint half extents (tiles): nose.
 const FOOT_V := 2.1
 const CnFacility = preload("res://sim/systems/cn_facility.gd")  # G7 (CNFAC7-3): facility floors (read-only)
 const FacGate7 = preload("res://presentation/view/fac_gate7.gd")  # G7 GATE7 CR 5743: blast-door frames from the sim gate state (13.9c-26)
+const Comp13 = preload("res://presentation/art/composite13.gd")   # G13 slice 8
 const ArtCat = preload("res://presentation/art/art_catalog.gd")
 const BAY_HIDE_A := 0.6     # hull pixel alpha above this covers a soldier's feet (the sheet's ground shadow is ~0.36)
 const BAY_PROBE := [Vector2(0, -2), Vector2(-4, -2), Vector2(4, -2), Vector2(0, 1), Vector2(0, 4), Vector2(0, 7), Vector2(0, -5),
@@ -152,6 +153,8 @@ var g4b_fx_drawn := 0                      # mines + charges drawn from effect a
 var g5_counts: Dictionary = {}             # shadows, lifted, wounded, markers, red_cross, trails, slung, strips, sinking
 var _burnt_src := PackedByteArray()        # last snap.burnt merged into `burnt`
 var _lift := 0.0                           # last _g5_lift result (px)
+var comp13 = null   # G13 slice 8: Composite13 (strike group art), only in a match with the rule strike13
+var view13 = null   # G13 slice 8: strike13_view (Anvil frames, height, hanging load), only in a match with the rule strike13
 var x7: Dictionary = {}  # G7 (VIS7): id -> [sheet spec ({} = hide), column, row (-1 = unit row), offset Vector2]; filled by vis7_layer before refresh()
 var _bay_fr: Dictionary = {}               # G7 (CNFAC7-3): craft id -> [sheet Image, frame origin, dst, frame size, sort depth]
 var _bay_hide: Array = []                  # G7 (CNFAC7-3): infantry near a landed craft [first push, end push, feet, depth]
@@ -1065,6 +1068,9 @@ func _hurt13(ii: int, dname: String, fi: int, row: int, share: float, use_hd: bo
 			_push(layer, ky, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, mod)
 
 
+const AIR13_PAGE := 1 << 16   # G13 slice 5: air_surface13.gd PAGE
+
+
 func _push(layer: int, y: float, page: int, src: Rect2, dst: Vector2, dsz: Vector2, mod: Color) -> void:
 	var i := _n
 	if i >= _page.size():
@@ -1434,6 +1440,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 	_n = 0
 	g4b_fx_drawn = 0
 	_reserve(n_u + statics.size() + decor_count + mem.size() + 16)
+	if mv.get("air13") != null:   # G13 slice 5
+		mv.air13.begin(self)
 	# decor (static, bucketed by chunk)
 	var t_sub := Time.get_ticks_usec()
 	_sync_burnt(sn.get("burnt", PackedByteArray()))
@@ -1509,6 +1517,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 	# G6.1 (ANIMA61): motion layer on while the last frame drew <= MOTION_CAP units (2k-on-screen stays cheap)
 	motion_on = not far and not g61_off and _units_drawn <= MOTION_CAP and army_lod == 0   # view12: off at army_lod 1
 	motion.gore_hand = (sn.get("g71", {}) as Dictionary).get("gore71") != null   # G7.1 DAMAGE71 CR 1897 (LP: Gore71 draws the body)
+	if comp13 != null:
+		comp13.begin_frame()
 	_roof_n.clear()
 	_badges.clear()
 	bld_see_through = 0
@@ -1812,6 +1822,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			var isz: Vector2 = (ic[1] as Vector2) * inv_z
 			_push(2, sp.y, art.atlas.page_of(ic[0]), art.atlas.rect_of(ic[0]), sp + (ic[2] as Vector2) * inv_z, isz, _team.get(ow, neutral))
 			continue
+		if mv.get("air13") != null and mv.air13.push_craft(self, id, dname, sp, z, mod6):   # G13 slice 5: the air wing draws itself
+			continue
 		if dfl < 0:
 			dfl = _def_flags(dname)   # a def the table has not seen yet
 		if XL_REMAP and dfl & 2:
@@ -1896,6 +1908,9 @@ func _refresh(rc: bool, rs: bool) -> void:
 			g7c = Motion.g7_col_sq(a61, sqb, bits, t, Motion.seed_of(id))   # G7 PERF7D: no dict per formation soldier
 		var pg: int = c[2]
 		var ad = g5air.get(id) if has_air else null
+		if pg == -2 and comp13 != null and comp13.unit(self, id, dname, fl, ViewFacing.sheet_row(posmod(int(round(fac_a[i] * FACING_INV)), 8)),
+				sp, sp.y + hl, 0, _team.get(ow, neutral), mod6, t, sn):   # G13 slice 8: the drones, one sheet per state
+			continue
 		if pg == -2:
 			# no sheet yet: ArtCatalog.placeholder_for silhouette (G5 scaffold), lifted like the art would be
 			var lz := 0
@@ -2095,6 +2110,16 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if art.resolve_sheet(wk, int(t * float(wk.get("fps", 6)) + id * 0.37) % maxi(1, int(wk.get("frames", 3))), row):
 				_push(layer, sp.y - 3.0, art.out_page, art.out_src, sp + art.out_off, art.out_src.size, Color(1, 1, 1, 0.85))
 				gc5.wake_sheets += 1
+		if view13 != null and view13.ship(self, id, dname, ow, fl, fac_a[i], row, hp_a[i] if i < hp_a.size() else 1.0, sp, lift_now, hl, t, mod6, sn):   # G13 slice 8: Anvil frame, height, load
+			if view13.fi < 0:
+				continue   # on its pad: the facility's picture shows it
+			fi = view13.fi
+			sp = view13.sp
+			layer = maxi(layer, view13.ly)
+		if c.size() > 46:   # G13 slice 8: a sheet read frame by frame (BatchArt.cut): the frame that is there
+			fi = art.cut.pick(c, fi)
+			if fi < 0:
+				continue
 		if has_x7:   # G7 (VIS7): frame swap / hide from vis7_layer (no-op while x7 is empty)
 			var xv = x7.get(id)
 			if xv != null:
@@ -2258,7 +2283,7 @@ func _refresh(rc: bool, rs: bool) -> void:
 		var gp: Vector2 = e.pos
 		var gs := ViewUtil.iso(gp)
 		var gc := Vector2i(floori(gp.x), floori(gp.y))
-		if not vr.has_point(gs):
+		if not vr.has_point(gs) and not (comp13 != null and comp13.near(e, vr, gs)):
 			if kind == "wreck" and not _seen_wrecks.has(id) and mv.cell_visible(gc):
 				_seen_wrecks[id] = true
 			continue
@@ -2352,6 +2377,11 @@ func _refresh(rc: bool, rs: bool) -> void:
 				ww_front += 1
 			continue
 		var col: Color = _team.get(ow if kind != "wreck" else int(e.get("from_owner", -1)), neutral)
+		if mv.get("air13") != null and mv.air13.push_static(self, e, gd, mod, ow == pf or kind == "wreck" or mv.entity_visible(e)):   # G13 slice 5: portals, pads and wrecks of the air wing
+			continue
+		if comp13 != null and ((kind == "building" and comp13.building(self, e, int(id), gs, gd + Vector2(0, sdy), col, mod, t, sn)) \
+				or (kind == "wreck" and comp13.wreck(self, e, int(id), gs, gd + Vector2(0, sdy), col, mod, stick, float(SimWorld.TICK_RATE)))):
+			continue
 		var appearance := String(g10_building_art.get(id, {}).get(pf, "")) if g10_building_art.has(id) else ""
 		if appearance == "" and kind == "building" and Wood12BldView.DEFS.has(String(e.get("def", ""))):   # G12 timber (wood12b)
 			appearance = Wood12BldView.appearance(int(id), e, sn)
@@ -2368,6 +2398,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if w12b:   # G12 timber (wood12pb): the fixed scene goes under the parked vehicle
 				fdep = minf(gs.y, gs.y + _wood12_lane(e)) - 6.0
 			_push(0, fdep, art.out_page, art.out_src, gd + art.out_off + Vector2(0, sdy), art.out_src.size, mod)
+			if mv.get("air13") != null and kind == "building":   # G13 slice 5: what a low aircraft can be behind
+				mv.air13.stands(int(id), gs, art.out_off, art.out_src.size)
 			if w12b:
 				_push_wood12(int(id), e, sn, col, String(_ck.get(ow, "x")), gs, gd + Vector2(0, sdy), mod, fdep)
 			if (appearance == "b" or appearance == "bo") and kind == "building" and Farm12ViewB.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12gb)
@@ -2630,7 +2662,11 @@ func _push_ghosts(statics: Dictionary, mem: Dictionary, vr: Rect2, neutral: Colo
 		var gs: Vector2 = mv.world_to_screen(g.pos)
 		if not vr.has_point(gs):
 			continue
+		if mv.get("air13") != null and mv.air13.push_static(self, g, gs, bld_mod(true), false):   # G13 slice 5
+			continue
 		var ow := int(g.owner)
+		if comp13 != null and comp13.building(self, g, int(g.id), gs, gs, _team.get(ow, neutral), bld_mod(true), 0.0, {}):
+			continue
 		var appearance := "hidden" if String(g.def).begins_with("x_") else ""
 		art.resolve_static(g, _team.get(ow, neutral), String(_ck.get(ow, "x")), appearance)
 		if art.out_page >= 0:
@@ -2657,9 +2693,17 @@ func _draw_body() -> void:
 	for k in _sorted:
 		var i := k % IDX_MUL
 		var pi: int = _page[i]
+		if pi >= AIR13_PAGE:   # G13 slice 5: a picture of air_surface13.gd
+			mv.air13.draw_item(self, pi - AIR13_PAGE)
+			continue
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:
 				draw_texture_rect_region(hdt[pi - BatchArt.HD_BASE], Rect2(_dst[i], _dsz[i]), Rect2(_src[i] * BatchArt.HD_K, _size[i] * BatchArt.HD_K), _mod[i])
+			elif pi >= BatchArt.Cut13.PAGE:   # G13 slice 8: Anvils and Juggernaut
+				art.cut.draw(self, pi, Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
+			elif pi >= Comp13.PAGE:   # G13 slice 8
+				if comp13 != null:
+					comp13.draw(self, pi, Rect2(_dst[i], _dsz[i]), Rect2(_src[i], _size[i]), _mod[i])
 			elif pi >= BatchArt.HURT_BASE:   # B-333: one whole picture
 				draw_texture_rect(art.hurt_tex[pi - BatchArt.HURT_BASE], Rect2(_dst[i], _dsz[i]), false, _mod[i])
 			continue
@@ -2771,7 +2815,7 @@ func _push_strips(sn: Dictionary, vr: Rect2, pf: int, mem: Dictionary, statics: 
 			var st = statics.get(bid)
 			if st == null or (not mv.entity_visible(st) and not mem.has(bid)):
 				continue
-		var sig := "%d|%d" % [int(af.get("facing_i", 0)), (af.strips as Array).size()]
+		var sig := "%d|%d|%d" % [int(af.get("facing_i", 0)), (af.strips as Array).size(), int(ViewUtil.view_facing)]   # screen places: new after a camera turn
 		for s in af.strips:
 			sig += "|%d%d" % [1 if bool(s.open) else 0, 1 if float(s.crater_t) < rep_s * 0.5 else 0]
 		var c = _strip_cache.get(bid)

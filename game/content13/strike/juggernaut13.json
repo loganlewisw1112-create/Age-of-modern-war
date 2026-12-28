@@ -1,0 +1,72 @@
+{
+ "_meta": {
+  "slice": "G13 slice 8, Juggernaut and Juggernaut R&D Hangar (JUG-01 to JUG-03)",
+  "source": "docs/G13_SCOPE.md JUG-01 to JUG-03; docs/g13/juggernaut/HANDOFF.md; every number is a first pass, PROVISIONAL (owner decision 30, 2026-12-14)",
+  "note": "Read only by sim/systems/strike13.gd. Takes the place of a_g71_heavy_mech in a match with strike13 and keeps its two limits (lp_only, needs_research; owner decision 24). `against` names the existing unit or building a number was set against."
+ },
+ "weapons": {
+  "jugg_cannon": {"name": "Twin siege cannon", "class": "at", "damage": 160, "range": 12, "cooldown": 4.0, "accuracy": 0.8, "splash": 1.2, "against": "g71_mech_heavy (damage 160, range 14, a shot every 2 s); two shots every 4 s, the longer range only braced", "provisional": true},
+  "jugg_missile": {"name": "Turret missile launcher", "class": "at", "damage": 110, "range": 12, "cooldown": 0.4, "accuracy": 0.85, "guided": true, "against": "ugv_atgm (130) and anvil_pods (70)", "provisional": true},
+  "jugg_pod": {"name": "Flank pod rocket", "class": "at", "damage": 70, "range": 10, "cooldown": 0.3, "accuracy": 0.75, "splash": 1.0, "indirect": true, "guided": true, "against": "anvil_pods", "provisional": true},
+  "jugg_ciws": {"name": "Close-in gun", "class": "autocannon", "damage": 12, "range": 7, "cooldown": 0.4, "accuracy": 0.75, "air_only": true, "anti_air_low": true, "anti_drone": true, "against": "ugv_cuas_gun", "provisional": true},
+  "jugg_mg": {"name": "Leg machine gun", "class": "small_arms", "damage": 12, "range": 8, "cooldown": 0.3, "accuracy": 0.65, "suppress": true, "against": "anvil_nose and heli_hmg", "provisional": true}
+ },
+ "units": {
+  "a_juggernaut": {
+   "name": "Juggernaut", "faction": "human_a", "stage_min": 10, "role": "mech_heavy", "armor": "heavy", "move_class": "vehicle",
+   "hp": 2800, "speed": 1.8, "sight": 12, "pop": 8, "radius": 1.4, "lp_only": true, "leaves_wreck": true,
+   "weapon": "jugg_cannon", "weapon_salvo": 2, "weapon_salvo_gap": 0.3, "crush_damage": 5, "ammo_max": 120, "fuel_max": 500, "fuel_per_tile": 2.0,
+   "cargo_slots": 2, "cargo_accepts": ["foot"], "components": {"mobility": 100, "weapon": 100, "sensors": 100},
+   "strike13": true, "provisional": true,
+   "against": "a_g71_heavy_mech (same hit points, speed, sight, population, radius, ammunition, fuel); crush_damage: 5 against 3 of b_scrap_mech"
+  }
+ },
+ "production": {
+  "a_juggernaut": {"name": "Juggernaut", "spawns": ["a_juggernaut"], "yard": "a_juggernaut_hangar", "cost": {"credits": 2200, "salvage": 900, "ore": 600}, "train_time": 90, "faction": "human_a", "stage_min": 10, "lp_only": true, "needs_research": "plasma_cannon", "strike13": true, "provisional": true, "against": "a_g71_heavy_mech (2200 / 900 / 600, 90 s)"}
+ },
+ "buildings": {
+  "a_juggernaut_hangar": {
+   "name": "Juggernaut R&D Hangar", "footprint": [12, 9], "hp": 4600, "armor": "building", "sight": 9, "buildable": true, "requires": ["motor_pool"], "unique": true,
+   "cost": {"credits": 4400, "salvage": 1500, "ore": 1100}, "build_time": 110, "faction": "human_a", "stage_min": 10, "power": -120, "strike13": true, "provisional": true,
+   "against": "a_anvil_drop_facility (5200 / 1800 / 1200, 120 s, 5000 hp, power -100), which brings two ships"
+  }
+ },
+ "research": {
+  "jugg_t1": {
+   "name": "Juggernaut tier 1: Fire control", "short": "Fire control", "desc": "The twin cannon does 12 % more damage and the turret launchers refresh a quarter faster.", "track": "juggernaut", "tier": 1,
+   "cost": {"credits": 900, "salvage": 360, "ore": 260}, "time": 60, "facility": "a_juggernaut_hangar", "facility_level": 1, "requires_research": [],
+   "effect": {"cannon": 1.12, "refresh": 0.75}, "factions": ["human_a"], "stage_min": 10, "strike13": true, "provisional": true
+  },
+  "jugg_t2": {
+   "name": "Juggernaut tier 2: Heavy armour", "short": "Heavy armour", "desc": "Juggernauts have 20 % more hit points and three more reactive armour tiles.", "track": "juggernaut", "tier": 2,
+   "cost": {"credits": 1400, "salvage": 560, "ore": 400}, "time": 75, "facility": "a_juggernaut_hangar", "facility_level": 1, "requires_research": ["jugg_t1"],
+   "effect": {"hp": 1.2, "tiles": 3}, "factions": ["human_a"], "stage_min": 10, "strike13": true, "provisional": true
+  },
+  "jugg_t3": {
+   "name": "Juggernaut tier 3: Second reactor", "short": "Second reactor", "desc": "Juggernauts walk 15 % faster, and the close-in gun stops a missile every 2 seconds instead of 4.", "track": "juggernaut", "tier": 3,
+   "cost": {"credits": 2000, "salvage": 800, "ore": 600}, "time": 90, "facility": "a_juggernaut_hangar", "facility_level": 1, "requires_research": ["jugg_t2"],
+   "effect": {"speed": 1.15, "intercept_ticks": 40}, "factions": ["human_a"], "stage_min": 10, "strike13": true, "provisional": true
+  }
+ },
+ "rules": {
+  "juggernaut": {
+   "replaces": "a_g71_heavy_mech",
+   "pose_ticks": {"brace": 24, "crouch": 24, "hatch": 24, "stomp": 20},
+   "brace": {"range": 1.25, "accuracy": 1.15, "taken": 0.85},
+   "crouch": {"taken": 0.85},
+   "stomp": {"hit_tick": 10, "reach": 1.2, "damage": 260, "recharge_ticks": 160},
+   "launchers": {"rounds": 8, "refresh_ticks": 400, "idle_ticks": 200},
+   "pods": {"missiles": 12, "salvo": 6, "gap_ticks": 6, "move_ticks": 24, "reload_ticks": 300},
+   "guns": [["mg_l", "jugg_mg"], ["mg_r", "jugg_mg"], ["ciws", "jugg_ciws"]],
+   "intercept_ticks": 80,
+   "tiles": {"count": 6, "left": 0.35},
+   "smoke": {"charges": 3, "reload_ticks": 600, "radius": 3.0, "secs": 12, "auto_hp": 0.4},
+   "hatch_close_ticks": 40,
+   "damage": {"light": 0.7, "critical": 0.2},
+   "hangar": {
+    "apron": [7, 1, 5, 7], "lane": [7.5, 4.5], "pad": [9.5, 4.5], "door_ticks": 60,
+    "repair_hp_s": 50, "fuel_s": 40, "ammo_s": 10, "missile_ammo": 5, "lost_hp": 0.5
+   }
+  }
+ }
+}

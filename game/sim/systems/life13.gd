@@ -519,6 +519,8 @@ static func build_error(w: SimWorld, fid: int, entrance: Dictionary, floor: Dict
 		return "This floor already has a room."
 	if not (floor.get("vehicles", []) as Array).is_empty():
 		return "Move the vehicles off this floor first: a full floor leaves no bays."
+	if SimWorld.FullFloor13.expects(entrance, floor):
+		return "A vehicle is on its way to this floor: a full floor leaves no bays."
 	var t: Dictionary = C3.FLOORS[type]
 	if int(w.factions[fid].get("stage", 0)) < int(t.unlock_stage):
 		return "Reach Stage %d first." % int(t.unlock_stage)

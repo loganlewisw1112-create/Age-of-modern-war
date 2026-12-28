@@ -45,7 +45,7 @@ const LIST := [
 	["m_eclipse", "eclipse", 0.5, "drone", 14, 1, 0.0, "M-17 ECLIPSE"],
 	["m_mauler", "mauler", 0.38, "walker", 0, 0, 0.0, "M-09 MAULER"],
 	["m_jackal", "jackal", 0.75, "vehicle", 0, 0, 0.0, "M-10 JACKAL"],
-	["m_juggernaut", "leviathan", 1.0, "vehicle", 0, 0, 0.0, "M-11 JUGGERNAUT"],
+	["m_juggernaut", "leviathan", 1.0, "vehicle", 0, 0, 0.0, "M-11 BEHEMOTH"],
 	["m_rover", "crawler", 1.0, "vehicle", 0, 0, 0.0, "M-12 ROVER"],
 	["m_arachnid", "arachnid", 1.0, "walker", 0, 0, 0.0, "M-13 ARACHNID"],
 	["m_enforcer", "enforcer", 1.0, "walker", 0, 0, 0.0, "M-14 ENFORCER"],

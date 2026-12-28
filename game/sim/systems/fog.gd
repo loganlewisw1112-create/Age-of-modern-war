@@ -1,6 +1,7 @@
 extends RefCounted
 const Status = preload("res://sim/systems/status.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Tiers = preload("res://sim/systems/tiers.gd")
 ## Fog of war (owner: agent B / sim-mil). Per-faction visibility, explored cells, last-seen memory.
 ## Contract: docs/CONTRACTS.md section 5.
@@ -272,7 +273,7 @@ static func recompute(w: SimWorld, phase := -1) -> void:
 	var wgates = null
 	var nvw := 0
 	var nvh := 0
-	if g6s and sight_split and lean_wall_sight and SimIndex.g6_spy == null and _no_aerostats(w):
+	if g6s and sight_split and lean_wall_sight and SimIndex.g6_spy == null and _no_aerostats(w) and not SimWorld.Ugv13.swarms(w):
 		lean = true
 		if w.map.has("height"):
 			hgt = w.map.height
@@ -403,6 +404,8 @@ static func _update_memory(w: SimWorld, fid: int, vis: PackedByteArray, mw: int)
 		if not w.is_enemy(fid, int(e.owner)) or not w.entities.has(int(e.id)):
 			continue
 		var id := int(e.id)
+		if e.has("camo_net") and not SimWorld.Network13.AirTube13.seen_by(w, fid, e):
+			continue   # G13 slice 5: a shut launch portal nobody has found is ground to them
 		if _building_seen(w, e, vis, mw):
 			mem[int(id)] = {"def": e.def, "kind": e.kind, "owner": int(e.owner), "pos": e.pos, "tick": w.tick}
 	var drop := []
@@ -420,9 +423,9 @@ static func _update_memory(w: SimWorld, fid: int, vis: PackedByteArray, mw: int)
 
 static func _building_seen(w: SimWorld, b: Dictionary, vis: PackedByteArray, mw: int) -> bool:
 	var o: Vector2i = b.cell
-	var s := int(b.size)
-	for y in range(o.y, o.y + s):
-		for x in range(o.x, o.x + s):
+	var wh := Foot13.of(b)
+	for y in range(o.y, o.y + wh.y):
+		for x in range(o.x, o.x + wh.x):
 			if w.in_bounds(Vector2i(x, y)) and vis[y * mw + x] == 1:
 				return true
 	return false
@@ -653,6 +656,5 @@ static func _build_conceal_idx(w: SimWorld) -> Dictionary:
 			else:
 				u[k] = [p]
 		else:
-			var c: Vector2i = e.cell
-			fids[o].blds.append(Rect2(Vector2(c), Vector2(float(e.size), float(e.size))))
+			fids[o].blds.append(Foot13.rectf(e))
 	return {"tick": w.tick, "r": r, "fids": fids}

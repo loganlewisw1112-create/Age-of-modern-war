@@ -73,7 +73,7 @@ python3 tools/art/g13_ugv_contact.py --units assets/art/g13_ugv/units --building
 **UGV Works:**
 - Footprint 8×5 tiles (32×20 m). The long axis runs down-right on screen. The rollout doors are on the +x short end.
 - Use the composites loader for the non-square footprint.
-- **Open question for the coding agent:** the Anvil-facility composites work isn't in the `3f228bff` snapshot. Match `footprint` to whatever key that loader uses when it lands.
+- **Settled (G13 slice 8, STK-01):** the loader is `presentation/art/composite13.gd`. Its key is `footprint: [w, h]` in tiles, as in the Anvil and Juggernaut manifests and in the building definitions. It also reads the `footprint_tiles` of these two manifests, so they stay as they are; `footprint_m` is not read.
 
 **UGV Bay:**
 - Footprint 4×5 tiles. It snaps to the Works' +x end, which gives a combined footprint of 12×5.

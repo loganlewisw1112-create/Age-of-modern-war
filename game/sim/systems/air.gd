@@ -87,6 +87,7 @@ static func can_target(weapon: Dictionary, target: Dictionary) -> bool:
 		var d := Content.unit(String(target.get("def", "")))
 		mc = String(d.get("move_class", ""))
 		t_air = bool(d.get("is_air", false)) or mc.begins_with("air")
+		mc = String(target.get("band13", mc))   # G13 slice 5: the height an aircraft of the air wing flies at now
 	if not t_air:
 		return not bool(weapon.get("air_only", false))
 	if bool(target.get("air_landed", false)):
@@ -97,6 +98,8 @@ static func can_target(weapon: Dictionary, target: Dictionary) -> bool:
 		var hi := bool(weapon.get("anti_air_high", weapon.get("aah", weapon.get("aa_high", false))))
 		return hi or (aa and cls != "small_arms")
 	var lo := aa or bool(weapon.get("anti_air_low", weapon.get("aal", weapon.get("aa_low", false))))
+	if mc == "air_mid" and String(weapon.get("class", weapon.get("cls", ""))) == "small_arms":
+		return false   # G13 slice 5: the middle band is above rifle fire
 	if bool(Content.unit(String(target.get("def", ""))).get("launched_drone", false)):   # UNITS5 CR: launched drones
 		return lo or bool(weapon.get("anti_drone", false))
 	return lo
@@ -1250,7 +1253,7 @@ static func _auto_engage(w: SimWorld, e: Dictionary, d: Dictionary) -> void:
 		return
 	var best = null
 	var bd := float(d.get("sight", 10))
-	for raw in _sorted(flights(w)):
+	for raw in _sorted(flights(w)) + SimWorld.Network13.AirWing13.flying(w):   # G13 slice 5: aircraft of the air wing too
 		var o = w.entities.get(int(raw))
 		if o == null or bool(o.get("air_landed", false)) or not w.is_enemy(int(e.owner), int(o.owner)):
 			continue

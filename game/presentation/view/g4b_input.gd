@@ -20,6 +20,7 @@ const Fortify = preload("res://sim/systems/fortify.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 const Airfield = preload("res://sim/systems/airfield.gd")
 const G6Modes = preload("res://presentation/ui6/b/g6_modes.gd")
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")   # G13 slice 8
 
 const G5_MODES := ["sortie", "rebase", "land_at", "bombard", "launch_drone", "tactical", "assign_engineers", "auto_area"]
 const SORTIE_R := 4.0
@@ -97,11 +98,15 @@ func flash(text: String, secs: float = 2.5) -> void:
 func status_text() -> String:
 	if G6Modes.has_mode(mode):
 		return g6.status_text(mode)
+	if Strike13Hud.MODES.has(mode):
+		return Strike13Hud.MODES[mode]
 	match mode:
 		"unload_point":
 			return "UNLOAD: click the point where the transport drops its cargo. Esc cancels."
 		"lay_mine":
 			return "LAY MINE: click a ground cell. Esc cancels."
+		"ugv_loiter":   # G13 slice 8
+			return "LOITERING MUNITIONS: click a ground target within 20 tiles of a Breaker. Esc cancels."
 		"plant_charge":
 			return "PLANT CHARGE: click a wall, building or bridge. Esc cancels."
 		"sortie":
@@ -223,6 +228,9 @@ func on_left(p: Vector2, _shift: bool) -> bool:
 		return g6.left(p)
 	if G5_MODES.has(mode):
 		return _g5_left(p)
+	if Strike13Hud.MODES.has(mode):
+		Strike13Hud.click(self, p)
+		return true
 	match mode:
 		"unload_point":
 			mv.issue({"type": "unload", "carrier": carrier_id, "target": p})
@@ -231,6 +239,13 @@ func on_left(p: Vector2, _shift: bool) -> bool:
 			var c := _cell(p)
 			mv.issue({"type": "lay_mine", "unit_ids": unit_ids.duplicate(), "cell": [c.x, c.y]})
 			mv.fx_layer.add_marker(Vector2(c) + Vector2(0.5, 0.5), Color(1.0, 0.8, 0.3))
+		"ugv_loiter":   # G13 slice 8: a refused place keeps the cursor armed and says why
+			var ugv := {"type": "ugv_loiter", "issuer": int(mv.player_fid), "unit_ids": unit_ids.duplicate(), "target": p}
+			var no := String(mv.world.preview_command(ugv))   # submit() only queues: ask first
+			if no != "":
+				flash(no)
+				return true
+			_send(ugv, p, Color(1.0, 0.35, 0.2))
 		"plant_charge":
 			var t = mv.entity_at(p, true)
 			if t == null or not (String(t.kind) in ["building", "bridge"]):

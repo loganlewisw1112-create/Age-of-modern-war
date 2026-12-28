@@ -140,7 +140,7 @@ static func _free(w: SimWorld, unit: Dictionary) -> bool:
 	var cargo = unit.get("cargo", {})
 	if cargo is Dictionary and (not (cargo.get("goods", {}) as Dictionary).is_empty() or not (cargo.get("vehicle", {}) as Dictionary).is_empty()):
 		return false
-	return not _in_job(w, int(unit.id)) and not _carrier_busy(w, int(unit.id))
+	return not unit.has("rail13_board") and not _in_job(w, int(unit.id)) and not _carrier_busy(w, int(unit.id))
 
 
 ## Sum of link lengths of the current route from -> to; 0 in the same bunker, -1 without a route.
@@ -298,7 +298,7 @@ static func _ship_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 	var dest: Dictionary = w.entities[to]
 	if _room(w, dest, key) <= 0:
 		return "%s has no room for %s." % [_name(w, to), _words(key)]
-	if pick_carrier(w, fid, int(entrance.id)).is_empty():
+	if pick_carrier(w, fid, int(entrance.id)).is_empty() and SimWorld.Network13.Rail13.Trains13.offer_goods(w, fid, int(entrance.id), to, here).is_empty():   # slice 4: or a train
 		var held := _held_note(w, fid, int(entrance.id))
 		if held != "":
 			return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), held]
@@ -357,6 +357,8 @@ static func _apply_ship(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 	var key := String(cmd.key)
 	var dest: Dictionary = w.entities[int(cmd.to_bunker)]
 	var n := mini(mini(int(cmd.pallets) * pallet_size(), load_max()), mini(Stock13.stock_of(w, entrance, key), _room(w, dest, key)))
+	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(entrance.owner), -1, int(entrance.id), int(dest.id), key, n):
+		return   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(entrance.owner), int(entrance.id))
 	if n <= 0 or carrier.is_empty():
 		return
@@ -432,6 +434,8 @@ static func _plan_text(w: SimWorld, order: Dictionary, dest: Dictionary) -> Stri
 	var spare := Stock13.stock_of(w, src, key) - keep_level(w, from, key)
 	if spare <= 0:
 		return "%s has only %d %s above its own keep level." % [_name(w, from), maxi(0, spare), _words(key)]
+	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(order.owner), int(order.id), from, to, key, mini(mini(deficit, spare), _room(w, dest, key))):
+		return ""   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(order.owner), from)
 	if carrier.is_empty():
 		var held := _held_note(w, int(order.owner), from)

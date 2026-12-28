@@ -1,0 +1,72 @@
+{
+ "hole": 3.3,
+ "note": "pivot = the middle of the pad on the ground; slab has the lift's hole, deck is drawn in it, lower by its depth",
+ "parts": {
+  "deck": {
+   "file": "pad/deck.png",
+   "frames": 1,
+   "h": 224,
+   "pivot": [
+    212,
+    106
+   ],
+   "w": 424
+  },
+  "pit": {
+   "file": "pad/pit.png",
+   "frames": 1,
+   "h": 210,
+   "pivot": [
+    210,
+    105
+   ],
+   "w": 420
+  },
+  "ruin": {
+   "file": "pad/ruin.png",
+   "frames": 1,
+   "h": 259,
+   "pivot": [
+    253,
+    132
+   ],
+   "w": 510
+  },
+  "scar": {
+   "file": "pad/scar.png",
+   "frames": 1,
+   "h": 169,
+   "pivot": [
+    131,
+    91
+   ],
+   "w": 308
+  },
+  "site": {
+   "file": "pad/site.png",
+   "frames": 1,
+   "h": 256,
+   "pivot": [
+    255,
+    128
+   ],
+   "w": 510
+  },
+  "slab": {
+   "file": "pad/slab.png",
+   "frames": 3,
+   "frames_are": [
+    "lamps off",
+    "lamps on",
+    "every second lamp"
+   ],
+   "h": 256,
+   "pivot": [
+    255,
+    128
+   ],
+   "w": 510
+  }
+ },
+ "size": 8
+}

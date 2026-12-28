@@ -15,6 +15,7 @@ const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")
 const BunkerStack = preload("res://presentation/hud/bunker_stack.gd")
 const BunkerHud = preload("res://presentation/hud/bunker_hud.gd")
 const Kit = preload("res://tools/art/g13_floor_kit.gd")
+const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 
 
 ## Calls a static function by name, so an older game without it (or with fewer arguments) fails the check that asks, not the whole file.
@@ -100,10 +101,65 @@ func test_b337_a_full_floor_has_one_set_of_walls() -> void:
 	floor.surface_exit = Vector2i(3, 3)
 	check(_sprites(v, floor).any(func(n): return n.begins_with("wall_")), "a small Workshop has the hall's walls")
 	floor.room.full13 = "workshop"
+	var t0 := Time.get_ticks_msec()   # slice 4: the plain walls stand until the picture is loaded
+	while UnderFloorView.FFV.standing(floor, v.shown_mode(), s.w, s.bunkers[0]).is_empty() and Time.get_ticks_msec() - t0 < 20000:
+		OS.delay_msec(25)
 	var names := _sprites(v, floor)
 	check(not names.any(func(n): return n.begins_with("wall_") or n.begins_with("part_")), "a full Workshop has its picture's only: %s" % str(names))
 	check(names.has("tunnel") and names.has("stairs_rail") and names.has("lift_rim"), "the way out, the stairs and the lift stay: %s" % str(names))
 	v.free()
+
+
+## The view as the game runs it, with what each frame's two passes drew. `late` holds the frame between them until the sheets are decoded.
+class PassView extends "res://presentation/view/under_floor_view.gd":
+	var frames: Array = []
+	var late := true
+	func _object_items(floor: Dictionary, look = null) -> Array:
+		var names: Array = super(floor, look).filter(func(it): return String((it[1] as Callable).get_method()) == "_sprite").map(func(it): return String((it[1] as Callable).get_bound_arguments()[0]))
+		frames.append({"walls": names.any(func(n): return n.begins_with("wall_")), "picture": null})
+		return []   # nothing is drawn outside the tree
+	## One frame: the wall pass, then the floor pass, in the engine's order. The frame counter stands still in the suite, so the frame is ended by hand.
+	func frame(floor: Dictionary) -> void:
+		_look_key = []
+		_draw_objects(floor)
+		var t0 := Time.get_ticks_msec()
+		while late and not FFV._jobs.values().all(func(id): return WorkerThreadPool.is_task_completed(int(id))) and Time.get_ticks_msec() - t0 < 20000:
+			OS.delay_msec(5)
+		_draw_floor(floor)
+	func _draw_picture_ground(_floor: Dictionary, look: Dictionary, _mod: Color) -> void:
+		frames[-1].picture = not look.is_empty()
+	func _sprite(_name: String, _cell: Vector2, _z := 0.0, _mod := Color.WHITE) -> void:
+		pass
+
+
+## Frame by frame while a full floor's picture loads: the plain walls or the picture, never both and never neither, also when the last sheet is
+## decoded between the wall pass and the floor pass.
+func test_s4_every_frame_has_one_set_of_walls_while_the_picture_loads() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var floor: Dictionary = s.bunkers[0].understrike_floors[1]
+	floor.room.full13 = "workshop"
+	for late in [true, false]:
+		FFV.finish_jobs()
+		FFV._tex.clear()
+		FFV._whole = {}
+		var v := PassView.new()
+		v.late = late
+		v.mv = {"_world": s.w}
+		v.entrance_id = int(s.bunkers[0].id)
+		v.floor_index = 1
+		v.content_rect = Rect2(0, 34, 1280, 510)
+		v._cabin = {"visible": false}
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 20000 and (v.frames.size() < 3 or v.frames[-1].picture != true or v.frames[-2].picture != true):
+			v.frame(floor)
+			OS.delay_msec(5)
+		var tell := "sheets decoded between the passes" if late else "as it comes"
+		check(v.frames.size() >= 3 and v.frames[0].walls and v.frames[0].picture == false, "%s: the first frame has the plain walls (%s)" % [tell, str(v.frames.slice(0, 2))])
+		check(v.frames[-1].picture == true and not v.frames[-1].walls, "%s: the last has the picture (%s)" % [tell, str(v.frames[-1])])
+		for i in v.frames.size():
+			check(v.frames[i].picture != null and bool(v.frames[i].walls) != bool(v.frames[i].picture), "%s: frame %d has one set of walls (%s)" % [tell, i, str(v.frames[i])])
+		v.free()
 
 
 func _sprites(v: Node2D, floor: Dictionary) -> Array:
@@ -350,6 +406,212 @@ func test_b339_every_tag_is_drawn_and_none_covers_another() -> void:
 	v.free()
 
 
+## Slice 4: a floor where everything happens at once (raiders on it, doors shut, vehicles on the lift), at both sizes. The lockdown line stood
+## over "BAY 1": the tag that found no room near its place went back onto it.
+func test_s4_a_busy_floor_has_no_word_over_another() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	a.understrike_transfer = {"unit_ids": [], "stage": "move", "ticks": 10}
+	var seen := {}
+	for size in [[Rect2(0, 34, 1280, 510), 0.75, Vector2(592, 130)], [Rect2(0, 34, 1920, 780), 1.12, Vector2(868, 150)]]:
+		for what in ["quiet", "raid", "occupied_by"]:
+			for room in [{}, {"id": 4242, "type": "workshop", "remaining_ticks": 0}]:
+				for shut in [false, true]:
+					var v := TagView.new()
+					v.mv = {"_world": s.w}
+					v.entrance_id = int(a.id)
+					v.floor_index = 1
+					v.show()
+					v.content_rect = size[0]
+					v._scale = size[1]
+					v.position = size[2]
+					v._intel_live = false
+					var f: Dictionary = a.understrike_floors[1]
+					f.room = room
+					for k in ["raid", "occupied_by", "lockdown"]:
+						f.erase(k)
+					if what != "quiet":
+						f[what] = {"owner": 1, "strength": 3, "pressure": 0} if what == "raid" else 1
+					if shut:
+						f["lockdown"] = true
+					v._units = []
+					v._draw_labels()
+					var tell := "%s, %s, %s, doors %s" % [str(size[0].size), what, "module" if not room.is_empty() else "empty", "shut" if shut else "open"]
+					check_eq(v.drawn.any(func(t): return String(t.text).begins_with("LOCKDOWN")), shut, tell + ": the lockdown line")
+					check_eq(v.drawn.any(func(t): return String(t.text).begins_with("Build a module")), room.is_empty() and what == "quiet", tell + ": the building line only where one can build")
+					if not room.is_empty() and what == "quiet" and not shut:
+						var lift: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("LIFT"))[0].box
+						var transit: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("vehicles"))[0].box
+						check(absf(transit.position.y - lift.position.y) <= 34.0 and absf(transit.get_center().x - lift.get_center().x) <= 64.0, "%s: 'vehicles in transit' stands under the lift's line (%s, %s)" % [tell, transit, lift])
+					for i in v.drawn.size():
+						seen[String(v.drawn[i].text).get_slice(" ", 0)] = true
+						for k in i:
+							check(not (v.drawn[i].box as Rect2).intersects(v.drawn[k].box), "%s: '%s' and '%s' are apart" % [tell, v.drawn[i].text, v.drawn[k].text])
+					v.free()
+	for word in ["LOCKDOWN", "BAY", "LIFT", "vehicles", "SECTOR", "RAID", "NO", "MODULE", "STAIRS"]:
+		check(seen.has(word), "'%s' was among the words tested (%s)" % [word, str(seen.keys())])
+
+
+## The floor of the play where the fault was seen (1280x720): an empty B3 with a rail station and a portal, held by raiders behind shut doors. The line
+## has its place there, and "BAY 1", whose own place is under it, stands clear.
+func test_s4_the_lockdown_line_of_a_held_station_is_not_over_bay_1() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var fid := int(s.w.sys_state.network13.portals[int(s.portals[0])].floor_id)
+	var index := 0
+	while int(a.understrike_floors[index].id) != fid:
+		index += 1
+	var f: Dictionary = a.understrike_floors[index]
+	f.room = {}
+	f.vehicles = []
+	SimWorld.Network13.Rail13.build_station_now(s.w, a, f)
+	f["occupied_by"] = 1
+	f["occupation_strength"] = 8
+	f["lockdown"] = true
+	var v := TagView.new()
+	v.mv = {"_world": s.w}
+	v.entrance_id = int(a.id)
+	v.floor_index = index
+	v.show()
+	v.content_rect = Rect2(0, 34, 1280, 510)
+	v._fit()
+	v._portals = PortalView13.scan(s.w, f)
+	v._units = []
+	v._draw_labels()
+	var words := v.drawn.map(func(t): return "%s %s" % [t.text, t.box])
+	var line: Array = v.drawn.filter(func(t): return String(t.text).begins_with("LOCKDOWN"))
+	check_eq(line.size(), 1, "the lockdown line is drawn (%s)" % str(words))
+	var R4 = UnderFloorView.ROOM
+	var own: Vector2 = v.to_screen(Vector2(R4.position.x + 6.5, R4.position.y + 0.2), 62.0)
+	check(absf(line[0].box.get_center().x - own.x) < 1.0 and absf(line[0].box.position.y + 13.0 - own.y) < 1.0, "it stands at its own place %s (%s)" % [own, line[0].box])
+	var bay: Vector2 = v.to_screen(v.Floor11.bay_points(f)[0] + Vector2(1.2, 1.9))
+	check(absf(bay.x - line[0].box.get_center().x) < 40.0 and absf(bay.y - line[0].box.position.y) < 30.0, "and BAY 1 belongs right beside it (%s, %s)" % [bay, line[0].box])
+	print("  HELD STATION ", str(words))
+	for want in ["SECTOR OCCUPIED", "BAY 1", "BAY 2", "LIFT", "STAIRS", "MODULE SLOT"]:
+		check(v.drawn.any(func(t): return String(t.text).begins_with(want)), "'%s' is drawn (%s)" % [want, str(words)])
+	for i in v.drawn.size():
+		for k in i:
+			check(not (v.drawn[i].box as Rect2).intersects(v.drawn[k].box), "'%s' and '%s' are apart (%s, %s)" % [v.drawn[i].text, v.drawn[k].text, v.drawn[i].box, v.drawn[k].box])
+	v.free()
+
+
+## On a full floor the lockdown line stands above the picture (it lay on a vehicle in the hall), clear of the banner; on a small one where it was.
+func test_s4_the_lockdown_line_lies_on_no_vehicle_of_a_full_floor() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	var f: Dictionary = a.understrike_floors[0]
+	f["lockdown"] = true
+	for full in [false, true]:
+		f.room = {"id": 4242, "type": "security", "remaining_ticks": 0}
+		if full:
+			f.room["full13"] = "security"
+		for what in ["quiet", "raid"]:
+			for live in [true, false]:
+				var v := TagView.new()
+				v.mv = {"_world": s.w}
+				v.entrance_id = int(a.id)
+				v.show()
+				v.content_rect = Rect2(0, 34, 1280, 510)
+				v._scale = 0.75
+				v.position = Vector2(592, 130)
+				v._intel_live = live
+				f.erase("raid")
+				if what == "raid":
+					f["raid"] = {"owner": 1, "strength": 3, "pressure": 0}
+				v._units = []
+				v._draw_labels()
+				var line: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("LOCKDOWN"))[0].box
+				var tell := "%s, %s, %s" % ["full" if full else "small", what, "seen" if live else "not seen"]
+				check_eq(line.end.y < 135.0, full, tell + ": the line is above the hall only on a full floor (%s)" % line)
+				check(v.drawn.all(func(t): return t.box == line or not (t.box as Rect2).intersects(line)), tell + ": on no other word")
+				v.free()
+
+
+## "vehicles in transit" belongs to the lift's line: with a hull on its place it takes the free spot nearest to that place, sideways too, and does
+## not drop to the far side of the hull among the soldiers (720 play, a reaction force in the lift).
+func test_s4_vehicles_in_transit_stays_by_the_lift() -> void:
+	var o = Orders.new()
+	var s: Dictionary = o._scene()
+	var a: Dictionary = s.bunkers[0]
+	a.understrike_transfer = {"unit_ids": [], "stage": "move", "ticks": 10}
+	var v := TagView.new()
+	v.mv = {"_world": s.w}
+	v.entrance_id = int(a.id)
+	v.floor_index = 1
+	v.show()
+	v.content_rect = Rect2(0, 34, 1280, 510)
+	v._fit()
+	var own := Rect2()
+	var one_step := 0
+	for hull in [Rect2()] + range(24).map(func(n): return Rect2(-40.0 + 24.0 * float(n % 8), -40.0 + 16.0 * float(n / 8), 34.0, 60.0)):
+		if n_a(hull):
+			v._units = []
+		else:
+			v._units = [{"id": 1, "rect": Rect2(hull.position + own.position, hull.size)}]
+		v.drawn.clear()
+		v._draw_labels()
+		var box: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("vehicles"))[0].box
+		if n_a(hull):
+			own = box
+			continue
+		var others: Array = v.drawn.filter(func(t): return t.box != box).map(func(t): return t.box) + [v._units[0].rect]
+		check(not others.any(func(r): return (r as Rect2).intersects(box)), "hull %s: on nothing (%s)" % [v._units[0].rect, box])
+		# its own place: under the lift, never less than 15 px below the lift's line, which steps aside for the hull too
+		var lift: Rect2 = v.drawn.filter(func(t): return String(t.text).begins_with("LIFT"))[0].box
+		var base: Vector2 = v.to_screen(Vector2(UnderFloorView.LIFT.position.x + 2.5, UnderFloorView.LIFT.position.y + 5.5))
+		var place := Vector2(base.x - own.size.x * 0.5, maxf(base.y, lift.position.y + 13.0 + 15.0) - 12.0)
+		var near := INF   # how far the nearest free spot is, with the margin the view keeps round its words (label_box: 2 px at the sides, 3 below)
+		var here := false
+		for col in range(-2, 3):
+			for row in range(-4, 5):
+				var spot := Rect2(place + Vector2(32.0 * float(col), 16.0 * float(row)), own.size).grow_individual(2.0, 0.0, 2.0, 3.0)
+				if v.content_rect.encloses(spot) and not v._units[0].rect.intersects(spot) \
+						and not v.drawn.any(func(t): return t.box != box and (t.box as Rect2).grow_individual(2.0, 0.0, 2.0, 3.0).intersects(spot)):
+					near = minf(near, Vector2(32.0 * float(col), 16.0 * float(row)).length())
+					here = here or (col == 0 and row == 0)
+		if is_finite(near):
+			one_step += 0 if here else 1
+			check(box.position.distance_to(place) < near + 0.5, "hull %s: a free spot is %.1f px from its place, it went %.1f (%s)" % [v._units[0].rect, near, box.position.distance_to(place), box.position - place])
+	check(one_step >= 2, "hulls with a free spot beside the place were seen (%d)" % one_step)
+	v.free()
+
+
+func n_a(r: Rect2) -> bool:
+	return r.size == Vector2.ZERO
+
+
+## A tag whose whole column is taken goes sideways; it was drawn over the others before.
+func test_s4_a_tag_goes_sideways_when_its_column_is_taken() -> void:
+	var v := TagView.new()
+	v.content_rect = Rect2(0, 34, 1280, 510)
+	v._scale = 0.75
+	var p := Vector2(600, 300)
+	var wall := Rect2(p.x - 40.0, p.y - 80.0, 80.0, 160.0)   # further up and down than clear_label_spot looks
+	v._tags = [wall]
+	v._tag(p, "STAIRS", Color.WHITE, 12, true, true)
+	check_eq(v.drawn.size(), 1, "it is drawn")
+	var box: Rect2 = v.drawn[0].box
+	check(not box.intersects(wall), "beside the others, not over them (%s)" % box)
+	check(v.content_rect.encloses(box), "and on the screen")
+	v.free()
+
+
+## A line with a fixed place keeps it: the tag that wants the same spot steps clear.
+func test_s4_a_tag_makes_way_for_a_fixed_line() -> void:
+	var v := TagView.new()
+	v.content_rect = Rect2(0, 34, 1280, 510)
+	v._scale = 0.5
+	var p := Vector2(600, 300)
+	v._fixed(p, "RAID", Color.WHITE, 16, true, true)
+	v._tag(p, "LIFT", Color.WHITE, 13, true, true)
+	check_eq(v.drawn.size(), 2, "both are drawn")
+	check(not (v.drawn[1].box as Rect2).intersects(v.drawn[0].box), "apart (%s, %s)" % [v.drawn[0].box, v.drawn[1].box])
+	v.free()
+
+
 func test_b339_a_floor_tag_never_covers_another() -> void:
 	var p := Vector2(400, 300)
 	var first: Rect2 = _ask(UnderFloorView, "label_box", [p, 90.0, 14, false])
@@ -503,7 +765,7 @@ func test_b346_every_workshop_picture_has_the_scaffold_sheets() -> void:
 				check(FileAccess.file_exists(FFV.DIR % "workshop" + f), f)
 	var lay: Dictionary = FFV.manifest("workshop").draws.hall.emergency
 	check(FFV.ready("workshop", lay), "the picture loads")
-	FFV._keep("workshop", lay)
+	FFV._keep([{"type": "workshop", "mode": "hall", "state": "emergency"}])
 	if check(lay.shadow.has("scaffold"), "a scaffold sheet"):
 		check(FFV._tex.has(FFV.DIR % "workshop" + String(lay.shadow.scaffold.file)), "its sheet is loaded and kept")
 	FFV._tex.clear()
@@ -836,7 +1098,8 @@ func test_b347_without_g13_the_last_drawn_cell_as_before() -> void:
 # ---------------------------------------------------------------- B-348: flat floor art lies under the vehicles
 ## Spots that are floor in every state: [picture, name, tile rect]. The lube pit of bay 1, the wash bay's and the shops' slabs, the marked floors of Storage.
 const FLAT_SPOTS := {"workshop": [["the lube pit", Rect2(10.15, 2.6, 0.45, 2.0)], ["the powerpack shop's slab", Rect2(4.4, 13.1, 3.0, 0.3)]],
-	"storage": [["the rack store's slab", Rect2(9.3, 9.3, 0.4, 1.8)], ["the parcel line's slab", Rect2(10.5, 3.3, 1.0, 0.25)]]}
+	"storage": [["the rack store's slab", Rect2(9.3, 9.3, 0.4, 1.8)], ["the parcel line's slab", Rect2(10.5, 3.3, 1.0, 0.25)]],
+	"security": [["the slab of reaction bay 1", Rect2(11.7, 0.9, 1.7, 1.5)], ["the slab of reaction bay 2", Rect2(13.7, 0.9, 1.6, 1.5)]]}   # s4.tank_hidden
 
 
 func _band_share(type: String, draw: Dictionary, k: int, org: Vector2, spot: Rect2) -> float:

@@ -3,6 +3,7 @@ extends Control
 ## Click or drag moves the camera via MatchView.center_camera_on. Read-only on the sim.
 
 const G3 = preload("res://presentation/hud/g3_faction.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 ## G7.1 CONTROL71 (A4): bigger (192 -> 208, the most the bottom panel's 220 px holds without moving the cargo strip above
 ## it; a larger value needs hud.gd BOTTOM_H room, see the change_request). SIZE is an instance var so ORCH can set it
 ## (before the first draw) without touching this file again.
@@ -347,6 +348,8 @@ func _rebuild_dots(w: SimWorld) -> void:
 	for eid in mem:
 		var m: Dictionary = mem[eid]
 		var mp: Vector2 = m.pos
+		if mv.get("air13") != null and mv.air13.hides_memory(int(eid), m):   # G13 slice 5
+			continue
 		if w.entities.has(int(eid)) and _seen_idx(own_vis, floori(mp.x), floori(mp.y)):
 			continue  # drawn live below
 		var ocol := G3.side_color(w, int(m.owner)) if w.factions.has(int(m.owner)) else Color.RED
@@ -376,6 +379,8 @@ func _rebuild_dots(w: SimWorld) -> void:
 		# Enemies only where the player (or an ally) can see.
 		if not cc[2] and not ally and not _seen_idx(vis, floori(p.x), floori(p.y)):
 			continue
+		if mv.get("air13") != null and mv.air13.hides(e):   # G13 slice 5: an enemy portal nobody has found
+			continue
 		# G4b: concealed enemy snipers stay off the minimap unless our team spots them
 		if not cc[2] and not ally and k == "unit" and e.get("hid", false) and not (e.get("spot", []) as Array).has(G3.team_of(w, pf)):
 			continue
@@ -383,6 +388,12 @@ func _rebuild_dots(w: SimWorld) -> void:
 		var mp2 := _to_mini(p)
 		if k == "building":
 			var half: float = float(e.size) * s.x * 0.5
+			if e.has(Foot13.KEY):   # G13 slice 8: the square parts of a longer footprint, edges first
+				for pass13 in 2:
+					for q in Foot13.squares(e):
+						var h13 := float(q[1]) * s.x * 0.5
+						_dot(_dot_img, _to_mini(Vector2(q[0]) + Vector2.ONE * float(q[1]) * 0.5), h13 + 0.5 if pass13 == 0 else maxf(0.5, h13 - 0.5), edge if pass13 == 0 else col)
+				continue
 			_dot(_dot_img, mp2, half + 0.5, edge)
 			_dot(_dot_img, mp2, maxf(0.5, half - 0.5), col)
 		elif ally:

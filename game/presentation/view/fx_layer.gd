@@ -197,6 +197,8 @@ func muzzle_point(ev: Dictionary, from: Vector2, to: Vector2, cls: String) -> Ar
 					tips = tt
 			if tips.is_empty():
 				tips = Muzzle7.unit_tips(dn, pose, row)
+			if tips.is_empty() and ugv13 != null:   # G13 slice 8: the drones' own manifests
+				tips = ugv13.tips(dn, row)
 		if not tips.is_empty():
 			muzzle7.tip += 1
 			muzzle7_last = [sid, anchor + Muzzle7.pick(tips, n), anchor, n]
@@ -414,6 +416,9 @@ func _height_for(eid: int) -> float:
 	return 8.0 + r * 12.0
 
 
+var ugv13 = null   # G13 slice 8: ugv13_fx.gd, only in a match with the rule strike13
+
+
 func on_shot(ev: Dictionary) -> void:
 	var from: Vector2 = ev.get("from", Vector2.ZERO)
 	var to: Vector2 = ev.get("to", Vector2.ZERO)
@@ -428,6 +433,8 @@ func on_shot(ev: Dictionary) -> void:
 		# G7 MUZZLE7: the shell leaves the barrel tip (was the unit centre + a height guess)
 		var sa: Vector2 = _fx61_muzzle(ev, from, to, "artillery") if lod < 2 else muzzle_point(ev, from, to, "artillery")[0]
 		_add_shell(ev, from, to, sa)
+		return
+	if ugv13 != null and ugv13.take(self, ev, from, to):   # G13 slice 8: interceptors, the laser, 40 mm airburst of the drones
 		return
 	if _air_shot(ev, from, to):
 		return
@@ -518,6 +525,8 @@ func on_destroyed(ev: Dictionary) -> void:
 	var s: Vector2 = _w2s(p)
 	var e = _e()
 	e.lod = lod
+	if kind == "unit" and mv.get("air13") != null and mv.air13.is_craft(String(ev.get("def", ""))):   # G13 slice 5: its own crash
+		return
 	if kind == "unit" and _is_air_def(String(ev.get("def", ""))):
 		_add_crash(s, String(ev.get("cause", "")) == "crashed")
 		e.explosion(s, 14.0, "scorch")
@@ -858,6 +867,8 @@ func _weapon_cls(wid: String) -> int:
 
 ## [lift px, airborne] of entity eid from the snapshot ([0, false] unless an airborne aircraft).
 func _snap_lift(eid: int) -> Array:
+	if mv != null and mv.get("air13") != null and mv.air13.lift.has(eid):   # G13 slice 5: the height the air wing is drawn at
+		return [float(mv.air13.lift[eid]), true]
 	var sn: Dictionary = mv.snap if mv != null and mv.get("snap") is Dictionary else {}
 	var air: Dictionary = sn.get("air", {})
 	var a = air.get(eid)
@@ -882,7 +893,8 @@ func _air_shot(ev: Dictionary, from: Vector2, to: Vector2) -> bool:
 	var hb: float = (float(lt[0]) + 4.0) if bool(lt[1]) else _height_for(tid)
 	# G7 MUZZLE7: air-to-air / air-to-ground / ground-to-air shots leave the shooter's barrel tip (lifted with the
 	# aircraft as drawn) with the class muzzle flash there (was the sim point + lift, no shooter flash at all)
-	var a: Vector2 = _fx61_muzzle(ev, from, to, Fx61Core.weapon_class(String(ev.get("weapon", "")))) if lod < 2 else muzzle_point(ev, from, to, "mg")[0]
+	var own13: bool = mv.get("air13") != null and mv.air13.wing.has(sid)   # G13 slice 5: from the nose, its own flash
+	var a: Vector2 = mv.air13.nose(sid) if own13 else _fx61_muzzle(ev, from, to, Fx61Core.weapon_class(String(ev.get("weapon", "")))) if lod < 2 else muzzle_point(ev, from, to, "mg")[0]
 	var jit := Vector2(_rng.randf_range(-5, 5), _rng.randf_range(-4, 4)) * (1.0 if hit else 4.0)
 	var b: Vector2 = _w2s(to) + Vector2(0, -hb) + jit
 	var wc := _weapon_cls(String(ev.get("weapon", "")))
@@ -915,6 +927,8 @@ func _missile_landed(f: Dictionary) -> void:
 
 func _on_world_events(evs: Array) -> void:
 	for ev in evs:
+		if ugv13 != null:
+			ugv13.event(self, ev)   # G13 slice 8: hard-kill charge, loitering munitions
 		if String(ev.get("type", "")) == "AirStrike":
 			on_air_strike(ev)
 		elif String(ev.get("type", "")) == "DroneBlast" or String(ev.get("type", "")) == "DroneMunitionAway":
@@ -922,6 +936,8 @@ func _on_world_events(evs: Array) -> void:
 		elif String(ev.get("type", "")) == "AiDecision":
 			if String(ev.get("tag", "")) == "smoke":
 				_fx61_smoke(ev)
+		elif String(ev.get("type", "")) in ["AnvilSmoke", "JuggSmoke"]:   # G13 slice 8: the dischargers of the dropship and the Juggernaut
+			_fx61_smoke({"fid": ev.owner, "unit_ids": [ev.id]})
 		elif D71_FX.has(String(ev.get("type", ""))):
 			_fx71(ev)
 		elif String(ev.get("type", "")) != "ShotFired":  # lasers come through on_shot (MatchView dispatch)

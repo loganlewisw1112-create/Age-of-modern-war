@@ -67,5 +67,5 @@ decal on an existing face.
 
 - How the game draws the @2x sheets in play (`ART_HD`, half-size draw). Only the sheets, the check and its strips
   were looked at.
-- Normal and hi-def cells were looked at side by side for Jackal, Rampart, Enforcer, Watcher, Outrider, Stinger, Hornet, Goliath and Juggernaut. The other
+- Normal and hi-def cells were looked at side by side for Jackal, Rampart, Enforcer, Watcher, Outrider, Stinger, Hornet, Goliath and Behemoth. The other
   units passed the check, but their strips were not examined one by one.

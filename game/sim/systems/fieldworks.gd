@@ -176,6 +176,8 @@ static func cover_at(w: SimWorld, cell: Vector2i) -> float:
 static func camo_visible(w: SimWorld, fid: int, t: Dictionary) -> bool:
 	if not t.has("camo_net") or int(t.owner) == fid or w.is_ally(fid, int(t.owner)):
 		return true
+	if t.kind == "building":
+		return SimWorld.Network13.AirTube13.seen_by(w, fid, t)   # G13 slice 5: a launch portal nobody has found
 	if bool(t.get("moving", false)) or w.tick - int(t.get("camo_still", w.tick)) < secs("camo_settle_s", 2.0):
 		return true
 	if w.tick - int(t.get("last_fired_tick", -1000000)) < secs("camo_reveal_s", 4.0):

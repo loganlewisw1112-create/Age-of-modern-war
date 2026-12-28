@@ -117,7 +117,7 @@ static func free_slots(w: SimWorld, b: Dictionary) -> int:
 ## barracks that also quarters the 100-Sentinel reserve, 120 -> 140; absent everywhere else).
 static func cap_of(b: Dictionary) -> int:
 	if b.def == SimWorld.Understrike11.ENTRANCE:
-		return 4 if SimWorld.Understrike11.room_online(b, "security") else 0
+		return 0 if not SimWorld.Understrike11.room_online(b, "security") else (SimWorld.Network13.Command13.GUARDS if SimWorld.Network13.Command13.strong(b) else 4)   # G13 slice 4
 	return slots_of(String(b.def)) + int(b.get("g7_xs", 0))
 
 

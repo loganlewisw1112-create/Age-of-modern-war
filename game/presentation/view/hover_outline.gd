@@ -72,11 +72,12 @@ func _draw() -> void:
 	elif String(e.kind) == "building":
 		var o: Vector2i = e.cell
 		var s := int(e.size)
+		var wh := Vector2i(e.get("fp13", Vector2i(s, s)))   # G13 slice 8: a footprint that is not square
 		var hm: Dictionary = cam.height_map() if cam != null and cam.has_method("height_map") else {}
 		var g := PackedVector2Array()
-		for c in [Vector2(o), Vector2(o.x + s, o.y), Vector2(o.x + s, o.y + s), Vector2(o.x, o.y + s)]:
+		for c in [Vector2(o), Vector2(o.x + wh.x, o.y), Vector2(o.x + wh.x, o.y + wh.y), Vector2(o.x, o.y + wh.y)]:
 			g.append(ViewUtil.world_to_screen_h(hm, c))
-		var lift := Vector2(0.0, -ViewUtil.PICK_BLD_LIFT * s)
+		var lift := Vector2(0.0, -ViewUtil.PICK_BLD_LIFT * s) if mv.get("air13") == null or not mv.air13.is_flat(String(e.def)) else Vector2.ZERO   # G13 slice 5: a portal or a pad lies flat
 		var top := PackedVector2Array()
 		for q in g:
 			top.append(q + lift)
