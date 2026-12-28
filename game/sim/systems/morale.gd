@@ -19,6 +19,7 @@ const WallWalk7 = preload("res://sim/systems/wallwalk7.gd")   # G7 WALL7 CR 3393
 const Movement = preload("res://sim/systems/movement.gd")
 const Tiers = preload("res://sim/systems/tiers.gd")
 const SimIndex = preload("res://sim/systems/sim_index.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Inert7 = preload("res://sim/systems/inert7.gd")   # G7 LPPERF7: def-filtered building lists
 const G6Hooks = preload("res://sim/systems/g6_hooks.gd")  # G6 PERF6: morale_delta
 const NativeCore = preload("res://sim/native_core.gd")  # G6 PERF6-4: morale_scan
@@ -334,6 +335,8 @@ static func _realism_pass(w: SimWorld, every: int) -> void:
 			mv *= float(e.t7mv)   # G7 (THREAT7 CR): Weaver web slow / burrower speed, vehicles included
 		if e.has("mud12"):
 			mv *= float(e.mud12)   # G12 mud season: vehicles off a road
+		if e.has("b13mv"):
+			mv *= float(e.b13mv)   # G13 slice 4 DEF-05: a borer's damaged drive
 		if doc12:
 			mv *= SimWorld.Doctrine12.speed_mult(w, e)   # G12 doctrine
 		if e.has("c8mv"):
@@ -503,8 +506,7 @@ static func _cover_rects(w: SimWorld) -> PackedFloat32Array:
 			continue
 		var r: Rect2
 		if e.kind == "building":
-			var o: Vector2i = e.cell
-			r = Rect2(Vector2(o), Vector2(float(e.size), float(e.size)))
+			r = Foot13.rectf(e)
 		elif e.kind == "wreck":
 			var h := float(e.get("size", 1)) * 0.5
 			var wp: Vector2 = e.pos
@@ -776,8 +778,7 @@ static func _cover_index(w: SimWorld) -> Dictionary:
 			continue
 		var r: Rect2
 		if e.kind == "building":
-			var o: Vector2i = e.cell
-			r = Rect2(Vector2(o), Vector2(float(e.size), float(e.size)))
+			r = Foot13.rectf(e)
 		elif e.kind == "wreck":
 			var h := float(e.get("size", 1)) * 0.5
 			var wp: Vector2 = e.pos

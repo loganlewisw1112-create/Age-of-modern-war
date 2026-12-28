@@ -2786,6 +2786,16 @@ func test_b103_a_make_way_order_counts_only_while_it_moves() -> void:
 	check(bool(Callable(Trips13, "_drives").call(dead, {"id": 1, "pend": {}})), "a vehicle coming out of the ring counts")
 
 
+static var _b105_runs := {}   # "west mode" -> the run: test_b105 and test_b104 judge the same four runs, each made once
+
+
+func _b105_run(west: bool, mode: String) -> Dictionary:
+	var key := "%s %s" % [west, mode]
+	if not _b105_runs.has(key):
+		_b105_runs[key] = _b105_full_run(west, mode)
+	return _b105_runs[key]
+
+
 ## B-104/B-105: probe9 "full": a link of 160 with four arrivals B -> A while A's two departures stand in A's lane (one at the eye, one 1.2 out).
 ## `mode` arr_first: the four arrivals are sent first and the departures when the link is full; same_tick: all six at once. Every tick the
 ## "driving across the hall" words of a queued departure are checked against the vehicle the wait names (_drive_blocker): it must really drive.
@@ -2868,7 +2878,7 @@ func test_b105_full_link_with_departures_in_the_far_lane_all_trips_finish() -> v
 	for west in [false, true]:
 		for mode in ["arr_first", "same_tick"]:
 			var tag := "%s %s" % ["west" if west else "north", mode]
-			var r := _b105_full_run(west, mode)
+			var r := _b105_run(west, mode)
 			if not check(not r.is_empty(), "%s: the fixture was built" % tag):
 				continue
 			check_eq(r.refused, [], "%s: every send was taken" % tag)
@@ -2885,7 +2895,7 @@ func test_b104_queue_words_do_not_flicker() -> void:
 	for west in [false, true]:
 		for mode in ["arr_first", "same_tick"]:
 			var tag := "%s %s" % ["west" if west else "north", mode]
-			var r := _b105_full_run(west, mode)
+			var r := _b105_run(west, mode)
 			if not check(not r.is_empty(), "%s: the fixture was built" % tag):
 				continue
 			var last_first := {}   # trip id -> tick of its last switch to "goes first"

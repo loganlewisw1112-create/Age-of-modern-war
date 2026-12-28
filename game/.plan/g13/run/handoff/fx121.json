@@ -1,0 +1,82 @@
+{
+ "agent": "fx121",
+ "bug": "B-353",
+ "state": "fix finished; last runs still going by themselves",
+ "files": {
+  "sim/systems/trips13.gd": "7c7dac0b7caf3d8b138454564e15b392",
+  "sim/systems/jam13.gd": "bb2ea30bfc016c7beccc9aa1ebaba74f",
+  "sim/systems/floor_types13.gd": "afc1068ffbb1b67794a965b75eb312d3",
+  "sim/systems/understrike_floor11.gd": "a22351446f3e806c121f7116d17fd2f3",
+  "tests/test_solids13s2.gd (new)": "e0afdd7914d24830dc87119d358da182"
+ },
+ "started_from_md5": {
+  "sim/systems/trips13.gd": "b543e2616803619d670a59e06b7b18e7",
+  "sim/systems/jam13.gd": "59ac984d0b7755bf21dc6b2a4c0322de",
+  "sim/systems/floor_types13.gd": "a94d8565e1d5d2a1d8154c46e312cc6b",
+  "sim/systems/understrike_floor11.gd": "82d50a65361363096c9e0a39103db0f6"
+ },
+ "changed": {
+  "trips13": [
+   "_replan_plain",
+   "_hull_way_run",
+   "_way_blocker",
+   "_clear_way_run",
+   "_find_way (new)",
+   "_lane_way (new)",
+   "floor_way (new)",
+   "_with_solids (new)",
+   "_solids (new)",
+   "_meets_solid (new)",
+   "_lane_nodes (new)",
+   "_escape_way",
+   "_leg_room",
+   "const FloorTypes13, SOLID_SLACK"
+  ],
+  "jam13": [
+   "three calls find_path -> Trips13.floor_way, about lines 345, 423, 472; nothing near 295 or 301"
+  ],
+  "floor_types13": [
+   "HALL_SOLIDS",
+   "AISLE_ROWS",
+   "AISLE_SWING",
+   "BAY_EDGES",
+   "bay_edge()"
+  ],
+  "understrike_floor11": [
+   "find_path (bay_edge, vehicles on full halls only)",
+   "_follow (two calls to floor_way for vehicles)"
+  ]
+ },
+ "from": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx121/new/ and C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx121/game/tests/test_solids13s2.gd; copies in RUN/evidence/s2/fx121/files/",
+ "done": {
+  "on exactly these sim md5": [
+   "test_solids13s2 (version without the next-bay check) 3/3",
+   "test_workshop13 16",
+   "test_floor_types13 11",
+   "test_storage13 12",
+   "test_jam13 20",
+   "test_carrier_route13 102",
+   "test_overlap13s2: see tests-summary.log",
+   "test_fullfloor13 23",
+   "test_cut13 12",
+   "test_trips13 88",
+   "test_ns43 21 of 22: test_direct fails on the committed bytes too",
+   "practice hash 59c75b27, held hash 00cf110c, both unchanged",
+   "window 12 drives, 0 faults",
+   "mutants 1, 2, 4 fail the test, old bytes fail it"
+  ],
+  "on earlier bytes of this fix": [
+   "all 17 vehicle types, 3264 ways, 0 faults (all-17-types.log), before the lane points were thinned and the second search changed: run again"
+  ]
+ },
+ "running": [
+  "chain4.sh: seeds 1 to 40 (evidence seeds-1-40.log), then hash5 (hash5.log), then all.done",
+  "chain5.sh: test_solids13s2 with the added check on the new bytes (t-test_solids13s2.log), mutant 3 again (end of mutants.log), Workshop traffic seeds 7 to 12 new and old (traffic-*-7-12.log), then traffic.done"
+ ],
+ "left": [
+  "read those results: the added check (no way through the next bay) has NOT yet been run on the new bytes",
+  "test_solids13s2 --wide=1 on the final bytes",
+  "after the merge with B-354: test_solids13s2, test_jam13, test_trips13, practice hash"
+ ],
+ "next_command": "cd C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/fx121 && ls *.done; grep -a \"^RESULT\\|^FAILURE\" \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s2/fx121/t-test_solids13s2.log\"; tail -3 \"C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s2/fx121/hash5.log\"; after traffic.done: bash run.sh wide test_solids13s2 --wide=1"
+}

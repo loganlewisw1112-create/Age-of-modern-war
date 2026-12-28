@@ -6,7 +6,7 @@ extends RefCounted
 ##   hubs     {bunker_id: {bunker, floor_id, owner}}
 ##   trains   trains13.gd     lifts    lift13.gd
 ## Events (each with owners): Rail13TrackStarted, Rail13TrackPaused, Rail13TrackLaid, Rail13TrackCut, Rail13StationBuilt, Rail13HubStarted, Rail13HubBuilt,
-##   Rail13TrainOrdered, Rail13TrainBuilt, Rail13TrainHeld, Rail13TrainLost, Rail13TrainLooted, Rail13VehicleSent, Rail13VehiclesArrived, Rail13LiftArrived, Rail13LiftStopped, Rail13LiftLost.
+##   Rail13TrainOrdered, Rail13TrainBuilt, Rail13TrainHeld, Rail13TrainLost, Rail13TrainLooted, Rail13VehicleSent, Rail13VehiclesArrived, Rail13VehiclesLeft, Rail13LiftArrived, Rail13LiftStopped, Rail13LiftLost.
 ## Other G13 files reach this one through SimWorld.Network13.Rail13; trains13 and lift13 are preloaded here and come back the same way.
 
 const U = preload("res://sim/systems/understrike11.gd")
@@ -182,6 +182,7 @@ static func lay_error(w: SimWorld, fid: int, link_id: int, bunker: int, kind := 
 	return ""
 
 
+## start: the bunker the first tile was laid from, for the picture; `from` follows the last order (saves from before it have no start).
 ## A new track, or the crews go back to one that is unfinished or cut: only what is missing is laid (rail.gd's rule).
 static func _lay(w: SimWorld, link_id: int, bunker: int, kind: String) -> void:
 	var link: Dictionary = w.sys_state.network13.links[link_id]
@@ -189,7 +190,7 @@ static func _lay(w: SimWorld, link_id: int, bunker: int, kind: String) -> void:
 	var ends := _ends(w, link)
 	if not tracks.has(link_id):
 		tracks[link_id] = {"link": link_id, "kind": kind, "owner": int(link.owner) if link.has("owner") else holder(w, bunker), "a": ends[0], "b": ends[1],
-			"length": int(link.length), "done": 0, "ticks": 0, "from": bunker, "laying": false, "pause": "", "cut": [], "hp": [], "lock": -1}
+			"length": int(link.length), "done": 0, "ticks": 0, "from": bunker, "start": bunker, "laying": false, "pause": "", "cut": [], "hp": [], "lock": -1}
 	var track: Dictionary = tracks[link_id]
 	track.laying = true
 	track.from = bunker
@@ -303,8 +304,14 @@ static func serves(w: SimWorld, bunker: int, link: Dictionary) -> bool:
 	var st: Dictionary = state(w).stations.get(bunker, {})
 	if st.is_empty() or station_shut(w, st) != "":
 		return false
-	if hub_open(w, bunker):
-		return true
+	return hub_open(w, bunker) or on_station_floor(w, bunker, link)
+
+
+## The link comes in on the floor of the bunker's station: no hub is needed between them.
+static func on_station_floor(w: SimWorld, bunker: int, link: Dictionary) -> bool:
+	var st: Dictionary = state(w).stations.get(bunker, {})
+	if st.is_empty() or link.is_empty():
+		return false
 	var portals: Dictionary = w.sys_state.network13.portals
 	for end in [int(link.a), int(link.b)]:
 		if portals.has(end) and int(portals[end].bunker) == bunker:
@@ -371,11 +378,16 @@ static func fills(w: SimWorld, link_id: int, unit: Dictionary) -> bool:
 	return on(w) and bays_of(unit) >= C4.WIDE_BAYS and int(state(w).tracks.get(link_id, {}).get("lock", -1)) >= 0
 
 
-## FullFloor13: a hub floor may be cleared while no train stands in it or is on its way to it.
-static func hub_free(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> bool:
-	if not on(w) or int(state(w).hubs.get(int(entrance.id), {}).get("floor_id", -1)) != int(floor.id):
-		return true
-	return standing(w, int(entrance.id)) == 0
+## FullFloor13: why a hub floor may not be cleared now: a train stands in it or is on its way to it; "" = it may.
+static func hub_busy(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
+	if not on(w) or int(state(w).hubs.get(int(entrance.id), {}).get("floor_id", -1)) != int(floor.get("id", -2)):
+		return ""
+	if standing(w, int(entrance.id)) > 0:
+		return "A train stands in this hub."
+	for id in sorted(state(w).trains):
+		if Trains13.needs_hub(w, state(w).trains[id], int(entrance.id)):
+			return "%s is on its way to this hub: wait until it is through." % state(w).trains[id].name
+	return ""
 
 
 # ---------------------------------------------------------------- station (LOG-04): a wing, fixed beside the main lift
@@ -514,6 +526,8 @@ static func on_filled(w: SimWorld, entrance: Dictionary, work: Dictionary) -> vo
 
 static func _drop_station(w: SimWorld, bunker: int) -> void:
 	state(w).stations.erase(bunker)
+	var lift: Dictionary = state(w).lifts.get(bunker, {})
+	free_bays(w, lift, int(lift.get("run", -1)))   # wrecked while it goes down: nobody comes for the bays it held
 	state(w).lifts.erase(bunker)
 
 
@@ -718,7 +732,7 @@ static func lift_off(floor: Dictionary, unit: Dictionary) -> void:
 	floor.vehicles.erase(unit)
 	if int(floor.get("room", {}).get("priority_vehicle", -1)) == int(unit.id):
 		floor.room.erase("priority_vehicle")
-	for key in ["uorder", "ufp", "ufloor"]:
+	for key in ["uorder", "ufp", "ufloor", Trains13.BOARD_KEY]:
 		unit.erase(key)
 
 

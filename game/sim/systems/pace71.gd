@@ -27,4 +27,8 @@ static func speed_mult(w: SimWorld, e: Dictionary, pos: Vector2) -> float:
 		mult *= float(r.get("road_correction", 0.96))
 	if Creep.on_creep(w, cell) or bool(e.get("g71_mud", false)) or bool(e.get("g71_rubble", false)):
 		mult *= float(r.get("hostile_ground_mult", 0.7))
+	if e.has("ugv13"):
+		mult *= SimWorld.Ugv13.Tech13.speed_mult(w, e)   # G13 slice 8 drones
+	if e.has("jugg13"):
+		mult *= SimWorld.Jugg13.speed_mult(w, e)   # G13 slice 8 Juggernaut
 	return mult

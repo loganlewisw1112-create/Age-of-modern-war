@@ -238,13 +238,15 @@ static func _guard_step(w: SimWorld, e: Dictionary) -> void:
 		return
 	if ot == "retreat":
 		return
-	if ot != "idle" and ot != "move" and ot != "attack_move":
+	if ot != "idle" and ot != "move" and ot != "attack_move" and not (ot == "ugv_auto" and SimWorld.Ugv13.follows(w, e)):   # G13 slice 8: autonomy kit
 		e.erase("guard")
 		return
 	var tp: Vector2 = t.pos
 	var pos: Vector2 = e.pos
 	var reach := float(t.size) * 0.5 if t.kind == "building" else 0.0
 	var d := pos.distance_to(tp) - reach
+	if t.has("fp13"):   # G13 slice 8: a footprint that is not square
+		d = Combat.dist_to(pos, t)
 	var leash := float(Combat.stats(e).sight) + GUARD_DIST
 	if int(e.target) >= 0 and d <= leash:
 		return  # engaging near the ward

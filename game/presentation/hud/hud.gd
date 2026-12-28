@@ -9,9 +9,15 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const NetworkPage13 = preload("res://presentation/hud/network_page13.gd")  # G13 NET-03 / LOG-01: Network page, link and trip orders
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")  # G13 slice 4: Rail tab, station, train, hub and lift cards
 const AirPage13 = preload("res://presentation/hud/air_page13.gd")  # G13 slice 5: the air wing's cards and alerts
+const CommandPage13 = preload("res://presentation/hud/command_page13.gd")  # G13 slice 4: Command Post page, standing orders
+const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")  # G13 slice 4: how a borer bores, its parts
+const AttackPage13 = preload("res://presentation/hud/attack_page13.gd")  # G13 slice 4: attacks on the railway, one alert line each
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")  # G13 slice 2: Stock page, carrier and upgrade buttons
 const Content13 = preload("res://sim/systems/content13.gd")
 const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")  # G13 slice 2: full-floor part of the floor card (WP11b)
+const Ugv13Hud = preload("res://presentation/hud/ugv13_hud.gd")  # G13 slice 8: UGV Works, UGV Bay, drones
+const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")  # G13 slice 8: Drop Facility, Anvils, R&D Hangar, Juggernaut
+const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")  # G13 slice 3: the civilian bunker's screens and alerts
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -41,6 +47,7 @@ const Companies = preload("res://sim/systems/companies.gd")
 const RealismInfo = preload("res://presentation/ui6/realism_info.gd")  # G6.1 (REAL61)
 const Progression = preload("res://sim/systems/progression.gd")       # G6 (UI6a): research_list (side's faction only)
 const Elevation = preload("res://sim/systems/elevation.gd")           # G6 (UI6a, PT6 CR 1193): HIGH GROUND inspector tag
+const BAR_FS := 14         # the two readout rows of the top bar
 const TOP_H := 34.0        # G5 layout (virtual canvas px; ScaledLayer scales them)
 const BOTTOM_H := 220.0    # keep <= 222: UI5b's cargo strip sits right above it (-284..-222)
 const EDGE_M := 12.0
@@ -158,6 +165,7 @@ func notify(text: String, color: Color) -> void:
 
 
 func _on_selection_changed() -> void:
+	Strike13Hud.on_selection(mv)
 	_card_sig = "?"
 	_refresh()
 
@@ -187,6 +195,7 @@ func _build_ui() -> void:
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.custom_minimum_size = Vector2(0, TOP_H)
 	root.add_child(top)
+	F12Hud.slim(top, "panel", "HeaderPanel", 1)   # the two readout rows take the plate's margin: the bar stays as high as it was
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	top.add_child(hb)
@@ -199,21 +208,27 @@ func _build_ui() -> void:
 	res_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	res_strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	hb.add_child(res_strip)
-	var rb := HBoxContainer.new()
-	rb.add_theme_constant_override("separation", 16)
-	res_strip.add_child(rb)
+	# two rows (G13 PLAY-03 P2): one was wider than the canvas, and power, population, stage and clock fell off its end
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	res_strip.add_child(rows)
+	var rb := HBoxContainer.new()   # stocks, power, population, stage
+	var rb2 := HBoxContainer.new()   # food and clock
+	for row in [rb, rb2]:
+		row.add_theme_constant_override("separation", 10)
+		rows.add_child(row)
 	_credits = _tb_label(rb, HT.AMBER, "Credits: spent on everything")
 	_salvage = _tb_label(rb, Color("c9ccc4"), "Salvage: gathered from wrecks and scrap fields")
 	_ore = _tb_label(rb, Color("e0944a"), "Ore: mined by gatherers")
 	_timber = _tb_label(rb, T12Hud.C_TIMBER, "Timber: sawn at your wood building from the logs its vehicle cuts. With Land use on, buildings cost timber too.")
 	_timber.visible = false
-	_food12 = F12Hud.build(self, rb)   # G12 food: stock, rates, Sell 50 / Sell surplus, hunger warning (hidden without food)
+	_food12 = F12Hud.build(self, rb2)  # G12 food: stock, rates, Sell 50 / Sell surplus, hunger warning (hidden without food)
 	_fuel = _tb_label(rb, Color("d9c05a"), "Fuel stock: vehicles and aircraft burn it")
 	_ammo = _tb_label(rb, Color("d08a4a"), "Ammo stock: units restock from it")
 	_power = _tb_label(rb, HT.YELLOW, "Power: use / production")
 	_pop = _tb_label(rb, HT.BLUE, "Population / supply cap")
 	_stage = _tb_label(rb, HT.DIM, "Tech stage")
-	_clock = _tb_label(rb, HT.TEXT, "Match time")
+	_clock = _tb_label(rb2, HT.TEXT, "Match time")
 	_btn_pause = UiKit.button("Pause", "P", "Pause or resume the match")
 	_btn_pause.toggle_mode = true
 	_btn_pause.pressed.connect(_on_pause_pressed)
@@ -512,7 +527,7 @@ func _fit_card() -> void:
 		return
 	var pageable: Array = []
 	for rec in _card_buttons:
-		if is_instance_valid(rec.btn) and ["build", "train", "research", "fac"].has(String(rec.kind)):
+		if is_instance_valid(rec.btn) and ["build", "train", "research", "fac", "ugv13"].has(String(rec.kind)):
 			if cardbar != null and cardbar.hides(rec.btn):
 				continue   # G7 CARDBAR8C: hidden behind an open facility card tab (no page slot)
 			pageable.append(rec.btn)
@@ -594,6 +609,17 @@ func _fit_card() -> void:
 				b.icon = b.get_meta("ui5_icon")
 
 
+## G13 slice 4: the bunker card is built with every order and the ones that do not apply are hidden afterwards, so the first fit made all buttons as low as the
+## hidden ones needed too (34 px: the keys lay on the names) until a hint came up. Fits the card again whenever other buttons show.
+var _shown_now: Array = []
+func _fit_shown() -> void:
+	var kids := _card_grid.get_children()
+	var now: Array = [kids[0].get_instance_id() if not kids.is_empty() else 0, kids.filter(func(c): return (c as Control).visible).size()]
+	if now != _shown_now:
+		_shown_now = now
+		_fit_card()
+
+
 ## B-126: the largest font size from `fs` down to 11 at which the button's text fits its width on one line.
 func _shrink_to_one_line(b: Button, bw: float, fs: int) -> void:
 	var th: Theme = layer.root.theme if layer != null and layer.root != null and layer.root.theme != null else null
@@ -660,7 +686,7 @@ func _cap_stacks() -> void:
 
 
 func _tb_label(parent: Control, col: Color, tip: String = "") -> Label:
-	var l := HT.make_label("", col, UiKit.FS_NUMBER)
+	var l := HT.make_label("", col, BAR_FS)
 	l.add_theme_font_override("font", UiKit.font(true))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.tooltip_text = tip
@@ -682,6 +708,7 @@ func _on_pause_pressed() -> void:
 func _process(delta: float) -> void:
 	# G4 (THREAD): while a sim step is in flight the HUD keeps its last state (it reads live
 	# dicts); it refreshes on the next frame after the hand-over.
+	_acc += delta   # G13: frames with a step in flight count too; at 3x speed most frames have one and the cards stood still for over a second
 	if mv != null and mv.has_method("sim_busy") and mv.sim_busy():
 		return
 	var w := _world()
@@ -695,7 +722,6 @@ func _process(delta: float) -> void:
 		_push_alert(String(a.text), HT.YELLOW, null, String(a.key))
 	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
-	_acc += delta
 	if _acc >= REFRESH_SECS:
 		_acc = 0.0
 		_refresh()
@@ -745,6 +771,8 @@ func _refresh() -> void:
 	_btn_pause.set_pressed_no_signal(paused)
 	_paused_banner.visible = paused and not suppress_banner
 	if _paused_banner.visible:
+		_paused_banner.anchor_top = 0.68 if bunker.active else 0.3   # slice 4: it stood on the lift's label
+		_paused_banner.anchor_bottom = _paused_banner.anchor_top
 		var queued := 0
 		for command in w.pending:
 			if int(command.get("issuer", -1)) == _pf():
@@ -820,6 +848,7 @@ func _def_name(e: Dictionary) -> String:
 
 
 func _order_text(e: Dictionary) -> String:
+	if e.has("pad13"): return SimWorld.AnvilPad13.text(_world(), e)   # G13 slice 8: fuel robots, Repair Mites
 	var o: Dictionary = e.get("order", {"type": "idle"})
 	match String(o.get("type", "idle")):
 		"idle": return "Idle"
@@ -833,6 +862,8 @@ func _order_text(e: Dictionary) -> String:
 		"guard": return "Guarding"
 		"retreat": return "Retreating"
 		"repair": return "Repairing"
+		"anvil": return SimWorld.Anvil13.ship_text(e)   # G13 slice 8
+		"ugv_auto": return "On its own: no control link"
 	return String(o.get("type", "idle"))
 
 
@@ -887,6 +918,7 @@ func _refresh_selection(w: SimWorld) -> void:
 				var bl := SimWorld.AmmoBearer.load_line(e)  # G6.1 BEARER61 CR seq 331: "Ammo load 2.4 / 3"
 				if bl != "":
 					info += "\n" + bl
+				info += BorerPage13.insp_words(w, e, pf)   # G13 slice 4
 			if String(e.carry.get("res", "")) != "" and int(e.carry.get("amt", 0)) > 0:
 				info += "\nCarrying %d %s" % [int(e.carry.amt), e.carry.res]
 		elif e.kind == "building":
@@ -994,10 +1026,12 @@ func _company_training_lines(w: SimWorld, hq_id: int) -> String:
 
 func _status_text(st: String) -> String:
 	match st:
+		"CIVILIAN": return CivilPage13.CIVILIAN_BLOCKED   # G13 POP-03
 		"LOW_POWER": return "low power (build a %s)" % G3.role_name(G3.faction_def(_world(), _pf()), "power", "power plant")
 		"SUPPLY_CAP": return "supply cap reached (build a %s)" % G3.role_name(G3.faction_def(_world(), _pf()), "depot", "depot")
 		"BARRACKS_OFFLINE": return "secure and restore the Barracks sector"
 		"NO_WORKSHOP_BAY": return "restore the Workshop or free a vehicle bay"
+		"GRID_CUT": return "the bunker grid cut this module: restore surface power or build a Power room"   # G13 civil13
 	return st.replace("_", " ").to_lower()
 
 
@@ -1030,16 +1064,21 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 	var id_strs: Array = []
 	for e in ents:
 		id_strs.append(str(int(e.id)))
-	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode)   # G7 CARDBAR8: facility card set + tab
+	var sig := mode + ":" + ",".join(id_strs) + cardbar.sig(mode) + Ugv13Hud.sig(self, mode, ents, w)   # G7 CARDBAR8: facility card set + tab; G13 slice 8: open page
 	if mode == "bunker":
 		sig += bunker.sig()   # G11.1: floor, module and bunker selection
+		if bunker.page == "civil":   # G13 civil13
+			sig += CivilPage13.sig(self, w, ents[0])
 		if bunker.page == "stock":
 			sig += FreightPage13.stock_sig(self, w, ents[0])   # G13: the Stock page's rows and picks
 		else:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	sig += AirPage13.sig(self, w)   # G13 slice 5
 	var qsig := ""
+	if mode == "units":
+		sig += BorerPage13.surface_sig(w, ents)   # G13 slice 4
 	if mode == "building":
+		sig += CommandPage13.floor_sig(w, int(ents[0].id))   # G13 slice 4
 		var items: Array = []
 		for q in ents[0].queue:
 			items.append(String(q.item))
@@ -1083,7 +1122,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		# G3a: the player's faction's buildable defs; hotkeys from data (G3.build_hotkey remaps a
 		# key that collides with an order button, e.g. F = Formation, R = Repair)
 		var used := {}
-		for bid in Content.buildable_for(G3.faction_def(_world(), _pf())):
+		for bid in Content.buildable_for(G3.faction_def(_world(), _pf())) + Ugv13Hud.extra_builds(_world(), _pf()):   # G13 slice 8: strike group
 			if T12Hud.hide_build(_world(), String(bid)):
 				continue   # G12 timber: the wood buildings only with land use on
 			var d: Dictionary = Content.building(String(bid))
@@ -1120,8 +1159,9 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "understrike_lift", "Lower Nearby Vehicles", {}, "us_lift")
 			_add_understrike_action(bid, "understrike_assign_guards", "Assign Guards", {}, "us_guards")
 			_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
+			CommandPage13.add_surface_button(self, bid)   # G13 slice 4
 			produces = []
-		for item in produces:
+		for item in produces.filter(func(i): return SimWorld.Strike13.replaced(_world(), String(i)) == ""):   # G13 slice 8: the Juggernaut replaces the Heavy Battle Mech
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
 			btn.pressed.connect(_on_train_pressed.bind(bid, String(item)))
@@ -1132,6 +1172,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		_add_g6_building_buttons(b, d)
 		g4b_cmd.add_building_buttons(b)
 		AirPage13.building_card(self, b)   # G13 slice 5: launch portal, pad
+		Ugv13Hud.add_card(self, b)   # G13 slice 8
+		Strike13Hud.add_card(self, b)
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1165,8 +1207,19 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == RailPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
 		RailPage13.build(self, e)
 		return
+	if bunker.page == CommandPage13.PAGE and CommandPage13.on(_world(), bid):   # G13 slice 4
+		CommandPage13.build(self, e)
+		return
+	if bunker.page == BorerPage13.PAGE and RailPage13.on(_world()):   # G13 slice 4
+		BorerPage13.build(self)
+		return
 	if bunker.page == "stock" and SimWorld.Network13.plays(_world(), _pf()):   # G13 LOG-01c
 		FreightPage13.build(self, e)
+		return
+	if bunker.page == "civil":   # G13 civil13
+		CivilPage13.build(self, e)
+		return
+	if CivilPage13.build_clinic(self, e):   # G13 B-356: a picked clinic's own orders
 		return
 	var floors: Array = e.get("understrike_floors", [])
 	var index := mini(bunker.floor_index(), floors.size() - 1)
@@ -1177,7 +1230,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 	for key in SimWorld.Understrike11.ROOMS:
 		_add_understrike_action(bid, "understrike_build_room", String(SimWorld.Understrike11.ROOMS[key].name), {"room": key}, "us_" + String(key), keys[k % keys.size()])
 		k += 1
-	_add_understrike_action(bid, "understrike_module_action", "", {}, "us_" + String(room.get("type", "dig")))
+	_add_understrike_action(bid, "understrike_module_action", "", {}, CivilPage13.ICONS.get(String(room.get("type", "")), "us_" + String(room.get("type", "dig"))))
 	# G11.1: decisions the floor is waiting on come first
 	_add_understrike_action(bid, "understrike_work_decision", "Approve Shoring", {"choice": "approve"}, "us_dig")
 	_add_understrike_action(bid, "understrike_work_decision", "Cancel Plan", {"choice": "cancel"}, "us_dig")
@@ -1197,6 +1250,9 @@ func _build_bunker_card(e: Dictionary) -> void:
 		FloorCard13.build(self, e, floors[index] if index >= 0 else {})
 		RailPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 4: station, hub
 		AirPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})   # G13 slice 5
+		CommandPage13.add_floor_buttons(self, e, floors[index] if index >= 0 else {})
+		BorerPage13.add_floor_button(self)
+		CivilPage13.add_floor_buttons(self, e)   # G13 civil13: Residents, Civil Floors
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1306,7 +1362,10 @@ func _build_dig_card(e: Dictionary) -> void:
 		if RailPage13.on(_world()):
 			tools.append(RailPage13.dig_tool(_world()))   # G13 slice 4
 	tools.append(["stair", "", "Stairway Down", HT.cost_text(W11.STAIR_COST), "us_stairs"])
-	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
+	if SimWorld.Life13.may_build(_world(), _pf()):   # G13 civil13: the clinic wing
+		var cl: Dictionary = W11.template_def("clinic")
+		tools.append(["wing", "clinic", String(cl.name), HT.cost_text(cl.cost), String(cl.icon)])
+	var keys := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A"]
 	for i in tools.size():
 		var t: Array = tools[i]
 		var is_g13_icon: bool = NetworkPage13.ICON_FILES.has(String(t[4]))   # the G13 icons are not in the art manifest: ArtCatalog would draw the placeholder
@@ -1412,6 +1471,7 @@ func _understrike_command(base: Dictionary, bunker_e: Dictionary) -> Dictionary:
 			"security":
 				cmd.type = "understrike_assign_guards"
 			"power", "storage", "air": cmd.type = "understrike_toggle_utility"
+			var t when SimWorld.Life13.C3.FLOORS.has(t): cmd.type = "understrike_toggle_utility"   # G13 civil13: Switch Off
 	if cmd.type == "understrike_work_decision":   # G11.1: the faulted work; Cancel Plan falls back to the newest unfinished one
 		var pending: Dictionary = SimWorld.UnderstrikeWorks11.faulted(floors[index])
 		if pending.is_empty() and String(cmd.get("choice", "")) == "cancel":
@@ -1590,6 +1650,9 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	_card_buttons.append({"btn": hold, "kind": "plain"})
 	g2_cmd.add_buttons(mode, ids)
 	g4b_cmd.add_buttons(mode, ids)
+	BorerPage13.add_surface_buttons(self, ids)   # G13 slice 4
+	Ugv13Hud.add_units(self, ids)   # G13 slice 8 drones
+	Strike13Hud.add_units(self, ids)
 
 
 func _card_button(title: String, cost: String, hotkey: String, icon_id: String) -> Button:
@@ -1646,6 +1709,8 @@ func _register_hotkey(key: String, btn: Button) -> void:
 func _update_card_state(mode: String, ents: Array, w: SimWorld) -> void:
 	var pf := _pf()
 	var hint := ""
+	Ugv13Hud.refresh(self, mode, ents, w)   # G13 slice 8: numbers and titles stay current
+	Strike13Hud.refresh(self, mode, ents, w)
 	for rec in _card_buttons:
 		var btn: Button = rec.btn
 		var reason := ""
@@ -1667,7 +1732,7 @@ Research time: %ds
 For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)), HT.cost_text_long(rp.get("cost", {})), int(rp.get("time", 0)), int(rp.get("for_stage", 8))]
 			if reason == "Already researched.":
 				btn.text = "[done] " + G3bData.project_name(String(rec.project), G3.faction_def(w, pf))
-		elif kind == "ui6a":
+		elif kind == "ui6a" or kind == "ugv13":
 			reason = w.preview_command(rec.cmd) if rec.has("cmd") else ""
 			if reason == "":
 				reason = String(rec.get("why", ""))   # `why`: a button's own reason when the sim has none (G13)
@@ -1702,13 +1767,13 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 					reason = w.preview_command(order)
 					if rec.cmd.type == "understrike_module_action":
 						var installed: Dictionary = floor.get("room", {})
-						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0 and not String(installed.type).begins_with("air_")   # G13 slice 5: an air floor has no module action
+						btn.visible = not installed.is_empty() and int(installed.get("remaining_ticks", 1)) == 0 and String(order.type) != "understrike_module_action" and not String(installed.type).begins_with("air_")   # a Transport Hub has no order of this kind, nor has an air floor (slice 5)
 						match String(order.type):
 							"queue_unit":
 								btn.text = "Train Rifle Squad"
 								tip = HT.cost_text_long(Content.production("rifle_squad").cost)
 							"understrike_assign_guards":
-								btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+								btn.text = "Assign Guards (%d/%d)" % [SimWorld.Garrison.occupants(w, int(ents[0].id)).size(), SimWorld.Garrison.cap_of(ents[0])]
 								tip = "Uses bunker infantry first, then nearby idle infantry."
 							"understrike_toggle_utility":
 								var enabled := bool(installed.get("enabled", true))
@@ -1750,6 +1815,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							btn.visible = (floor.get("room", {}).get("type") == "security" or not bunker.active) and guards > 0
 							btn.text = "Release Guards (%d)" % guards
 							tip = "Return the entrance defenders to the surface."
+						if rec.cmd.type == "understrike_module_action" and SimWorld.Life13.C3.FLOORS.has(String(floor.get("room", {}).get("type", ""))):   # G13 civil13
+							reason = CivilPage13.switch_words(btn, floor.room, reason)
+							tip = "Shut this floor down." if btn.text == "Switch Off" else "Start this floor again."
 						if order.type == "understrike_lockdown":   # G11.1
 							var sealed := SimWorld.UnderstrikeFloor11.sealed_units(ents[0], floor).size()
 							btn.text = "Open Blast Doors" if SimWorld.UnderstrikeFloor11.locked(floor) else "Lockdown"
@@ -1768,7 +1836,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							tip = "A second stairway from B%d down to B%d. Squads use it when the main landing is contested." % [index + 1, index + 2]
 						if order.type == "understrike_assign_guards" and not bunker.active:   # G11.1 surface card
 							btn.visible = SimWorld.Understrike11.room_online(ents[0], "security")
-							btn.text = "Assign Guards (%d/4)" % SimWorld.Garrison.occupants(w, int(ents[0].id)).size()
+							btn.text = "Assign Guards (%d/%d)" % [SimWorld.Garrison.occupants(w, int(ents[0].id)).size(), SimWorld.Garrison.cap_of(ents[0])]
 							tip = "Uses bunker infantry first, then nearby idle infantry."
 						if order.type == "understrike_deploy_infantry":
 							var ready := SimWorld.Understrike11.infantry_on_floor(ents[0], int(floor.id)).size()
@@ -1953,6 +2021,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		_hint.text = hint
 		_hint.visible = hint != ""   # an empty label still takes a line
 		_fit_card()
+	if mode == "bunker" and SimWorld.Network13.plays(w, _pf()):
+		_fit_shown()   # G13 slice 4
 	if mode == "building":
 		var q: Array = ents[0].queue
 		for i in _queue_bars.size():
@@ -2080,7 +2150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_bunker_jump = {}
 			_handled()
 			return
-	if k.keycode == KEY_P:
+	if k.keycode == KEY_P and not (bunker.active and k.shift_pressed and _hotkeys.has("SHIFT+P")):   # slice 4: Shift+P opens the Command Post, it paused the game
 		_set_paused(not bool(mv.get("paused")))
 		_handled()
 		return
@@ -2158,11 +2228,14 @@ func _update_alerts() -> void:
 	while not _alerts.is_empty() and now - float(_alerts[0].born) > ALERT_LIFE:
 		_alerts.pop_front()
 	var shown := _alerts.slice(maxi(0, _alerts.size() - ALERT_MAX))
+	var changed := false
 	for i in ALERT_MAX:
 		var l: Label = _alert_box.get_child(i)
+		changed = changed or l.text != (String(shown[i].text) if i < shown.size() else "")
 		if i < shown.size():
 			var a: Dictionary = shown[i]
 			l.text = String(a.text)
+			CivilPage13.wire_alert(self, l, a)   # G13 civil13: a shortage line leads to its floor or page
 			var age := now - float(a.born)
 			var alpha := clampf((ALERT_LIFE - age) / 2.0, 0.0, 1.0)
 			var c: Color = a.color
@@ -2172,6 +2245,8 @@ func _update_alerts() -> void:
 		else:
 			l.text = ""
 			l.visible = false
+	if changed and bunker.active:   # the lines change every frame, the refresh comes every REFRESH_SECS: a new second line lay behind the bottom panel until then
+		bunker.place_alerts(self)
 
 
 func _owner_of(w: SimWorld, ev: Dictionary) -> int:
@@ -2211,16 +2286,22 @@ func _on_events(events: Array) -> void:
 	for ev in events:
 		if AirPage13.event(self, w, ev):   # G13 slice 5
 			continue
-		if String(ev.get("type", "")).begins_with("Network13") or String(ev.get("type", "")).begins_with("Rail13"):   # G13: grouped bunker-network alerts (C14)
-			_g13_alert(w, ev)
+		if ["Network13", "Rail13", "Command13", "Borer13"].any(func(k): return String(ev.get("type", "")).begins_with(k)):   # G13: grouped bunker-network alerts (C14)
+			if not AttackPage13.told_elsewhere(ev, events):
+				_g13_alert(w, ev)
+			continue
+		if Ugv13Hud.on_event(self, w, pf, ev) or Strike13Hud.on_event(self, w, pf, ev):   # G13 slice 8
+			continue
+		if String(ev.get("type", "")) in ["supply13", "Evac13"]:   # G13 civil13: shortage lines, evacuation end
+			CivilPage13.on_event(self, w, ev)
 			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)
-				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raid detected on %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorOccupied":
-				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raiders occupied %s  (Space: view)", HT.RED, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorSecured":
-				_bunker_alert(w, ev, "%s secured", HT.GREEN)
+				_bunker_alert(w, ev, "%s secured", HT.GREEN, AttackPage13.floor_key(w, ev))
 			"UnderstrikeSectorRestored":
 				_bunker_alert(w, ev, "%s restored", HT.GREEN)
 			"UnderstrikeFloorExcavated":
@@ -2376,7 +2457,11 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 	var showing: Array = []
 	for line in _alerts:
 		showing.append(String(line.get("key", "")))
-	var a := RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
+	var a := AttackPage13.alert(w, ev, _pf())
+	if a.has("drop_event"):
+		return
+	if a.is_empty():
+		a = BorerPage13.alert(ev, _pf()) if String(ev.type).begins_with("Borer13") else CommandPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Command13") else RailPage13.alert(w, ev, _pf()) if String(ev.type).begins_with("Rail13") else NetworkPage13.alert(w, ev, _pf(), showing)
 	if a.is_empty():
 		return
 	if bool(a.get("drop", false)):   # G13: the order is met again: its plan line goes
@@ -2387,7 +2472,7 @@ func _g13_alert(w: SimWorld, ev: Dictionary) -> void:
 		_bunker_jump = {"building_id": int(a.building_id), "floor_id": int(a.floor_id), "at": Time.get_ticks_msec()}
 
 
-func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> void:
+func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color, key := "") -> void:
 	var e: Dictionary = w.entities.get(int(ev.get("building_id", -1)), {})
 	if e.is_empty() or int(e.get("owner", -1)) != _pf():
 		return
@@ -2400,5 +2485,5 @@ func _bunker_alert(w: SimWorld, ev: Dictionary, text: String, color: Color) -> v
 	if SimWorld.Network13.plays(w, _pf()):   # G13: with several bunkers an alert names its bunker ("Bunker 2 · B3")
 		var bname := SimWorld.Network13.bunker_name(w, int(e.id))
 		where = "%s · %s" % [bname, where] if depth > 0 else bname
-	_push_alert(text % where, color)
+	_push_alert(text % where, color, null, key)
 	_bunker_jump = {"building_id": int(e.id), "floor_id": int(ev.get("floor_id", -1)), "at": Time.get_ticks_msec()}

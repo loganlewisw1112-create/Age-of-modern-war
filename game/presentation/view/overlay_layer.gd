@@ -5,6 +5,7 @@ extends Node2D
 
 const ViewUtil = preload("res://presentation/view/view_util.gd")
 const Construction = preload("res://sim/systems/construction.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # B-333: a damaged carrier
 const Settings = preload("res://presentation/menu/settings.gd")  # G5 (UI5b): health-bar setting
 
@@ -452,6 +453,11 @@ func _diamond(o: Vector2, s: float) -> PackedVector2Array:
 		_w2s(o + Vector2(s, s)), _w2s(o + Vector2(0, s))])
 
 
+## G13 slice 8: the same for w x h cells.
+func _diamond_wh(o: Vector2, wh: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([_w2s(o), _w2s(o + Vector2(wh.x, 0)), _w2s(o + wh), _w2s(o + Vector2(0, wh.y))])
+
+
 const _MotionW = preload("res://presentation/view/motion.gd")   # G7 WALL7
 const PIP_MAX := 16   # G7: garrisons with more slots show a count badge instead of one pip per slot
 
@@ -466,7 +472,8 @@ func _draw_rings() -> void:
 			continue
 		var col := _rel_color(int(e.owner))
 		if e.kind == "building":
-			var pts := _diamond(Vector2(e.cell), float(e.size))
+			var g13 := 0.15 if e.has(Foot13.KEY) else 0.0   # G13 slice 8: their slabs fill the footprint and would hide the ring
+			var pts := _diamond_wh(Vector2(e.cell) - Vector2.ONE * g13, Vector2(Foot13.of(e)) + Vector2.ONE * g13 * 2.0)
 			pts.append(pts[0])
 			draw_polyline(pts, col, 2.0)
 			continue
@@ -615,7 +622,7 @@ func _draw_ghost() -> void:
 	if def == "":
 		return
 	var d := Content.building(def)
-	var size := int(d.get("size", 1))
+	var wh := Foot13.of_def(d)
 	var p: Vector2 = mv.mouse_world()
 	var o: Vector2i = mv.placement_origin(def, p)
 	var w = _live_world()
@@ -623,14 +630,14 @@ func _draw_ghost() -> void:
 	var ok := err == ""
 	var fill := Color(0.2, 0.9, 0.3, 0.35) if ok else Color(0.95, 0.2, 0.15, 0.35)
 	var line := Color(0.4, 1.0, 0.5, 0.95) if ok else Color(1.0, 0.35, 0.3, 0.95)
-	for dy in size:
-		for dx in size:
+	for dy in wh.y:
+		for dx in wh.x:
 			var c := o + Vector2i(dx, dy)
 			var cell_ok: bool = ok or (w != null and w.in_bounds(c) and Terrain.buildable(w.terrain_at(c)))
 			var cf := fill if cell_ok else Color(0.95, 0.2, 0.15, 0.5)
 			var pts := _diamond(Vector2(c), 1.0)
 			draw_colored_polygon(pts, cf)
-	var outline := _diamond(Vector2(o), float(size))
+	var outline := _diamond_wh(Vector2(o), Vector2(wh))
 	outline.append(outline[0])
 	draw_polyline(outline, line, 2.0)
 	# tooltip: name, cost, reason (constant on-screen size regardless of zoom)
@@ -642,7 +649,7 @@ func _draw_ghost() -> void:
 	var lines := ["%s  %s" % [String(d.get("name", def)), "  ".join(parts)]]
 	if not ok:
 		lines.append(err)
-	var anchor: Vector2 = _w2s(Vector2(o) + Vector2(size, size) * 0.5) + Vector2(0, size * 16 + 12)
+	var anchor: Vector2 = _w2s(Vector2(o) + Vector2(wh) * 0.5) + Vector2(0, (wh.x + wh.y) * 8 + 12)
 	var z: float = mv.camera.zoom.x
 	draw_set_transform(anchor, 0.0, Vector2.ONE / z)
 	var font := ThemeDB.fallback_font

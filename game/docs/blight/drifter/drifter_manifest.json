@@ -1,0 +1,277 @@
+{
+  "unit": "drifter",
+  "name": "Drifter",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "drifter_idle.png",
+      "hd": "drifter_idle@2x.png",
+      "mask": "drifter_idle_mask.png",
+      "mask_hd": "drifter_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        58,
+        56
+      ],
+      "pivot": [
+        13,
+        46
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "drift",
+      "kind": "move",
+      "file": "drifter_drift.png",
+      "hd": "drifter_drift@2x.png",
+      "mask": "drifter_drift_mask.png",
+      "mask_hd": "drifter_drift_mask@2x.png",
+      "frames": [
+        "drift_0",
+        "drift_1",
+        "drift_2",
+        "drift_3",
+        "drift_4",
+        "drift_5",
+        "drift_6",
+        "drift_7"
+      ],
+      "cell": [
+        60,
+        57
+      ],
+      "pivot": [
+        14,
+        47
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "descend",
+      "kind": "attack",
+      "file": "drifter_descend.png",
+      "hd": "drifter_descend@2x.png",
+      "mask": "drifter_descend_mask.png",
+      "mask_hd": "drifter_descend_mask@2x.png",
+      "frames": [
+        "descend_0",
+        "descend_1",
+        "descend_2",
+        "descend_3",
+        "descend_4",
+        "descend_5"
+      ],
+      "cell": [
+        98,
+        72
+      ],
+      "pivot": [
+        37,
+        52
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "set": "shrink",
+      "kind": "defense",
+      "file": "drifter_shrink.png",
+      "hd": "drifter_shrink@2x.png",
+      "mask": "drifter_shrink_mask.png",
+      "mask_hd": "drifter_shrink_mask@2x.png",
+      "frames": [
+        "shrink_0",
+        "shrink_1",
+        "shrink_2",
+        "shrink_3"
+      ],
+      "cell": [
+        55,
+        55
+      ],
+      "pivot": [
+        11,
+        46
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "wind_drift",
+      "kind": "signature",
+      "file": "drifter_wind_drift.png",
+      "hd": "drifter_wind_drift@2x.png",
+      "mask": "drifter_wind_drift_mask.png",
+      "mask_hd": "drifter_wind_drift_mask@2x.png",
+      "frames": [
+        "wind_drift_0",
+        "wind_drift_1",
+        "wind_drift_2",
+        "wind_drift_3",
+        "wind_drift_4",
+        "wind_drift_5"
+      ],
+      "cell": [
+        73,
+        68
+      ],
+      "pivot": [
+        19,
+        57
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "drifter_death.png",
+      "hd": "drifter_death@2x.png",
+      "mask": "drifter_death_mask.png",
+      "mask_hd": "drifter_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        89,
+        71
+      ],
+      "pivot": [
+        31,
+        53
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "drifter_icon.png",
+  "contact": "drifter_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/drift.gif",
+      "sets": [
+        "drift"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/descend.gif",
+      "sets": [
+        "descend"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shrink.gif",
+      "sets": [
+        "shrink"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/wind_drift.gif",
+      "sets": [
+        "wind_drift"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "drift",
+        "descend",
+        "shrink",
+        "wind_drift",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/descend_hit.gif",
+      "sets": [
+        "descend"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": false
+    }
+  ],
+  "concept_sheet": "drifter_concept.png",
+  "soldier": {
+    "file": "drifter_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

@@ -140,7 +140,7 @@ static func _free(w: SimWorld, unit: Dictionary) -> bool:
 	var cargo = unit.get("cargo", {})
 	if cargo is Dictionary and (not (cargo.get("goods", {}) as Dictionary).is_empty() or not (cargo.get("vehicle", {}) as Dictionary).is_empty()):
 		return false
-	return not _in_job(w, int(unit.id)) and not _carrier_busy(w, int(unit.id))
+	return not unit.has("rail13_board") and not _in_job(w, int(unit.id)) and not _carrier_busy(w, int(unit.id))
 
 
 ## Sum of link lengths of the current route from -> to; 0 in the same bunker, -1 without a route.

@@ -1,0 +1,56 @@
+{
+ "agent": "s4-sim2",
+ "written": "2026-12-25 about 09:15 local, hand-off line reached (106 calls)",
+ "committed": "7ff13777f (by orch, as orch stated)",
+ "done": [
+  "hub blocks: content13_s4.gd HUB_BLOCKS (plus the closed gap x16..19,y3)",
+  "FLR-04: sim/systems/command13.gd, tests/test_command13.gd, 14/14 in evidence/s4/sim2/new_a.log",
+  "DEF-02 and DEF-04: sim/systems/attacks13.gd, tests/test_attacks13.gd, 10/10 in evidence/s4/sim2/new_b.log",
+  "rail worst tick: trips13.gd find_route judges a link only when the search reaches it. 9024 -> 4547 us worst, 460 -> 358 us average, under load on battery; match hash equal; 864/864 routes equal (evidence/s4/sim2/perf_before.log, perf_after.log, routes.log)",
+  "FCT-S4 and SAFE-S4 extended: test_fct13s4 7/7 (new_a.log), test_save13s4 5/5 (new_b.log)",
+  "final files: practice hash EQUAL to base c590396c7 (evidence/s4/sim2/prac_compare_final.log), HASH5 PASS 5/5 (hash5_final.log), 10k check pass (first entry of reg_final.log)"
+ ],
+ "running": [
+  {
+   "what": "regression, tmp/s4-sim2/final.sh, one Godot after another; was in test_trips13 at 09:14",
+   "log": "evidence/s4/sim2/reg_final.log",
+   "finished_when": "tmp/s4-sim2/loop.stop exists",
+   "note": "the entries up to test_trips13 ran before the train-event edit, the later ones run with it"
+  },
+  {
+   "what": "mutant chain, tmp/s4-sim2/muts.sh: WAITS for loop.stop, then copies sim and tests from wt4 to its scratch copy and runs 47 mutants; NONE RUN YET",
+   "log": "evidence/s4/sim2/mutants.log",
+   "finished_when": "tmp/s4-sim2/mut.stop exists",
+   "note": "both may die when s4-sim2 ends: check the logs. Do not leave sim/ half edited at the moment the chain copies it"
+  }
+ ],
+ "left": [
+  "read reg_final.log to the end; fix any failure",
+  "confirm the train-event test, then answer s4-view2 on the board",
+  "read mutants.log; strengthen the test of any survivor",
+  "hash5 and practice hash were taken before the train-event edit (event fields only): repeat hash5 once",
+  "DEF-05 (borer_parts13.gd) and DEF-06 (signature13.gd): not started, no file made",
+  "delete tmp/s4-sim2/basegame and mutgame (check first that they hold no junction)"
+ ],
+ "next_command": "cd RUN; ls tmp/s4-sim2/loop.stop tmp/s4-sim2/mut.stop; grep \"FAIL\\| rc \\|^RESULT\" evidence/s4/sim2/reg_final.log; if the regression died: bash tmp/s4-sim2/sreg.sh \"<GAME>\" \"<RUN>/evidence/s4/sim2/reg_rest.log\" <tests without a line>; if the mutants died: rm -f tmp/s4-sim2/mut.stop; bash tmp/s4-sim2/muts.sh (needs loop.stop to exist)",
+ "files": [
+  "sim/systems/{command13,attacks13}.gd",
+  "hooks: network13, rail13, trains13, trips13, raids13, garrison, fullfloor13, understrike11, understrike_floor11, content13_s4, floor_types13, world.gd",
+  "tests/test_{command13,attacks13,fct13s4,save13s4,floor_types13}.gd"
+ ],
+ "notes": [
+  "test_floor_types13 expectations for security changed: slice 4 builds that floor",
+  "for s4-view1: board fact s4.read.command13 (freight_page13.gd:459 must use FullFloor13.upgradable; guard text must use Garrison.cap_of)"
+ ],
+ "train_event_request": {
+  "topic": "s4.train_event_place",
+  "state": "WRITTEN, NOT RUN",
+  "what": "Rail13TrainLost and Rail13TrainLooted now carry link_id (train.lk) and building_id (train.at when lk < 0, else -1), through Trains13.place_of",
+  "test": "test_attacks13::test_the_reports_name_the_place (also checks that a report changes no state hash)",
+  "verify": "the regression reaches test_attacks13 with the new file; else run it alone"
+ },
+ "uncommitted": [
+  "sim/systems/trains13.gd",
+  "tests/test_attacks13.gd"
+ ]
+}

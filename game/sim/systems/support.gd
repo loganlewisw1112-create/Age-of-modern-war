@@ -469,7 +469,7 @@ static func _pier_near(w: SimWorld, truck: Dictionary):
 			continue
 		if not (String(b.def).ends_with("_supply_pier") or bool(Content.building(String(b.def)).get("pier", false))):
 			continue
-		var d := Construction.footprint_dist(truck.pos, b.cell, int(b.size))
+		var d := Construction.footprint_dist(truck.pos, b.cell, int(b.size), b)
 		if d <= r and d < bd:
 			bd = d
 			best = b
@@ -573,7 +573,7 @@ static func _refill_step(w: SimWorld, e: Dictionary, ts: Dictionary) -> void:
 	if b == null:
 		return   # nothing to reload from: wait
 	var near := 3.0 if not NAVAL.has(_mc(e)) else float(Content.rules().get("g6_naval", {}).get("supply_ship_refill_radius", 3.0))
-	if Construction.footprint_dist(e.pos, b.cell, int(b.size)) <= near:
+	if Construction.footprint_dist(e.pos, b.cell, int(b.size), b) <= near:
 		if bool(e.moving):
 			Movement.stop_path(e)
 			e.order = {"type": "idle"}
@@ -604,7 +604,7 @@ static func _nearest_depot(w: SimWorld, e: Dictionary):
 				continue
 		elif not (bool(d.get("is_hq", false)) or bool(d.get("supply_point", false)) or d.has("refines")):
 			continue
-		var dist := Construction.footprint_dist(e.pos, b.cell, int(b.size))
+		var dist := Construction.footprint_dist(e.pos, b.cell, int(b.size), b)
 		if dist < bd:
 			bd = dist
 			best = b

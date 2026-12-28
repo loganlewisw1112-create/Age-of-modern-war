@@ -27,7 +27,9 @@ static func research_table() -> Dictionary:
 
 static func project(id: String) -> Dictionary:
 	var p: Dictionary = research_table().get(id, {})
-	return p if not p.is_empty() else Content.research(id)   # G13 slice 5: the air wing's projects
+	if p.is_empty():
+		p = Content.research(id)   # G13 slice 5: the air wing's projects
+	return p if not p.is_empty() else SimWorld.Strike13.def("research", id)   # G13 slice 8: only ids missing from the G12 table
 
 
 ## Project ids in content order (keys starting with "_" are metadata).

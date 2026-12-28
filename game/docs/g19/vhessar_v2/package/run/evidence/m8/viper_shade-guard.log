@@ -1,0 +1,7 @@
+GUARD viper_shade viper_shade_blade_flurry@2x.png moved=1
+GUARD viper_shade viper_shade_death@2x.png moved=4
+GUARD viper_shade viper_shade_grapple_exfil@2x.png moved=9
+GUARD viper_shade viper_shade_needle_shot@2x.png moved=4
+GUARD viper_shade viper_shade_shadow_strike@2x.png moved=3
+GUARD viper_shade viper_shade_sneak@2x.png moved=5
+G18_VH2_PALETTE_GUARD viper_shade moved=26

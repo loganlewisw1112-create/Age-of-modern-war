@@ -1,0 +1,281 @@
+{
+  "unit": "flakmaw",
+  "name": "Flakmaw",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "flakmaw_idle.png",
+      "hd": "flakmaw_idle@2x.png",
+      "mask": "flakmaw_idle_mask.png",
+      "mask_hd": "flakmaw_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        59,
+        44
+      ],
+      "pivot": [
+        21,
+        32
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "walk",
+      "kind": "move",
+      "file": "flakmaw_walk.png",
+      "hd": "flakmaw_walk@2x.png",
+      "mask": "flakmaw_walk_mask.png",
+      "mask_hd": "flakmaw_walk_mask@2x.png",
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "cell": [
+        62,
+        45
+      ],
+      "pivot": [
+        24,
+        32
+      ],
+      "fps": 9,
+      "loop": true
+    },
+    {
+      "set": "flak",
+      "kind": "attack",
+      "file": "flakmaw_flak.png",
+      "hd": "flakmaw_flak@2x.png",
+      "mask": "flakmaw_flak_mask.png",
+      "mask_hd": "flakmaw_flak_mask@2x.png",
+      "frames": [
+        "flak_0",
+        "flak_1",
+        "flak_2",
+        "flak_3",
+        "flak_4",
+        "flak_5",
+        "flak_6",
+        "flak_7"
+      ],
+      "cell": [
+        117,
+        95
+      ],
+      "pivot": [
+        35,
+        75
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "hunker",
+      "kind": "defense",
+      "file": "flakmaw_hunker.png",
+      "hd": "flakmaw_hunker@2x.png",
+      "mask": "flakmaw_hunker_mask.png",
+      "mask_hd": "flakmaw_hunker_mask@2x.png",
+      "frames": [
+        "hunker_0",
+        "hunker_1",
+        "hunker_2",
+        "hunker_3"
+      ],
+      "cell": [
+        53,
+        40
+      ],
+      "pivot": [
+        21,
+        29
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "set": "flak_screen",
+      "kind": "signature",
+      "file": "flakmaw_flak_screen.png",
+      "hd": "flakmaw_flak_screen@2x.png",
+      "mask": "flakmaw_flak_screen_mask.png",
+      "mask_hd": "flakmaw_flak_screen_mask@2x.png",
+      "frames": [
+        "flak_screen_0",
+        "flak_screen_1",
+        "flak_screen_2",
+        "flak_screen_3",
+        "flak_screen_4",
+        "flak_screen_5",
+        "flak_screen_6",
+        "flak_screen_7"
+      ],
+      "cell": [
+        120,
+        100
+      ],
+      "pivot": [
+        36,
+        78
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "flakmaw_death.png",
+      "hd": "flakmaw_death@2x.png",
+      "mask": "flakmaw_death_mask.png",
+      "mask_hd": "flakmaw_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        58,
+        44
+      ],
+      "pivot": [
+        21,
+        32
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "flakmaw_icon.png",
+  "contact": "flakmaw_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/flak.gif",
+      "sets": [
+        "flak"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/hunker.gif",
+      "sets": [
+        "hunker"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/flak_screen.gif",
+      "sets": [
+        "flak_screen"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "flak",
+        "hunker",
+        "flak_screen",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/flak_kill.gif",
+      "sets": [
+        "flak"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_uav.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "flakmaw_concept.png",
+  "soldier": {
+    "file": "flakmaw_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

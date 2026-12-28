@@ -1,0 +1,6 @@
+GUARD viper_breacher viper_breacher_breach_charge@2x.png moved=5
+GUARD viper_breacher viper_breacher_death@2x.png moved=6
+GUARD viper_breacher viper_breacher_glaive_guard@2x.png moved=6
+GUARD viper_breacher viper_breacher_glaive_strike@2x.png moved=8
+GUARD viper_breacher viper_breacher_walk@2x.png moved=4
+G18_VH2_PALETTE_GUARD viper_breacher moved=29

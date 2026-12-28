@@ -120,6 +120,8 @@ static func _validate_connect(w: SimWorld, cmd: Dictionary, entrance: Dictionary
 			return "That portal already has a link."
 	if _borer_on(w, entrance, pid, vid, "gallery").is_empty():
 		return "Park a Leviathan-class borer on B%d, the portal's floor." % _b(w, pid)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -147,6 +149,8 @@ static func _validate_line(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "lining").is_empty():
 		return "Park an Atlas-class borer on B%d, the floor of this link's portal." % _b(w, here)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -168,6 +172,8 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "gallery").is_empty():
 		return "A collapsed link must be re-bored: park a Leviathan-class borer on B%d." % _b(w, here)
+	if SimWorld.Network13.BorerParts13.job_error(entrance, vid) != "":
+		return SimWorld.Network13.BorerParts13.job_error(entrance, vid)   # slice 4 DEF-05
 	if _busy(w, vid, link):
 		return "This borer is busy with another job."
 	if not U.bunker_has_power(w, entrance):
@@ -322,6 +328,9 @@ static func _job_check(w: SimWorld, job: Dictionary, who_key: String, job_key: S
 			job[who_key] = -1   # the player gave it another order
 			return lost
 		return MOVING   # still on its way (B-016): not a pause
+	var out: String = SimWorld.Network13.BorerParts13.stop(w, entrance, floor, unit)   # slice 4 DEF-05
+	if out != "":
+		return "Paused: " + out
 	if not U.bunker_has_power(w, entrance):
 		return "Paused: no power in %s." % _name(w, int(entrance.id))
 	return ""
@@ -348,10 +357,13 @@ static func arriving(w: SimWorld, link: Dictionary) -> bool:
 ## One tile of work, paid in ore at the tile's start (nothing up front, nothing to refund). True when a tile finished.
 ## Slice 2 (Q3): the ore comes from the working bunker's stock first, the surface pool while its entrance is open.
 static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, cause: String, entrance: Dictionary) -> String:
+	var steps: int = SimWorld.Network13.Signature13.work(w, entrance, job)   # slice 4: 1 without DEF-05 and DEF-06
+	if steps <= 0:
+		return ""
 	if int(job.ticks) >= tile_ticks:
 		if not SimWorld.Stock13.spend_at(w, entrance, {"ore": ore}, cause):
 			return "Paused: not enough ore (%d a tile)." % ore
-	job.ticks = int(job.ticks) - 1
+	job.ticks = int(job.ticks) - steps
 	if int(job.ticks) <= 0:
 		job.ticks = tile_ticks
 		job.done = int(job.done) + 1
@@ -561,6 +573,9 @@ static func usable(w: SimWorld, link: Dictionary) -> bool:
 		owner = fid
 	if link.has("owner") and int(link.owner) != owner:
 		return false
+	for end in [int(link.a), int(link.b)]:   # G13 civil13: the isolation run
+		if SimWorld.Supply13.cut_off(w, int(w.sys_state[KEY].portals[end].bunker)):
+			return false
 	return w.factions.has(owner) and String(w.factions[owner].faction_def) == "human_a"
 
 

@@ -1,0 +1,53 @@
+{
+ "from": "s3-fix1",
+ "tree": "G13_Dev/wt3 (g13-s3), nothing committed",
+ "done": [
+  "P1 homes: Residential bunks first, plain floors next, crowded last; 8 mutants killed (mutants.log)",
+  "P2 top bar in two rows; nothing cut at 1280x720 and 1920x1080, practice and normal, usual and longest numbers; bar 38 high (was 42); old bar fails the same probe",
+  "Bunker 1 B1 and B3 viewed at 1280x720: residents beside the parked vehicles, no overlap seen",
+  "SLICE3_PLAY.md homes line",
+  "PLAY_G13_S3.bat first-run step + tools/first_run cache files (NOT yet launched)"
+ ],
+ "files_changed_wt3": [
+  "PLAY_G13_S3.bat",
+  "game/docs/g13/SLICE3_PLAY.md",
+  "game/presentation/hud/food12_hud.gd",
+  "game/presentation/hud/hud.gd",
+  "game/sim/systems/life13.gd",
+  "game/sim/systems/people13.gd",
+  "game/tests/test_homes13.gd (new)",
+  "game/tests/test_topbar13.gd (new)",
+  "game/tests/topbar13_probe.gd (new)",
+  "game/tests/test_first_run13.gd (new, NEVER RUN)",
+  "game/tools/first_run/global_script_class_cache.cfg (new)",
+  "game/tools/first_run/extension_list.cfg (new)"
+ ],
+ "tests": [
+  "test_play13s3 pass=4 fail=0 (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/play13s3.log)",
+  "fct13s3,safe13s3,gov13,people13,housing13,homes13,day13,evac13,life13,supply13,switch13,residents13,life_view13 pass=117 fail=0 (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/tests-people.log)",
+  "topbar13 + food12 pass=15 fail=0 (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/topbar.log)",
+  "old bar mutant cuts power/pop/stage/clock (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/topbar-mutant-oldbar.log)"
+ ],
+ "fresh_start": [
+  "WITHOUT .godot the game does NOT start: parse errors, Could not find type SimWorld (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/fresh.log). The game reads PNGs and TTFs raw, but the 13 class_names need the class cache.",
+  "Full --import is no fix: segfault after about 35 min at rts_mil_regular.ttf (C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/fresh-import.log); the bat lines that ran it are removed",
+  "S1 and S2 bats start Godot directly too, so they fail the same way (by reading; not launched)",
+  "Fix written, NOT TESTED: bat copies game/tools/first_run/*.cfg into game/.godot when the class list is missing"
+ ],
+ "clone": {
+  "path": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-fix1/clone",
+  "state": "rmtree removed the old clone but failed on the top folder (only first_run.bat inside, the bat's copy step extracted); no clone/game yet"
+ },
+ "next_command": [
+  "py -3.13 C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-play2/clone.py C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-fix1/clone/game   (after git add or before commit: it takes tracked + untracked, so tools/ is SKIPPED by clone.py: also copy game/tools/first_run into clone/game/tools/first_run)",
+  "cmd //c the file clone/first_run.bat, then: bash C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tools/slot.sh window bash C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-fix1/fresh.sh  (edit fresh.sh path from tmp/s3-fix1/fresh to tmp/s3-fix1/clone/game; it writes C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/evidence/s3/fix1/fresh.log and fresh.png)",
+  "then delete the clone: py -3.13 -c \"import shutil; shutil.rmtree(r'C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt/game/.plan/g13/run/tmp/s3-fix1/clone')\""
+ ],
+ "left": [
+  "fresh-start test of the fix",
+  "test_first_run13",
+  "hud tests: test_hud,test_hud13,test_hud13s2b,test_hud13s2c,test_hud13s2d,test_hud13s3,test_ui6a,test_ui_fit,test_clinic_card13,test_clinic_view13,test_card_width13,test_ui3,test_ui_panels",
+  "hash5",
+  "10k"
+ ]
+}

@@ -1,0 +1,6 @@
+EXTENTS plasma_cannon@1x clipped=[(3, 4), (7, 4)] min_margin_px=0 at(facing,frame)=(3, 4) frame4_margins_by_facing=[42, 55, 42, 0, 54, 61, 54, 0] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]
+EXTENTS plasma_cannon@2x clipped=[(3, 4), (7, 4)] min_margin_px=0 at(facing,frame)=(3, 4) frame4_margins_by_facing=[85, 110, 85, 0, 108, 120, 108, 0] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]
+EXTENTS artillery_fire@1x clipped=[] min_margin_px=7 at(facing,frame)=(5, 4) frame4_margins_by_facing=[35, 47, 34, 36, 49, 7, 31, 36] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]
+EXTENTS artillery_fire@2x clipped=[] min_margin_px=14 at(facing,frame)=(5, 4) frame4_margins_by_facing=[68, 95, 68, 73, 99, 14, 62, 73] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]
+EXTENTS plasma_cannon@1x clipped=[] min_margin_px=10 at(facing,frame)=(3, 4) frame4_margins_by_facing=[42, 55, 42, 10, 54, 62, 54, 10] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]
+EXTENTS plasma_cannon@2x clipped=[] min_margin_px=19 at(facing,frame)=(3, 4) frame4_margins_by_facing=[85, 110, 85, 19, 108, 124, 108, 19] cells_changed_vs_ref=48 frames_changed=[0, 1, 2, 3, 4, 5]

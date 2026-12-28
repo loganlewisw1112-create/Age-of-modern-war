@@ -1,0 +1,74 @@
+{
+ "agent": "s3-art11",
+ "reason": "call limit: 109 of 150; metered about 335000 tokens",
+ "game": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game",
+ "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11",
+ "state_of_the_tree": "Life support: exported and wired, not tested. Commons: export running, HALL_BLOCKS row missing. NOT compiled by Godot since the edits: life_view13.gd, content13_s3.gd, both tests, and the last edit (ed11, _verify only) of g13_life_sprites.gd. The art scripts and the rest of g13_life_sprites.gd have run.",
+ "done": [
+  "L1 duct: collar, mitred bend, no open end (parts.gd air_handler). Seen: evidence/s3/art11/L1_duct_bend.png",
+  "L2 oxygen pipe has its own way and a nozzle on the fan box. Seen: L2_oxygen_pipe.png",
+  "L3 both floor pipes go into tank 1 through flanges. Seen: L3_tank_pipes.png",
+  "M1 kettles: deep bowl, dark rim, lid up, red wheel. Seen: M1_kettles.png",
+  "life support sheets rendered and the three loops looked at (every 4th frame as strips s_*_engineer.png in evidence/s3/art11, every frame by pops.py and seqblip.py: no one-frame outlier found); GIFs written to docs",
+  "write-ups and docs/g13/life/IMPORT.md edited; they already say 'In the game since slice 3', which is only true after the import",
+  "game import code: DEFS support and commons, seats in the commons manifest, a job with several workers fills several posts, bottles = air and tanks = heat, _drop() on closing; HALL_FOOT is now a list of rects",
+  "kitchen of the commons changed for walking: doorways to dry store (y 9.25-9.98) and wash-up (x 9.0-9.74), hatch wall at x 9.74, classroom glass open at y 0-1",
+  "M2 before and after: evidence/s3/art11/M2_fire_light.png made, looked at in the states sheet at half size and in the full render",
+  "M3: all seven loops looked at as strips (every 4th or 5th frame), every frame by pops.py and seqblip.py: no one-frame flash or jump found. Sliding feet were judged by eye on the strips only. GIFs and sheets of both floors written",
+  "children drawn in class and play corner; the raised hands are NOT seen clearly: the teacher loop's crop cuts the class off"
+ ],
+ "running": {
+  "what": "21:00: the wrapper script was terminated (143); the commons export itself still runs as Godot PID 3944 (console 23816), only work.png written so far",
+  "check": "finished when PID 3944 is gone AND assets/art/g13_life/commons/manifest.json exists. verify_commons.log will NOT appear by itself; chain3.sh waits for it, so do the verify first"
+ },
+ "left": [
+  "1 when verify_commons.log has rc=: python rects.py (writes both HALL_BLOCKS rows), then the two tests; or everything in one go: bash chain3.sh (verify, rows, tests, windows in both sizes, perf, hash5; about an hour, never run yet)",
+  "2 look at the pictures in evidence/s3/art11/states720, states1080, use720",
+  "3 mutants.py <scratch game> <log>: 10 new ones, never run; then the 18 old ones of s3-art7 (the posts line and the closing one changed)",
+  "4 the longer test list of tmp/s3-art7/chain4.sh",
+  "5 residential floor",
+  "6 raised hands: one look at a crop of the class during the teacher's question",
+  "7 memory with five or six life floors in one bunker: all their pictures are held at once"
+ ],
+ "decisions": [
+  "life support and commons never get no_input or store_full from Life13, so those looks are not exported; the commons' night picture stays on the sheet",
+  "commons: people only except row y 0 (loads from a portal); tables are blocked, 354 seats with way points in the manifest for POP-02"
+ ],
+ "files_changed": [
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_support.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_support_parts.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_support_fx.gd (new)",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_commons.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_commons_parts.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tools/art/g13_life_sprites.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/presentation/view/life_view13.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/sim/systems/content13_s3.gd (HALL_FOOT, foot_cells)",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tests/test_life_view13.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/tests/test_life_blocks13.gd",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/docs/g13/life/IMPORT.md",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/docs/g13/life/life_support/",
+  "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game/docs/g13/life/commons/"
+ ],
+ "hooks_outside_my_files": "none",
+ "originals": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11/orig",
+ "web_calls": "5 of 8",
+ "next_command": "manifest there: GT=900 bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11/g.sh -s tools/art/g13_life_sprites.gd -- --verify --type=commons --out=C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11/v > <evidence>/verify_commons.log 2>&1 ; no manifest and PID gone: bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11/exp.sh commons ; then bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/s3-art11/chain3.sh",
+ "floors": {
+  "life_support": {
+   "exported": "yes, 7 looks",
+   "verified": "evidence/s3/art11/verify_support.log: 0 differ in nocrew, power, damaged, build1, build2; work 96-117 of 1619200 (frame 0 and 77 looked into: one level of 255, and one single pixel of 151); build3 24, because the check asked for a half full bottle bank that a floor being built never has; check corrected in _verify, not run again",
+   "wired": "yes: view, HALL_BLOCKS, HALL_FOOT; all six post tiles in reach by a python flood fill of the manifest",
+   "tested": "no"
+  },
+  "commons": {
+   "exported": "see running",
+   "verified": "no",
+   "wired": "view and HALL_FOOT yes, HALL_BLOCKS no",
+   "tested": "no"
+  },
+  "residential": {
+   "exported": "no",
+   "note": "s3.residential_ready is posted, seq 13920: looks work, idle (night), power, damaged, build1-3, no posts. Needs FILES, DEFS (crew: []), TYPES, a decision who sends the night look (Life13 never does), tests; the stand-in list in test_other_floors_are_as_before then goes empty"
+  }
+ }
+}

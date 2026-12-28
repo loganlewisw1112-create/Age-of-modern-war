@@ -71,7 +71,8 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 				return "The fit-out has started: it cannot be cancelled now."
 			return ""
 		"network13_clear_module":
-			return _clear_error(entrance, floor) if SimWorld.Network13.Rail13.hub_free(w, entrance, floor) else "A train stands in this hub."   # slice 4
+			var train: String = SimWorld.Network13.Rail13.hub_busy(w, entrance, floor)   # slice 4
+			return train if train != "" else _clear_error(entrance, floor)
 		"network13_fill_work":
 			var why := _fill_error(w, entrance, floor, int(cmd.get("work_id", -1)))
 			return why if why != "" else SimWorld.Network13.Rail13.fill_error(w, entrance, Works.find_work(floor, int(cmd.get("work_id", -1))))   # slice 4
@@ -278,6 +279,7 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 			var price: Dictionary = U.ROOMS.get(String(room.type), {}).get("cost", {})
 			if room.has("full13"):
 				price = _add(price, FloorTypes13.TYPES[String(room.full13)].cost)
+			price = U.room_def(String(room.type)).get("cost", price) if SimWorld.Life13.C3.FLOORS.has(String(room.type)) else price   # G13 civil13
 			floor.erase("room")
 			_overflow_up(w, entrance)
 			var refund := _half(price)
@@ -816,14 +818,14 @@ static func best_run(floor: Dictionary, taken_here := 0) -> int:
 ## A damaged vehicle on its way to this bunker (D7 send, D11): the floor it should be held on, a workshop with room first.
 ## {} = no workshop has room (the caller's own order applies, and queue_for_repair puts it in line).
 static func repair_target(entrance: Dictionary, unit: Dictionary) -> Dictionary:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)):
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit):   # hull, or a borer's parts
 		return {}
 	return repair_floor(entrance, unit)
 
 
 ## The D11 queue after a send: a damaged vehicle held anywhere but a workshop joins the nearest full workshop's queue.
 static func queue_for_repair(w: SimWorld, entrance: Dictionary, held_floor: Dictionary, unit: Dictionary) -> void:
-	if unit.is_empty() or float(unit.get("hp", 0.0)) >= float(unit.get("max_hp", 0.0)) or held_floor.get("room", {}).get("type") == "workshop":
+	if unit.is_empty() or not SimWorld.Network13.BorerParts13.hurt(unit) or held_floor.get("room", {}).get("type") == "workshop":
 		return
 	var shop := queue_floor(entrance)
 	if not shop.is_empty():

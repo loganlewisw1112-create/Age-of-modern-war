@@ -98,6 +98,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "This floor already has a breakthrough or a boring job."
 		if not bunker_has_power(w, entrance):
 			return "Restore bunker power."
+		if SimWorld.Network13.BorerParts13.exit_error(floor, cmd) != "":
+			return SimWorld.Network13.BorerParts13.exit_error(floor, cmd)   # G13 slice 4 DEF-05
 		if cmd.has("vehicle_id") and _exit_borer(w, floor, int(cmd.vehicle_id)).is_empty():
 			return "That borer cannot open a surface exit now."
 		if cmd.has("cell"):
@@ -166,9 +168,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if _available_reserve_guards(entrance).is_empty() and _nearby_guards(w, entrance).is_empty():
 			return "Move idle infantry near the entrance or clear the stairs to the reserve."
 		return ""
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356: a clinic wing
+		return SimWorld.Life13.wing_switch_error(w, fid, entrance, cmd)
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.get("floor_id", -1))).get("room", {})
-		if room.get("type") not in ["storage", "power", "air"] or int(room.get("remaining_ticks", 1)) > 0:
+		var civil: bool = SimWorld.Life13.C3.FLOORS.has(room.get("type", ""))   # G13 civil13: a civil floor switches too
+		if (room.get("type") not in ["storage", "power", "air"] and not (civil and SimWorld.Life13.may_build(w, fid))) \
+				or int(room.get("remaining_ticks", 1)) > 0:
 			return "Select a completed utility module."
 		return ""
 	if cmd.type == "understrike_service_template":
@@ -178,6 +184,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.get("room", ""))
 		var floor := _floor(entrance, int(cmd.get("floor_id", -1)))
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13: a whole civil floor
+			return SimWorld.Life13.build_error(w, fid, entrance, floor, room)
 		if floor.is_empty() or not ROOMS.has(room):
 			return "Select an excavated floor and a room."
 		if not sector_operational(floor):
@@ -253,29 +261,31 @@ static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, uni
 		return "No repairs: the bunker has no power"
 	if String(room.get("up13", {}).get("phase", "")) == "fit":
 		return "No repairs: the Workshop is being fitted out"
+	if room.has("cut13"):   # G13 civil13: the bunker grid cut it
+		return "No repairs: power is cut to the Workshop"
 	if _shut13(room):
 		return "No repairs: the Workshop is switched off"
 	if not sector_operational(floor):
 		return "No repairs: this floor is not secure"
 	if w.sys_state.has("network13") and not SimWorld.FullFloor13.in_repair_bay(floor, unit):
 		return REPAIR_NOT_IN_BAY
-	return ""
+	return SimWorld.Network13.Signature13.repair_hold(w, unit)   # G13 slice 4: not while it bores
 
 
 static func _shut13(room: Dictionary) -> bool:
-	return bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
+	return room.has("cut13") or bool(room.get("off13", false)) or SimWorld.Stock13.floor_off(room) or String(room.get("up13", {}).get("phase", "")) == "fit"   # B-232: enabled=false is off on a full floor
 
 
-## A room type's name, cost and function: G12's rooms, then slice 4's hub.
+## A room type's name, cost and function: G12's rooms, then slice 3's civil floors, then slice 4's hub.
 static func room_def(type: String) -> Dictionary:
-	return ROOMS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, {})))
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, {}))))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
 	for floor in entrance.get("understrike_floors", []):
 		var room: Dictionary = floor.get("room", {})
 		if sector_operational(floor) and room.get("type") == type and int(room.get("remaining_ticks", 0)) == 0 and bool(room.get("enabled", true)) \
-				and not bool(room.get("off13", false)) and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3)
+				and not bool(room.get("off13", false)) and not room.has("cut13") and String(room.get("up13", {}).get("phase", "")) != "fit":   # G13 full floors (D3), civil13 cut
 			return true
 	return false
 
@@ -289,7 +299,7 @@ static func wing_online(floor: Dictionary, template: String) -> bool:
 	if not sector_operational(floor):
 		return false
 	for work in floor.get("works", []):
-		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done":
+		if String(work.kind) == "wing" and String(work.template) == template and String(work.state) == "done" and not work.has("cut13"):
 			return true
 	return false
 
@@ -366,7 +376,7 @@ static func _exit_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 	var best_ticks := 1 << 30
 	for unit in floor.get("vehicles", []):
 		var def := Content.unit(String(unit.def))
-		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)):
+		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)) or SimWorld.Network13.BorerParts13.bore_error(unit) != "":
 			continue
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
@@ -382,7 +392,8 @@ static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 		var def := Content.unit(String(unit.def))
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
-		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)):
+		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
+				and SimWorld.Network13.BorerParts13.bore_error(unit, true) == "":
 			return unit
 	return {}
 
@@ -415,6 +426,8 @@ static func park_borer(w: SimWorld, entrance: Dictionary, id: int) -> void:
 
 
 static func bunker_has_power(w: SimWorld, entrance: Dictionary) -> bool:
+	if w.sys_state.has("power13") and w.sys_state.power13.has(int(entrance.id)):
+		return bool(w.sys_state.power13[int(entrance.id)].on)   # G13 civil13: this bunker's own grid (power13.gd)
 	return _has_power(w, int(entrance.owner)) or room_online(entrance, "power")
 
 
@@ -529,9 +542,13 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			SimWorld.Garrison.apply_command(w, {"type": "garrison", "issuer": cmd.issuer,
 				"building_id": id, "unit_ids": nearby})
 		return
+	if cmd.type == "understrike_toggle_utility" and cmd.has("work_id"):   # G13 B-356
+		SimWorld.Life13.wing_switch(w, entrance, cmd)
+		return
 	if cmd.type == "understrike_toggle_utility":
 		var room: Dictionary = _floor(entrance, int(cmd.floor_id)).room
 		room.enabled = not bool(room.get("enabled", true))
+		SimWorld.Life13.switched(w, entrance, room)
 		w.emit("UnderstrikeUtilityChanged", {"building_id": id, "floor_id": int(cmd.floor_id),
 			"module": room.type, "enabled": room.enabled})
 		return
@@ -549,6 +566,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_build_room":
 		var room := String(cmd.room)
+		if SimWorld.Life13.C3.FLOORS.has(room):   # G13 civil13
+			SimWorld.Life13.apply_build(w, entrance, _floor(entrance, int(cmd.floor_id)), room)
+			return
 		if w.spend(int(cmd.issuer), ROOMS[room].cost, "understrike_room"):
 			var floor := _floor(entrance, int(cmd.floor_id))
 			_install_room(w, floor, room)
@@ -646,6 +666,8 @@ static func _borer_support(floor: Dictionary, benefit: String) -> int:
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
+		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
+			continue
 		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
 	return best
 
@@ -656,6 +678,8 @@ static func _parked_support(floor: Dictionary, benefit: String) -> int:
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
+		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
+			continue
 		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
 	return best
 
@@ -776,7 +800,8 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			if int(attackers[fid]) < 3:
 				continue
 			floor.raid = {"owner": fid, "strength": mini(8, int(attackers[fid])), "pressure": 0,
-				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)}
+				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)
+				- SimWorld.Network13.Signature13.alerted(w, fid, entrance, floor)}
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
 			break
@@ -1225,7 +1250,7 @@ static func _tick_operations(w: SimWorld) -> void:
 				keep = true
 				if powered and sector_operational(floor) and not floor.has("raid"):
 					var job: Dictionary = floor.boring
-					job.ticks = maxi(0, int(job.ticks) - 1)
+					job.ticks = maxi(0, int(job.ticks) - SimWorld.Network13.Signature13.work(w, entrance, job))   # 1 without G13 slice 4
 					if int(job.ticks) == 0 and Terrain.buildable(w.terrain_at(job.cell)) and not SimWorld.Construction.building_at_cell(w, job.cell):
 						floor.surface_exit = job.cell
 						floor.exit_clearance = _bored_clearance(floor, job)
@@ -1252,7 +1277,8 @@ static func _tick_operations(w: SimWorld) -> void:
 						if mult != 100:
 							heal = heal * mult / 100.0
 					unit.hp = minf(float(unit.max_hp), float(unit.hp) + heal)
-					if priority and float(unit.hp) >= float(unit.max_hp):
+					SimWorld.Network13.BorerParts13.repair(unit, heal)   # G13 slice 4 DEF-05: a borer's parts
+					if priority and float(unit.hp) >= float(unit.max_hp) and not unit.has("parts13"):
 						room.erase("priority_vehicle")
 					repairing = repairing or float(unit.hp) < float(unit.max_hp)
 			keep = keep or building or repairing or not floor.get("vehicles", []).is_empty()

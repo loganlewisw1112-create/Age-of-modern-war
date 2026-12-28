@@ -1,0 +1,279 @@
+{
+  "unit": "brooder",
+  "name": "Brooder",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "brooder_idle.png",
+      "hd": "brooder_idle@2x.png",
+      "mask": "brooder_idle_mask.png",
+      "mask_hd": "brooder_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        98,
+        53
+      ],
+      "pivot": [
+        46,
+        30
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "crawl",
+      "kind": "move",
+      "file": "brooder_crawl.png",
+      "hd": "brooder_crawl@2x.png",
+      "mask": "brooder_crawl_mask.png",
+      "mask_hd": "brooder_crawl_mask@2x.png",
+      "frames": [
+        "crawl_0",
+        "crawl_1",
+        "crawl_2",
+        "crawl_3",
+        "crawl_4",
+        "crawl_5",
+        "crawl_6",
+        "crawl_7"
+      ],
+      "cell": [
+        98,
+        53
+      ],
+      "pivot": [
+        46,
+        30
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    {
+      "set": "bite",
+      "kind": "attack",
+      "file": "brooder_bite.png",
+      "hd": "brooder_bite@2x.png",
+      "mask": "brooder_bite_mask.png",
+      "mask_hd": "brooder_bite_mask@2x.png",
+      "frames": [
+        "bite_0",
+        "bite_1",
+        "bite_2",
+        "bite_3",
+        "bite_4",
+        "bite_5"
+      ],
+      "cell": [
+        99,
+        58
+      ],
+      "pivot": [
+        45,
+        35
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "curl",
+      "kind": "defense",
+      "file": "brooder_curl.png",
+      "hd": "brooder_curl@2x.png",
+      "mask": "brooder_curl_mask.png",
+      "mask_hd": "brooder_curl_mask@2x.png",
+      "frames": [
+        "curl_0",
+        "curl_1",
+        "curl_2",
+        "curl_3"
+      ],
+      "cell": [
+        97,
+        53
+      ],
+      "pivot": [
+        46,
+        30
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "lay_pods",
+      "kind": "signature",
+      "file": "brooder_lay_pods.png",
+      "hd": "brooder_lay_pods@2x.png",
+      "mask": "brooder_lay_pods_mask.png",
+      "mask_hd": "brooder_lay_pods_mask@2x.png",
+      "frames": [
+        "lay_pods_0",
+        "lay_pods_1",
+        "lay_pods_2",
+        "lay_pods_3",
+        "lay_pods_4",
+        "lay_pods_5",
+        "lay_pods_6",
+        "lay_pods_7"
+      ],
+      "cell": [
+        105,
+        56
+      ],
+      "pivot": [
+        52,
+        30
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "brooder_death.png",
+      "hd": "brooder_death@2x.png",
+      "mask": "brooder_death_mask.png",
+      "mask_hd": "brooder_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        98,
+        53
+      ],
+      "pivot": [
+        46,
+        30
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "brooder_icon.png",
+  "contact": "brooder_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crawl.gif",
+      "sets": [
+        "crawl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/bite.gif",
+      "sets": [
+        "bite"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/curl.gif",
+      "sets": [
+        "curl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/lay_pods.gif",
+      "sets": [
+        "lay_pods"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "crawl",
+        "bite",
+        "curl",
+        "lay_pods",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/bite_kill.gif",
+      "sets": [
+        "bite"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "brooder_concept.png",
+  "soldier": {
+    "file": "brooder_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

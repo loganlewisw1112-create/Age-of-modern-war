@@ -1,7 +1,7 @@
 extends RefCounted
 ## G13 slice 4 LOG-04: the freight lift beside the main lift (plan/s4.md). One a bunker, built with its station; it runs between the surface and the station's floor.
 ## sys_state.rail13.lifts[bunker] = {id, bunker, owner, state idle | boarding | moving | leaving, up, run (id of this trip), want [unit ids], units [unit], pos, brake,
-##   jam, limit, reason, reserve?}. pos: quarter ticks of travel from the surface (0) to the floor (_deep): 4 a tick with power, 1 without after the brakes held a while.
+##   jam, limit, reason, reserve?, off?: {at, ids, points}: vehicles on the raised deck and where they drive at tick `at`}. pos: quarter ticks of travel from the surface (0) to the floor (_deep): 4 a tick with power, 1 without after the brakes held a while.
 ## A vehicle is on the floor or the map, or in `units`, never both. Whatever stops the lift, the vehicles stay in `units` until one of its two doors opens.
 
 const U = preload("res://sim/systems/understrike11.gd")
@@ -12,6 +12,9 @@ const Movement = preload("res://sim/systems/movement.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 
 const SURFACE := "surface"
+const DECK_X := [0.0, -0.95, 0.95]   # tiles from the middle of the deck on the surface, in the order of `units` (rail_surface13 draws them so)
+const DECK_FACING := -PI / 2.0        # nose to the back of the hatch
+const OFF_TICKS := 10                 # PROVISIONAL: half a second on the deck before they drive off
 const RIDE_KEY := "rail13_lift"   # on a vehicle's floor order (up) or on the vehicle itself (down): the run it was called for
 
 
@@ -122,6 +125,7 @@ static func start(w: SimWorld, bunker: int, ids: Array, to: Variant) -> void:
 		bays += _rail().bays_of(unit)
 		if bool(lift.up):
 			Floor11._dequeue(entrance, int(unit.id))
+			_rail().Trains13.let_go(w, unit)   # it no longer waits for a train
 			unit.uorder = {"type": "move", "floor_id": int(st.floor_id), "target": C4.LIFT_POINT, "path": [], "phase": "plan", RIDE_KEY: int(lift.run)}
 		else:
 			unit.order = {"type": "idle"}
@@ -138,6 +142,8 @@ static func start(w: SimWorld, bunker: int, ids: Array, to: Variant) -> void:
 
 # ---------------------------------------------------------------- tick
 static func tick(w: SimWorld, lift: Dictionary) -> void:
+	if lift.has("off"):
+		_tick_off(w, lift)
 	if int(lift.jam) > 0:
 		if U.bunker_has_power(w, w.entities[int(lift.bunker)]):
 			lift.jam = int(lift.jam) - 1
@@ -293,19 +299,77 @@ static func _open_below(w: SimWorld, lift: Dictionary) -> String:
 	return "" if (C4.DECK as Array).slice(0, (lift.units as Array).size()).all(func(p): return _rail().point_clear(floor, p, 0.8)) else "a vehicle stands on the deck's place."
 
 
+## Where the hatch lies: the first free 3 x 3 place that touches the entrance, on the side where the lift sets vehicles down; (-1, -1) when there is none.
+static func hatch_cell(w: SimWorld, e: Dictionary) -> Vector2i:
+	var n := int(e.size)
+	var c: Vector2i = e.cell
+	var mid := (n - 3) / 2
+	for at in [c + Vector2i(mid, n), c + Vector2i(n, mid), c + Vector2i(-3, mid), c + Vector2i(mid, -3), c + Vector2i(n, n), c + Vector2i(-3, n),
+			c + Vector2i(n, -3), c + Vector2i(-3, -3)]:
+		var ok := true
+		for i in 9:
+			var q: Vector2i = at + Vector2i(i % 3, i / 3)
+			ok = ok and w.in_bounds(q) and not SimWorld.Construction.building_at_cell(w, q) and Movement.is_passable(w, q, "vehicle")
+		if ok:
+			return at
+	return Vector2i(-1, -1)
+
+
+## The vehicles' places on the raised deck, as the picture shows them; [] without a hatch or when something stands there (then they come out at the ring).
+static func deck_places(w: SimWorld, entrance: Dictionary, count: int) -> Array:
+	var at := hatch_cell(w, entrance)
+	if at == Vector2i(-1, -1):
+		return []
+	var out := range(count).map(func(i): return Vector2(at) + Vector2(1.5 + float(DECK_X[i % DECK_X.size()]), 1.6))
+	for unit in SimWorld.SimIndex.of(w, "unit"):
+		if out.any(func(p): return (unit.pos as Vector2).distance_squared_to(p) < 0.64):   # 0.8 of a tile: closer than two on the deck
+			return []
+	return out
+
+
 static func _drive_out(w: SimWorld, lift: Dictionary) -> void:
 	var entrance: Dictionary = w.entities[int(lift.bunker)]
 	var points := _exits(w, entrance)
 	var units: Array = lift.units
 	lift.units = []
-	U._return_vehicles(w, units, points)
+	var deck := deck_places(w, entrance, units.size())
+	if not deck.is_empty():
+		for unit in units:
+			unit.facing = DECK_FACING
+	U._return_vehicles(w, units, points if deck.is_empty() else deck)
+	for unit in units:
+		unit.order = {"type": "idle"}
+	if deck.is_empty():
+		_drive_off(w, entrance, units, points)
+	else:
+		lift.off = {"at": w.tick + OFF_TICKS, "ids": units.map(func(u): return int(u.id)), "points": points.slice(0, units.size())}
+	_arrived(w, lift, units.size())
+
+
+## From the deck or the ring to open ground clear of the ramp; off the deck in any case.
+static func _drive_off(w: SimWorld, entrance: Dictionary, units: Array, points: Array) -> void:
 	for i in units.size():
 		var unit: Dictionary = units[i]
-		unit.order = {"type": "idle"}
-		var goal: Vector2 = points[i] + (Vector2(points[i]) - Vector2(entrance.pos)).normalized() * 2.0   # clear of the ramp
+		var goal: Vector2 = points[i] + (Vector2(points[i]) - Vector2(entrance.pos)).normalized() * 2.0
 		if w.in_bounds(w.cell_of(goal)) and Movement.is_passable_e(w, unit, w.cell_of(goal)):
 			Movement.order_path(w, unit, goal)
-	_arrived(w, lift, units.size())
+		elif Vector2(unit.pos).distance_to(points[i]) > 0.5:
+			Movement.order_path(w, unit, points[i])
+
+
+## The vehicles that stood a moment on the deck drive off it, but for those the player ordered elsewhere meanwhile.
+static func _tick_off(w: SimWorld, lift: Dictionary) -> void:
+	if w.tick < int(lift.off.at):
+		return
+	var units: Array = []
+	var points: Array = []
+	for i in (lift.off.ids as Array).size():
+		var unit: Dictionary = w.entities.get(int(lift.off.ids[i]), {})
+		if not unit.is_empty() and String(unit.order.get("type", "")) == "idle" and not bool(unit.get("moving", false)) and not unit.has(RIDE_KEY):
+			units.append(unit)
+			points.append(lift.off.points[i])
+	lift.erase("off")
+	_drive_off(w, w.entities[int(lift.bunker)], units, points)
 
 
 static func _drive_in(w: SimWorld, lift: Dictionary) -> void:

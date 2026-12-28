@@ -83,7 +83,8 @@ static func apron_tiles(af: Dictionary) -> Array:
 	var style = (blk.get("styles", {}) as Dictionary).get(String(af.get("def", "")))
 	if style == null:
 		return out
-	var pad = (blk.get("apron_pads", {}) as Dictionary).get(String(style), {}).get(str(int(af.get("facing_i", 0)) % 4))
+	var side: int = load("res://presentation/view/view_facing.gd").art_side(int(af.get("facing_i", 0)), int(load("res://presentation/view/view_util.gd").view_facing))   # the picture of the side the camera sees
+	var pad = (blk.get("apron_pads", {}) as Dictionary).get(String(style), {}).get(str(side))
 	if not (pad is Dictionary and pad.has("file")):
 		return out
 	var ss := float(af.get("slot_size", blk.get("apron_slot_size", 2)))
@@ -91,7 +92,7 @@ static func apron_tiles(af: Dictionary) -> Array:
 	for c in af.get("slots", []):
 		out.append([Vector2(c) + Vector2(ss, ss) * 0.5, String(pad.file), Vector2(float(pv[0]), float(pv[1]))])
 	# HELI12 (G12 close-out 2026-12-06): the heavy VTOL landing spot of a field whose def has vtol_spot (a_airfield)
-	var sp = (blk.get("spot_pads", {}) as Dictionary).get(String(style), {}).get(str(int(af.get("facing_i", 0)) % 4))
+	var sp = (blk.get("spot_pads", {}) as Dictionary).get(String(style), {}).get(str(side))
 	if sp is Dictionary and sp.has("file"):
 		var bsz := float(af.get("size", 1))
 		var cell := Vector2i((Vector2(af.get("pos", Vector2.ZERO)) - Vector2(bsz, bsz) * 0.5).round())

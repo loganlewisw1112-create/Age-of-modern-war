@@ -1,0 +1,99 @@
+{
+ "agent": "dbg53",
+ "why": "71% of the call limit, orch asked for the handover",
+ "base": "33e1fe52e",
+ "bytes": "tmp/dbg53/bytes (8 files), md5 list tmp/dbg53/final.md5; presentation/hud/network_page13.gd: one text line only, tmp/dbg53/network_page13-line.diff (test_hud13s2d needs it)",
+ "scratch": "C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52 kept: game = these bytes, base = 33e1fe52e, o112 = 112167bd9, mut = mutants",
+ "overlap": {
+  "cause": "the hull check of a step (step_blocked) and of the turn at the staging point did not look at every pair: plain player orders of non-carriers were not checked (b288), one queued for the lift counted as driving (seed 12), driving vehicles were left out for G13 non-carrier orders (seed 12) and for the turn (seed 42); an arrival let go by the jam rule came out into one driving in the lane (seed 56)",
+  "fix": [
+   "trips13.gd:1432/1446 step_blocked: every hull, every order",
+   "trips13.gd:1529 plain_drive",
+   "trips13.gd:1940 STANDING",
+   "trips13.gd:1092 _turn_blocker",
+   "trips13.gd:3396 _jam_or_lane",
+   "understrike_floor11.gd:897-902 _walk_clear"
+  ],
+  "traces": [
+   "evidence/s2/dbg53-trace-b288.log",
+   "evidence/s2/dbg53-trace-seed12.log",
+   "evidence/s2/dbg53-trace-seed42.log",
+   "evidence/s2/dbg53-trace-seed56.log"
+  ]
+ },
+ "expectations_changed": [
+  "test_overlap13s2 arrival held by an idle carrier",
+  "test_carrier_route13 b278",
+  "test_overlap13s2 words at the mouth (board facts s2.expect.*)"
+ ],
+ "open_need": "s2.expect.b319_swing: test_overlap13s2 a_carrier_setting_off_behind_a_passing_leviathan, last line, is RED and left unchanged: it wants the Leviathan to swing into the carrier at least once in 12 runs; it now stands first. Needs a ruling",
+ "ran_on_exactly_these_bytes": {
+  "45 test files, one process each: 44 green, test_floor_view13 red (b330 smoke, 2 tests)": "evidence/s2/dbg53-tests-45.log",
+  "seeds 61-70 all OK": "evidence/s2/dbg53-seeds-61-70.log",
+  "seeds 56 42 12 8 30 OK": "evidence/s2/dbg53-seeds-56-42-12-8-30.log",
+  "save/load in a jam: twin hash equal every tick (300 ticks, or to the end of the seed), seeds 8 30 42 12": "evidence/s2/dbg53-saveload.log",
+  "practice 59c75b27, held 00cf110c": "evidence/s2/dbg53-hashes.log"
+ },
+ "ran_on_earlier_bytes_only": {
+  "seeds 1-60: 59 OK, 56 BAD, fixed since": "evidence/s2/dbg53-seeds-1-60-before-s56-fix.log",
+  "test_overlap13s2 (45/46), carrier_route13, freight13, fullfloor13, portal_motion13, hud13s2d green": "evidence/s2/dbg53-tests-first7-earlier-bytes.log"
+ },
+ "still_running": "one background command: copies .godot/imported into scratch game, then test_floor_view13 again -> evidence/s2/dbg53-floor_view13-with-imports.log. Start nothing before it ends. NO other chain runs",
+ "left": [
+  [
+   "first files again on these bytes",
+   "KEEP=1 bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/grp.sh game g1f.out test_overlap13s2 test_carrier_route13 test_freight13 test_fullfloor13 test_portal_motion13 test_hud13s2d  (result out/g1f.out)"
+  ],
+  [
+   "seeds 1-70",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh seeds"
+  ],
+  [
+   "same seeds on 33e1fe52e",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh seedsb"
+  ],
+  [
+   "reva41 pr41 seed 12, fz41 seed 16",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh reva"
+  ],
+  [
+   "hash5",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh hash5"
+  ],
+  [
+   "held hash old and new, for its explanation",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh hashes"
+  ],
+  [
+   "route overlap",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh route"
+  ],
+  [
+   "view open = closed, 2000 ticks",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh race"
+  ],
+  [
+   "old saves G12, slice 1, 112167bd9",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh old"
+  ],
+  [
+   "speed against 33e1fe52e, alternating",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh speed"
+  ],
+  [
+   "29 mutants",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh muts"
+  ],
+  [
+   "test_trips13, last",
+   "bash C:/Users/logan/AppData/Local/Temp/claude/s/709508116595/scratchpad/dbg52/final.sh trips"
+  ]
+ ],
+ "notes": [
+  "final.sh takes several steps in one call, runs one Godot at a time, writes evidence/s2/dbg53-*; touch stopF in the scratch stops it between steps",
+  "final.sh was only syntax-checked, its steps have not been run (sl was run in another script)",
+  "mutants 0-26 were generated once against earlier bytes, the two new ones never: a changed anchor stops with an assertion",
+  "held hash moved: 720e12f5 (33e1fe52e), f3efcbde (dbg52), 00cf110c now; not explained yet"
+ ],
+ "speed": "slow steps left: _break_ring searches all spots in one tick (seed 8, ~0.55 s, 8 hull ways) and single _widest_room searches (up to ~0.4 s). To fix: a saved cursor in _break_ring as in _unblock (ASIDE_NEXT), and the leg table of _widest_room in native code or fewer nodes"
+}

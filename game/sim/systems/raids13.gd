@@ -167,10 +167,11 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 
 ## Some raider of the side within 6 tiles of a signature cell that its side sees (today's rule).
 static func _hears(w: SimWorld, fid: int, units: Array, link: Dictionary, cells: Array) -> bool:
+	var reach: Array = SimWorld.Network13.Signature13.reaches(w, link, cells)   # slice 4 DEF-06: a borer's own; RANGE_SQ for all else
 	for unit in units:
-		for i in cells:
-			var at := _center(link, int(i))
-			if Vector2(unit.pos).distance_squared_to(at) <= RANGE_SQ and w.is_visible(fid, at):
+		for k in cells.size():
+			var at := _center(link, int(cells[k]))
+			if Vector2(unit.pos).distance_squared_to(at) <= float(reach[k]) and w.is_visible(fid, at):
 				return true
 	return false
 

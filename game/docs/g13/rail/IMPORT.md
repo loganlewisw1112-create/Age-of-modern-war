@@ -1,6 +1,6 @@
 # Putting the railway art into the game
 
-State: the pictures are made, nothing draws them in a match yet. `presentation/view/rail_view13.gd` is NOT written: its plan is at the end.
+State: drawn in a match by `presentation/view/rail_view13.gd` (see "Where the game draws it"). ART DIRECTOR PASS - OWNER REVIEW PENDING for all of it.
 All numbers are in `assets/art/g13_rail/manifest.json`. Numbers marked PROVISIONAL are the artist's, not the plan's.
 
 ## Making the pictures again
@@ -46,22 +46,14 @@ Shapes: `g13_rail_model.gd` (cars), `g13_rail_rooms.gd` (track, station, lift, h
 - On the surface map the links are drawn as ribbons in code (`network_surface13.gd`); rails there are lines, not these tiles.
 
 ## Known gaps
-- No gates in the tunnel mouths. No picture of the freight shaft on the floors above the station, and none of its surface hatch.
-- Trains jump from the link to the berth: the simulation has no pose between the two.
+- Where a dug room is laid open behind the west wall, the shaft is only marked as an outline on the floor.
 
-## Plan for `presentation/view/rail_view13.gd` (not written, not tried)
-Hooks, one line each. Read each file again before editing it: line numbers move.
-- `under_floor_view.gd`, `_draw_floor_pass`, after `_draw_portals(floor)`: `preload("res://presentation/view/rail_view13.gd").draw_ground(self, floor)`.
-- Same file, `_dig_objects`, after `_portal_items(items, dark)`: `.add_items(self, items, dark)`. An item is `[key, Callable]`.
-- Same file, first loop of `_dig_objects`: skip template `station` while it is fitting or done, as `portal` is skipped.
-- `main.gd`, after the `network_surface13` attach (near line 344): `.attach(match_view, hud)` for the lines on the map.
-Members to use: `view._ci`, `_t`, `_powered()`, `_dim(floor)`, `_draw_unit({unit, cell, facing, side, z})`, `_hides_y(x, y)`, `entrance()`, `current_floor()`, `world()`.
-State: `w.sys_state.rail13` = {tracks, stations, hubs, trains, lifts}.
-- A train stands at a berth when `lk < 0` and `at` is the bunker; `berth` is home, visitor or hub.
-- Station work: template `station`, `fit_ticks` 360. First half `stage_shell`, second half `stage_fit`, then done.
-- Hub: `floor.room.full13 == "hub"`. `full_floor_view13` shows the plain hall today, because the hub has no manifest of its own there.
-- Hub cars: x = 18.2 - 3.5 * i, y = `tracks_y[n]`, row 0. Lowest x for each track: 0, 0, 8.2, 13.2.
-- Station cars: row 12 for north, 4 for +y. Freight open: `sides_3` and `loadopen_NN`, NN = goods / 25 in steps of 3.
-Map: a Node2D like `network_surface13.gd`, `NS.smooth(link.route)`, rails 0.09 tile each side, ties on laid tiles (from `tr.from`), red where cut. Trains from `Trains13.pose()`. Redraw only when the state changes.
-`tests/rail13_base.gd` has helpers for a test or a picture driver.
-After hooking: `bash tools/hash5.sh <game folder> <log>` must give 5 of 5 with G13 off.
+## Where the game draws it
+- `presentation/view/rail_view13.gd`: stations, hubs, lifts, trains and their loads on the floors (`draw_ground`, `add_items`), and the lines, trains and hatch on the map (`attach`).
+- `presentation/hud/rail_page13.gd` holds the cards, `attack_page13.gd` the attack cards and alerts.
+- `tests/test_rail_view13.gd` and `tests/test_rail_page13.gd` check them. With G13 off: `bash tools/hash5.sh <game folder> <log>` must give 5 of 5.
+
+## Gates, shaft and hatch
+- Gates: `station.gate_n`, `station.gate_s`, `hub.gate_w`, frames 0 shut to 5 up at 3 a second. `gate_s` is cut at 1.1 m like its wall.
+- Shaft: on every floor above the station, west wall, y 3 to 6. Draw `inside`, the deck clipped to `opening`, then `front` (frame 1 while the deck moves).
+- Hatch: `ground` (frame 1 = beacons on), the station's deck clipped to the 3 x 3 tile hole, then `leaves` 0 shut to 5 open.

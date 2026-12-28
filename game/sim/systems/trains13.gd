@@ -14,7 +14,7 @@ const Content13 = preload("res://sim/systems/content13.gd")
 const C4 = preload("res://sim/systems/content13_s4.gd")
 const Transport = preload("res://sim/systems/transport.gd")
 
-const BOARD_KEY := "rail13_board"   # on the order of a vehicle driving to its train; gone when the player orders it elsewhere
+const BOARD_KEY := "rail13_board"   # on a vehicle sent by train until it is aboard, whatever moves it meanwhile: the train's id (saved). Any order of the player's ends it (let_go). On its drive to the platform too
 
 
 static func _rail() -> GDScript:
@@ -173,18 +173,31 @@ static func order_error(w: SimWorld, cmd: Dictionary) -> String:
 				return "Choose a station of yours."
 			if to == int(train.home):
 				return "That is already its home."
-			if int(st.home) >= 0 or st.has("build"):
+			if not int(st.home) in [-1, int(train.id)] or st.has("build"):   # its own: it never left the track there (from_home)
 				return "That station already has a train."
-			if String(train.state) != "idle":
+			if not _free_to_change(train):
 				return "It is busy: wait until its job is done."
-			return ""
+			return _no_way(w, train, to)
 		"scrap":
-			if String(train.state) != "idle" or String(train.berth) == "hub":
+			if not _free_to_change(train) or String(train.berth) == "hub":
 				return "It must stand idle at a station."
 			if not vehicles_of(train).is_empty() or not goods_of(train).is_empty():
 				return "Unload it first."
 			return ""
 	return "This order is not valid."
+
+
+## Idle, or its work is done and it only waits for a way home.
+static func _free_to_change(train: Dictionary) -> bool:
+	return String(train.state) == "idle" or (String(train.state) == "wait" and String(train.leg) == "home")
+
+
+## Why no train of this kind gets from where it stands to station `to` now; "" when it does, or stands there.
+static func _no_way(w: SimWorld, train: Dictionary, to: int) -> String:
+	if to == int(train.at) or not SimWorld.Network13.Trips13.find_route(w, int(train.at), to, String(train.kind)).is_empty():
+		return ""
+	var shut: String = _rail().station_shut(w, _st(w).stations.get(to, {}))
+	return shut if shut != "" else "No whole rail line leads there from %s." % _rail().name_of(w, int(train.at))
 
 
 static func order(w: SimWorld, cmd: Dictionary) -> void:
@@ -211,6 +224,9 @@ static func _scrap(w: SimWorld, train: Dictionary) -> void:
 	for key in back:
 		back[key] = int(back[key]) / 2
 	var entrance: Dictionary = w.entities[int(train.at)]
+	var ship := _ship(w, train)
+	if not ship.is_empty():   # delivered: it was on its way home
+		SimWorld.Network13.Freight13._close(w, ship)
 	_forget(w, train)
 	w.credit(int(train.owner), back, "rail13_scrap")
 	for key in SimWorld.Network13.Stock13.KEYS:
@@ -219,6 +235,7 @@ static func _scrap(w: SimWorld, train: Dictionary) -> void:
 
 
 ## Its new home counts at once. The track it stands on stays its own until its first link is behind it (_leave_link): as visitor when that is free, else `from_home`.
+## The station it stands at as its new home: the visitors' track there is free again.
 static func _set_home(w: SimWorld, train: Dictionary, bunker: int) -> void:
 	var stations: Dictionary = _st(w).stations
 	var old := int(train.home)
@@ -231,6 +248,12 @@ static func _set_home(w: SimWorld, train: Dictionary, bunker: int) -> void:
 			else:
 				stations[old].home = int(train.id)
 				train.from_home = old
+	if int(train.get("from_home", -1)) == bunker:
+		train.erase("from_home")
+	if int(train.at) == bunker and String(train.berth) == "visitor":
+		if int(stations[bunker].visitor) == int(train.id):
+			stations[bunker].visitor = -1
+		train.berth = "home"
 	train.home = bunker
 	stations[bunker].home = int(train.id)
 
@@ -353,6 +376,11 @@ static func vehicle_error(w: SimWorld, fid: int, from: int, to: int, unit: Dicti
 		return err
 	if not SimWorld.Network13.Trips13.goods_of(unit).is_empty():
 		return "Unload it first."
+	if not _st(w).stations.has(from):
+		return "%s has no rail station: a train takes vehicles aboard at a station." % _rail().name_of(w, from)
+	var its := train_of(w, unit)
+	if not its.is_empty() and int(its.job.to) == to:
+		return "It already waits for %s." % its.name
 	if not C4.KINDS.keys().any(func(k): return not SimWorld.Network13.Trips13.find_route(w, from, to, String(k)).is_empty()):
 		return "There is no whole rail line with a station at each end to %s." % _rail().name_of(w, to)
 	var floor: Dictionary = _rail().station_floor(w, _st(w).stations[from])
@@ -370,7 +398,24 @@ static func vehicle_error(w: SimWorld, fid: int, from: int, to: int, unit: Dicti
 	return ""
 
 
-## Sends the vehicle by train: books its bay at the far station, orders it to the platform, calls the train. True when it did.
+## The train this vehicle was sent with and waits for or drives to, or {}.
+static func train_of(w: SimWorld, unit: Dictionary) -> Dictionary:
+	if not unit.has(BOARD_KEY) or not w.sys_state.has("rail13"):
+		return {}
+	var train: Dictionary = _st(w).trains.get(int(unit[BOARD_KEY]), {})
+	return train if (train.get("job", {}).get("ids", []) as Array).has(int(unit.id)) else {}
+
+
+## Trips13.player_command and Lift13.start: the player orders this vehicle otherwise: its train no longer waits for it, its bay at the far end is free.
+static func let_go(w: SimWorld, unit: Dictionary) -> void:
+	var train := train_of(w, unit)
+	unit.erase(BOARD_KEY)
+	if not train.is_empty():
+		_drop(w, train, int(unit.id), {})
+
+
+## Sends the vehicle by train: books its bay at the far station and calls the train. The vehicle waits in a bay of the station's floor and drives to the
+## platform when the train stands there (_bring), so nobody waits on the platform in the way of those who come off a train. True when it did.
 static func send_vehicle(w: SimWorld, fid: int, from: int, to: int, unit: Dictionary, road_error: String) -> bool:
 	var offer := offer_vehicle(w, fid, from, to, unit, road_error)
 	if offer.is_empty():
@@ -384,16 +429,78 @@ static func send_vehicle(w: SimWorld, fid: int, from: int, to: int, unit: Dictio
 	if fresh:
 		train.job = {"kind": "vehicles", "from": from, "to": to, "ids": [], "limit": 0}
 	train.job.ids.append(int(unit.id))
-	train.job.limit = w.tick + C4.BOARD_LIMIT
 	_rail().hold_bays(w, train, int(train.id), to, int(far.floor_id), held + _rail().bays_of(unit))
 	var entrance: Dictionary = w.entities[from]
 	Floor11._dequeue(entrance, int(unit.id))
-	unit.uorder = {"type": "move", "floor_id": int(_st(w).stations[from].floor_id), "target": C4.TRAIN_POINT, "path": [], "phase": "plan", BOARD_KEY: int(train.id)}
+	var drove := not String(unit.get("uorder", {}).get("type", "hold")) == "hold"
+	unit.erase("uorder")   # the newest order counts, a Hold too (B-332)
+	unit[BOARD_KEY] = int(train.id)
 	U._track(w, entrance)
 	w.emit("Rail13VehicleSent", {"owners": [fid], "building_id": from, "train_id": int(train.id), "to": to, "unit_id": int(unit.id)})
 	if fresh:
 		_go(w, train, "source")
+	if String(train.state) == "boarding":
+		train.job.limit = w.tick + C4.BOARD_LIMIT
+		_bring(w, train, unit)
+	elif int(unit.get(BOARD_KEY, -1)) == int(train.id):
+		_wait_near(w, train, unit)
+		if drove and not unit.has("uorder"):
+			_park(w, entrance, unit)
 	return true
+
+
+## A vehicle in the hall drives to a bay of its floor.
+static func _park(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> void:
+	var floor := Floor11.floor_of(entrance, unit)
+	if not floor.is_empty() and unit.has("ufp") and not Floor11.in_cabin(entrance, int(unit.id)):
+		SimWorld.Network13.Trips13.clear_landing(w, entrance, floor, unit)
+
+
+## True while this vehicle still waits for this train (a save from before the mark stood on the vehicle has it on its order).
+static func _called(train: Dictionary, unit: Dictionary) -> bool:
+	return int(unit.get(BOARD_KEY, unit.get("uorder", {}).get(BOARD_KEY, -1))) == int(train.id)
+
+
+## The train is not there yet: a vehicle on another floor with nothing else to do rides to a bay of the station's floor.
+static func _wait_near(w: SimWorld, train: Dictionary, unit: Dictionary) -> void:
+	var entrance: Dictionary = w.entities[int(train.job.from)]
+	var floor: Dictionary = _rail().station_floor(w, _st(w).stations[int(train.job.from)])
+	if unit.has("uorder") or Floor11.in_cabin(entrance, int(unit.id)) or int(Floor11.floor_of(entrance, unit).get("id", -1)) == int(floor.id) \
+			or not SimWorld.FullFloor13.fits(floor, _rail().bays_of(unit)):
+		return
+	var trips := SimWorld.Network13.Trips13
+	trips._park_order(int(floor.id), unit, trips._bay_there(w, floor, unit))
+	U._track(w, entrance)
+
+
+## The train stands at the platform: the vehicle drives there. One that rides the lift, or steps aside for another (Jam13), is called again after that.
+static func _bring(w: SimWorld, train: Dictionary, unit: Dictionary) -> void:
+	var entrance: Dictionary = w.entities[int(train.job.from)]
+	var goal := int(_st(w).stations[int(train.job.from)].floor_id)
+	var order: Dictionary = unit.get("uorder", {})
+	if order.has(BOARD_KEY) or order.has("jam13") or Floor11.in_cabin(entrance, int(unit.id)):
+		return
+	if not order.is_empty() and int(Floor11.floor_of(entrance, unit).get("id", -1)) != goal:
+		return
+	Floor11._dequeue(entrance, int(unit.id))
+	unit.uorder = {"type": "move", "floor_id": goal, "target": C4.TRAIN_POINT, "path": [], "phase": "plan", BOARD_KEY: int(train.id)}
+	U._track(w, entrance)
+
+
+## Once a second while the train is on its way to them: who no longer comes is off its list, the others wait near the platform. With nobody left it goes home.
+static func _tick_waiting(w: SimWorld, train: Dictionary) -> void:
+	if String(train.leg) != "source" or String(train.job.get("kind", "")) != "vehicles" or not _st(w).stations.has(int(train.job.from)):
+		return   # a station that is lost: _depart says so
+	var entrance: Dictionary = w.entities[int(train.job.from)]
+	for id in (train.job.ids as Array).duplicate():
+		var unit := Floor11.find_unit(entrance, int(id))
+		if unit.is_empty() or not _called(train, unit):
+			_drop(w, train, int(id), unit)
+		else:
+			unit[BOARD_KEY] = int(train.id)
+			_wait_near(w, train, unit)
+	if (train.job.ids as Array).is_empty() and String(train.state) == "wait":
+		_give_up(w, train, "No vehicle waits for it any more.")
 
 
 # ---------------------------------------------------------------- tick
@@ -408,6 +515,8 @@ static func tick(w: SimWorld) -> void:
 
 static func _tick_train(w: SimWorld, train: Dictionary) -> void:
 	var look: bool = (w.tick + int(train.id)) % C4.RETRY_TICKS == 0
+	if look and String(train.state) in ["run", "wait"]:
+		_tick_waiting(w, train)
 	match String(train.state):
 		"run":
 			_move(w, train)
@@ -572,11 +681,34 @@ static func _missing_words(w: SimWorld, train: Dictionary, to: int) -> String:
 	var shut: String = _rail().station_shut(w, _st(w).stations.get(to, {}))
 	if shut != "":
 		return shut
+	var out := "Lay track, reopen the links, or build a hub where links must join."
 	for lid in _rail().sorted(_st(w).tracks):
 		var track: Dictionary = _st(w).tracks[lid]
-		if int(track.owner) == int(train.owner) and not (track.cut as Array).is_empty():
-			return "The track %s is cut: relay it." % _rail().line_name(w, track)
-	return "Lay track, reopen the links, or build a hub where links must join."
+		var link: Dictionary = w.sys_state.network13.links.get(int(lid), {})
+		var usable: bool = SimWorld.Network13.Links13.usable(w, link)
+		if int(track.owner) != int(train.owner) or (usable and (track.cut as Array).is_empty()) or not String(link.get("state", "")) in ["open", "blocked", "collapsed"]:
+			continue
+		var line: String = _rail().line_name(w, track)
+		match String(link.state):   # what the player can order there now
+			"blocked":
+				out = "The tunnel %s is blocked: reopen it." % line
+			"collapsed":
+				out = "The tunnel %s has collapsed: re-bore it with a Leviathan-class borer." % line
+			_:
+				out = "The track %s is cut: relay it." % line if usable else "Secure both ends of the tunnel %s." % line
+		break
+	return out + _way_out(w, train)
+
+
+## What else helps a train that waits for a way home, or "".
+static func _way_out(w: SimWorld, train: Dictionary) -> String:
+	if String(train.leg) != "home":
+		return ""
+	var ask := {"train_id": int(train.id), "issuer": int(train.owner)}
+	for id in _rail().sorted(_st(w).stations):
+		if order_error(w, ask.merged({"order": "home", "bunker_id": int(id)})) == "":
+			return " Or give it a new home: %s." % _rail().name_of(w, int(id))
+	return " Or scrap it." if order_error(w, ask.merged({"order": "scrap"})) == "" else ""
 
 
 ## What keeps a train out of a link: another train's lock, or a machine that fills the gallery and has this link before it.
@@ -747,6 +879,23 @@ static func _node(w: SimWorld, train: Dictionary, track: Dictionary) -> void:
 	_depart(w, train)   # its goal: it starts there; elsewhere (backed out, or the way on has gone): it looks for another way from here
 
 
+## Rail13.hub_busy: this train is in the tunnel and has to stop in, or run through, the hub of `bunker`.
+static func needs_hub(w: SimWorld, train: Dictionary, bunker: int) -> bool:
+	if int(train.lk) < 0:
+		return false
+	var tracks: Dictionary = _st(w).tracks
+	var ahead: Array = [int(train.lk)] + ([] if bool(train.back) else (train.route as Array).slice(int(train.i) + 1))
+	var node := int(tracks[int(train.lk)].a) if int(train.dir) > 0 else int(tracks[int(train.lk)].b)   # behind it
+	for k in ahead.size():
+		var track: Dictionary = tracks.get(int(ahead[k]), {})
+		if track.is_empty():
+			return false
+		node = int(track.b) if int(track.a) == node else int(track.a)
+		if node == bunker:
+			return k < ahead.size() - 1 or not _rail().on_station_floor(w, bunker, w.sys_state.network13.links.get(int(ahead[k]), {}))
+	return false
+
+
 static func _next_ok(w: SimWorld, train: Dictionary) -> bool:
 	var lid := int(train.route[int(train.i) + 1])
 	var track: Dictionary = _st(w).tracks.get(lid, {})
@@ -789,7 +938,11 @@ static func _arrived(w: SimWorld, train: Dictionary) -> void:
 				_load(w, train)
 			else:
 				train.state = "boarding"
-				train.job.limit = maxi(int(train.job.limit), w.tick + C4.BOARD_LIMIT / 2)
+				train.job.limit = w.tick + C4.BOARD_LIMIT   # from now on, however long they waited for it
+				for id in train.job.ids:
+					var unit := Floor11.find_unit(w.entities[int(train.at)], int(id))
+					if _called(train, unit):
+						_bring(w, train, unit)
 		"dest":
 			train.state = "unloading"
 			if goods:
@@ -926,24 +1079,32 @@ static func _tick_boarding(w: SimWorld, train: Dictionary) -> void:
 	var why := _shut_here(w, train)
 	_say(w, train, why)
 	if why != "":
+		train.job.limit = int(train.job.limit) + 1   # nobody can come aboard: their time does not run
 		return
 	var entrance: Dictionary = w.entities[int(train.at)]
 	var floor: Dictionary = _rail().station_floor(w, _st(w).stations[int(train.at)])
 	var coming := false
+	var late := 0
 	for id in (train.job.ids as Array).duplicate():
 		if vehicles_of(train).any(func(u): return int(u.id) == int(id)):
 			continue
 		var unit := Floor11.find_unit(entrance, int(id))
-		if unit.is_empty() or int(unit.get("uorder", {}).get(BOARD_KEY, -1)) != int(train.id) or w.tick >= int(train.job.limit):
+		if unit.is_empty() or not _called(train, unit):
 			_drop(w, train, int(id), unit)
+		elif w.tick >= int(train.job.limit):
+			late += 1
+			_drop(w, train, int(id), unit)
+			_left(w, train, 1, "The %s did not reach the platform in time." % _rail().unit_name(unit))
 		elif (floor.get("vehicles", []) as Array).any(func(u): return is_same(u, unit)) and unit.has("ufp") and (unit.ufp as Vector2).distance_to(C4.TRAIN_POINT) <= C4.AT_POINT:
 			_take_aboard(w, train, floor, unit)
 		else:
 			coming = true
+			if (w.tick + int(train.id)) % C4.RETRY_TICKS == 0:
+				_bring(w, train, unit)
 	if coming:
 		return
 	if vehicles_of(train).is_empty():
-		_give_up(w, train, "No vehicle came aboard.")
+		_give_up(w, train, "No vehicle came aboard.", late == 0)
 		return
 	train.ticks = C4.TIE_TICKS
 	train.state = "loading"
@@ -961,8 +1122,8 @@ static func _take_aboard(w: SimWorld, train: Dictionary, floor: Dictionary, unit
 ## A vehicle that does not come: off the list, and its bay at the far end is free again.
 static func _drop(w: SimWorld, train: Dictionary, id: int, unit: Dictionary) -> void:
 	train.job.ids.erase(id)
-	if int(unit.get("uorder", {}).get(BOARD_KEY, -1)) == int(train.id):
-		unit.erase("uorder")
+	if not unit.is_empty() and _called(train, unit):
+		_release(w, w.entities.get(int(train.job.from), {}), unit)
 	var hold: Dictionary = train.get("reserve", {})
 	if hold.is_empty():
 		return
@@ -975,20 +1136,44 @@ static func _drop(w: SimWorld, train: Dictionary, id: int, unit: Dictionary) -> 
 	_rail().hold_bays(w, train, int(train.id), int(hold.entrance), int(hold.floor_id), need)
 
 
-static func _call_off_boarding(w: SimWorld, train: Dictionary) -> void:
+## How many vehicles waited for it.
+static func _call_off_boarding(w: SimWorld, train: Dictionary) -> int:
+	var n := 0
 	for id in train.job.get("ids", []):
-		var unit := Floor11.find_unit(w.entities.get(int(train.job.from), {}), int(id))
-		if int(unit.get("uorder", {}).get(BOARD_KEY, -1)) == int(train.id):
-			unit.erase("uorder")
+		var entrance: Dictionary = w.entities.get(int(train.job.from), {})
+		var unit := Floor11.find_unit(entrance, int(id))
+		if not unit.is_empty() and _called(train, unit):
+			_release(w, entrance, unit)
+			n += 1
+	return n
+
+
+## No train takes this vehicle now: its drive to the platform ends in a bay, so that it blocks nobody there.
+static func _release(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> void:
+	unit.erase(BOARD_KEY)
+	if not (unit.get("uorder", {}) as Dictionary).has(BOARD_KEY):
+		return
+	unit.erase("uorder")
+	if not entrance.is_empty():
+		Floor11._dequeue(entrance, int(unit.id))
+		_park(w, entrance, unit)
+
+
+## Tells the player that `count` vehicles do not go by this train, or that it goes home empty (0), and why.
+static func _left(w: SimWorld, train: Dictionary, count: int, reason: String) -> void:
+	w.emit("Rail13VehiclesLeft", {"owners": [int(train.owner)], "train_id": int(train.id), "name": String(train.name), "building_id": int(train.job.from),
+		"to": int(train.job.to), "count": count, "reason": reason})
 
 
 ## The job ends early: goods and vehicles stay aboard and come off at home. Nothing is lost.
-static func _give_up(w: SimWorld, train: Dictionary, reason: String) -> void:
+static func _give_up(w: SimWorld, train: Dictionary, reason: String, tell := true) -> void:
 	var ship := _ship(w, train)
 	if not ship.is_empty():
 		w.emit("Network13ShipmentFailed", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "reason": reason, "goods_lost": {}})
 		SimWorld.Network13.Freight13._close(w, ship)
-	_call_off_boarding(w, train)
+	var waited := _call_off_boarding(w, train)
+	if tell and String(train.job.get("kind", "")) == "vehicles":
+		_left(w, train, waited, reason)
 	_rail().free_bays(w, train, int(train.id))
 	train.job = {}
 	_go(w, train, "home")
@@ -1032,8 +1217,13 @@ static func loot(w: SimWorld, train_id: int, raider: int) -> Dictionary:
 	var ship := _ship(w, train)
 	if not ship.is_empty():
 		ship.goods = goods_of(train)
-	w.emit("Rail13TrainLooted", {"owners": [int(train.owner)], "train_id": train_id, "goods": out, "by": raider})
+	w.emit("Rail13TrainLooted", {"owners": [int(train.owner)], "train_id": train_id, "goods": out, "by": raider}.merged(place_of(train)))
 	return out
+
+
+## Where a train is, for the reports: the link it is in, else the bunker it stands at (the other one is -1).
+static func place_of(train: Dictionary) -> Dictionary:
+	return {"link_id": int(train.lk), "building_id": int(train.at) if int(train.lk) < 0 else -1}
 
 
 ## The train and all in it are gone, once: goods leave the ledger, vehicles die as units, locks, berths and bays are free.
@@ -1042,8 +1232,11 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 	var pos: Vector2 = entrance.pos if entrance.has("pos") else Vector2(cell_of(w, train)) + Vector2(0.5, 0.5)
 	var goods := goods_of(train)
 	var units := vehicles_of(train)
+	var place := place_of(train)
 	var ship := _ship(w, train)
-	_call_off_boarding(w, train)
+	var waited := _call_off_boarding(w, train)
+	if waited > 0:
+		_left(w, train, waited, reason)
 	_forget(w, train)
 	var lost := {}
 	for key in _rail().sorted(goods):
@@ -1052,7 +1245,7 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 		w.emit("Network13ShipmentFailed", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "reason": reason, "goods_lost": lost})
 		SimWorld.Network13.Freight13._close(w, ship)
 	lose_units(w, units, pos, by, "rail13_train_lost")
-	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by})
+	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by}.merged(place))
 
 
 ## Vehicles that die inside a train or lift: put on the map where it was and destroyed there, as Understrike11 does with a bunker's.

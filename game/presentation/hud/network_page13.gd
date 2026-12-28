@@ -1001,7 +1001,8 @@ static func portal_line(w: SimWorld, e: Dictionary, floor: Dictionary) -> String
 		return ""
 	var link: Dictionary = w.sys_state[Network13.KEY].links.get(int(portal.link), {})
 	if link.is_empty():
-		return "Link portal: no link yet. Connect it to another bunker."
+		var linked: Array = e.understrike_floors.filter(func(f): return int(Network13.portal_on(w, e, int(f.id)).get("link", -1)) >= 0).map(func(f): return Network13.Floor11.floor_index(e, int(f.id)) + 1)
+		return "Link portal: no link yet. Connect it to another bunker." if linked.is_empty() else "Link portal: no link from here yet; this bunker's link is on B%s." % ", B".join(linked.map(func(n): return str(n)))
 	var words := String(link.state)
 	if words == "boring":
 		var job: Dictionary = link.bore

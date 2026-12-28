@@ -18,6 +18,8 @@ const Jam13 = preload("res://sim/systems/jam13.gd")
 const Rail13 = preload("res://sim/systems/rail13.gd")   # slice 4: rail, stations, hubs, freight lifts
 const Attacks13 = preload("res://sim/systems/attacks13.gd")   # slice 4: raiders on rail
 const Command13 = preload("res://sim/systems/command13.gd")   # slice 4: the Security + command floor
+const BorerParts13 = preload("res://sim/systems/borer_parts13.gd")   # slice 4 DEF-05: a borer's parts
+const Signature13 = preload("res://sim/systems/signature13.gd")   # slice 4 DEF-06: how far a borer is heard
 
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
 const AirWing13 = preload("res://sim/systems/air_wing13.gd")   # slice 5: factories, hangars, aircraft
@@ -342,6 +344,7 @@ static func tick(w: SimWorld) -> void:
 		Rail13.tick(w)   # slice 4: tracks, trains, freight lifts
 		Attacks13.tick(w)   # slice 4: raiders on rail
 		Command13.tick(w)   # slice 4: the command posts
+		Signature13.tick(w)   # slice 4: who hears a bore to the surface
 	if w.sys_state.has(AirTube13.KEY):
 		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
 		AirWing13.tick(w)   # slice 5: aircraft, after the tube has moved on

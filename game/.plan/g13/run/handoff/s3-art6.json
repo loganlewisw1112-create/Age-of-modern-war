@@ -1,0 +1,86 @@
+{
+ "from": "s3-art6",
+ "tree": "C:/Users/logan/Downloads/Age of Modern War/G13_Dev/wt3/game",
+ "state": "every script parses (chk2.gd, s3-art1/chk.gd); no test file has been run; no mutant; no frame time; nothing committed",
+ "tools": {
+  "dir": "RUN/tmp/s3-art6",
+  "use": "g.sh = headless Godot, gw.sh WxH = windowed, own APPDATA in the folder; exp.sh <types> = export then verify; look.gd = crop montage of a loop; shots.gd = 'shots <abs dir> [type]' or 'perf'; sheet.py = montage; chk2.gd = parse check of the view files",
+  "warning": "look.gd needs exactly 12 arguments a job, else it errors (it now quits itself after 300 s)"
+ },
+ "floors": {
+  "water_plant": {
+   "export": "all 9 looks finished, assets/art/g13_life/water_plant (8203 tiles in work). manifest has no `blocked` list yet",
+   "verify": "ver_water.log: work 210-367 of 1619200 pixels differ (frames 0 and 31 checked: at most 3 of 255); every other look 0; build3 225, not looked into (probably the verify store level 0.5 against an empty tank)",
+   "screen": "all 9 looks at 1280x720 opened as montages only (look/ws.png, look/ws2.png), RUN/evidence/s3/art6; not at 1920x1080, not opened one by one, not beside the sheets",
+   "next": [
+    "bash RUN/tmp/s3-art6/g.sh -s tools/art/g13_life_sprites.gd -- --type=water --manifest   (adds `blocked`; that code has never run)"
+   ]
+  },
+  "hydroponics": {
+   "export": "NOT DONE: stopped in the work look; only work.png, no manifest, so the view leaves this floor as it was",
+   "next": [
+    "bash RUN/tmp/s3-art6/exp.sh hydro   (est. 30-40 min)"
+   ]
+  },
+  "medicine_lab": {
+   "export": "NOT STARTED",
+   "next": [
+    "bash RUN/tmp/s3-art6/exp.sh medicine   (est. an hour, 144 machine frames)"
+   ]
+  }
+ },
+ "H5": "drawn: tools/art/g13_life_hydro.gd:930 seed_now, :947 _seed_trays, :962 _seeder; 18 frames of the loop looked at (look/h1.png): tray on the table with plugs, carried, slid into row 5, stays there. GIF, cycle.png and IMPORT row still the OLD loop",
+ "fix_at_import": {
+  "W-a": "done in the script: g13_life_kit.gd:628 mats -0.9, :1036 gratings -0.8",
+  "W-b": "done: g13_life_water.gd:428 CTRL, desk() stool in the kit; looked at (look/w1.png)",
+  "M-a": "done: g13_life_med_crew.gd:133-147; frames 60-126 looked at (look/m1.png): cart not bare there",
+  "M-b": "g13_life_medicine.gd:191: plane and case done, but in look/m2.png the green cross was hidden by its white case; I then moved it forward (y +0.06, bias 2.0) and have NOT rendered that",
+  "H-a": "changed :627 (steel box higher than the yellow edge); not checked at frames 113 and 121",
+  "H-b": "changed :458 drain into the condensate line, :503 wall flanges; not looked at",
+  "H-c": "changed :613 full_mark_sq (kit); not looked at",
+  "H-d": "changed :198 bare trays in build stages; not looked at",
+  "H-e": "done :1000 _washer; looked at (look/h2.png)",
+  "A-a": "NOT DONE: no loop has been checked for one-frame changes"
+ },
+ "kit_change_for_the_sheets": "moving() is now true only in `work`: machines stand still when damaged, on the sheets too",
+ "view": {
+  "file": "presentation/view/life_view13.gd",
+  "hooks": [
+   "full_floor_view13.gd:112 uses",
+   "full_floor_view13.gd:281 draw_ground",
+   "full_floor_view13.gd:304 prop_items",
+   "under_floor_view.gd:184,201,209 leave",
+   "under_floor_view.gd:583,680 pulse",
+   "under_floor_view.gd:2426 no G12 lamp glow on a life floor",
+   "under_floor_view.gd:2555 building bar uses room.total13 (it divided 1600 ticks by the G12 constant and showed minus hundreds of percent); fixed after the shots, not seen on screen"
+  ],
+  "b337": "fx115 correction applied by hand: _origin_shift, has_lips (:1604), no G12 walls under a picture (:1655, :1666). This also changes the Storage and Workshop floors here. The _tag/label change of fx115 is NOT applied",
+  "choices": "food crates are full at 5 days of the floor's own harvest (FOOD_FULL_DAYS, PROVISIONAL); store steps 0..4, 0 only empty, 4 only full"
+ },
+ "tests": {
+  "file": "tests/test_life_view13.gd",
+  "state": "written, parses, NEVER RUN; needs all three exports",
+  "next": [
+   "bash tests/run.sh --only=test_life_view13 (own APPDATA)",
+   "bash tests/run.sh --only=test_floor_view13,test_floor_hd13,test_fullfloor13 and every other file naming full_floor_view13 / under_floor_view",
+   "at least 8 mutants on a scratch copy"
+  ]
+ },
+ "left": [
+  "exports of hydro and medicine",
+  "the unrendered fixes above",
+  "A-a",
+  "GIFs, cycle.png, floor/machines/states sheets of all three floors: tools/art/g13_life_sheets.gd",
+  "generated position blocks: g13_life_audit.gd -- --write, g13_life_med_import.gd -- --write (docs/g13/life/IMPORT.md hand text already says all three are in the game: true only once exported)",
+  "test run, mutants",
+  "perf: gw.sh 1280x720 -s RUN/tmp/s3-art6/shots.gd -- perf (never run; alternates with Storage, prints memory)",
+  "shots at both sizes of all floors, and with vehicles and squads on them",
+  "post `need` to s3-sim3 with the blocked tiles: Floor11._blocked_cells has none for these floors, squads walk through machines"
+ ],
+ "sim_facts": "water never reports no_input or store_full, so those two water pictures cannot appear; no_power and damaged give 0 filled posts, so nobody is drawn; the three types exist only as whole floors, a small hall keeps its G12 room",
+ "slips": [
+  "one command held `python -` with empty stdin (forbidden); it did nothing",
+  "life_view13.gd had a parse error in the shared tree about 18:01Z-18:28Z and broke the bunker-view and HUD tests there (s3-hud1 reported it); fixed, fact s3.tree_break posted",
+  "two of my jobs were started wrongly and stopped by task id; no other process touched"
+ ]
+}

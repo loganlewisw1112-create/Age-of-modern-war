@@ -11,6 +11,7 @@ const Lift13 = preload("res://sim/systems/lift13.gd")
 const C4 = preload("res://sim/systems/content13_s4.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const ATTACKS := "res://presentation/hud/attack_page13.gd"   # loaded, not preloaded: it reads this file
 const PAGE := "rail"
 const META := "rail13_card"      # {view, id, page, cars}: the card shown
 const BY_META := "rail13_by"     # "" the sooner, "rail", "road": how the Send buttons send a vehicle
@@ -121,6 +122,8 @@ static func card(w: SimWorld, fid: int, st: Dictionary, picked: Array = []) -> D
 			out = _hub_card(w, id) if rail.hubs.has(id) and int(rail.hubs[id].owner) == fid else {}
 		"lift":
 			out = _lift_card(w, fid, id, picked) if rail.lifts.has(id) and int(rail.lifts[id].owner) == fid else {}
+		"raid_link", "raid_station", "raid_hub":
+			out = load(ATTACKS).card(w, fid, String(st.view), id)
 	if out.is_empty():   # the list, also when what the card was about is gone
 		out = _list(w, fid, int(st.get("page", 0)))
 	for i in (out.buttons as Array).size():
@@ -130,13 +133,17 @@ static func card(w: SimWorld, fid: int, st: Dictionary, picked: Array = []) -> D
 
 
 ## The Rail tab's rows, eight to a page.
-static func rows(w: SimWorld, fid: int) -> Array:
-	var out: Array = []
+static func rows(w: SimWorld, fid: int) -> Array:   # what an order often waits for comes first: attacks, trains, tracks; the rest may stand on a second page
+	var out: Array = load(ATTACKS).rows(w, fid)
 	var page := Rail13.page(w, fid)
 	for t in page.trains:
 		var rec: Dictionary = w.sys_state.rail13.trains[int(t.id)]
 		var reason := String(t.reason)
 		out.append(_b(String(t.name), first_line(reason if reason != "" else train_words(w, rec)), "%s: %s. %s" % [t.name, cars_words(t.cars), _cap(train_words(w, rec))] + ("\n" + reason if reason != "" else ""), _go("train", int(t.id))))
+	for id in links(w, fid):
+		var i := track_info(w, int(id))
+		var why := String(i.reason)
+		out.append(_b("Track %s" % short(link_words(w, int(id))), first_line(why if why != "" else String(i.words)), "Track %s: %s." % [link_words(w, int(id)), i.words] + ("\n" + why if why != "" else ""), _go("track", int(id))))
 	for s in page.stations:
 		var why := String(s.reason)
 		var shed: Dictionary = s.get("build", {})
@@ -149,10 +156,6 @@ static func rows(w: SimWorld, fid: int) -> Array:
 		var why := String(l.reason)
 		var sub := why if why != "" else String(LIFT_STATES.get(String(l.state), l.state))
 		out.append(_b("Lift %s" % short(l.name), first_line(sub), "Freight lift of %s: %s." % [l.name, sub.trim_suffix(".")], _go("lift", int(l.bunker))))
-	for id in links(w, fid):
-		var i := track_info(w, int(id))
-		var why := String(i.reason)
-		out.append(_b("Track %s" % short(link_words(w, int(id))), first_line(why if why != "" else String(i.words)), "Track %s: %s." % [link_words(w, int(id)), i.words] + ("\n" + why if why != "" else ""), _go("track", int(id))))
 	return out
 
 
@@ -185,7 +188,8 @@ static func _track_card(w: SimWorld, fid: int, link_id: int) -> Dictionary:
 		lines.append("Laying: about %s left" % secs(int(i.left) * int(C4.KINDS.rail.ticks)))
 	if String(i.reason) != "":
 		lines.append(String(i.reason))
-	var out: Array = []
+	lines.append(load(ATTACKS).note(w, "track", link_id))
+	var out: Array = load(ATTACKS).button(w, "track", link_id)
 	var verb := "Relay" if int(i.cut) > 0 and int(i.done) >= int(i.length) else "Go On Laying" if int(i.done) > 0 else "Lay Track"
 	var cost := {"ore": int(C4.KINDS.rail.ore) * int(i.left)}
 	for b in Rail13._ends(w, w.sys_state.network13.links[link_id]):
@@ -198,7 +202,7 @@ static func _track_card(w: SimWorld, fid: int, link_id: int) -> Dictionary:
 		var t: Dictionary = w.sys_state.rail13.trains[id]
 		if int(t.lk) == link_id and int(t.owner) == fid:
 			out.append(_b(String(t.name), first_line(train_words(w, t)), "The train in this link.", _go("train", int(id))))
-	return {"title": "TRACK  ·  %s" % link_words(w, link_id), "lines": lines, "buttons": out}
+	return {"title": "TRACK  ·  %s" % link_words(w, link_id), "lines": lines, "buttons": out.slice(0, PER_PAGE)}
 
 
 static func _train_card(w: SimWorld, fid: int, id: int) -> Dictionary:
@@ -230,10 +234,14 @@ static func _train_card(w: SimWorld, fid: int, id: int) -> Dictionary:
 static func _home_card(w: SimWorld, fid: int, id: int) -> Dictionary:
 	var t: Dictionary = w.sys_state.rail13.trains[id]
 	var out: Array = []
+	var no: Array = []   # those it cannot take, greyed with the reason, after the others
 	for b in Rail13.sorted(w.sys_state.rail13.stations):
 		if int(w.sys_state.rail13.stations[b].owner) == fid and int(b) != int(t.home):
-			out.append(_b("Home: %s" % Rail13.name_of(w, int(b)), "free · at once", "%s waits at %s from now on." % [t.name, Rail13.name_of(w, int(b))],
-				{"cmd": {"type": "rail13_order", "train_id": id, "order": "home", "bunker_id": int(b)}, "then": {"view": "train", "id": id, "page": 0}}))
+			var cmd := {"type": "rail13_order", "train_id": id, "order": "home", "bunker_id": int(b)}
+			var why := Trains13.order_error(w, cmd.merged({"issuer": fid}))
+			(out if why == "" else no).append(_b("Home: %s" % Rail13.name_of(w, int(b)), "free · at once" if why == "" else first_line(why), "%s waits at %s from now on." % [t.name, Rail13.name_of(w, int(b))],
+				{"cmd": cmd, "then": {"view": "train", "id": id, "page": 0}}.merged({"why": why} if why != "" else {})))
+	out.append_array(no)
 	return {"title": "%s  ·  NEW HOME" % String(t.name).to_upper(), "lines": ["Pick its new home station."] if not out.is_empty() else ["You have no other station."], "buttons": out.slice(0, PER_PAGE), "back": {"view": "train", "id": id, "page": 0}}
 
 
@@ -246,7 +254,8 @@ static func _station_card(w: SimWorld, fid: int, b: int) -> Dictionary:
 		lines.append("Building %s: %d%%" % [cars_words(shed.cars), _build_pct(shed)])
 		if String(shed.get("pause", "")) != "":
 			lines.append(String(shed.pause))
-	var out: Array = [_b("Make Up a Train", "pick its cars", "Choose the cars behind an engine; the price is paid here.", _go("make", b, {"cars": ["engine", "freight"]}))]
+	var out: Array = load(ATTACKS).button(w, "station", b)
+	out.append(_b("Make Up a Train", "pick its cars", "Choose the cars behind an engine; the price is paid here.", _go("make", b, {"cars": ["engine", "freight"]})))
 	for key in ["home", "visitor"]:
 		var id := int(st[key])
 		if w.sys_state.rail13.trains.has(id):
@@ -259,6 +268,7 @@ static func _station_card(w: SimWorld, fid: int, b: int) -> Dictionary:
 			lines.append("%s track: free" % _cap(key))
 	if w.sys_state.rail13.lifts.has(b):
 		out.append(_b("Freight Lift", String(LIFT_STATES.get(String(w.sys_state.rail13.lifts[b].state), "")), "Send vehicles up to the surface or down to the platform.", _go("lift", b)))
+	lines.append(load(ATTACKS).note(w, "station", b))
 	return {"title": "RAIL STATION  ·  %s" % Rail13.name_of(w, b), "lines": lines, "buttons": out}
 
 
@@ -286,13 +296,16 @@ static func _make_card(w: SimWorld, b: int, cars: Array) -> Dictionary:
 static func _hub_card(w: SimWorld, b: int) -> Dictionary:
 	var hub: Dictionary = w.sys_state.rail13.hubs[b]
 	var lines: Array = ["Open: trains run through %s" % Rail13.name_of(w, b) if Rail13.hub_open(w, b) else "Shut: no train passes until its floor works again"]
-	var out: Array = []
+	var out: Array = load(ATTACKS).button(w, "hub", b)
 	var fid := int(hub.owner)
+	var joined := 0
 	for id in links(w, fid):
 		if Rail13._ends(w, w.sys_state.network13.links[id]).any(func(x): return int(x) == b):
 			var i := track_info(w, int(id))
 			out.append(_b("Track %s" % short(link_words(w, int(id))), first_line(String(i.words)), "The track in this link.", _go("track", int(id))))
-	lines.append("Joins %d link%s" % [out.size(), "" if out.size() == 1 else "s"])
+			joined += 1
+	lines.append("Joins %d link%s" % [joined, "" if joined == 1 else "s"])
+	lines.append(load(ATTACKS).note(w, "hub", b))
 	for id in Rail13.sorted(w.sys_state.rail13.trains):
 		var t: Dictionary = w.sys_state.rail13.trains[id]
 		if int(t.at) == b and String(t.berth) == "hub" and int(t.owner) == fid:
@@ -371,7 +384,10 @@ static func shown(hud) -> bool:
 static func sig(hud_meta: Dictionary, w: SimWorld, fid: int, picked: Array) -> String:
 	if not on(w):
 		return ""
-	var c := card(w, fid, hud_meta, picked)
+	return card_sig(card(w, fid, hud_meta, picked))
+
+
+static func card_sig(c: Dictionary) -> String:
 	return str((c.buttons as Array).map(func(b): return [b.title, b.sub])) + String(c.title)
 
 
@@ -385,6 +401,8 @@ static func build(hud, _e: Dictionary) -> void:
 		var go: Dictionary = b.get("go", {})
 		var next := then if b.has("cmd") else go   # after an order that was taken the card stays, or moves on to `then`
 		FreightPage13._btn(hud, String(b.title), String(b.key), String(b.key), String(b.tip), func():
+			if load(ATTACKS).act(hud, b):
+				return
 			if not next.is_empty():
 				hud.set_meta(META, next)
 			hud._card_sig = "?"
@@ -436,7 +454,12 @@ static func add_floor_buttons(hud, e: Dictionary, floor: Dictionary) -> void:
 		return
 	for b in floor_buttons(w, e, floor):
 		var go: Dictionary = b.get("go", {})
-		FreightPage13._btn(hud, String(b.title), "", "", String(b.tip), func(): open(hud, String(go.view), int(go.id)), b.get("cmd", {}), "", "", String(b.sub))
+		var k := "S" if String(go.get("view", "")) == "station" else "H"   # a floor offers its hub or the building of one, never both
+		FreightPage13._btn(hud, String(b.title), "Sh+" + k, "SHIFT+" + k, String(b.tip), func():
+			if go.is_empty():   # Build Hub is an order, not a card: the floor's own card stays and shows the work
+				FreightPage13._refresh(hud)
+			else:
+				open(hud, String(go.view), int(go.id)), b.get("cmd", {}), "", "", String(b.get("short", b.sub)))
 
 
 static func floor_buttons(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
@@ -448,8 +471,9 @@ static func floor_buttons(w: SimWorld, e: Dictionary, floor: Dictionary) -> Arra
 	if int(rail.hubs.get(b, {}).get("floor_id", -1)) == int(floor.id):
 		out.append(_b("Transport Hub", "tracks, trains", "What this hub joins and what stands in it.", _go("hub", b)))
 	elif (floor.get("room", {}) as Dictionary).is_empty():
-		out.append(_b("Build Transport Hub", "%s · %s" % [HT.cost_text(C4.HUB_FLOOR.cost), secs(int(C4.HUB_FLOOR.ticks))], "The whole floor becomes a railway yard that joins every link of this bunker: trains run through it to the next one.",
-			{"cmd": {"type": "rail13_hub", "bunker_id": b, "floor_id": int(floor.id)}}))
+		out.append(_b("Build Hub", "%s · %s" % [HT.cost_text(C4.HUB_FLOOR.cost), secs(int(C4.HUB_FLOOR.ticks))], "The whole floor becomes a railway yard that joins every link of this bunker: trains run through it to the next one. Takes %s." % secs(int(C4.HUB_FLOOR.ticks)),
+			{"short": HT.cost_text(C4.HUB_FLOOR.cost),   # the button: the price only, as on the modules beside it. A third line made its row higher and pushed the last row of four off the card
+			"cmd": {"type": "rail13_hub", "bunker_id": b, "floor_id": int(floor.id)}}))
 	return out
 
 
@@ -474,7 +498,7 @@ static func way_button(hud, w: SimWorld, e: Dictionary) -> void:
 	var way := String(hud.get_meta(BY_META, ""))
 	var next := "rail" if way == "" else "road" if way == "rail" else ""
 	var words: String = {"": "the sooner one", "rail": "by rail only", "road": "by road only"}[way]
-	FreightPage13._btn(hud, "Way", "", "", "How Send moves the vehicle: %s. Press to change it: the sooner one, by rail only, by road only." % words, func():
+	FreightPage13._btn(hud, "Way", "Sh+W", "SHIFT+W", "How Send moves the vehicle: %s. Press to change it: the sooner one, by rail only, by road only." % words, func():
 		hud.set_meta(BY_META, next)
 		hud._card_sig = "?"
 		hud._refresh(), {}, "", "", words)
@@ -526,6 +550,10 @@ static func alert(w: SimWorld, ev: Dictionary, fid: int) -> Dictionary:
 		"Rail13VehiclesArrived":
 			text = "%s: %d vehicle%s arrived by rail." % [at, int(ev.count), "" if int(ev.count) == 1 else "s"]
 			color = "green"
+		"Rail13VehiclesLeft":
+			text = "%s: %s" % [train, String(ev.reason)]
+			if int(ev.count) > 0:
+				text += " %d vehicle%s in %s." % [int(ev.count), " stays" if int(ev.count) == 1 else "s stay", at]
 		"Rail13LiftStopped":
 			text = "%s, freight lift: %s" % [at, String(ev.reason)]
 		"Rail13TrainLost":

@@ -123,6 +123,33 @@ func test_a_train_that_stands_in_reach() -> void:
 		_books_ok()
 
 
+## The reports of a lost and a looted train say where: the link, or the bunker.
+func test_the_reports_name_the_place() -> void:
+	for in_link in [true, false]:
+		var w := _enemy("human_b")
+		var r := _line(w, true)
+		if in_link:
+			_ship(w, r)
+			_run(w, 600, func(): return int(r.train.pos) >= 12000)
+			r.train.state = "held"
+			r.train.hold = true
+		else:
+			r.train.cars[1].goods = {"ore": 100}
+			w.factions[0].stock.ore += 100
+		var place := [int(r.lid), -1] if in_link else [-1, int(r.a.id)]
+		check_eq(int(r.train.lk) >= 0, in_link, "it is where the case says")
+		w.events = []
+		var before := w.state_hash()
+		w.emit("Rail13TrainLooted", {"owners": [0], "link_id": 1, "building_id": 2})
+		check_eq(w.state_hash(), before, "a report changes no hash")
+		w.events = []
+		check(not Trains13.loot(w, int(r.train.id), 1).is_empty(), "looted")
+		Trains13.destroy(w, int(r.train.id), 1, "test")
+		for type in ["Rail13TrainLooted", "Rail13TrainLost"]:
+			check_eq(w.events.filter(func(ev): return String(ev.type) == type).map(func(ev): return [int(ev.link_id), int(ev.building_id)]), [place], type)
+		_books_ok()
+
+
 func test_a_passing_train_takes_volleys() -> void:
 	var w := _enemy("machine")
 	var r := _line(w, true)

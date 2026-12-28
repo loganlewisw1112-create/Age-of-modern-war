@@ -1,0 +1,1 @@
+{"done":["steps 1-5 played (revc11 shots steps 1-3, revc12 shots steps 4-5)","BUGS B-142..B-147","RUN/reviews/s2/S2-play-review.md REJECT"],"left":[],"files_touched":[".plan/g13/run/BUGS.md",".plan/g13/run/reviews/s2/S2-play-review.md",".plan/g13/run/tmp/revc12/"],"evidence":[".plan/g13/run/evidence/s2/revc12-*.png"],"next_step":"none: fix B-142..B-145, then replay"}

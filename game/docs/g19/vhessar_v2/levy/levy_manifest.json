@@ -1,0 +1,272 @@
+{
+  "contact": "levy_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_levy.gd",
+  "icon": "levy_icon.png",
+  "name": "Levy",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/run.gif",
+      "sets": [
+        "run"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/spear_jab.gif",
+      "sets": [
+        "spear_jab"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/swarm_rush.gif",
+      "sets": [
+        "swarm_rush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/huddle.gif",
+      "sets": [
+        "huddle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "run",
+        "spear_jab",
+        "swarm_rush",
+        "huddle",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "levy_idle@2x.png",
+      "hd_mask": "levy_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "levy_idle_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_run.png",
+      "fps": 13,
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "run_4",
+        "run_5",
+        "run_6",
+        "run_7"
+      ],
+      "hd": "levy_run@2x.png",
+      "hd_mask": "levy_run@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "levy_run_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "run"
+    },
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_spear_jab.png",
+      "fps": 11,
+      "frames": [
+        "spear_jab_0",
+        "spear_jab_1",
+        "spear_jab_2",
+        "spear_jab_3",
+        "spear_jab_4",
+        "spear_jab_5"
+      ],
+      "hd": "levy_spear_jab@2x.png",
+      "hd_mask": "levy_spear_jab@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "levy_spear_jab_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "spear_jab"
+    },
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_swarm_rush.png",
+      "fps": 12,
+      "frames": [
+        "swarm_rush_0",
+        "swarm_rush_1",
+        "swarm_rush_2",
+        "swarm_rush_3",
+        "swarm_rush_4",
+        "swarm_rush_5"
+      ],
+      "hd": "levy_swarm_rush@2x.png",
+      "hd_mask": "levy_swarm_rush@2x_mask.png",
+      "hold_last": false,
+      "kind": "signature",
+      "loop": true,
+      "mask": "levy_swarm_rush_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "swarm_rush"
+    },
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_huddle.png",
+      "fps": 8,
+      "frames": [
+        "huddle_0",
+        "huddle_1",
+        "huddle_2",
+        "huddle_3"
+      ],
+      "hd": "levy_huddle@2x.png",
+      "hd_mask": "levy_huddle@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "levy_huddle_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "huddle"
+    },
+    {
+      "cell": [
+        84,
+        66
+      ],
+      "file": "levy_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "levy_death@2x.png",
+      "hd_mask": "levy_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "levy_death_mask.png",
+      "pivot": [
+        42,
+        43
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 2.29,
+  "unit": "levy",
+  "version": "v2"
+}

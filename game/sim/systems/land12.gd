@@ -21,6 +21,7 @@ extends RefCounted
 ## Numbers: content/g12/rules_g12_land.json (provisional).
 
 const Xeno12 = preload("res://sim/xeno12.gd")
+const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const EcoMatch12 = preload("res://sim/systems/eco_match12.gd")  # G12 close-out: ecology (plant health 1.0 when off)
 const Timber12 = preload("res://sim/systems/timber12.gd")  # G12 close-out: wood buildings, workers and gatherer vehicles
 const Food12 = preload("res://sim/systems/food12.gd")  # G12 close-out (food12): food stock, eating, hunger, selling
@@ -263,9 +264,7 @@ static func ground_free(w: SimWorld, o: Vector2i, n: int) -> bool:
 	for id in w.entities:
 		var e: Dictionary = w.entities[id]
 		if String(e.kind) == "building":
-			var bc := Vector2i(e.cell)
-			var bs := int(e.size)
-			if o.x < bc.x + bs and o.x + n > bc.x and o.y < bc.y + bs and o.y + n > bc.y:
+			if Foot13.overlaps(e, o, Vector2i(n, n)):
 				return false
 		elif e.has("pos"):
 			var p: Vector2 = e.pos
@@ -304,9 +303,7 @@ static func _crowded(w: SimWorld, o: Vector2i, n: int, skip: int) -> bool:
 		var e: Dictionary = w.entities[id]
 		if String(e.kind) != "building" or int(e.id) == skip:
 			continue
-		var bc := Vector2i(e.cell)
-		var bs := int(e.size)
-		if o.x - 1 < bc.x + bs and o.x + n + 1 > bc.x and o.y - 1 < bc.y + bs and o.y + n + 1 > bc.y:
+		if Foot13.overlaps(e, o - Vector2i.ONE, Vector2i(n + 2, n + 2)):
 			return true
 	return false
 

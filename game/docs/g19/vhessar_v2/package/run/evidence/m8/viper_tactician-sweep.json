@@ -1,0 +1,3735 @@
+{
+ "facing_checks": 376,
+ "frames": [
+  {
+   "crown_m": 3.06,
+   "frame": "pose:neutral",
+   "head_z": 2.51,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "pose",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.45,
+     "below_knee_m": 0.1,
+     "drop_m": 0.68,
+     "part": "carbine",
+     "rise_over_level": -0.07,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.5
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.93,
+   "frame": "pose:carbine_burst",
+   "head_z": 2.36,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "pose",
+   "screen_horn": [
+    {
+     "at": "(2.55, 0.49, 2.19)",
+     "d3_m": 1.22,
+     "max_above_m": 0.08,
+     "n": 14,
+     "n_old_crown": 14,
+     "part": 18,
+     "row": 5
+    }
+   ],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.05,
+     "above_hood_m": 0.05,
+     "ang_top_deg": 25.5,
+     "ang_whole_deg": 25.5,
+     "centroid": "(2.30, 0.43, 2.06)",
+     "elong_top": 8.63,
+     "elong_whole": 8.63,
+     "face0": 17,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.08,
+     "above_hood_m": 0.08,
+     "ang_top_deg": 32.0,
+     "ang_whole_deg": 32.0,
+     "centroid": "(2.30, 0.44, 2.05)",
+     "elong_top": 8.95,
+     "elong_whole": 8.95,
+     "face0": 34,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.93,
+     "above_hood_m": 0.93,
+     "ang_top_deg": 26.5,
+     "ang_whole_deg": 26.5,
+     "centroid": "(3.75, 0.25, 2.04)",
+     "elong_top": 7.93,
+     "elong_whole": 7.93,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.96,
+     "above_hood_m": 0.96,
+     "ang_top_deg": 36.9,
+     "ang_whole_deg": 36.9,
+     "centroid": "(4.16, 0.21, 2.06)",
+     "elong_top": 1.17,
+     "elong_whole": 1.17,
+     "face0": 14,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": [
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 21.4,
+     "ang_whole_deg": 31.5,
+     "centroid": "(-0.84, -0.41, 1.45)",
+     "elong_top": 2.28,
+     "elong_whole": 2.81,
+     "face0": 0,
+     "part": 2,
+     "row": 0,
+     "status": "FAIL",
+     "tail": true
+    }
+   ]
+  },
+  {
+   "crown_m": 2.6,
+   "frame": "pose:blade_strike",
+   "head_z": 1.96,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "pose",
+   "screen_horn": [
+    {
+     "at": "(-1.14, 0.57, 1.60)",
+     "d3_m": 3.06,
+     "max_above_m": 0.22,
+     "n": 28,
+     "n_old_crown": 28,
+     "part": 2,
+     "row": 1
+    },
+    {
+     "at": "(1.51, -2.70, 1.77)",
+     "d3_m": 1.93,
+     "max_above_m": 0.23,
+     "n": 54,
+     "n_old_crown": 54,
+     "part": 20,
+     "row": 7
+    }
+   ],
+   "strut": [
+    {
+     "above_ground_line_m": -0.43,
+     "below_knee_m": 1.21,
+     "drop_m": 0.97,
+     "part": "carbine",
+     "rise_over_level": -0.66,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 0.5
+    },
+    {
+     "above_ground_line_m": -0.77,
+     "below_knee_m": 1.3,
+     "drop_m": 1.08,
+     "part": "carbine",
+     "rise_over_level": -0.66,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 0.5
+    },
+    {
+     "above_ground_line_m": 0.32,
+     "below_knee_m": 0.21,
+     "drop_m": 0.84,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.59
+    },
+    {
+     "above_ground_line_m": -0.35,
+     "below_knee_m": 1.01,
+     "drop_m": 0.96,
+     "part": "carbine",
+     "rise_over_level": -0.66,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": 0.5
+    },
+    {
+     "above_ground_line_m": 0.07,
+     "below_knee_m": 0.59,
+     "drop_m": 0.98,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": 1.59
+    },
+    {
+     "above_ground_line_m": 0.81,
+     "below_knee_m": 0.23,
+     "drop_m": 0.59,
+     "part": "carbine",
+     "rise_over_level": -0.66,
+     "row": 3,
+     "status": "WARN",
+     "tip_z": 0.5
+    },
+    {
+     "above_ground_line_m": 0.4,
+     "below_knee_m": 0.65,
+     "drop_m": 0.88,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 3,
+     "status": "FAIL",
+     "tip_z": 1.59
+    },
+    {
+     "above_ground_line_m": 0.52,
+     "below_knee_m": 0.52,
+     "drop_m": 0.6,
+     "part": "carbine",
+     "rise_over_level": -0.66,
+     "row": 7,
+     "status": "WARN",
+     "tip_z": 0.5
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 60.4,
+     "ang_whole_deg": 60.4,
+     "centroid": "(1.53, -2.37, 1.60)",
+     "elong_top": 6.1,
+     "elong_whole": 6.1,
+     "face0": 0,
+     "part": 20,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.09,
+     "above_hood_m": 0.08,
+     "ang_top_deg": 33.4,
+     "ang_whole_deg": 33.4,
+     "centroid": "(1.33, -2.27, 1.72)",
+     "elong_top": 4.42,
+     "elong_whole": 4.42,
+     "face0": 34,
+     "part": 20,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.23,
+     "above_hood_m": 0.22,
+     "ang_top_deg": 16.4,
+     "ang_whole_deg": 16.4,
+     "centroid": "(1.50, -2.44, 1.67)",
+     "elong_top": 9.07,
+     "elong_whole": 9.07,
+     "face0": 136,
+     "part": 20,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.08,
+     "above_hood_m": 0.08,
+     "ang_top_deg": 24.4,
+     "ang_whole_deg": 24.4,
+     "centroid": "(1.33, -2.27, 1.72)",
+     "elong_top": 4.4,
+     "elong_whole": 4.4,
+     "face0": 34,
+     "part": 20,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.23,
+     "above_hood_m": 0.23,
+     "ang_top_deg": 25.6,
+     "ang_whole_deg": 25.6,
+     "centroid": "(1.43, -2.51, 1.66)",
+     "elong_top": 8.57,
+     "elong_whole": 8.57,
+     "face0": 102,
+     "part": 20,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.13,
+     "above_hood_m": 0.13,
+     "ang_top_deg": 26.7,
+     "ang_whole_deg": 26.7,
+     "centroid": "(1.41, -2.53, 1.60)",
+     "elong_top": 6.5,
+     "elong_whole": 6.5,
+     "face0": 119,
+     "part": 20,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.14,
+     "above_hood_m": 0.14,
+     "ang_top_deg": 51.9,
+     "ang_whole_deg": 51.9,
+     "centroid": "(1.50, -2.44, 1.67)",
+     "elong_top": 6.57,
+     "elong_whole": 6.57,
+     "face0": 136,
+     "part": 20,
+     "row": 7,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": [
+    {
+     "above_hood_alone_m": 0.79,
+     "above_hood_m": 0.67,
+     "ang_top_deg": 1.6,
+     "ang_whole_deg": 13.9,
+     "centroid": "(-0.79, 0.43, 1.52)",
+     "elong_top": 2.57,
+     "elong_whole": 2.89,
+     "face0": 0,
+     "part": 2,
+     "row": 1,
+     "status": "FAIL",
+     "tail": true
+    },
+    {
+     "above_hood_alone_m": 0.19,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 1.2,
+     "ang_whole_deg": 1.2,
+     "centroid": "(0.26, -0.12, 2.21)",
+     "elong_top": 3.75,
+     "elong_whole": 3.75,
+     "face0": 833,
+     "part": 7,
+     "row": 1,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.72,
+     "above_hood_m": 0.67,
+     "ang_top_deg": 20.7,
+     "ang_whole_deg": 19.1,
+     "centroid": "(-0.79, 0.43, 1.52)",
+     "elong_top": 3.06,
+     "elong_whole": 2.94,
+     "face0": 0,
+     "part": 2,
+     "row": 2,
+     "status": "FAIL",
+     "tail": true
+    },
+    {
+     "above_hood_alone_m": 0.15,
+     "above_hood_m": 0.1,
+     "ang_top_deg": 4.5,
+     "ang_whole_deg": 4.5,
+     "centroid": "(0.26, -0.12, 2.21)",
+     "elong_top": 3.74,
+     "elong_whole": 3.74,
+     "face0": 833,
+     "part": 7,
+     "row": 2,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.07,
+     "above_hood_m": 0.07,
+     "ang_top_deg": 26.2,
+     "ang_whole_deg": 26.2,
+     "centroid": "(1.05, -1.87, 2.01)",
+     "elong_top": 5.6,
+     "elong_whole": 5.6,
+     "face0": 211,
+     "part": 5,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.05,
+     "above_hood_m": 0.05,
+     "ang_top_deg": 26.2,
+     "ang_whole_deg": 26.2,
+     "centroid": "(1.08, -1.85, 2.00)",
+     "elong_top": 5.6,
+     "elong_whole": 5.6,
+     "face0": 228,
+     "part": 5,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    }
+   ]
+  },
+  {
+   "crown_m": 2.38,
+   "frame": "pose:grenade_lunge",
+   "head_z": 1.73,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.034,
+     "n": 26,
+     "where": "part21 at (1.97, -0.40, 2.42)"
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.096,
+     "n": 200,
+     "where": "part20 at (2.18, -0.40, 2.48)"
+    }
+   ],
+   "kind": "pose",
+   "screen_horn": [
+    {
+     "at": "(-1.36, 0.25, 2.10)",
+     "d3_m": 3.18,
+     "max_above_m": 1.05,
+     "n": 256,
+     "n_old_crown": 256,
+     "part": 2,
+     "row": 1
+    },
+    {
+     "at": "(2.38, -0.36, 2.51)",
+     "d3_m": 0.73,
+     "max_above_m": 0.44,
+     "n": 266,
+     "n_old_crown": 0,
+     "part": 19,
+     "row": 4
+    },
+    {
+     "at": "(2.00, -0.42, 2.41)",
+     "d3_m": 0.36,
+     "max_above_m": 0.36,
+     "n": 174,
+     "n_old_crown": 0,
+     "part": 21,
+     "row": 5
+    }
+   ],
+   "strut": [
+    {
+     "above_ground_line_m": -1.04,
+     "below_knee_m": 1.62,
+     "drop_m": 1.13,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": -0.95,
+     "below_knee_m": 1.39,
+     "drop_m": 1.15,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": -0.48,
+     "below_knee_m": 1.06,
+     "drop_m": 1.03,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": 0.55,
+     "below_knee_m": 0.38,
+     "drop_m": 0.71,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 3,
+     "status": "WARN",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": 1.02,
+     "below_knee_m": 0.15,
+     "drop_m": 0.4,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 5,
+     "status": "WARN",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": 0.66,
+     "below_knee_m": 0.47,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 6,
+     "status": "WARN",
+     "tip_z": -0.03
+    },
+    {
+     "above_ground_line_m": -0.26,
+     "below_knee_m": 1.16,
+     "drop_m": 0.85,
+     "part": "carbine",
+     "rise_over_level": -1.04,
+     "row": 7,
+     "status": "FAIL",
+     "tip_z": -0.03
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 75.2,
+     "ang_whole_deg": 75.2,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 1.56,
+     "elong_whole": 1.56,
+     "face0": 42,
+     "part": 18,
+     "row": 3,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 13.9,
+     "ang_whole_deg": 13.9,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 3.13,
+     "elong_whole": 3.13,
+     "face0": 56,
+     "part": 18,
+     "row": 3,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.1,
+     "above_hood_m": 0.1,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(2.60, -0.40, 2.65)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 3,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.07,
+     "above_hood_m": 0.07,
+     "ang_top_deg": 53.4,
+     "ang_whole_deg": 53.4,
+     "centroid": "(2.67, -0.40, 2.64)",
+     "elong_top": 4.42,
+     "elong_whole": 4.42,
+     "face0": 106,
+     "part": 18,
+     "row": 3,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.65,
+     "above_hood_m": 0.65,
+     "ang_top_deg": 9.4,
+     "ang_whole_deg": 9.4,
+     "centroid": "(2.60, -0.40, 2.50)",
+     "elong_top": 1.06,
+     "elong_whole": 1.06,
+     "face0": 0,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.67,
+     "above_hood_m": 0.67,
+     "ang_top_deg": 24.0,
+     "ang_whole_deg": 24.0,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 2.21,
+     "elong_whole": 2.21,
+     "face0": 42,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.59,
+     "above_hood_m": 0.59,
+     "ang_top_deg": 6.4,
+     "ang_whole_deg": 6.4,
+     "centroid": "(2.70, -0.37, 2.45)",
+     "elong_top": 6.14,
+     "elong_whole": 6.14,
+     "face0": 48,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.66,
+     "above_hood_m": 0.66,
+     "ang_top_deg": 64.5,
+     "ang_whole_deg": 64.5,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 1.56,
+     "elong_whole": 1.56,
+     "face0": 56,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.56,
+     "above_hood_m": 0.56,
+     "ang_top_deg": 12.7,
+     "ang_whole_deg": 12.7,
+     "centroid": "(2.57, -0.30, 2.45)",
+     "elong_top": 5.94,
+     "elong_whole": 5.94,
+     "face0": 62,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.47,
+     "above_hood_m": 0.47,
+     "ang_top_deg": 8.2,
+     "ang_whole_deg": 8.2,
+     "centroid": "(2.50, -0.43, 2.45)",
+     "elong_top": 4.88,
+     "elong_whole": 4.88,
+     "face0": 76,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.5,
+     "above_hood_m": 0.5,
+     "ang_top_deg": 14.4,
+     "ang_whole_deg": 14.4,
+     "centroid": "(2.63, -0.50, 2.45)",
+     "elong_top": 5.29,
+     "elong_whole": 5.29,
+     "face0": 90,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.7,
+     "above_hood_m": 0.7,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(2.60, -0.40, 2.65)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.7,
+     "above_hood_m": 0.7,
+     "ang_top_deg": 61.2,
+     "ang_whole_deg": 61.2,
+     "centroid": "(2.67, -0.40, 2.64)",
+     "elong_top": 2.96,
+     "elong_whole": 2.96,
+     "face0": 106,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.46,
+     "above_hood_m": 0.46,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.38, -0.40, 2.50)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 19,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.32,
+     "above_hood_m": 0.32,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.18, -0.40, 2.45)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 20,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.18,
+     "above_hood_m": 0.18,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(1.98, -0.40, 2.40)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 21,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.06,
+     "above_hood_m": 0.93,
+     "ang_top_deg": 4.8,
+     "ang_whole_deg": 4.8,
+     "centroid": "(2.60, -0.40, 2.50)",
+     "elong_top": 1.08,
+     "elong_whole": 1.08,
+     "face0": 0,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.06,
+     "above_hood_m": 0.93,
+     "ang_top_deg": 35.1,
+     "ang_whole_deg": 35.1,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 1.82,
+     "elong_whole": 1.82,
+     "face0": 42,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.98,
+     "above_hood_m": 0.85,
+     "ang_top_deg": 8.5,
+     "ang_whole_deg": 8.5,
+     "centroid": "(2.70, -0.37, 2.45)",
+     "elong_top": 6.1,
+     "elong_whole": 6.1,
+     "face0": 48,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.06,
+     "above_hood_m": 0.93,
+     "ang_top_deg": 52.8,
+     "ang_whole_deg": 52.8,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 1.6,
+     "elong_whole": 1.6,
+     "face0": 56,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.88,
+     "above_hood_m": 0.76,
+     "ang_top_deg": 13.1,
+     "ang_whole_deg": 13.1,
+     "centroid": "(2.57, -0.30, 2.45)",
+     "elong_top": 5.16,
+     "elong_whole": 5.16,
+     "face0": 62,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.87,
+     "above_hood_m": 0.74,
+     "ang_top_deg": 10.5,
+     "ang_whole_deg": 10.5,
+     "centroid": "(2.50, -0.43, 2.45)",
+     "elong_top": 4.98,
+     "elong_whole": 4.98,
+     "face0": 76,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.97,
+     "above_hood_m": 0.84,
+     "ang_top_deg": 11.2,
+     "ang_whole_deg": 11.2,
+     "centroid": "(2.63, -0.50, 2.45)",
+     "elong_top": 6.01,
+     "elong_whole": 6.01,
+     "face0": 90,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.1,
+     "above_hood_m": 0.97,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(2.60, -0.40, 2.65)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.1,
+     "above_hood_m": 0.97,
+     "ang_top_deg": 52.1,
+     "ang_whole_deg": 52.1,
+     "centroid": "(2.67, -0.40, 2.64)",
+     "elong_top": 1.84,
+     "elong_whole": 1.84,
+     "face0": 106,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.83,
+     "above_hood_m": 0.7,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.38, -0.40, 2.50)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.66,
+     "above_hood_m": 0.53,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.18, -0.40, 2.45)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 20,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.5,
+     "above_hood_m": 0.37,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(1.98, -0.40, 2.40)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 21,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.34,
+     "above_hood_m": 0.21,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(1.79, -0.40, 2.35)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 22,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.79,
+     "above_hood_m": 0.58,
+     "ang_top_deg": 9.4,
+     "ang_whole_deg": 9.4,
+     "centroid": "(2.60, -0.40, 2.50)",
+     "elong_top": 1.06,
+     "elong_whole": 1.06,
+     "face0": 0,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.8,
+     "above_hood_m": 0.59,
+     "ang_top_deg": 64.5,
+     "ang_whole_deg": 64.5,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 1.56,
+     "elong_whole": 1.56,
+     "face0": 42,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.7,
+     "above_hood_m": 0.49,
+     "ang_top_deg": 12.7,
+     "ang_whole_deg": 12.7,
+     "centroid": "(2.70, -0.37, 2.45)",
+     "elong_top": 5.94,
+     "elong_whole": 5.94,
+     "face0": 48,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.8,
+     "above_hood_m": 0.59,
+     "ang_top_deg": 24.0,
+     "ang_whole_deg": 24.0,
+     "centroid": "(2.60, -0.40, 2.58)",
+     "elong_top": 2.21,
+     "elong_whole": 2.21,
+     "face0": 56,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.6,
+     "above_hood_m": 0.39,
+     "ang_top_deg": 8.2,
+     "ang_whole_deg": 8.2,
+     "centroid": "(2.57, -0.30, 2.45)",
+     "elong_top": 4.88,
+     "elong_whole": 4.88,
+     "face0": 62,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.63,
+     "above_hood_m": 0.42,
+     "ang_top_deg": 14.4,
+     "ang_whole_deg": 14.4,
+     "centroid": "(2.50, -0.43, 2.45)",
+     "elong_top": 5.29,
+     "elong_whole": 5.29,
+     "face0": 76,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.73,
+     "above_hood_m": 0.52,
+     "ang_top_deg": 6.4,
+     "ang_whole_deg": 6.4,
+     "centroid": "(2.63, -0.50, 2.45)",
+     "elong_top": 6.14,
+     "elong_whole": 6.14,
+     "face0": 90,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.84,
+     "above_hood_m": 0.63,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(2.60, -0.40, 2.65)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.83,
+     "above_hood_m": 0.62,
+     "ang_top_deg": 61.2,
+     "ang_whole_deg": 61.2,
+     "centroid": "(2.67, -0.40, 2.64)",
+     "elong_top": 2.96,
+     "elong_whole": 2.96,
+     "face0": 106,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.59,
+     "above_hood_m": 0.38,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.38, -0.40, 2.50)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.46,
+     "above_hood_m": 0.24,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.18, -0.40, 2.45)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 20,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.32,
+     "above_hood_m": 0.11,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(1.98, -0.40, 2.40)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 21,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.08,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(2.60, -0.40, 2.65)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 7,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": [
+    {
+     "above_hood_alone_m": 1.25,
+     "above_hood_m": 1.14,
+     "ang_top_deg": 29.5,
+     "ang_whole_deg": 10.7,
+     "centroid": "(-0.78, 0.17, 1.65)",
+     "elong_top": 3.59,
+     "elong_whole": 3.41,
+     "face0": 0,
+     "part": 2,
+     "row": 1,
+     "status": "FAIL",
+     "tail": true
+    },
+    {
+     "above_hood_alone_m": 1.02,
+     "above_hood_m": 0.96,
+     "ang_top_deg": 40.0,
+     "ang_whole_deg": 32.0,
+     "centroid": "(-0.78, 0.17, 1.65)",
+     "elong_top": 3.9,
+     "elong_whole": 3.72,
+     "face0": 0,
+     "part": 2,
+     "row": 2,
+     "status": "blob_or_slant",
+     "tail": true
+    }
+   ]
+  },
+  {
+   "crown_m": 2.25,
+   "frame": "pose:cover",
+   "head_z": 1.61,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "pose",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.05,
+     "below_knee_m": -0.16,
+     "drop_m": 0.24,
+     "part": "carbine",
+     "rise_over_level": 0.14,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.32
+    },
+    {
+     "above_ground_line_m": 0.16,
+     "below_knee_m": -0.06,
+     "drop_m": 0.45,
+     "part": "carbine",
+     "rise_over_level": 0.14,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.32
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.06,
+   "frame": "idle[0]",
+   "head_z": 2.51,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "idle",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.07,
+   "frame": "idle[1]",
+   "head_z": 2.53,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "idle",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.06,
+   "frame": "idle[2]",
+   "head_z": 2.51,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "idle",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.04,
+   "frame": "idle[3]",
+   "head_z": 2.5,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "idle",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.06,
+   "frame": "walk[0]",
+   "head_z": 2.49,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.92,
+     "below_knee_m": 0.07,
+     "drop_m": 0.53,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.67
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.02,
+   "frame": "walk[1]",
+   "head_z": 2.45,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.76,
+     "below_knee_m": 0.03,
+     "drop_m": 0.53,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.63
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.98,
+   "frame": "walk[2]",
+   "head_z": 2.42,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.6,
+     "below_knee_m": 0.0,
+     "drop_m": 0.53,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.6
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.02,
+   "frame": "walk[3]",
+   "head_z": 2.45,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.58,
+     "below_knee_m": 0.12,
+     "drop_m": 0.53,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.63
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.06,
+   "frame": "walk[4]",
+   "head_z": 2.49,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.8,
+     "below_knee_m": 0.1,
+     "drop_m": 0.53,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.67
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.02,
+   "frame": "walk[5]",
+   "head_z": 2.46,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.62,
+     "below_knee_m": 0.1,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.63
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.98,
+   "frame": "walk[6]",
+   "head_z": 2.42,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.45,
+     "below_knee_m": 0.03,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.6
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.02,
+   "frame": "walk[7]",
+   "head_z": 2.46,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "move",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.68,
+     "below_knee_m": 0.09,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": 0.07,
+     "row": 1,
+     "status": "WARN",
+     "tip_z": 1.63
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.99,
+   "frame": "carbine_burst[0]",
+   "head_z": 2.44,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.19999999941757,
+    "el0": 0.165627029806629,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.93,
+   "frame": "carbine_burst[1]",
+   "head_z": 2.36,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999981804386,
+    "el0": 0.215420727023919,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.95,
+   "frame": "carbine_burst[2]",
+   "head_z": 2.39,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [
+    {
+     "at": "(3.14, 0.28, 2.06)",
+     "d3_m": 1.85,
+     "max_above_m": 0.3,
+     "n": 22,
+     "n_old_crown": 22,
+     "part": 19,
+     "row": 5
+    }
+   ],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999961361218,
+    "el0": 0.195434574532908,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 25.5,
+     "ang_whole_deg": 25.5,
+     "centroid": "(2.29, 0.42, 2.08)",
+     "elong_top": 8.65,
+     "elong_whole": 8.65,
+     "face0": 17,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.08,
+     "above_hood_m": 0.08,
+     "ang_top_deg": 32.0,
+     "ang_whole_deg": 32.0,
+     "centroid": "(2.29, 0.44, 2.07)",
+     "elong_top": 8.97,
+     "elong_whole": 8.97,
+     "face0": 34,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.55,
+     "above_hood_m": 0.55,
+     "ang_top_deg": 26.4,
+     "ang_whole_deg": 26.4,
+     "centroid": "(3.09, 0.31, 2.04)",
+     "elong_top": 7.95,
+     "elong_whole": 7.95,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.58,
+     "above_hood_m": 0.58,
+     "ang_top_deg": 36.9,
+     "ang_whole_deg": 36.9,
+     "centroid": "(3.50, 0.27, 2.05)",
+     "elong_top": 1.17,
+     "elong_whole": 1.17,
+     "face0": 14,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.13,
+     "above_hood_m": 0.13,
+     "ang_top_deg": 56.4,
+     "ang_whole_deg": 56.4,
+     "centroid": "(3.09, 0.31, 2.04)",
+     "elong_top": 10.44,
+     "elong_whole": 10.44,
+     "face0": 0,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.15,
+     "above_hood_m": 0.15,
+     "ang_top_deg": 63.4,
+     "ang_whole_deg": 63.4,
+     "centroid": "(3.50, 0.27, 2.05)",
+     "elong_top": 1.29,
+     "elong_whole": 1.29,
+     "face0": 14,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.93,
+   "frame": "carbine_burst[3]",
+   "head_z": 2.36,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999981804386,
+    "el0": 0.215420727023919,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.98,
+     "above_hood_m": 0.98,
+     "ang_top_deg": 26.5,
+     "ang_whole_deg": 26.5,
+     "centroid": "(3.85, 0.24, 2.05)",
+     "elong_top": 7.93,
+     "elong_whole": 7.93,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.02,
+     "above_hood_m": 1.02,
+     "ang_top_deg": 36.9,
+     "ang_whole_deg": 36.9,
+     "centroid": "(4.26, 0.20, 2.06)",
+     "elong_top": 1.17,
+     "elong_whole": 1.17,
+     "face0": 14,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.95,
+   "frame": "carbine_burst[4]",
+   "head_z": 2.39,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [
+    {
+     "at": "(3.14, 0.28, 2.06)",
+     "d3_m": 1.85,
+     "max_above_m": 0.3,
+     "n": 22,
+     "n_old_crown": 22,
+     "part": 19,
+     "row": 5
+    }
+   ],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999961361218,
+    "el0": 0.195434574532908,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 25.5,
+     "ang_whole_deg": 25.5,
+     "centroid": "(2.29, 0.42, 2.08)",
+     "elong_top": 8.65,
+     "elong_whole": 8.65,
+     "face0": 17,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.08,
+     "above_hood_m": 0.08,
+     "ang_top_deg": 32.0,
+     "ang_whole_deg": 32.0,
+     "centroid": "(2.29, 0.44, 2.07)",
+     "elong_top": 8.97,
+     "elong_whole": 8.97,
+     "face0": 34,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.55,
+     "above_hood_m": 0.55,
+     "ang_top_deg": 26.4,
+     "ang_whole_deg": 26.4,
+     "centroid": "(3.09, 0.31, 2.04)",
+     "elong_top": 7.95,
+     "elong_whole": 7.95,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.58,
+     "above_hood_m": 0.58,
+     "ang_top_deg": 36.9,
+     "ang_whole_deg": 36.9,
+     "centroid": "(3.50, 0.27, 2.05)",
+     "elong_top": 1.17,
+     "elong_whole": 1.17,
+     "face0": 14,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.13,
+     "above_hood_m": 0.13,
+     "ang_top_deg": 56.4,
+     "ang_whole_deg": 56.4,
+     "centroid": "(3.09, 0.31, 2.04)",
+     "elong_top": 10.44,
+     "elong_whole": 10.44,
+     "face0": 0,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.15,
+     "above_hood_m": 0.15,
+     "ang_top_deg": 63.4,
+     "ang_whole_deg": 63.4,
+     "centroid": "(3.50, 0.27, 2.05)",
+     "elong_top": 1.29,
+     "elong_whole": 1.29,
+     "face0": 14,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.99,
+   "frame": "carbine_burst[5]",
+   "head_z": 2.44,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.19999999941757,
+    "el0": 0.165627029806629,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.85,
+   "frame": "blade_strike[0]",
+   "head_z": 2.25,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000027997227,
+    "el0": 0.192256307798576,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.67,
+   "frame": "blade_strike[1]",
+   "head_z": 2.05,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000006330908,
+    "el0": 0.315908587670338,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": [
+    {
+     "above_hood_alone_m": 0.1,
+     "above_hood_m": 0.1,
+     "ang_top_deg": 42.4,
+     "ang_whole_deg": 42.2,
+     "centroid": "(1.83, -0.08, 1.98)",
+     "elong_top": 22.18,
+     "elong_whole": 25.44,
+     "face0": 44,
+     "part": 16,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ]
+  },
+  {
+   "crown_m": 2.67,
+   "frame": "blade_strike[2]",
+   "head_z": 2.05,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.14,
+     "below_knee_m": 0.44,
+     "drop_m": 0.75,
+     "part": "forearm_blade",
+     "rise_over_level": 0.02,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.74
+    },
+    {
+     "above_ground_line_m": 0.26,
+     "below_knee_m": 0.45,
+     "drop_m": 0.68,
+     "part": "forearm_blade",
+     "rise_over_level": 0.02,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": 1.74
+    }
+   ],
+   "tail_carry": {
+    "el": -0.199999986197207,
+    "el0": 0.315908609138824,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.7,
+   "frame": "blade_strike[3]",
+   "head_z": 2.08,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [
+    {
+     "at": "(1.51, -2.70, 1.77)",
+     "d3_m": 1.96,
+     "max_above_m": 0.15,
+     "n": 18,
+     "n_old_crown": 18,
+     "part": 20,
+     "row": 7
+    }
+   ],
+   "strut": [
+    {
+     "above_ground_line_m": 0.32,
+     "below_knee_m": 0.21,
+     "drop_m": 0.84,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.59
+    },
+    {
+     "above_ground_line_m": 0.07,
+     "below_knee_m": 0.59,
+     "drop_m": 0.98,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": 1.59
+    },
+    {
+     "above_ground_line_m": 0.4,
+     "below_knee_m": 0.65,
+     "drop_m": 0.88,
+     "part": "forearm_blade",
+     "rise_over_level": -0.18,
+     "row": 3,
+     "status": "FAIL",
+     "tip_z": 1.59
+    }
+   ],
+   "tail_carry": {
+    "el": -0.20000003378763,
+    "el0": 0.315908609138824,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.17,
+     "above_hood_m": 0.14,
+     "ang_top_deg": 16.4,
+     "ang_whole_deg": 16.4,
+     "centroid": "(1.50, -2.44, 1.67)",
+     "elong_top": 9.07,
+     "elong_whole": 9.07,
+     "face0": 136,
+     "part": 20,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.15,
+     "above_hood_m": 0.15,
+     "ang_top_deg": 25.6,
+     "ang_whole_deg": 25.6,
+     "centroid": "(1.43, -2.51, 1.66)",
+     "elong_top": 8.57,
+     "elong_whole": 8.57,
+     "face0": 102,
+     "part": 20,
+     "row": 7,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.06,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 51.9,
+     "ang_whole_deg": 51.9,
+     "centroid": "(1.50, -2.44, 1.67)",
+     "elong_top": 6.57,
+     "elong_whole": 6.57,
+     "face0": 136,
+     "part": 20,
+     "row": 7,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.85,
+   "frame": "blade_strike[4]",
+   "head_z": 2.26,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000003513583,
+    "el0": 0.24210520890872,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.95,
+   "frame": "blade_strike[5]",
+   "head_z": 2.39,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "attack",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000027505619,
+    "el0": 0.164363785914377,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.06,
+   "frame": "grenade_lunge[0]",
+   "head_z": 2.51,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000021722756,
+    "el0": 0.115923175119399,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.7,
+   "frame": "grenade_lunge[1]",
+   "head_z": 2.12,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000038663218,
+    "el0": 0.348610273430181,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.58,
+   "frame": "grenade_lunge[2]",
+   "head_z": 1.97,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000038663218,
+    "el0": 0.44633190986834,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.58,
+   "frame": "grenade_lunge[3]",
+   "head_z": 1.97,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000038663218,
+    "el0": 0.44633190986834,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.68,
+     "above_hood_m": 0.68,
+     "ang_top_deg": 9.4,
+     "ang_whole_deg": 9.4,
+     "centroid": "(3.20, -0.40, 2.45)",
+     "elong_top": 1.06,
+     "elong_whole": 1.06,
+     "face0": 0,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.7,
+     "above_hood_m": 0.7,
+     "ang_top_deg": 24.0,
+     "ang_whole_deg": 24.0,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 2.21,
+     "elong_whole": 2.21,
+     "face0": 42,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.62,
+     "above_hood_m": 0.62,
+     "ang_top_deg": 6.4,
+     "ang_whole_deg": 6.4,
+     "centroid": "(3.30, -0.37, 2.40)",
+     "elong_top": 6.14,
+     "elong_whole": 6.14,
+     "face0": 48,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.69,
+     "above_hood_m": 0.69,
+     "ang_top_deg": 64.5,
+     "ang_whole_deg": 64.5,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 1.56,
+     "elong_whole": 1.56,
+     "face0": 56,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.59,
+     "above_hood_m": 0.59,
+     "ang_top_deg": 12.7,
+     "ang_whole_deg": 12.7,
+     "centroid": "(3.17, -0.30, 2.40)",
+     "elong_top": 5.94,
+     "elong_whole": 5.94,
+     "face0": 62,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.5,
+     "above_hood_m": 0.5,
+     "ang_top_deg": 8.2,
+     "ang_whole_deg": 8.2,
+     "centroid": "(3.10, -0.43, 2.40)",
+     "elong_top": 4.88,
+     "elong_whole": 4.88,
+     "face0": 76,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.53,
+     "above_hood_m": 0.53,
+     "ang_top_deg": 14.4,
+     "ang_whole_deg": 14.4,
+     "centroid": "(3.23, -0.50, 2.40)",
+     "elong_top": 5.29,
+     "elong_whole": 5.29,
+     "face0": 90,
+     "part": 18,
+     "row": 4,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.73,
+     "above_hood_m": 0.73,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(3.20, -0.40, 2.60)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.73,
+     "above_hood_m": 0.73,
+     "ang_top_deg": 61.2,
+     "ang_whole_deg": 61.2,
+     "centroid": "(3.27, -0.40, 2.59)",
+     "elong_top": 2.96,
+     "elong_whole": 2.96,
+     "face0": 106,
+     "part": 18,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.49,
+     "above_hood_m": 0.49,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.98, -0.40, 2.45)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 19,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.35,
+     "above_hood_m": 0.35,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.78, -0.40, 2.40)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 20,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.21,
+     "above_hood_m": 0.21,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.58, -0.40, 2.35)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 21,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.07,
+     "above_hood_m": 0.07,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.39, -0.40, 2.30)",
+     "elong_top": 1.02,
+     "elong_whole": 1.02,
+     "face0": 0,
+     "part": 22,
+     "row": 4,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.21,
+     "above_hood_m": 1.1,
+     "ang_top_deg": 4.8,
+     "ang_whole_deg": 4.8,
+     "centroid": "(3.20, -0.40, 2.45)",
+     "elong_top": 1.08,
+     "elong_whole": 1.08,
+     "face0": 0,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.22,
+     "above_hood_m": 1.11,
+     "ang_top_deg": 35.1,
+     "ang_whole_deg": 35.1,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 1.82,
+     "elong_whole": 1.82,
+     "face0": 42,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.13,
+     "above_hood_m": 1.03,
+     "ang_top_deg": 8.5,
+     "ang_whole_deg": 8.5,
+     "centroid": "(3.30, -0.37, 2.40)",
+     "elong_top": 6.1,
+     "elong_whole": 6.1,
+     "face0": 48,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.22,
+     "above_hood_m": 1.11,
+     "ang_top_deg": 52.8,
+     "ang_whole_deg": 52.8,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 1.6,
+     "elong_whole": 1.6,
+     "face0": 56,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.04,
+     "above_hood_m": 0.93,
+     "ang_top_deg": 13.1,
+     "ang_whole_deg": 13.1,
+     "centroid": "(3.17, -0.30, 2.40)",
+     "elong_top": 5.16,
+     "elong_whole": 5.16,
+     "face0": 62,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.03,
+     "above_hood_m": 0.92,
+     "ang_top_deg": 10.5,
+     "ang_whole_deg": 10.5,
+     "centroid": "(3.10, -0.43, 2.40)",
+     "elong_top": 4.98,
+     "elong_whole": 4.98,
+     "face0": 76,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.12,
+     "above_hood_m": 1.02,
+     "ang_top_deg": 11.2,
+     "ang_whole_deg": 11.2,
+     "centroid": "(3.23, -0.50, 2.40)",
+     "elong_top": 6.01,
+     "elong_whole": 6.01,
+     "face0": 90,
+     "part": 18,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.26,
+     "above_hood_m": 1.15,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(3.20, -0.40, 2.60)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 1.26,
+     "above_hood_m": 1.15,
+     "ang_top_deg": 52.1,
+     "ang_whole_deg": 52.1,
+     "centroid": "(3.27, -0.40, 2.59)",
+     "elong_top": 1.84,
+     "elong_whole": 1.84,
+     "face0": 106,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.98,
+     "above_hood_m": 0.88,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.98, -0.40, 2.45)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 19,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.82,
+     "above_hood_m": 0.71,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.78, -0.40, 2.40)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 20,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.65,
+     "above_hood_m": 0.55,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.58, -0.40, 2.35)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 21,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.49,
+     "above_hood_m": 0.38,
+     "ang_top_deg": 36.7,
+     "ang_whole_deg": 36.7,
+     "centroid": "(2.39, -0.40, 2.30)",
+     "elong_top": 1.01,
+     "elong_whole": 1.01,
+     "face0": 0,
+     "part": 22,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.86,
+     "above_hood_m": 0.67,
+     "ang_top_deg": 9.4,
+     "ang_whole_deg": 9.4,
+     "centroid": "(3.20, -0.40, 2.45)",
+     "elong_top": 1.06,
+     "elong_whole": 1.06,
+     "face0": 0,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.87,
+     "above_hood_m": 0.68,
+     "ang_top_deg": 64.5,
+     "ang_whole_deg": 64.5,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 1.56,
+     "elong_whole": 1.56,
+     "face0": 42,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.77,
+     "above_hood_m": 0.58,
+     "ang_top_deg": 12.7,
+     "ang_whole_deg": 12.7,
+     "centroid": "(3.30, -0.37, 2.40)",
+     "elong_top": 5.94,
+     "elong_whole": 5.94,
+     "face0": 48,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.87,
+     "above_hood_m": 0.68,
+     "ang_top_deg": 24.0,
+     "ang_whole_deg": 24.0,
+     "centroid": "(3.20, -0.40, 2.53)",
+     "elong_top": 2.21,
+     "elong_whole": 2.21,
+     "face0": 56,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.67,
+     "above_hood_m": 0.48,
+     "ang_top_deg": 8.2,
+     "ang_whole_deg": 8.2,
+     "centroid": "(3.17, -0.30, 2.40)",
+     "elong_top": 4.88,
+     "elong_whole": 4.88,
+     "face0": 62,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.7,
+     "above_hood_m": 0.51,
+     "ang_top_deg": 14.4,
+     "ang_whole_deg": 14.4,
+     "centroid": "(3.10, -0.43, 2.40)",
+     "elong_top": 5.29,
+     "elong_whole": 5.29,
+     "face0": 76,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.79,
+     "above_hood_m": 0.61,
+     "ang_top_deg": 6.4,
+     "ang_whole_deg": 6.4,
+     "centroid": "(3.23, -0.50, 2.40)",
+     "elong_top": 6.14,
+     "elong_whole": 6.14,
+     "face0": 90,
+     "part": 18,
+     "row": 6,
+     "status": "FAIL",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.91,
+     "above_hood_m": 0.72,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(3.20, -0.40, 2.60)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.9,
+     "above_hood_m": 0.71,
+     "ang_top_deg": 61.2,
+     "ang_whole_deg": 61.2,
+     "centroid": "(3.27, -0.40, 2.59)",
+     "elong_top": 2.96,
+     "elong_whole": 2.96,
+     "face0": 106,
+     "part": 18,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.66,
+     "above_hood_m": 0.48,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.98, -0.40, 2.45)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 19,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.52,
+     "above_hood_m": 0.34,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.78, -0.40, 2.40)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 20,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.39,
+     "above_hood_m": 0.2,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.58, -0.40, 2.35)",
+     "elong_top": 1.03,
+     "elong_whole": 1.03,
+     "face0": 0,
+     "part": 21,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.25,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 63.3,
+     "ang_whole_deg": 63.3,
+     "centroid": "(2.39, -0.40, 2.30)",
+     "elong_top": 1.02,
+     "elong_whole": 1.02,
+     "face0": 0,
+     "part": 22,
+     "row": 6,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.58,
+   "frame": "grenade_lunge[4]",
+   "head_z": 1.97,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.200000038663218,
+    "el0": 0.44633190986834,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.17,
+     "above_hood_m": 0.06,
+     "ang_top_deg": 4.8,
+     "ang_whole_deg": 4.8,
+     "centroid": "(3.40, -0.40, 1.30)",
+     "elong_top": 1.08,
+     "elong_whole": 1.08,
+     "face0": 0,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.18,
+     "above_hood_m": 0.07,
+     "ang_top_deg": 35.1,
+     "ang_whole_deg": 35.1,
+     "centroid": "(3.40, -0.40, 1.38)",
+     "elong_top": 1.82,
+     "elong_whole": 1.82,
+     "face0": 42,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.17,
+     "above_hood_m": 0.07,
+     "ang_top_deg": 52.8,
+     "ang_whole_deg": 52.8,
+     "centroid": "(3.40, -0.40, 1.38)",
+     "elong_top": 1.6,
+     "elong_whole": 1.6,
+     "face0": 56,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.21,
+     "above_hood_m": 0.11,
+     "ang_top_deg": 90.0,
+     "ang_whole_deg": 90.0,
+     "centroid": "(3.40, -0.40, 1.45)",
+     "elong_top": 1.55,
+     "elong_whole": 1.55,
+     "face0": 98,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    },
+    {
+     "above_hood_alone_m": 0.21,
+     "above_hood_m": 0.11,
+     "ang_top_deg": 52.1,
+     "ang_whole_deg": 52.1,
+     "centroid": "(3.47, -0.40, 1.44)",
+     "elong_top": 1.84,
+     "elong_whole": 1.84,
+     "face0": 106,
+     "part": 18,
+     "row": 5,
+     "status": "blob_or_slant",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.64,
+   "frame": "grenade_lunge[5]",
+   "head_z": 2.05,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999990397126,
+    "el0": 0.397494846003466,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.68,
+   "frame": "grenade_lunge[6]",
+   "head_z": 2.06,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999969607572,
+    "el0": 0.401280137708685,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [
+    {
+     "above_hood_alone_m": 0.15,
+     "above_hood_m": 0.11,
+     "ang_top_deg": 22.7,
+     "ang_whole_deg": 22.7,
+     "centroid": "(3.61, -0.32, 0.74)",
+     "elong_top": 5.38,
+     "elong_whole": 8.68,
+     "face0": 119,
+     "part": 19,
+     "row": 5,
+     "status": "FAIL",
+     "tail": false
+    }
+   ],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.97,
+   "frame": "grenade_lunge[7]",
+   "head_z": 2.41,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "signature",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {
+    "el": -0.199999981361442,
+    "el0": 0.18572028119587,
+    "faces": 122,
+    "part": 2
+   },
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.58,
+   "frame": "cover[0]",
+   "head_z": 2.03,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "defense",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.34,
+     "below_knee_m": -0.31,
+     "drop_m": 0.03,
+     "part": "carbine",
+     "rise_over_level": 0.08,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.18
+    },
+    {
+     "above_ground_line_m": 0.13,
+     "below_knee_m": 0.06,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": 0.08,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.18
+    },
+    {
+     "above_ground_line_m": 0.41,
+     "below_knee_m": -0.11,
+     "drop_m": 0.52,
+     "part": "carbine",
+     "rise_over_level": 0.08,
+     "row": 2,
+     "status": "FAIL",
+     "tip_z": 1.18
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.4,
+   "frame": "cover[1]",
+   "head_z": 1.81,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "defense",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.24,
+     "below_knee_m": -0.31,
+     "drop_m": 0.05,
+     "part": "carbine",
+     "rise_over_level": 0.21,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.34
+    },
+    {
+     "above_ground_line_m": 0.2,
+     "below_knee_m": -0.09,
+     "drop_m": 0.39,
+     "part": "carbine",
+     "rise_over_level": 0.21,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.34
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.29,
+   "frame": "cover[2]",
+   "head_z": 1.66,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "defense",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.22,
+     "below_knee_m": -0.33,
+     "drop_m": 0.06,
+     "part": "carbine",
+     "rise_over_level": 0.28,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.45
+    },
+    {
+     "above_ground_line_m": 0.3,
+     "below_knee_m": -0.2,
+     "drop_m": 0.3,
+     "part": "carbine",
+     "rise_over_level": 0.28,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.45
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.25,
+   "frame": "cover[3]",
+   "head_z": 1.61,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "defense",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.21,
+     "below_knee_m": -0.33,
+     "drop_m": 0.07,
+     "part": "carbine",
+     "rise_over_level": 0.29,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.47
+    },
+    {
+     "above_ground_line_m": 0.34,
+     "below_knee_m": -0.23,
+     "drop_m": 0.28,
+     "part": "carbine",
+     "rise_over_level": 0.29,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.47
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 3.08,
+   "frame": "death[0]",
+   "head_z": 2.61,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.78,
+   "frame": "death[1]",
+   "head_z": 2.29,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": 0.03,
+     "below_knee_m": 0.28,
+     "drop_m": 0.69,
+     "part": "carbine",
+     "rise_over_level": -0.2,
+     "row": 0,
+     "status": "FAIL",
+     "tip_z": 1.08
+    },
+    {
+     "above_ground_line_m": 0.09,
+     "below_knee_m": 0.17,
+     "drop_m": 0.76,
+     "part": "carbine",
+     "rise_over_level": -0.2,
+     "row": 1,
+     "status": "FAIL",
+     "tip_z": 1.08
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.76,
+   "frame": "death[2]",
+   "head_z": 2.46,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": -0.31,
+     "below_knee_m": 0.31,
+     "drop_m": 0.73,
+     "part": "carbine",
+     "rise_over_level": -0.22,
+     "row": 0,
+     "status": "LYING",
+     "tip_z": 0.8
+    },
+    {
+     "above_ground_line_m": 0.04,
+     "below_knee_m": 0.14,
+     "drop_m": 0.76,
+     "part": "carbine",
+     "rise_over_level": -0.22,
+     "row": 1,
+     "status": "LYING",
+     "tip_z": 0.8
+    },
+    {
+     "above_ground_line_m": 0.47,
+     "below_knee_m": -0.16,
+     "drop_m": 0.58,
+     "part": "carbine",
+     "rise_over_level": -0.22,
+     "row": 2,
+     "status": "LYING",
+     "tip_z": 0.8
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.83,
+   "frame": "death[3]",
+   "head_z": 2.47,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": -0.58,
+     "below_knee_m": 1.04,
+     "drop_m": 0.85,
+     "part": "carbine",
+     "rise_over_level": -0.26,
+     "row": 0,
+     "status": "LYING",
+     "tip_z": 0.65
+    },
+    {
+     "above_ground_line_m": 0.22,
+     "below_knee_m": 0.37,
+     "drop_m": 0.66,
+     "part": "carbine",
+     "rise_over_level": -0.26,
+     "row": 1,
+     "status": "LYING",
+     "tip_z": 0.65
+    },
+    {
+     "above_ground_line_m": 0.05,
+     "below_knee_m": 0.71,
+     "drop_m": 0.57,
+     "part": "carbine",
+     "rise_over_level": -0.26,
+     "row": 7,
+     "status": "LYING",
+     "tip_z": 0.65
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.69,
+   "frame": "death[4]",
+   "head_z": 2.15,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": -0.38,
+     "below_knee_m": 0.9,
+     "drop_m": 0.81,
+     "part": "carbine",
+     "rise_over_level": -0.19,
+     "row": 0,
+     "status": "LYING",
+     "tip_z": 0.74
+    },
+    {
+     "above_ground_line_m": 0.36,
+     "below_knee_m": 0.32,
+     "drop_m": 0.31,
+     "part": "carbine",
+     "rise_over_level": -0.19,
+     "row": 6,
+     "status": "LYING",
+     "tip_z": 0.74
+    },
+    {
+     "above_ground_line_m": -0.32,
+     "below_knee_m": 0.98,
+     "drop_m": 0.71,
+     "part": "carbine",
+     "rise_over_level": -0.19,
+     "row": 7,
+     "status": "LYING",
+     "tip_z": 0.74
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  },
+  {
+   "crown_m": 2.51,
+   "frame": "death[5]",
+   "head_z": 1.94,
+   "horn": [
+    {
+     "R": 0.35,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    },
+    {
+     "R": 0.65,
+     "max_above_m": 0.0,
+     "n": 0,
+     "where": ""
+    }
+   ],
+   "kind": "death",
+   "screen_horn": [],
+   "strut": [
+    {
+     "above_ground_line_m": -0.28,
+     "below_knee_m": 0.81,
+     "drop_m": 0.76,
+     "part": "carbine",
+     "rise_over_level": -0.17,
+     "row": 0,
+     "status": "LYING",
+     "tip_z": 0.74
+    },
+    {
+     "above_ground_line_m": 0.1,
+     "below_knee_m": 0.49,
+     "drop_m": 0.36,
+     "part": "carbine",
+     "rise_over_level": -0.17,
+     "row": 6,
+     "status": "LYING",
+     "tip_z": 0.74
+    },
+    {
+     "above_ground_line_m": -0.44,
+     "below_knee_m": 1.05,
+     "drop_m": 0.72,
+     "part": "carbine",
+     "rise_over_level": -0.17,
+     "row": 7,
+     "status": "LYING",
+     "tip_z": 0.74
+    }
+   ],
+   "tail_carry": {},
+   "upright_fx": [],
+   "upright_geo": []
+  }
+ ],
+ "frames_checked": 47,
+ "horn_fail_frames": 1,
+ "only_sets": [],
+ "screen_horn_fail_frames": 6,
+ "set_frames_checked": 42,
+ "set_horn_fail_frames": 0,
+ "set_screen_horn_fail_frames": 3,
+ "set_strut_fail_frames": 8,
+ "set_upright_geo_fail_frames": 0,
+ "settings": {
+  "DENS": 1,
+  "FX": true,
+  "HD": false,
+  "facings_strut": 8,
+  "horn_R_fail_m": 0.35
+ },
+ "strut_fail_frames": 12,
+ "strut_warn_entries": 12,
+ "tool": "scratch/s11g_sweep.gd (s11c_sweep.gd + ORCH seq 518 sweep.gap2 upright-near-head check; s11c thresholds unchanged)",
+ "unit": "viper_tactician",
+ "upright_fx_fail_entries": 43,
+ "upright_geo_fail_entries": 8,
+ "upright_rule": "non-FX connected piece above the hood top (s11c body-only crown, kit tail excluded), |dx| < 1.35 screen-horizontal m of the head point, principal axis <= 30 deg from vertical (whole run or top 0.6 m), elongation >= 1.5",
+ "upright_slant_or_blob_info_entries": 2,
+ "worst_horn": {
+  "at": "pose:grenade_lunge part21 at (1.97, -0.40, 2.42)",
+  "m": 0.034
+ },
+ "worst_screen_horn": {
+  "at": "pose:grenade_lunge row 1 (-1.36, 0.25, 2.10)",
+  "m": 1.05
+ },
+ "worst_strut": {
+  "at": "pose:grenade_lunge row 0 carbine",
+  "m": 1.62
+ },
+ "worst_upright_geo": {
+  "at": "pose:grenade_lunge row 1 part 2 face0 0 (-0.78, 0.17, 1.65) ang 10.7/29.5",
+  "m": 1.14
+ },
+ "yaw_equivariance_max_dev_m": 0.0
+}

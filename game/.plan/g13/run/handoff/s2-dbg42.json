@@ -1,0 +1,44 @@
+{
+ "design": [
+  "1 one hull-true helper: Trips13._spot_clear(floor, unit, spot, w, face=NAN, now=false). The hull is tested at the facing it will stop at (_stop_facing: last leg of the way it drives there: its own order path when that ends at the spot, else Floor11.find_path from where it stands, from the lift landing when it is not on that floor; a set-down passes its facing). Against every standing hull at its own facing and every hull driving to a spot at that hull's stop facing. No fixed PARKED_FACING for the spot.",
+  "2 now=true (instant set-downs: _unboard): a hull driving off still counts (where hulls stand now).",
+  "3 every spot giver goes through it: _park_try (retry_parks, make-way _way_spot, clear_landing, drive-on _clear_bay, two-bay, _park_blocked) and new: FullFloor13._move_off and _tick_queue (queued Workshop vehicles).",
+  "4 guard: Trips13.g13_drive(order) = any key of G13_KEYS (net13_trip, park13, net13_bore, net13_line). Carriers count every hull (A58.moving), other G13-driven vehicles the standing ones (_still; round24 (3)). A standing hull: _replan_plain looks for a way round once per ROUTE_RETRY, else it stands and names it.",
+  "5 Hold: _park_order (the one park writer) and _park_mark leave a unit on Hold alone (Trips13.on_hold); FullFloor13._move_off and _tick_queue skip it.",
+  "6 B-311: Floor11.apply_order: group of one gets no slot offset, gated on network13 (offset is G12 behaviour, kept with G13 off).",
+  "Player-ordered vehicles stay G12 (1a confirmed: unit 53 player move id 34 at tick 1032, no other order before 1049-1108)."
+ ],
+ "done": [
+  "RED on pure HEAD: the first 5 tests of test_overlap13s2 (trip -1.525, park drive -1.461, spot facing -1.801, Leviathan into a Hold tank -0.789 at dx 2, B-311 (8.8,2.6)); test_carrier_route13::test_dbg42_a_passenger... (-1.525)",
+  "Now green in scratch p: all 7 test_overlap13s2, both test_carrier_route13::test_dbg42_*",
+  "1a G12: player move id 34 tick 1032 is the last ISSUE for unit 53 (log evidence only; the order dict itself was not dumped)",
+  "1c G12: tmp/s2-dbg42/probe_1c.out: gap 0.471 at the set-down against the parked Leviathan, -0.956 (exact log value) once it turns on its first step under player move id 14",
+  "1b fixed for the non-carrier trip vehicle (synthetic test; real part w not rerun)",
+  "Hold sighting: a unit put on a floor without setting ufloor is set to a bay next tick by Floor11._ensure_positions, Hold kept (probe_1c.out): likely a test artefact, inferred, dbg41's own probe not found",
+  "Mc3 killed by test_dbg42_a_carrier_chooses_again... on an earlier version of the fix (chose = rest t1590); _pose_gap right under A58.pose"
+ ],
+ "left": [
+  "DEADLOCKS (tmp/s2-dbg42/deadlocks.out, regressions.out). A: an arriving trip vehicle (IFV, Badger) stands in the hall before a parked Leviathan that is itself queued with 'another vehicle goes first across the hall': test_trips13 a22_three, a25_five, a25_three, a25_two_leave, a25_two_at_every_column. Before, the arriver drove through it. The A25 hall gate must let the blocked arriver's blocker go first, or hold the arrival in the link until its way and bay are hull-clear. In some lines the arriver's target (8.5,2.6) is the very spot the Leviathan stands on: find out why retry_parks/_spot_clear did not refuse it.",
+  "B: test_b239_a_parked_vehicle_moved_to_leave_a_way: the Leviathan sent clear of the portal eye cannot turn past the carrier standing at the approach point, the carrier waits for the eye. One must yield.",
+  "C: two fixtures encode the old B-311 offset (b243, b237): board need expectation.b311_fixtures, not applied, unanswered",
+  "RED on HEAD not run: test_overlap_move_off_never_moves_a_vehicle_on_hold, test_overlap_no_g13_park_order_replaces_a_hold",
+  "no dedicated test or mutant: FullFloor13 hull-true checks in _move_off and _tick_queue, borer eye guard, way-round search",
+  "full 17-file run on the current version, then the chain RUN/tmp/s2-dbg42/chain.sh (syntax checked, never run), hashes, perf, play logs, all mutants",
+  "scratch scratchpad/dbg42 kept (p = fix, h = HEAD, both imported) for the successor; delete after a reparse-point check"
+ ],
+ "files_touched": [
+  "sim/systems/trips13.gd",
+  "sim/systems/understrike_floor11.gd",
+  "sim/systems/fullfloor13.gd",
+  "tests/test_overlap13s2.gd",
+  "tests/test_carrier_route13.gd",
+  ".plan/g13/run/tmp/s2-dbg42/*"
+ ],
+ "evidence": [
+  "RUN/tmp/s2-dbg42/probe_1c.out",
+  "RUN/tmp/s2-dbg42/regressions.out",
+  "RUN/tmp/s2-dbg42/deadlocks.out"
+ ],
+ "next_step": "solve deadlock A in the A25 hall gate, then B; bash RUN/tmp/s2-dbg42/g.sh <file::test,...> runs a filter in scratch p (copy changed files there first)",
+ "state": "NOT GREEN, NOT COMMITTED. Worktree sim files hold the fix; 6 existing tests deadlock and 2 fixtures need the B-311 answer. Chain NOT run. BUGS.md rows still OPEN."
+}

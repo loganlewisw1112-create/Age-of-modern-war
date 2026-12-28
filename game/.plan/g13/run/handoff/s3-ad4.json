@@ -1,0 +1,4 @@
+{"done":["review 4 written, verdict per piece: all four PASS WITH FIXES","crops in evidence/s3/ad4"],
+"left":["close looks: server plate hand-over (fc/server 18-52), cook pan at 138-0, pupils' hands (fc/teacher 84-96), kitchen doorway to the dry store","play the 7 GIFs of life_support and commons once (written 18:25)","look at new crops after R1-R5, C1-C4, L1-L3, M1-M3"],
+"files_touched":["reviews/s3/S3-life-art-review4.md","evidence/s3/ad4/","handoff/s3-ad4.json"],
+"evidence":["evidence/s3/ad4/"],"next_step":"orch hands the before-import list to the two artists; a successor checks only the listed places"}

@@ -1,0 +1,329 @@
+{
+  "unit": "gorer",
+  "name": "Gorer",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "gorer_idle.png",
+      "hd": "gorer_idle@2x.png",
+      "mask": "gorer_idle_mask.png",
+      "mask_hd": "gorer_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        95,
+        68
+      ],
+      "pivot": [
+        35,
+        49
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "trot",
+      "kind": "move",
+      "file": "gorer_trot.png",
+      "hd": "gorer_trot@2x.png",
+      "mask": "gorer_trot_mask.png",
+      "mask_hd": "gorer_trot_mask@2x.png",
+      "frames": [
+        "trot_0",
+        "trot_1",
+        "trot_2",
+        "trot_3",
+        "trot_4",
+        "trot_5",
+        "trot_6",
+        "trot_7"
+      ],
+      "cell": [
+        96,
+        68
+      ],
+      "pivot": [
+        35,
+        49
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "set": "gore",
+      "kind": "attack",
+      "file": "gorer_gore.png",
+      "hd": "gorer_gore@2x.png",
+      "mask": "gorer_gore_mask.png",
+      "mask_hd": "gorer_gore_mask@2x.png",
+      "frames": [
+        "gore_0",
+        "gore_1",
+        "gore_2",
+        "gore_3",
+        "gore_4",
+        "gore_5"
+      ],
+      "cell": [
+        118,
+        76
+      ],
+      "pivot": [
+        49,
+        51
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "toss",
+      "kind": "attack",
+      "file": "gorer_toss.png",
+      "hd": "gorer_toss@2x.png",
+      "mask": "gorer_toss_mask.png",
+      "mask_hd": "gorer_toss_mask@2x.png",
+      "frames": [
+        "toss_0",
+        "toss_1",
+        "toss_2",
+        "toss_3",
+        "toss_4",
+        "toss_5"
+      ],
+      "cell": [
+        121,
+        79
+      ],
+      "pivot": [
+        52,
+        53
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "set": "brace",
+      "kind": "defense",
+      "file": "gorer_brace.png",
+      "hd": "gorer_brace@2x.png",
+      "mask": "gorer_brace_mask.png",
+      "mask_hd": "gorer_brace_mask@2x.png",
+      "frames": [
+        "brace_0",
+        "brace_1",
+        "brace_2",
+        "brace_3"
+      ],
+      "cell": [
+        100,
+        64
+      ],
+      "pivot": [
+        39,
+        43
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "set": "charge",
+      "kind": "signature",
+      "file": "gorer_charge.png",
+      "hd": "gorer_charge@2x.png",
+      "mask": "gorer_charge_mask.png",
+      "mask_hd": "gorer_charge_mask@2x.png",
+      "frames": [
+        "charge_0",
+        "charge_1",
+        "charge_2",
+        "charge_3",
+        "charge_4",
+        "charge_5",
+        "charge_6",
+        "charge_7"
+      ],
+      "cell": [
+        100,
+        66
+      ],
+      "pivot": [
+        39,
+        45
+      ],
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "gorer_death.png",
+      "hd": "gorer_death@2x.png",
+      "mask": "gorer_death_mask.png",
+      "mask_hd": "gorer_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        107,
+        72
+      ],
+      "pivot": [
+        45,
+        49
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  ],
+  "icon": "gorer_icon.png",
+  "contact": "gorer_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/trot.gif",
+      "sets": [
+        "trot"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/gore.gif",
+      "sets": [
+        "gore"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/toss.gif",
+      "sets": [
+        "toss"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/brace.gif",
+      "sets": [
+        "brace"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/charge.gif",
+      "sets": [
+        "charge"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "trot",
+        "gore",
+        "toss",
+        "brace",
+        "charge",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/gore_kill.gif",
+      "sets": [
+        "gore"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    },
+    {
+      "file": "preview/toss_kill.gif",
+      "sets": [
+        "toss"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/a_apc.png + wrecks/a_apc_wreck.png (game source, g71 branch)",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "gorer_concept.png",
+  "soldier": {
+    "file": "gorer_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

@@ -1,0 +1,391 @@
+{
+	"anims": {
+		"burning_l1": {
+			"cell": [
+				296,
+				240
+			],
+			"cell@2x": [
+				589,
+				478
+			],
+			"file": "ugv_bay_burning_l1.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"burning_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_burning_l2.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"construct": {
+			"cell": [
+				344,
+				283
+			],
+			"cell@2x": [
+				686,
+				564
+			],
+			"file": "ugv_bay_construct.png",
+			"fps": 6,
+			"frames": 8,
+			"loop": false,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"damaged_l1": {
+			"cell": [
+				296,
+				240
+			],
+			"cell@2x": [
+				589,
+				478
+			],
+			"file": "ugv_bay_damaged_l1.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"damaged_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_damaged_l2.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"doors_l1": {
+			"cell": [
+				296,
+				240
+			],
+			"cell@2x": [
+				589,
+				478
+			],
+			"file": "ugv_bay_doors_l1.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"doors_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_doors_l2.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"hatch_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_hatch_l2.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"idle_l1": {
+			"cell": [
+				296,
+				240
+			],
+			"cell@2x": [
+				589,
+				478
+			],
+			"file": "ugv_bay_idle_l1.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"idle_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_idle_l2.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"lift_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_lift_l2.png",
+			"fps": 6,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"ramp_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_ramp_l2.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"ruin_l1": {
+			"cell": [
+				292,
+				171
+			],
+			"cell@2x": [
+				582,
+				339
+			],
+			"file": "ugv_bay_ruin_l1.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				146.0,
+				97.0
+			],
+			"pivot@2x": [
+				291.0,
+				192.0
+			]
+		},
+		"ruin_l2": {
+			"cell": [
+				292,
+				171
+			],
+			"cell@2x": [
+				582,
+				339
+			],
+			"file": "ugv_bay_ruin_l2.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				146.0,
+				97.0
+			],
+			"pivot@2x": [
+				291.0,
+				192.0
+			]
+		},
+		"service_l1": {
+			"cell": [
+				296,
+				240
+			],
+			"cell@2x": [
+				589,
+				478
+			],
+			"file": "ugv_bay_service_l1.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				166.0
+			],
+			"pivot@2x": [
+				291.0,
+				331.0
+			]
+		},
+		"service_l2": {
+			"cell": [
+				313,
+				304
+			],
+			"cell@2x": [
+				622,
+				607
+			],
+			"file": "ugv_bay_service_l2.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				146.0,
+				229.0
+			],
+			"pivot@2x": [
+				291.0,
+				459.0
+			]
+		},
+		"up_l1_l2": {
+			"cell": [
+				367,
+				319
+			],
+			"cell@2x": [
+				732,
+				636
+			],
+			"file": "ugv_bay_up_l1_l2.png",
+			"fps": 6,
+			"frames": 10,
+			"loop": false,
+			"pivot": [
+				146.0,
+				244.0
+			],
+			"pivot@2x": [
+				291.0,
+				488.0
+			]
+		}
+	},
+	"footprint_m": [
+		16,
+		20
+	],
+	"footprint_tiles": [
+		4,
+		5
+	],
+	"id": "a_ugv_bay",
+	"name": "UGV Bay",
+	"note": "Ramp launch, vehicle lift and tunnel hatch exist from Bay L2 (spec 4). doors / service exist at both levels. Play construct then idle_l1; up_l1_l2 then idle_l2.",
+	"pivot_is": "footprint centre on the ground; snaps to the UGV Works +x end (receiving doors on the -x side)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 4 / 5c"
+}

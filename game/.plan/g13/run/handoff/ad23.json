@@ -1,0 +1,5 @@
+{"done":["FLR-02-R storage stages review written: REJECT, 11 findings (.plan/g13/run/reviews/s2/FLR-02-R-storage-art1.md)"],
+"left":["identify the two 'mapped by name only' photos; open remaining RESEARCH photos","re-run the approved-sheet 0 px diff","zoom dig2 hall north-gate route, fit1 crushers/scaffold/welder, fit2 magnet/cabin","run anim12_check --motion if applicable"],
+"files_touched":[".plan/g13/run/reviews/s2/FLR-02-R-storage-art1.md",".plan/g13/run/handoff/ad23.json",".plan/g13/run/tmp/ad23/"],
+"evidence":[".plan/g13/run/tmp/ad23/seam.py",".plan/g13/run/tmp/ad23/roommotion.py",".plan/g13/run/tmp/ad23/g_gate.png",".plan/g13/run/tmp/ad23/c_lhd_seq.png",".plan/g13/run/tmp/ad23/g_dig2r_seam.png",".plan/g13/run/tmp/ad23/c_fit1r_both.png",".plan/g13/run/tmp/ad23/ref/"],
+"next_step":"Builder fixes findings 1-10 (11 minor); a fresh AD reviews the resubmission (verdict already REJECT, unfinished checks do not change it)"}

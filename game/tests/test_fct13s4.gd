@@ -5,7 +5,7 @@ const SaveSystem = preload("res://sim/save_system.gd")
 const HUMAN_A := "human_a"
 const MODERN_ONLY := "Only Modern Human bunkers can do this."
 const FIXTURE := "res://tests/fixtures/g12_save13.sav"
-const SLICE4 := ["rail13_lay", "rail13_hub", "rail13_train", "rail13_order", "rail13_lift", "command13_set", "command13_force"]
+const SLICE4 := ["rail13_lay", "rail13_hub", "rail13_train", "rail13_order", "rail13_lift", "command13_set", "command13_force", "borer13_repair", "borer13_mode"]
 
 
 func _others() -> Array:
@@ -22,7 +22,9 @@ func _railway(extra := {}) -> Dictionary:
 	_station(w, bs[0])
 	bs[0].understrike_floors.append(Understrike._new_floor(w, bs[0], 4, Understrike.rock_at(w, bs[0].cell, 4)))
 	SimWorld.Network13.Command13.build_now(w, bs[0])
-	return {"w": w, "a": bs[0], "b": bs[1], "link": lid, "train": _train(w, bs[0], FREIGHT), "tank": _park(w, bs[0], "mbt")}
+	var borer := _park(w, bs[0], "a_mb_delver", 0)
+	borer.parts13 = {"n": 0, "lost": {"cutter": 60000}}
+	return {"w": w, "a": bs[0], "b": bs[1], "link": lid, "train": _train(w, bs[0], FREIGHT), "tank": _park(w, bs[0], "mbt"), "borer": borer}
 
 
 func _orders(r: Dictionary, fid: int) -> Dictionary:
@@ -35,12 +37,14 @@ func _orders(r: Dictionary, fid: int) -> Dictionary:
 		"rail13_lift": {"type": "rail13_lift", "issuer": fid, "bunker_id": int(a.id), "vehicle_ids": [int(r.tank.id)], "to": "surface"},
 		"command13_set": {"type": "command13_set", "issuer": fid, "bunker_id": int(a.id), "order": "auto", "on": true},
 		"command13_force": {"type": "command13_force", "issuer": fid, "bunker_id": int(a.id), "bunker_unit_ids": [int(r.tank.id)], "on": true},
+		"borer13_repair": {"type": "borer13_repair", "issuer": fid, "vehicle_id": int(r.borer.id), "part": "cutter"},
+		"borer13_mode": {"type": "borer13_mode", "issuer": fid, "vehicle_id": int(r.borer.id), "mode": "quiet"},
 		"understrike_plan": {"type": "understrike_plan", "issuer": fid, "building_id": int(r.b.id), "floor_id": int(r.b.understrike_floors[0].id), "kind": "wing", "template": "station", "x": -6, "y": 3},
 	}
 
 
 func test_the_order_list_is_complete() -> void:
-	var registered: Array = SimWorld.COMMANDS.keys().filter(func(t): return String(t).begins_with("rail13_") or String(t).begins_with("command13_"))
+	var registered: Array = SimWorld.COMMANDS.keys().filter(func(t): return ["rail13_", "command13_", "borer13_"].any(func(p): return String(t).begins_with(p)))
 	registered.sort()
 	var listed := SLICE4.duplicate()
 	listed.sort()
@@ -61,7 +65,7 @@ func test_rule1_other_factions_are_refused() -> void:
 			check_eq(r.w.preview_command(orders[t]), MODERN_ONLY, "%s: %s" % [id, t])
 			r.w.submit(orders[t])
 		r.w.step()
-		check(r.w.events.filter(func(ev): return String(ev.type).begins_with("Rail13") or String(ev.type).begins_with("Command13")).is_empty(), "%s: nothing began" % id)
+		check(r.w.events.filter(func(ev): return ["Rail13", "Command13", "Borer13"].any(func(p): return String(ev.type).begins_with(p))).is_empty(), "%s: nothing began" % id)
 
 
 func test_rule2_a_captured_bunker_works_for_nobody_else() -> void:
@@ -118,7 +122,9 @@ func test_rule6_an_old_save_with_the_flag_added_gains_no_state() -> void:
 
 func test_rule7_the_ai_never_issues_them() -> void:
 	for path in DirAccess.get_files_at("res://sim/ai"):
-		check(not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("command13"), "%s names no slice 4 order" % path)
+		check(not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("command13") \
+			and not FileAccess.get_file_as_string("res://sim/ai/" + path).contains("borer13"), "%s names no slice 4 order" % path)
 	for path in DirAccess.get_files_at("res://sim/systems"):
 		if path.contains("ai") and path.ends_with(".gd") and not path.contains("rail") and not path.contains("train"):
-			check(not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("command13"), "%s names no slice 4 order" % path)
+			check(not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("rail13") and not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("command13") \
+				and not FileAccess.get_file_as_string("res://sim/systems/" + path).contains("borer13"), "%s names no slice 4 order" % path)

@@ -1,0 +1,588 @@
+{
+  "contact": "ai_ziggurat_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_ai_ziggurat.gd",
+  "icon": "ai_ziggurat_icon.png",
+  "name": "Ushumgal War-Titan",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/plasma_cannon.gif",
+      "sets": [
+        "plasma_cannon"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/missile_battery.gif",
+      "sets": [
+        "missile_battery"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/jaw_crush.gif",
+      "sets": [
+        "jaw_crush"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/claw_stomp.gif",
+      "sets": [
+        "claw_stomp"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/siege_deploy.gif",
+      "sets": [
+        "siege_deploy"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/artillery_fire.gif",
+      "sets": [
+        "artillery_fire"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/undeploy.gif",
+      "sets": [
+        "undeploy"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/garrison_hatch.gif",
+      "sets": [
+        "garrison_hatch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/rider_dismount.gif",
+      "sets": [
+        "rider_dismount"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/point_defense.gif",
+      "sets": [
+        "point_defense"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/disrupted.gif",
+      "sets": [
+        "disrupted"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "plasma_cannon",
+        "missile_battery",
+        "jaw_crush",
+        "claw_stomp",
+        "siege_deploy",
+        "artillery_fire",
+        "undeploy",
+        "garrison_hatch",
+        "rider_dismount",
+        "point_defense",
+        "disrupted",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_idle.png",
+      "fps": 5,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "ai_ziggurat_idle@2x.png",
+      "hd_mask": "ai_ziggurat_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "ai_ziggurat_idle_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_walk.png",
+      "fps": 8,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "ai_ziggurat_walk@2x.png",
+      "hd_mask": "ai_ziggurat_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "ai_ziggurat_walk_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_plasma_cannon.png",
+      "fps": 8,
+      "frames": [
+        "plasma_cannon_0",
+        "plasma_cannon_1",
+        "plasma_cannon_2",
+        "plasma_cannon_3",
+        "plasma_cannon_4",
+        "plasma_cannon_5"
+      ],
+      "hd": "ai_ziggurat_plasma_cannon@2x.png",
+      "hd_mask": "ai_ziggurat_plasma_cannon@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ziggurat_plasma_cannon_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "plasma_cannon"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_missile_battery.png",
+      "fps": 8,
+      "frames": [
+        "missile_battery_0",
+        "missile_battery_1",
+        "missile_battery_2",
+        "missile_battery_3",
+        "missile_battery_4",
+        "missile_battery_5"
+      ],
+      "hd": "ai_ziggurat_missile_battery@2x.png",
+      "hd_mask": "ai_ziggurat_missile_battery@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ziggurat_missile_battery_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "missile_battery"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_jaw_crush.png",
+      "fps": 8,
+      "frames": [
+        "jaw_crush_0",
+        "jaw_crush_1",
+        "jaw_crush_2",
+        "jaw_crush_3",
+        "jaw_crush_4",
+        "jaw_crush_5"
+      ],
+      "hd": "ai_ziggurat_jaw_crush@2x.png",
+      "hd_mask": "ai_ziggurat_jaw_crush@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ziggurat_jaw_crush_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "jaw_crush"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_claw_stomp.png",
+      "fps": 8,
+      "frames": [
+        "claw_stomp_0",
+        "claw_stomp_1",
+        "claw_stomp_2",
+        "claw_stomp_3",
+        "claw_stomp_4",
+        "claw_stomp_5",
+        "claw_stomp_6",
+        "claw_stomp_7"
+      ],
+      "hd": "ai_ziggurat_claw_stomp@2x.png",
+      "hd_mask": "ai_ziggurat_claw_stomp@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ziggurat_claw_stomp_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "claw_stomp"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_siege_deploy.png",
+      "fps": 8,
+      "frames": [
+        "siege_deploy_0",
+        "siege_deploy_1",
+        "siege_deploy_2",
+        "siege_deploy_3",
+        "siege_deploy_4",
+        "siege_deploy_5",
+        "siege_deploy_6",
+        "siege_deploy_7"
+      ],
+      "hd": "ai_ziggurat_siege_deploy@2x.png",
+      "hd_mask": "ai_ziggurat_siege_deploy@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_ziggurat_siege_deploy_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "siege_deploy"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_artillery_fire.png",
+      "fps": 8,
+      "frames": [
+        "artillery_fire_0",
+        "artillery_fire_1",
+        "artillery_fire_2",
+        "artillery_fire_3",
+        "artillery_fire_4",
+        "artillery_fire_5"
+      ],
+      "hd": "ai_ziggurat_artillery_fire@2x.png",
+      "hd_mask": "ai_ziggurat_artillery_fire@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ai_ziggurat_artillery_fire_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "artillery_fire"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_undeploy.png",
+      "fps": 8,
+      "frames": [
+        "undeploy_0",
+        "undeploy_1",
+        "undeploy_2",
+        "undeploy_3",
+        "undeploy_4",
+        "undeploy_5"
+      ],
+      "hd": "ai_ziggurat_undeploy@2x.png",
+      "hd_mask": "ai_ziggurat_undeploy@2x_mask.png",
+      "hold_last": true,
+      "kind": "move",
+      "loop": false,
+      "mask": "ai_ziggurat_undeploy_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "undeploy"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_garrison_hatch.png",
+      "fps": 6,
+      "frames": [
+        "garrison_hatch_0",
+        "garrison_hatch_1",
+        "garrison_hatch_2",
+        "garrison_hatch_3",
+        "garrison_hatch_4",
+        "garrison_hatch_5"
+      ],
+      "hd": "ai_ziggurat_garrison_hatch@2x.png",
+      "hd_mask": "ai_ziggurat_garrison_hatch@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_ziggurat_garrison_hatch_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "garrison_hatch"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_rider_dismount.png",
+      "fps": 6,
+      "frames": [
+        "rider_dismount_0",
+        "rider_dismount_1",
+        "rider_dismount_2",
+        "rider_dismount_3",
+        "rider_dismount_4",
+        "rider_dismount_5"
+      ],
+      "hd": "ai_ziggurat_rider_dismount@2x.png",
+      "hd_mask": "ai_ziggurat_rider_dismount@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ai_ziggurat_rider_dismount_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "rider_dismount"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_point_defense.png",
+      "fps": 8,
+      "frames": [
+        "point_defense_0",
+        "point_defense_1",
+        "point_defense_2",
+        "point_defense_3"
+      ],
+      "hd": "ai_ziggurat_point_defense@2x.png",
+      "hd_mask": "ai_ziggurat_point_defense@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "ai_ziggurat_point_defense_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "point_defense"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_disrupted.png",
+      "fps": 8,
+      "frames": [
+        "disrupted_0",
+        "disrupted_1",
+        "disrupted_2",
+        "disrupted_3",
+        "disrupted_4",
+        "disrupted_5"
+      ],
+      "hd": "ai_ziggurat_disrupted@2x.png",
+      "hd_mask": "ai_ziggurat_disrupted@2x_mask.png",
+      "hold_last": true,
+      "kind": "disrupted",
+      "loop": false,
+      "mask": "ai_ziggurat_disrupted_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "disrupted"
+    },
+    {
+      "cell": [
+        612,
+        494
+      ],
+      "file": "ai_ziggurat_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "ai_ziggurat_death@2x.png",
+      "hd_mask": "ai_ziggurat_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "ai_ziggurat_death_mask.png",
+      "pivot": [
+        306,
+        351
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 22.0,
+  "unit": "ai_ziggurat",
+  "version": "v2"
+}

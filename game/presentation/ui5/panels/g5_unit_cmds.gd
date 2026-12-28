@@ -74,7 +74,7 @@ func add_buttons(ids: Array) -> void:
 		if e == null or e.kind != "unit":
 			continue
 		var dd: Dictionary = Content.unit(String(e.def))
-		if is_air_unit(e):
+		if is_air_unit(e) and not dd.has("anvil"):   # G13 slice 8: the Anvil Dropship has its own orders
 			air.append(int(id))
 		if bool(dd.get("drone_team", false)):
 			teams.append(int(id))

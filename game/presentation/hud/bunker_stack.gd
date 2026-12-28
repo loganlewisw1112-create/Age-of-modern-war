@@ -8,6 +8,7 @@ signal floor_picked(index: int)
 signal surface_picked
 signal bunker_picked(bunker_id: int)   # G13: a button of the switcher in the header row
 
+const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
@@ -172,17 +173,16 @@ func _draw() -> void:
 			draw_rect(Rect2(row.position, Vector2(2, row.size.y)), AMBER)
 		var room: Dictionary = floor.get("room", {})
 		var icon_id := "us_" + String(room.type) if not room.is_empty() else "us_dig"
+		icon_id = CivilPage13.ICONS.get(String(room.get("type", "")), icon_id)   # G13 civil13
 		var icon := ArtCatalog.icon(icon_id)
 		var name := "Unfitted" if room.is_empty() else String(Understrike11.room_def(room.type).name)
+		if String(room.get("type", "")) == "residential":
+			name = "Residential"   # G13 civil13: the full name is cut off in the stack
 		if not room.is_empty() and int(room.get("remaining_ticks", 0)) > 0:
 			name = "Building " + name
 		var vehicles: int = floor.get("vehicles", []).size()
 		var troops := Understrike11.infantry_on_floor(entrance, int(floor.id)).size()
-		var line := bays_text(floor, false, sim)
-		if troops > 0:
-			line += " · %d troops" % troops
-		if hostile:
-			line = "RAID" if floor.has("raid") else "OCCUPIED"
+		var line := floor_line(floor, troops, sim, _font(), row.end.x - 74.0 - (row.position.x + 54.0) - 4.0)
 		if compact:
 			_draw_row_compact(row, index, name, vehicles, troops, hostile, floor, icon, sel)
 		else:
@@ -202,7 +202,7 @@ func _draw() -> void:
 		elif works.any(func(work): return String(work.state) in ["digging", "fitting"]):
 			draw_rect(Rect2(row.end.x - 20, mark_y, mark, mark), Color(AMBER, 0.6 + 0.4 * absf(sin(t * 2.0))))
 		if floor.has("blockage"):
-			draw_rect(Rect2(row.position.x, row.end.y - 2.0, row.size.x, 2.0), RED)
+			draw_rect(cut_bar(row), RED)
 			if not compact:
 				_text(Vector2(row.end.x - 74, ry + 21), "stairs down cut", RED, 9)
 	# lift cabin in the shaft
@@ -357,6 +357,21 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if h.has("page"):
 		return "More bunkers."
 	return ""
+
+
+## The second line of a floor's row. `room` is the width left of the words "stairs down cut"; with the stairs cut the count takes its short form when the long one would run into them.
+static func floor_line(floor: Dictionary, troops: int, w: SimWorld, font: Font, room: float) -> String:
+	if floor.has("raid") or floor.has("occupied_by"):
+		return "RAID" if floor.has("raid") else "OCCUPIED"
+	var line := bays_text(floor, false, w) + (" · %d troops" % troops if troops > 0 else "")
+	if floor.has("blockage") and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > room:
+		line = bays_text(floor, true, w) + (" · %dt" % troops if troops > 0 else "")
+	return line
+
+
+## The red bar of cut stairs lies in the gap under the row (it was drawn through the row's second line).
+static func cut_bar(row: Rect2) -> Rect2:
+	return Rect2(row.position.x, row.end.y, row.size.x, 2.0)
 
 
 ## B-245: bays taken (parked vehicles by their bay size, plus bays held for arriving ones) over the floor's vehicle spaces: the

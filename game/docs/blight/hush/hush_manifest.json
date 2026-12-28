@@ -1,0 +1,277 @@
+{
+  "unit": "hush",
+  "name": "Hush",
+  "facings": 8,
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "set": "idle",
+      "kind": "idle",
+      "file": "hush_idle.png",
+      "hd": "hush_idle@2x.png",
+      "mask": "hush_idle_mask.png",
+      "mask_hd": "hush_idle_mask@2x.png",
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "cell": [
+        52,
+        37
+      ],
+      "pivot": [
+        20,
+        26
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "creep",
+      "kind": "move",
+      "file": "hush_creep.png",
+      "hd": "hush_creep@2x.png",
+      "mask": "hush_creep_mask.png",
+      "mask_hd": "hush_creep_mask@2x.png",
+      "frames": [
+        "creep_0",
+        "creep_1",
+        "creep_2",
+        "creep_3",
+        "creep_4",
+        "creep_5",
+        "creep_6",
+        "creep_7"
+      ],
+      "cell": [
+        52,
+        37
+      ],
+      "pivot": [
+        20,
+        26
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "set": "strike",
+      "kind": "attack",
+      "file": "hush_strike.png",
+      "hd": "hush_strike@2x.png",
+      "mask": "hush_strike_mask.png",
+      "mask_hd": "hush_strike_mask@2x.png",
+      "frames": [
+        "strike_0",
+        "strike_1",
+        "strike_2",
+        "strike_3",
+        "strike_4",
+        "strike_5"
+      ],
+      "cell": [
+        72,
+        45
+      ],
+      "pivot": [
+        32,
+        29
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "set": "coil",
+      "kind": "defense",
+      "file": "hush_coil.png",
+      "hd": "hush_coil@2x.png",
+      "mask": "hush_coil_mask.png",
+      "mask_hd": "hush_coil_mask@2x.png",
+      "frames": [
+        "coil_0",
+        "coil_1",
+        "coil_2",
+        "coil_3"
+      ],
+      "cell": [
+        47,
+        35
+      ],
+      "pivot": [
+        19,
+        24
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "set": "play_dead",
+      "kind": "signature",
+      "file": "hush_play_dead.png",
+      "hd": "hush_play_dead@2x.png",
+      "mask": "hush_play_dead_mask.png",
+      "mask_hd": "hush_play_dead_mask@2x.png",
+      "frames": [
+        "play_dead_0",
+        "play_dead_1",
+        "play_dead_2",
+        "play_dead_3",
+        "play_dead_4",
+        "play_dead_5"
+      ],
+      "cell": [
+        49,
+        38
+      ],
+      "pivot": [
+        19,
+        27
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "set": "death",
+      "kind": "death",
+      "file": "hush_death.png",
+      "hd": "hush_death@2x.png",
+      "mask": "hush_death_mask.png",
+      "mask_hd": "hush_death_mask@2x.png",
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "cell": [
+        51,
+        39
+      ],
+      "pivot": [
+        20,
+        28
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "icon": "hush_icon.png",
+  "contact": "hush_contact.png",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/creep.gif",
+      "sets": [
+        "creep"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/strike.gif",
+      "sets": [
+        "strike"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/coil.gif",
+      "sets": [
+        "coil"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/play_dead.gif",
+      "sets": [
+        "play_dead"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "creep",
+        "strike",
+        "coil",
+        "play_dead",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    {
+      "file": "preview/strike_kill.gif",
+      "sets": [
+        "strike"
+      ],
+      "rows": [
+        7,
+        3
+      ],
+      "zoom": 4,
+      "victim": "assets/generated/units/rifleman.png",
+      "lethal": true
+    }
+  ],
+  "concept_sheet": "hush_concept.png",
+  "soldier": {
+    "file": "hush_soldier.png",
+    "foot": [
+      4,
+      18
+    ]
+  }
+}

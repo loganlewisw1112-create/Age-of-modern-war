@@ -50,7 +50,7 @@ Sizes in this file that are not marked "own choice" were judged by eye from the 
 | https://commons.wikimedia.org/wiki/File:Mail_Rail_trains_(13267574833).jpg | Freight platform with a hatched yellow safety strip, two tracks side by side, a sign board on the wall |
 | https://commons.wikimedia.org/wiki/File:London_Post_Office_Railway.jpg | Small train at a narrow platform with a yellow edge line |
 | https://commons.wikimedia.org/wiki/File:Scissors_crossing_Demachiyanagi.JPG | Crossovers between parallel tracks |
-| https://commons.wikimedia.org/wiki/File:Tunnel_Sportivnaya_SCL-D6_hermetic_gates.jpg | Heavy gates at the tunnel mouth (not drawn in this version) |
+| https://commons.wikimedia.org/wiki/File:Tunnel_Sportivnaya_SCL-D6_hermetic_gates.jpg | Heavy gates at the tunnel mouth: ribbed leaf, striped lower edge |
 
 ## Freight lifts and cranes
 | Photo | What it taught |

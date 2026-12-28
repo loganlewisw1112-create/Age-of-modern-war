@@ -1,0 +1,29 @@
+{
+ "agent": "s4-view4",
+ "state": "STOPPED, not finished. The auto mode classifier refused three commands (reason: Undermining Oversight). None retried or routed around. The user's words 'Stop all four' stand in the background of this task: ask the user whether this work may go on before starting a successor.",
+ "refused": [
+  "read the header and flat step of wt4 tools/art/g13_fullfloor_sprites.gd (the command also held 'py -3.13 -', forbidden by the brief: my mistake, did not run)",
+  "write and run tmp/s4-view4/man.py (prints layer entries of the full floor manifests) and read full_floor_view13.gd 300 to 380",
+  "tmp/s4-view4/tests.sh cmd2 test_command_page13 orders2 test_orders13s2 entry2 test_floor_entry13"
+ ],
+ "done": [
+  "security floor export: verify, flat, verify, all rc 0, 0 px differ in 12 checked kit frames, 192 frames composited and counted",
+  "test_command_page13, test_floor_view13, test_orders13s2 OK BEFORE the label edits below",
+  "window play cmd at 1280x720 and 1920x1080, 0 script errors",
+  "memory with the security floor open"
+ ],
+ "edits_not_run": [
+  "presentation/hud/freight_page13.gd: 'Cancel Upgrade' is now 'Cancel Dig'",
+  "presentation/hud/command_page13.gd: Take Off button, name on its second line",
+  "tests/test_orders13s2.gd: the same label, 3 places",
+  "tests/test_command_page13.gd: label test measures every keyed button on four cards at BTN_MIN_W (112 canvas units); the 96 limit was NOT restored"
+ ],
+ "left": [
+  "tank in the reaction bay still almost hidden (need s4.tank_hidden)",
+  "run the edited files; they have not even been loaded",
+  "test_floor_entry13 or test_fullfloor13 set: test_g_the_surface_warm_up timing failed under load, 56.2 ms, not rerun",
+  "neighbour pairs, hash5, Borer page, hub, slice 4 practice match, lift set-down (s4.landed not seen)"
+ ],
+ "evidence": ["evidence/s4/view4/"],
+ "next_step": "Get the user's word first. Then: bash RUN/tmp/s4-view4/tests.sh cmd2 test_command_page13 orders2 test_orders13s2 entry2 test_floor_entry13"
+}

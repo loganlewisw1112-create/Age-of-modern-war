@@ -1,0 +1,73 @@
+{
+ "state": "NOT COMMITTED, NOT CLOSED. All fixes and tests are in the worktree. Tests, route and perf green, all 88 mutants killed over two passes. hash5 is running, play has not started, BUGS.md is untouched. The chain was left running.",
+ "chain": {
+  "script": ".plan/g13/run/tmp/s2-dbg46/chain_b.sh (resumes chain.sh; helpers lib.sh, mhalf.sh, muts.sh, mymut44.sh, mymut46.sh)",
+  "step_at_handoff": "hash5+route+perf (route and perf done, hash5 on seed 1-2 of 5); then play (real window), then it writes the mutants log",
+  "step_file": ".plan/g13/run/tmp/s2-dbg46/step",
+  "finished_when": ".plan/g13/run/tmp/s2-dbg46/chain.done exists; errors in chain.err (none so far)",
+  "heartbeat": "a subshell of the first chain.sh keeps posting status as s2-dbg46 until chain.done exists"
+ },
+ "import": "NEVER COMPLETED. chain.sh's --import spent about 25 min on preparing; before its 1500 s limit I killed chain.sh and its timeout wrapper so that Godot could go on, and wrote chain_b.sh to wait for it. The import process was found gone a few minutes later: log ends at '0% reimport g12_art_roster.csv', 3 files in .godot/imported. Why it ended is unknown (my kill of the wrapper is possible). So tests, route, perf, hash5 and play all run in a copy without imported assets. dbg42's scratch copies p and h had none either. Whether play draws properly like this is NOT VERIFIED. Mutants were moved into the two slots free beside the import, ahead of the tests, not after play.",
+ "fixes": {
+  "gap -0.044": "Cause: in tick 32 both moved. The Atlas making way did not count a moving G13 vehicle, and the IFV it made way for crept after it. Fix sim/systems/trips13.gd:1423 _in_way (a make-way mover keeps out of every G13-driven vehicle), :1404 step_blocked (the other stands until its whole way is clear of the mover), :1435 _makes_way.",
+  "turn on the spot (found while tracing, -0.178; -0.350 on HEAD in its test)": "_approach_step set the facing with no hull check. Fix trips13.gd:1064 _turn_blocker, :1075 _turn_held, called at :1036.",
+  "network page Cancel": "network_page13.gd:264 cancel_bunker, used at :285 (row), :914 (group), :948 (floor page). dbg45's np.js did not parse (a second _trip_bunker); fixed by reusing the existing one.",
+  "rulings": "tests/test_trips13.gd:2598 kind two_eye; :847, :960, :972 the cancelled stager's checks (1)-(5), plus: still home unless it made way."
+ },
+ "new_tests": "test_overlap13s2: making_way_never_turns, the_turn_at_the_staging_point, a_lift_rider_waits_in_its_bay, and a 'never held' check in hull_that_comes_to_rest. test_hud13s2d: 2 test_dbg46_*. test_carrier_route13: 3 test_dbg46_* (bay, hold at landing, old pose).",
+ "results": {
+  "tests": "evidence/s2/dbg46-tests.log: SUM pass=401 fail=0 files=17, groups TESTS OK: 3 of 3",
+  "route": "dbg46-route.log: overlap_ticks=0",
+  "perf": "dbg46-perf.log: practice 59c75b27, held b02a6bf9, unchanged",
+  "hash5": "running",
+  "play": "not started",
+  "mutants": "First pass (mut0.part, mut1.part): 83 of 88 killed; MUB, MWH, M304claim, M307, Mc3 SURVIVED. Second pass (mutx.part): those 5 KILLED, restore verified. MUB, MWH, M304claim have new tests; Mc3 has the same sed as Mc3b and now runs dbg42's test; M307 is run with the B-311 line off too, because B-311 alone now gives the same target. Minway and Mrider had stale expressions: refreshed in mymut44.sh."
+ },
+ "head_red": {
+  "log": "tmp/s2-dbg46/head_red.out (HEAD + shims for ASKED, _hull_way, g13_drive, _bay_there)",
+  "never_run_before_RED": [
+   "departure_waits_in_its_bay",
+   "queued_blocker_goes_before",
+   "hull_that_comes_to_rest (-1.562)",
+   "idle_vehicle_steps_aside",
+   "one_staging_backs_off x2",
+   "sim_never_reads_a_querys_answers (RED only because HEAD has no such cache: its fixture finds 0 answers)"
+  ],
+  "never_run_before_PASS_on_HEAD": [
+   "the_way_it_sets_off_on_is_clear_of_every_hull"
+  ],
+  "mine_RED": [
+   "making_way_never_turns",
+   "turn_at_the_staging_point",
+   "both test_hud13s2d::test_dbg46_*"
+  ],
+  "also_PASS_on_HEAD": [
+   "way_given_twice",
+   "a_bay_on_another_floor (with my _bay_there shim; dbg44's run had it RED)"
+  ],
+  "not_run_on_HEAD": [
+   "a_lift_rider_waits_in_its_bay",
+   "the 3 test_carrier_route13::test_dbg46_*",
+   "the 'never held' check added later"
+  ]
+ },
+ "outside_the_chain": "Fail in scratch p and equally on HEAD in scratch h, both without imported assets: test_orders13::test_network_link_and_trip_buttons_keep_the_normal_height, test_portal_motion13::test_a_machine_is_drawn_over_every_part... Not investigated.",
+ "left": [
+  "hash5 result",
+  "play log: classify every TOUCH/OVL line of parts c, d, e, w, h by the order on the moving vehicle; none may be by a G13-driven one",
+  "dbg46-mutants.log: chain_b.sh writes only the first pass, so its SUM will say survived 5; append mutx.part once",
+  "BUGS.md: B-310, B-311 to FIXED and new rows B-312..B-318, drafted in tmp/s2-dbg46/bugs.js. Not run. Read it against the logs first; it cites the whole chain as evidence.",
+  "scratch to delete after a reparse-point check: scratchpad dbg46 (c, m1, m2), dbg42, dbg45"
+ ],
+ "files_touched": [
+  "sim/systems/trips13.gd",
+  "presentation/hud/network_page13.gd",
+  "tests/test_trips13.gd",
+  "tests/test_overlap13s2.gd",
+  "tests/test_carrier_route13.gd",
+  "tests/test_hud13s2d.gd"
+ ],
+ "md5_worktree": "trips13 298c62d9, network_page13 4f50b156, test_carrier_route13 80b5b180, test_overlap13s2 15accc1f, test_trips13 0964c8b0, test_hud13s2d 5f43b4a9",
+ "next_command": "when tmp/s2-dbg46/chain.done exists, from game/: cat .plan/g13/run/tmp/s2-dbg46/mutx.part >> .plan/g13/run/evidence/s2/dbg46-mutants.log; tail -7 .plan/g13/run/evidence/s2/dbg46-hash5.log; grep -nE '===== part|EXIT|TOUCH|OVL|SCRIPT ERROR' .plan/g13/run/evidence/s2/dbg46-play.log",
+ "then": "if hash5 passes and the play lines are clean: node .plan/g13/run/tmp/s2-dbg46/bugs.js, then post done"
+}

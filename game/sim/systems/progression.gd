@@ -57,6 +57,9 @@ static func _research_step(w: SimWorld, fid: int, f: Dictionary) -> void:
 
 ## The side's current research building if still valid, else its first completed research building.
 static func _facility(w: SimWorld, fid: int, cur: int):
+	var p13: Dictionary = SimWorld.Ugv13.Tech13.active_row(w, fid)   # G13 slice 8: a project that runs in its own building
+	if not p13.is_empty():
+		return SimWorld.Ugv13.Tech13.lab(w, fid, p13, cur)
 	var b = w.entities.get(cur) if cur >= 0 else null
 	if b != null and _is_research_bld(b, fid):
 		return b
@@ -127,6 +130,8 @@ static func _validate_research(w: SimWorld, fid: int, f: Dictionary, cmd: Dictio
 	var why := PData.unavailable_reason(w, fid, p)  # stage_min, stage_max, requires_research (G6 chains)
 	if why != "":
 		return why
+	if p.has("strike13"):
+		return SimWorld.Ugv13.Tech13.start_reason(w, fid, p, cmd)   # G13 slice 8
 	if cmd.has("building_id"):
 		var b: Dictionary = w.entities[int(cmd.building_id)]
 		if not bool(Content.building(b.def).get("research", false)):

@@ -1,0 +1,15 @@
+{
+  "group": "g13_civil_icons",
+  "icons": {
+    "civ_clinic": "civ_clinic.png",
+    "civ_commons": "civ_commons.png",
+    "civ_hydroponics": "civ_hydroponics.png",
+    "civ_life_support": "civ_life_support.png",
+    "civ_medicine": "civ_medicine.png",
+    "civ_medicine_lab": "civ_medicine_lab.png",
+    "civ_residential": "civ_residential.png",
+    "civ_water": "civ_water.png",
+    "civ_water_plant": "civ_water_plant.png"
+  },
+  "version": 1
+}

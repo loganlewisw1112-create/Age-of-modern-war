@@ -1,0 +1,1 @@
+{"done":["fix","tests","evidence","BUGS row"],"left":[],"files_touched":["presentation/hud/bunker_hud.gd","tests/test_look13s2.gd"],"evidence":["fx103-red.log","fx103-tests.log","fx103-hash5.log","fx103-mutant.log"],"next_step":"none"}

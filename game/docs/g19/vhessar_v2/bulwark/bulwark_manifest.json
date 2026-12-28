@@ -1,0 +1,272 @@
+{
+  "contact": "bulwark_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_bulwark.gd",
+  "icon": "bulwark_icon.png",
+  "name": "Bulwark",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/walk.gif",
+      "sets": [
+        "walk"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/shield_bash.gif",
+      "sets": [
+        "shield_bash"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/wall_plant.gif",
+      "sets": [
+        "wall_plant"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/block.gif",
+      "sets": [
+        "block"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "walk",
+        "shield_bash",
+        "wall_plant",
+        "block",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "bulwark_idle@2x.png",
+      "hd_mask": "bulwark_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "bulwark_idle_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_walk.png",
+      "fps": 9,
+      "frames": [
+        "walk_0",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "walk_5",
+        "walk_6",
+        "walk_7"
+      ],
+      "hd": "bulwark_walk@2x.png",
+      "hd_mask": "bulwark_walk@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "bulwark_walk_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "walk"
+    },
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_shield_bash.png",
+      "fps": 10,
+      "frames": [
+        "shield_bash_0",
+        "shield_bash_1",
+        "shield_bash_2",
+        "shield_bash_3",
+        "shield_bash_4",
+        "shield_bash_5"
+      ],
+      "hd": "bulwark_shield_bash@2x.png",
+      "hd_mask": "bulwark_shield_bash@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "bulwark_shield_bash_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "shield_bash"
+    },
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_wall_plant.png",
+      "fps": 8,
+      "frames": [
+        "wall_plant_0",
+        "wall_plant_1",
+        "wall_plant_2",
+        "wall_plant_3",
+        "wall_plant_4",
+        "wall_plant_5"
+      ],
+      "hd": "bulwark_wall_plant@2x.png",
+      "hd_mask": "bulwark_wall_plant@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "bulwark_wall_plant_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "wall_plant"
+    },
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_block.png",
+      "fps": 8,
+      "frames": [
+        "block_0",
+        "block_1",
+        "block_2",
+        "block_3"
+      ],
+      "hd": "bulwark_block@2x.png",
+      "hd_mask": "bulwark_block@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "bulwark_block_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "block"
+    },
+    {
+      "cell": [
+        92,
+        84
+      ],
+      "file": "bulwark_death.png",
+      "fps": 8,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "bulwark_death@2x.png",
+      "hd_mask": "bulwark_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "bulwark_death_mask.png",
+      "pivot": [
+        45,
+        58
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 3.0,
+  "unit": "bulwark",
+  "version": "v2"
+}

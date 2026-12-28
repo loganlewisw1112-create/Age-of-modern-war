@@ -1,0 +1,388 @@
+{
+	"group": "g13_ugv",
+	"hull": "M",
+	"id": "a_ugv_m_picket",
+	"muzzle": [
+		[
+			9.3,
+			-6.5
+		],
+		[
+			-4.6,
+			-5.0
+		],
+		[
+			-9.3,
+			-6.5
+		],
+		[
+			-13.1,
+			-11.1
+		],
+		[
+			-9.3,
+			-15.8
+		],
+		[
+			4.6,
+			-17.3
+		],
+		[
+			9.3,
+			-15.8
+		],
+		[
+			13.1,
+			-11.1
+		]
+	],
+	"name": "UGV-M Picket",
+	"overlay_note": "ow = Weapon tier-3 kit, oa = Armor tier-3 kit: draw over the base frame (same cell, same pivot).",
+	"role": "picket",
+	"row_yaw_deg": [
+		0.0,
+		65.6264806247096,
+		90.0,
+		135.0,
+		180.0,
+		245.62648062471,
+		270.0,
+		315.0
+	],
+	"rows": 8,
+	"scale": "true size, 4 m per 64x32 tile (g7_cn_mesh); hull length L 1.6 m, M 2.4 m, H 3.5 m (owner: smaller than a tank)",
+	"spec": "docs/g13/ugv/UGV_FLEET_SPEC.md 5a",
+	"states": {
+		"brace": {
+			"cell": [
+				40,
+				37
+			],
+			"cell@2x": [
+				78,
+				72
+			],
+			"file": "a_ugv_m_picket_brace.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				20.0,
+				25.0
+			],
+			"pivot@2x": [
+				39.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"death": {
+			"cell": [
+				37,
+				35
+			],
+			"cell@2x": [
+				72,
+				68
+			],
+			"file": "a_ugv_m_picket_death.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				18.0,
+				25.0
+			],
+			"pivot@2x": [
+				35.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire": {
+			"cell": [
+				37,
+				35
+			],
+			"cell@2x": [
+				72,
+				68
+			],
+			"file": "a_ugv_m_picket_fire.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_m_picket_fire_oa.png",
+				"ow": "a_ugv_m_picket_fire_ow.png"
+			},
+			"pivot": [
+				18.0,
+				25.0
+			],
+			"pivot@2x": [
+				35.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"fire_aux": {
+			"cell": [
+				37,
+				35
+			],
+			"cell@2x": [
+				72,
+				68
+			],
+			"file": "a_ugv_m_picket_fire_aux.png",
+			"fps": 12,
+			"frames": 4,
+			"loop": false,
+			"overlays": {
+				"oa": "a_ugv_m_picket_fire_aux_oa.png",
+				"ow": "a_ugv_m_picket_fire_aux_ow.png"
+			},
+			"pivot": [
+				18.0,
+				25.0
+			],
+			"pivot@2x": [
+				35.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"idle": {
+			"cell": [
+				37,
+				35
+			],
+			"cell@2x": [
+				73,
+				68
+			],
+			"file": "a_ugv_m_picket_idle.png",
+			"fps": 4,
+			"frames": 4,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_m_picket_idle_oa.png",
+				"ow": "a_ugv_m_picket_idle_ow.png"
+			},
+			"pivot": [
+				18.0,
+				25.0
+			],
+			"pivot@2x": [
+				35.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"jam": {
+			"cell": [
+				37,
+				36
+			],
+			"cell@2x": [
+				72,
+				69
+			],
+			"file": "a_ugv_m_picket_jam.png",
+			"fps": 8,
+			"frames": 4,
+			"loop": true,
+			"pivot": [
+				18.0,
+				26.0
+			],
+			"pivot@2x": [
+				35.0,
+				50.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"launch": {
+			"cell": [
+				86,
+				52
+			],
+			"cell@2x": [
+				168,
+				100
+			],
+			"file": "a_ugv_m_picket_launch.png",
+			"fps": 12,
+			"frames": 6,
+			"loop": false,
+			"pivot": [
+				43.0,
+				28.0
+			],
+			"pivot@2x": [
+				84.0,
+				54.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"move": {
+			"cell": [
+				37,
+				35
+			],
+			"cell@2x": [
+				72,
+				68
+			],
+			"file": "a_ugv_m_picket_move.png",
+			"fps": 10,
+			"frames": 6,
+			"loop": true,
+			"overlays": {
+				"oa": "a_ugv_m_picket_move_oa.png",
+				"ow": "a_ugv_m_picket_move_ow.png"
+			},
+			"pivot": [
+				18.0,
+				25.0
+			],
+			"pivot@2x": [
+				35.0,
+				49.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		},
+		"repair": {
+			"cell": [
+				42,
+				35
+			],
+			"cell@2x": [
+				83,
+				68
+			],
+			"file": "a_ugv_m_picket_repair.png",
+			"fps": 8,
+			"frames": 6,
+			"loop": true,
+			"pivot": [
+				21.0,
+				24.0
+			],
+			"pivot@2x": [
+				41.0,
+				47.0
+			],
+			"rows": [
+				0,
+				4
+			]
+		},
+		"wreck": {
+			"cell": [
+				37,
+				32
+			],
+			"cell@2x": [
+				72,
+				61
+			],
+			"file": "a_ugv_m_picket_wreck.png",
+			"fps": 1,
+			"frames": 1,
+			"loop": false,
+			"pivot": [
+				18.0,
+				22.0
+			],
+			"pivot@2x": [
+				35.0,
+				42.0
+			],
+			"rows": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"team_mask": "white = team colour, sheet pixels there are greyscale"
+}

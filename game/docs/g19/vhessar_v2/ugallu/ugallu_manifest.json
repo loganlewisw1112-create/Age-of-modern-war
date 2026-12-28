@@ -1,0 +1,350 @@
+{
+  "contact": "ugallu_contact.png",
+  "facings": 8,
+  "faction": "vhessar",
+  "generator": "tools/art/g18_vh2_sheet.gd + tools/art/g18_vh2_ugallu.gd",
+  "icon": "ugallu_icon.png",
+  "name": "Ugallu",
+  "previews": [
+    {
+      "file": "preview/idle.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/run.gif",
+      "sets": [
+        "run"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/claw.gif",
+      "sets": [
+        "claw"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/pack_leap.gif",
+      "sets": [
+        "pack_leap"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/storm_howl.gif",
+      "sets": [
+        "storm_howl"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/crouch.gif",
+      "sets": [
+        "crouch"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/feral.gif",
+      "sets": [
+        "feral"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/death.gif",
+      "sets": [
+        "death"
+      ],
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "file": "preview/turn_8_facings.gif",
+      "sets": [
+        "idle"
+      ],
+      "rows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "preview/showcase.gif",
+      "sets": [
+        "idle",
+        "run",
+        "claw",
+        "pack_leap",
+        "storm_howl",
+        "crouch",
+        "feral",
+        "death"
+      ],
+      "rows": [
+        1
+      ]
+    }
+  ],
+  "px_per_m": 10,
+  "sheets": [
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_idle.png",
+      "fps": 4,
+      "frames": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "hd": "ugallu_idle@2x.png",
+      "hd_mask": "ugallu_idle@2x_mask.png",
+      "hold_last": false,
+      "kind": "idle",
+      "loop": true,
+      "mask": "ugallu_idle_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "idle"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_run.png",
+      "fps": 12,
+      "frames": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3",
+        "run_4",
+        "run_5",
+        "run_6",
+        "run_7"
+      ],
+      "hd": "ugallu_run@2x.png",
+      "hd_mask": "ugallu_run@2x_mask.png",
+      "hold_last": false,
+      "kind": "move",
+      "loop": true,
+      "mask": "ugallu_run_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "run"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_claw.png",
+      "fps": 11,
+      "frames": [
+        "claw_0",
+        "claw_1",
+        "claw_2",
+        "claw_3",
+        "claw_4",
+        "claw_5"
+      ],
+      "hd": "ugallu_claw@2x.png",
+      "hd_mask": "ugallu_claw@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ugallu_claw_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "claw"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_pack_leap.png",
+      "fps": 10,
+      "frames": [
+        "pack_leap_0",
+        "pack_leap_1",
+        "pack_leap_2",
+        "pack_leap_3",
+        "pack_leap_4",
+        "pack_leap_5"
+      ],
+      "hd": "ugallu_pack_leap@2x.png",
+      "hd_mask": "ugallu_pack_leap@2x_mask.png",
+      "hold_last": true,
+      "kind": "attack",
+      "loop": false,
+      "mask": "ugallu_pack_leap_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "pack_leap"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_storm_howl.png",
+      "fps": 8,
+      "frames": [
+        "storm_howl_0",
+        "storm_howl_1",
+        "storm_howl_2",
+        "storm_howl_3",
+        "storm_howl_4",
+        "storm_howl_5"
+      ],
+      "hd": "ugallu_storm_howl@2x.png",
+      "hd_mask": "ugallu_storm_howl@2x_mask.png",
+      "hold_last": true,
+      "kind": "signature",
+      "loop": false,
+      "mask": "ugallu_storm_howl_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "storm_howl"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_crouch.png",
+      "fps": 8,
+      "frames": [
+        "crouch_0",
+        "crouch_1",
+        "crouch_2",
+        "crouch_3"
+      ],
+      "hd": "ugallu_crouch@2x.png",
+      "hd_mask": "ugallu_crouch@2x_mask.png",
+      "hold_last": true,
+      "kind": "defense",
+      "loop": false,
+      "mask": "ugallu_crouch_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "crouch"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_feral.png",
+      "fps": 10,
+      "frames": [
+        "feral_0",
+        "feral_1",
+        "feral_2",
+        "feral_3",
+        "feral_4",
+        "feral_5"
+      ],
+      "hd": "ugallu_feral@2x.png",
+      "hd_mask": "ugallu_feral@2x_mask.png",
+      "hold_last": false,
+      "kind": "feral",
+      "loop": true,
+      "mask": "ugallu_feral_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "feral"
+    },
+    {
+      "cell": [
+        84,
+        82
+      ],
+      "file": "ugallu_death.png",
+      "fps": 7,
+      "frames": [
+        "death_0",
+        "death_1",
+        "death_2",
+        "death_3",
+        "death_4",
+        "death_5"
+      ],
+      "hd": "ugallu_death@2x.png",
+      "hd_mask": "ugallu_death@2x_mask.png",
+      "hold_last": true,
+      "kind": "death",
+      "loop": false,
+      "mask": "ugallu_death_mask.png",
+      "pivot": [
+        42,
+        62
+      ],
+      "root_motion_m": [],
+      "set": "death"
+    }
+  ],
+  "size_m": 4.0,
+  "unit": "ugallu",
+  "version": "v2"
+}

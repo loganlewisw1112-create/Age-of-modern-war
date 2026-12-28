@@ -257,6 +257,7 @@ func test_a_vehicle_of_the_force_fights() -> void:
 		var e := _post(w)
 		var floor: Dictionary = e.understrike_floors[1]
 		var car := _park(w, e, "ifv", 1)
+		var other := _park(w, e, "ifv", 1)
 		_raid(w, floor, 5)
 		if member:
 			_join(w, e, [int(car.id)])
@@ -265,12 +266,125 @@ func test_a_vehicle_of_the_force_fights() -> void:
 		_run(w, 21)
 		check_eq(float(car.hp) < hp, member, "return fire falls on it only as a member (%s)" % member)
 		check_eq(int(floor.get("raid", {}).get("strength", 0)) < 5, member, "it wears the raiders down only as a member (%s)" % member)
+		check_eq(float(other.hp), float(other.max_hp), "a vehicle beside it that is not in the force takes no part (%s)" % member)
 		if member:
 			car.hp = 1.0
 			_raid(w, floor, 8)
 			var evs := _run(w, 21)
 			check_eq(_count(evs, "Command13VehicleLost"), 1, "it can be lost")
-			check(floor.vehicles.is_empty(), "and is gone")
+			check_eq(floor.vehicles.map(func(u): return int(u.id)), [int(other.id)], "and is gone")
+		_books_ok()
+
+
+const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
+
+
+## The reaction force's one vehicle has left its bay on B1 to fight a raid there, and the raid is over: {e, car, floor, at (where it stands)}.
+func _after_the_raid(w: SimWorld, send: bool) -> Dictionary:
+	var e := _post(w)
+	var floor: Dictionary = e.understrike_floors[0]
+	var car := _park(w, e, "ifv", 0)
+	_join(w, e, [int(car.id)])
+	_run(w, 900, func(): return _home(w, e))
+	check(_home(w, e) and _bay_gap(floor, car) < 0.8, "it starts in a bay: %s" % car.ufp)
+	if send:
+		_stand(w, e, "send")
+	_raid(w, floor)
+	floor.raid.breach13 = Command13.LOCK_BREACH   # through the blast lock: before that the force stays behind the shut gates
+	_run(w, 900, func(): return _bay_gap(floor, car) > 0.9 or not floor.has("raid"))
+	_run(w, 25, func(): return not floor.has("raid"))
+	if floor.has("raid"):
+		check_eq(_card(w, e).force.map(func(f): return f.state), ["fighting"], "send %s: it fights" % send)
+		floor.erase("raid")
+	check(_bay_gap(floor, car) > 0.8, "send %s: the raid ends with it off its bay, at %s" % [send, car.ufp])
+	check_eq(_card(w, e).force.map(func(f): return f.state), ["coming back"], "send %s: not home yet" % send)
+	return {"e": e, "car": car, "floor": floor, "at": car.ufp}
+
+
+func _bay_gap(floor: Dictionary, unit: Dictionary) -> float:
+	return FullFloor13.bay_points(floor).reduce(func(best, p): return minf(best, (unit.ufp as Vector2).distance_to(p)), INF)
+
+
+## It does not stay where the raid ended (seen in the practice match: hidden in the sally port's shut inner gate).
+func test_a_vehicle_goes_back_to_a_bay_after_the_raid() -> void:
+	for send in [true, false]:
+		var w := _world()
+		var r := _after_the_raid(w, send)
+		_run(w, 900, func(): return _home(w, r.e))
+		check(_home(w, r.e) and _bay_gap(r.floor, r.car) < 0.8, "send %s: it stands in a bay: %s, %.2f from one" % [send, r.car.ufp, _bay_gap(r.floor, r.car)])
+		check_eq([_card(w, r.e).force[0].state, _card(w, r.e).blocked], ["ready", []], "ready again")
+		var at: Vector2 = r.car.ufp
+		_run(w, 100)
+		check(r.car.ufp == at and not r.car.has("uorder"), "and is left alone there")
+	_books_ok()
+
+
+## With every bay taken it waits and says so; the first bay that is free takes it.
+func test_a_vehicle_without_a_free_bay_waits_and_says_so() -> void:
+	var w := _world()
+	var r := _after_the_raid(w, true)
+	var others: Array = []
+	for p in FullFloor13.bay_points(r.floor):
+		var id := w.spawn_unit("ifv", 0, r.e.pos)
+		var other: Dictionary = w.entities[id]
+		w.entities.erase(id)
+		w.cache.erase("sim_index")
+		other.ufp = p
+		r.floor.vehicles.append(other)
+		others.append(other)
+	_run(w, 60)
+	check_eq(_card(w, r.e).blocked, ["B1 has no free vehicle bay for %s." % Command13._name(r.car)], "it says why")
+	check((r.car.ufp as Vector2).distance_to(r.at) < 0.1 and _card(w, r.e).force[0].state == "coming back", "and waits: %s" % r.car.ufp)
+	r.floor.vehicles.erase(others[0])
+	_run(w, 900, func(): return _home(w, r.e))
+	check(_home(w, r.e) and (r.car.ufp as Vector2).distance_to(FullFloor13.bay_points(r.floor)[0]) < 0.8, "the free one takes it: %s" % r.car.ufp)
+	check_eq(_card(w, r.e).blocked, [], "nothing left to say")
+
+
+## Raiders before the shut gates of B1: `ticks` ticks, or until `done`; neither side wins meanwhile.
+func _siege(w: SimWorld, floor: Dictionary, ticks: int, done := Callable()) -> void:
+	for i in ticks:
+		if not floor.has("raid") or (done.is_valid() and done.call()):
+			return
+		floor.raid.strength = 8
+		floor.raid.breach13 = 0
+		floor.raid.pressure = 0
+		w.step()
+
+
+## Behind the shut gates a vehicle of the force stays in its bay and does not shoot; caught in the gateway it goes back (seen in the
+## practice match, 2026-12-25: it stood unseen in the shut gate all the raid long). Through the breached lock it fights.
+func test_the_shut_gate_keeps_a_vehicle_in_its_bay() -> void:
+	for send in [true, false]:
+		var w := _world()
+		var e := _post(w)
+		var floor: Dictionary = e.understrike_floors[0]
+		var car := _park(w, e, "ifv", 0)
+		_join(w, e, [int(car.id)])
+		_run(w, 900, func(): return _home(w, e))
+		if send:
+			_stand(w, e, "send")
+		var shot := func(): return int(car.get("ufire", -1))
+		var before: int = shot.call()
+		var at: Vector2 = car.ufp
+		_raid(w, floor, 8)
+		_siege(w, floor, 100)
+		check(floor.has("raid") and Floor11.locked(floor), "send %s: the raid shuts the doors" % send)
+		check(car.ufp == at and shot.call() == before, "send %s: it stays in its bay: %s, was %s" % [send, car.ufp, at])
+		check_eq(_card(w, e).force[0].state, "fighting", "send %s: and counts in the defence" % send)
+		floor.erase("lockdown")   # the player's own switch
+		_siege(w, floor, 200, func(): return _bay_gap(floor, car) > 1.4)
+		check(floor.has("raid") and _bay_gap(floor, car) > 1.4, "send %s: the doors open: it drives out into the gateway: %s" % [send, car.ufp])
+		floor.lockdown = true
+		_siege(w, floor, 200, func(): return _bay_gap(floor, car) < 0.8 and not car.has("uorder"))
+		check(floor.has("raid") and _bay_gap(floor, car) < 0.8, "send %s: they shut on it: back in a bay: %s, %.2f from one" % [send, car.ufp, _bay_gap(floor, car)])
+		at = car.ufp
+		before = shot.call()
+		_siege(w, floor, 60)
+		check(floor.has("raid") and car.ufp == at and shot.call() == before, "send %s: and stays: %s, was %s" % [send, car.ufp, at])
+		floor.raid.breach13 = Command13.LOCK_BREACH
+		_run(w, 100, func(): return shot.call() > before)
+		check(shot.call() > before, "send %s: the lock is breached: it fights" % send)
 		_books_ok()
 
 
@@ -349,6 +463,33 @@ func test_the_players_order_comes_first() -> void:
 	e.understrike_floors[2].raid.opens_at = w.tick + 100000
 	_run(w, 600, func(): return _all_on(e, men, 2))
 	check(_all_on(e, men, 2), "a raid calls them from there")
+
+
+func test_a_raid_waits_for_the_players_order_to_end() -> void:
+	var w := _world()
+	var e := _post(w, 4)
+	var men := _squad(w, e, 4, 0, 7)
+	_join(w, e, men)
+	_run(w, 400, func(): return _home(w, e))
+	_stand(w, e, "send")
+	_ok(w, _cmd("understrike_order", e, {"bunker_unit_ids": men, "order": "move", "floor_id": int(e.understrike_floors[1].id), "target_x": 6.0, "target_y": 6.0}), "move to B2")
+	_raid(w, e.understrike_floors[2])
+	e.understrike_floors[2].raid.opens_at = w.tick + 100000
+	var taken := {}
+	var reached := {}
+	for i in 600:
+		w.step()
+		for id in men:
+			var order: Dictionary = Floor11.find_unit(e, int(id)).get("uorder", {})
+			if order.is_empty():
+				reached[id] = true
+			elif order.has("force13") and not reached.has(id):
+				taken[id] = true
+		if reached.size() == men.size():
+			break
+	check(taken.is_empty(), "nobody is called off the player's order: %s" % [taken.keys()])
+	_run(w, 900, func(): return _all_on(e, men, 2))
+	check(_all_on(e, men, 2), "then they go to the raid")
 
 
 # ---------------------------------------------------------------- losing it
