@@ -77,7 +77,7 @@ func _scan() -> Dictionary:
 			var rel: String = r.file
 			var p := rel if rel.begins_with("res://") else ArtCatalog.BASE + rel
 			if not by_file.has(p):
-				var img: Image = ArtCatalog._raw_image(p) if FileAccess.file_exists(p) else null
+				var img: Image = ArtCatalog._raw_image(p) if FileAccess.file_exists(p) else ArtCatalog.decode(p)   # decode: the upgraded units' sheets stand in .cut files (G13 slice 7)
 				if img == null or img.is_empty():
 					by_file[p] = ["", ""]
 				else:

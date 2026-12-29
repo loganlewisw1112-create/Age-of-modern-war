@@ -439,8 +439,8 @@ static func _move_off(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> i
 		var going := int(unit.get("uorder", {}).get("floor_id", int(floor.id)))
 		if going != int(floor.id) or Floor11.waiting_for_lift(entrance, int(unit.id)):
 			continue
-		if SimWorld.Network13.Trips13.on_hold(unit):
-			continue   # s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13
+		if SimWorld.Network13.Trips13.on_hold(unit) or unit.has("refit13"):
+			continue   # s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13; slice 7: nor one being refitted
 		var sent := false
 		for dest in entrance.understrike_floors:
 			if dest == floor or _free_bays(entrance, dest) <= 0:
@@ -628,6 +628,8 @@ static func _move_words(w: SimWorld, entrance: Dictionary, parked: Array, stuck 
 	var hold := hold_note(parked)
 	if hold != "":
 		return "Waiting: %s" % hold
+	if SimWorld.Retrofit13.fit_out_note(parked) != "":
+		return SimWorld.Retrofit13.fit_out_note(parked)   # slice 7
 	var t: Dictionary = entrance.get("understrike_transfer", {})
 	if not t.is_empty() and int(t.get("ticks", 1)) == 0:
 		var dest := U._floor(entrance, int(t.to))
@@ -925,12 +927,12 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 			q.append(int(id))
 	for i in q.size():
 		var unit := Floor11.find_unit(entrance, int(q[i]))
-		if unit.is_empty() or Floor11.waiting_for_lift(entrance, int(unit.id)) or SimWorld.Network13.Trips13.on_hold(unit):
+		if unit.is_empty() or Floor11.waiting_for_lift(entrance, int(unit.id)) or SimWorld.Network13.Trips13.on_hold(unit) or unit.has("refit13"):   # slice 7
 			continue
 		if not fits(floor, _size(unit), entrance) or not U.sector_operational(floor):
 			break
-		var spot := _free_spot(floor, _size(unit), entrance)
-		if not SimWorld.Network13.Trips13._spot_clear(floor, unit, spot, w):
+		var spot := line_spot(w, entrance, floor, unit)
+		if spot == Vector2.INF:
 			break   # s2-dbg42 (round24): hull-true, as every G13 spot; it keeps its place in the queue and is tried again
 		var cmd := {"type": "understrike_order", "issuer": int(entrance.owner), "building_id": int(entrance.id),
 			"floor_id": int(floor.id), "order": "move", "bunker_unit_ids": [int(unit.id)], "target_x": spot.x, "target_y": spot.y}
@@ -945,6 +947,55 @@ static func _tick_queue(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 		room.erase("queue13")
 	elif q != room.queue13:
 		room.queue13 = q
+
+
+## Slice 7: the bays of this full workshop where `unit` really fits now (hull-true), or Vector2.INF. First the one _free_spot names. A parked vehicle may stand
+## in other bays than the ones it keeps (bays13), so then every run that nobody stands in or is promised (claims). When hulls shut them all, a vehicle lying
+## across its bays turns into them (_straighten). Before this, one such vehicle shut the repair line for ever while bays were free. The first run is looked at
+## every tick, the others every LINE_LOOK ticks: a look at a run costs the search for the way there.
+static func line_spot(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary) -> Vector2:
+	var size := _size(unit)
+	var points := bay_points(floor)
+	var c := claims(floor, entrance, -1, unit)
+	var here: bool = (floor.get("vehicles", []) as Array).any(func(v): return is_same(v, unit))
+	var spots: Array = [c.own] if c.has("own") else ([] if here else [_free_spot(floor, size, entrance)])
+	if not spots.is_empty() and SimWorld.Network13.Trips13._spot_clear(floor, unit, spots[0], w):
+		return spots[0]
+	if w.tick % LINE_LOOK != 0 or bool(c.over):
+		return Vector2.INF
+	var runs: Array = [c.own] if c.has("own") else []   # those nobody else has
+	for b in range(0, points.size() - size + 1):
+		if _first_run((c.taken as Array).slice(b, b + size), size) == 0:
+			runs.append(_run_spot(points, b, size))
+	for spot in runs:
+		if not spots.has(spot) and SimWorld.Network13.Trips13._spot_clear(floor, unit, spot, w):
+			return spot
+	for spot in runs:
+		if _straighten(w, floor, unit, spot):
+			return spot
+	return Vector2.INF
+
+
+## Turns the vehicles that stand still in bays of `floor`, but not straight, on the spot, where that clears `spot` for `unit`; else nothing changes. Never one on
+## Hold or one being refitted, and only where the turned hull touches no other.
+static func _straighten(w: SimWorld, floor: Dictionary, unit: Dictionary, spot: Vector2) -> bool:
+	var Trips13 = SimWorld.Network13.Trips13
+	var turned: Array = []
+	for v in Trips13._hulls(floor, unit, w):
+		if not (v.get("uorder", {}) as Dictionary).is_empty() or v.has("understrike_march") or v.has("refit13") or not in_repair_bay(floor, v) or not v.has("ufacing"):
+			continue
+		if absf(sin(float(v.ufacing))) < 0.99 and Trips13._spot_clear(floor, v, v.ufp, w, BAY_FACING):
+			turned.append([v, v.ufacing])
+			v.ufacing = BAY_FACING
+	if not turned.is_empty() and Trips13._spot_clear(floor, unit, spot, w):
+		return true
+	for t in turned:
+		t[0].ufacing = t[1]
+	return false
+
+
+const LINE_LOOK := 10   # ticks, as Retrofit13.LOOK, whose looks fall on the same ticks
+const BAY_FACING := -PI * 0.5   # nose in, as a vehicle that comes from the lane stands in its bay
 
 
 ## The centre of the bays a vehicle of `size` would take next on this floor.

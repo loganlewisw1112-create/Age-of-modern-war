@@ -250,12 +250,18 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 ## Both keys exist only when G13 is on, so G13 off is unchanged.
 const REPAIR_NO_WORKSHOP := "Damaged: park it on a Workshop floor for repairs"
 const REPAIR_NOT_IN_BAY := "Repairs start once it parks in a repair bay"
+const REPAIR_REFIT := "No repairs: this vehicle is being refitted"
 
 
 ## B-305 (orch round22): why the sim gives `unit` on `floor` no repair this tick, "" when it does: the one gate of the repair loop
 ## (_tick_operations) and of the unit card (bunker_hud), one short line. Read-only. `powered`: the bunker's power when the caller has it.
 ## `building`: the repair loop's flag, read before this tick's build countdown drops (B-308); the card leaves it out and reads the room.
 static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
+	return REPAIR_REFIT if unit.has("refit13") else shop_why(w, entrance, floor, unit, powered, building)   # G13 slice 7: never repaired and refitted at once
+
+
+## The part of repair_why that a refit (Retrofit13) asks too.
+static func shop_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type") != "workshop":
 		return REPAIR_NO_WORKSHOP
@@ -380,38 +386,53 @@ static func _exit_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 	var best_ticks := 1 << 30
 	for unit in floor.get("vehicles", []):
 		var def := Content.unit(String(unit.def))
+		if unit.has("refit13"):   # G13 slice 7
+			continue
 		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)) or SimWorld.Network13.BorerParts13.bore_error(unit) != "":
 			continue
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
-		if int(def.understrike_bore_ticks) < best_ticks:
+		var ticks: int = SimWorld.Design13.value(unit, "bore_ticks", int(def.understrike_bore_ticks))   # G13 slice 7: Quick Fang
+		if ticks < best_ticks:
 			best = unit
-			best_ticks = int(def.understrike_bore_ticks)
+			best_ticks = ticks
 	return best
 
 
-## G12: the parked borer that may open an exit at a spot the player picks (understrike_bore_site), or {}.
-static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) -> Dictionary:
+## G12: the parked borer that may open an exit at a spot the player picks (understrike_bore_site), or {}. G13 slice 7: the first that reaches `far` tiles,
+## else the one that reaches farthest.
+static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1, far := 0.0) -> Dictionary:
+	var best := {}
 	for unit in floor.get("vehicles", []):
 		var def := Content.unit(String(unit.def))
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
-		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
+		if not unit.has("refit13") and bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
 				and SimWorld.Network13.BorerParts13.bore_error(unit, true) == "":
-			return unit
-	return {}
+			if far <= exit_range(unit):
+				return unit
+			if best.is_empty() or exit_range(unit) > exit_range(best):
+				best = unit
+	return best
+
+
+## How many tiles from the bunker this borer may open an exit at a chosen spot (G13 slice 7: Far Reach).
+static func exit_range(unit: Dictionary) -> int:
+	return SimWorld.Design13.value(unit, "exit_range", CHOSEN_EXIT_RANGE)
 
 
 ## G12: "" when `cell` is a legal exit site picked by the player.
 static func _chosen_site_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, cell: Vector2i, vehicle_id: int) -> String:
-	if _site_borer(w, floor, vehicle_id).is_empty():
+	var far := Vector2(cell).distance_to(Vector2(entrance.cell))
+	var borer := _site_borer(w, floor, vehicle_id, far)
+	if borer.is_empty():
 		return "Only a Phantom-class borer parked on this floor can open an exit at a chosen spot."
 	if not w.in_bounds(cell) or not Terrain.buildable(w.terrain_at(cell)) or SimWorld.Construction.building_at_cell(w, cell):
 		return "The exit needs clear, buildable ground."
 	if not w.is_visible(int(entrance.owner), Vector2(cell) + Vector2(0.5, 0.5)):
 		return "The exit site must be in view."
-	if Vector2(cell).distance_to(Vector2(entrance.cell)) > CHOSEN_EXIT_RANGE:
-		return "That is too far from the bunker (%d tiles at most)." % CHOSEN_EXIT_RANGE
+	if far > exit_range(borer):
+		return "That is too far from the bunker (%d tiles at most)." % exit_range(borer)
 	for id in w.sys_state.get(SECTORS, {}):
 		for level in w.entities.get(id, {}).get("understrike_floors", []):
 			if level.get("surface_exit", Vector2i(-9, -9)) == cell or level.get("boring", {}).get("cell", Vector2i(-9, -9)) == cell:
@@ -481,18 +502,18 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 			var site := Vector2i(cmd.cell) if cmd.has("cell") else _breakthrough_site(w, entrance)
 			var borer := _exit_borer(w, floor, int(cmd.get("vehicle_id", -1)))
 			if cmd.has("cell"):
-				borer = _site_borer(w, floor, int(cmd.get("vehicle_id", -1)))
+				borer = _site_borer(w, floor, int(cmd.get("vehicle_id", -1)), Vector2(site).distance_to(Vector2(entrance.cell)))
 			floor.boring = {"cell": site, "ticks": duration}
 			if not borer.is_empty():
 				var bdef := Content.unit(String(borer.def))
-				duration = int(bdef.understrike_bore_ticks)
+				duration = SimWorld.Design13.value(borer, "bore_ticks", int(bdef.understrike_bore_ticks))
 				floor.boring = {"cell": site, "ticks": duration, "total": duration, "borer": int(borer.id)}
 				if bdef.has("understrike_bore_cooldown"):
-					borer.bore_ready_at = w.tick + duration + int(bdef.understrike_bore_cooldown)
+					borer.bore_ready_at = w.tick + duration + SimWorld.Design13.value(borer, "cooldown", int(bdef.understrike_bore_cooldown))   # G13 slice 7: Hot Swap
 			if SimWorld.Construction.instant(w):   # G12 editor "Instant build": the exit opens on the next pass
 				floor.boring.ticks = 1
 				if not borer.is_empty() and Content.unit(String(borer.def)).has("understrike_bore_cooldown"):
-					borer.bore_ready_at = w.tick + 1 + int(Content.unit(String(borer.def)).understrike_bore_cooldown)   # only its cooldown
+					borer.bore_ready_at = w.tick + 1 + SimWorld.Design13.value(borer, "cooldown", int(Content.unit(String(borer.def)).understrike_bore_cooldown))   # only its cooldown
 			_track(w, entrance)
 			w.emit("UnderstrikeBreakthroughStarted", {"building_id": id, "floor_id": floor.id,
 				"cell": floor.boring.cell})
@@ -667,36 +688,44 @@ static func _work_rate(w: SimWorld, entrance: Dictionary) -> int:
 	return 2 if w.tick % 2 == 0 and room_online(entrance, "air") else 1
 
 
-static func _borer_support(floor: Dictionary, benefit: String) -> int:
+## G13 slice 7: `plain`: the bunker's side is not Modern Human (plain_side), its borers' branches do not count.
+static func _borer_support(floor: Dictionary, benefit: String, plain := false) -> int:
 	if floor.has("occupied_by"):
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
 		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
 			continue
-		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
+		var base := int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0))
+		best = maxi(best, base if plain or not unit.has("design13") else SimWorld.Design13.support(unit, benefit, base))
 	return best
 
 
+## A captured bunker: the parked borers serve their new side, their branches do not.
+static func plain_side(w: SimWorld, entrance: Dictionary) -> bool:
+	return not SimWorld.Design13.plays(w, int(entrance.get("owner", -1)))
+
+
 ## G12: like _borer_support, but for a floor under raid: the machine is still there and still working.
-static func _parked_support(floor: Dictionary, benefit: String) -> int:
+static func _parked_support(floor: Dictionary, benefit: String, plain := false) -> int:
 	if floor.has("occupied_by"):
 		return 0
 	var best := 0
 	for unit in floor.get("vehicles", []):
 		if unit.has("parts13") and SimWorld.Network13.BorerParts13.lost(unit, benefit):
 			continue
-		best = maxi(best, int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0)))
+		var base := int(Content.unit(unit.def).get("understrike_support", {}).get(benefit, 0))
+		best = maxi(best, base if plain or not unit.has("design13") else SimWorld.Design13.support(unit, benefit, base))
 	return best
 
 
 ## G12: extra ticks before a raid on this floor opens, from an early-warning borer parked here or on the floor above.
-static func _raid_warning(entrance: Dictionary, floor: Dictionary) -> int:
+static func _raid_warning(entrance: Dictionary, floor: Dictionary, plain := false) -> int:
 	var floors: Array = entrance.understrike_floors
 	var index := floors.find(floor)
-	var best := _borer_support(floor, "raid_warning")
+	var best := _borer_support(floor, "raid_warning", plain)
 	if index > 0:
-		best = maxi(best, _borer_support(floors[index - 1], "raid_warning"))
+		best = maxi(best, _borer_support(floors[index - 1], "raid_warning", plain))
 	return best
 
 
@@ -724,7 +753,7 @@ static func _board_carrier(w: SimWorld, entrance: Dictionary, floor: Dictionary,
 	var riders: Array = infantry_on_floor(entrance, int(floor.id))
 	riders.append_array((floor.get("vehicles", []) as Array).duplicate())
 	for unit in riders:
-		if Transport.can_carry(carrier, unit) != "" or not Transport.fits(carrier, unit):
+		if unit.has("refit13") or Transport.can_carry(carrier, unit) != "" or not Transport.fits(carrier, unit, w):   # G13 slice 7: nor one that is being refitted
 			continue
 		reserve.erase(unit)
 		(floor.get("vehicles", []) as Array).erase(unit)
@@ -806,7 +835,7 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			if int(attackers[fid]) < 3:
 				continue
 			floor.raid = {"owner": fid, "strength": mini(8, int(attackers[fid])), "pressure": 0,
-				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor)
+				"approach": w.cell_of(site.pos), "opens_at": w.tick + ASSAULT_DIG_TICKS + _raid_warning(entrance, floor, plain_side(w, entrance))
 				- SimWorld.Network13.Signature13.alerted(w, fid, entrance, floor)}
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
@@ -835,7 +864,7 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 	if wing_online(floor, "security"):
 		resistance = maxi(1, resistance - 1)   # G11.1: a Security Junction guards its own floor
 	resistance = maxi(1, resistance - _parked_support(floor, "raid_defence"))   # G12: a Watchdog-class borer hears them coming
-	defenders += _parked_support(floor, "raid_guns")                            # and its weapon station fights
+	defenders += _parked_support(floor, "raid_guns", plain_side(w, entrance))   # and its weapon station fights
 	var commanded: bool = bool(floor.get("secure_order", false)) or SimWorld.Network13.Command13.defends(w, entrance, floor)
 	var officer := stationed.any(func(unit): return unit.def == "officer")
 	var counterattack := (commanded or officer or bool(floor.get("auto_defense", false))) and not (stationed.is_empty() and force.is_empty())
@@ -1214,7 +1243,7 @@ static func lift_travel_ticks(load: Array) -> int:
 static func _return_load(floor: Dictionary, vehicle_id: int) -> Array:
 	var vehicles: Array = floor.get("vehicles", [])
 	if vehicle_id < 0:
-		return vehicles.filter(func(unit): return not unit.has("force13"))   # G13 slice 4: the reaction force stays
+		return vehicles.filter(func(unit): return not unit.has("force13") and not unit.has("refit13"))   # G13 slice 4: the reaction force stays; slice 7: and one being refitted
 	return vehicles.filter(func(unit): return int(unit.id) == vehicle_id)
 
 

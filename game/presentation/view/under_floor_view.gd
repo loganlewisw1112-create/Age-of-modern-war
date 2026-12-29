@@ -25,6 +25,7 @@ const HT = preload("res://presentation/hud/hud_theme.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const RailView13 = preload("res://presentation/view/rail_view13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const PackageLook13 = preload("res://presentation/view/package_look13.gd")   # G13 slice 7: package kits
 const FFV = preload("res://presentation/view/full_floor_view13.gd")   # G13 slice 2: full floors drawn from the ART2 manifests
 const FindsView13 = preload("res://presentation/view/finds_view13.gd")   # G13 slice 6: finds, refinery, the three machines
 const CameraRig13 = preload("res://presentation/view/camera_rig.gd")
@@ -2402,6 +2403,14 @@ func floor_pictures(spr: Dictionary, anchor: Vector2, live := false) -> Dictiona
 			pending = true
 			fs = _ff_stand_in(s12.texture)
 		out["spin"] = {"texture": fs.texture, "at": _on_grid(anchor + (s12.get("offset", Vector2.ZERO) as Vector2)), "size": fs.size, "flip": false, "solid": fs.get("solid")}
+	var kit = spr.get("kit")   # G13 slice 7: its packages, over the body and the spin layer (a borer's branch lies over its cutter)
+	if kit is Dictionary:
+		var fk := _ff_live(kit.texture, _scale) if live else floor_frame(kit.texture, _scale)
+		if fk.is_empty():
+			pending = true
+			fk = _ff_stand_in(kit.texture)
+		# placed from the body, whole screen pixels away: it never moves against it
+		out["kit"] = {"texture": fk.texture, "at": out.at + _on_grid((kit.offset as Vector2) - off), "size": fk.size, "flip": false, "solid": fk.get("solid")}
 	if pending:
 		out["pending"] = true
 	return out
@@ -2438,6 +2447,8 @@ func unit_pictures(slot: Dictionary, live := false) -> Dictionary:
 	var proxy := {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": float(slot.facing),
 		"moving": bool(slot.get("moving", false)), "firing": 1 if bool(slot.get("firing", false)) else 0,
 		"boring": String(slot.get("boring", ""))}
+	if u.has("kits13") or u.has("design13"):
+		proxy["kits13"] = PackageLook13.of(u)
 	var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 	spr = FFV.hurt_sprite(spr, proxy, u, col, _t)   # B-330: a damaged carrier
 	spr = FindsView13.work_sprite(spr, proxy, entrance(), current_floor(), col, _t)   # slice 6: a machine at a find, a spoil truck
@@ -2491,6 +2502,8 @@ func _draw_unit(slot: Dictionary) -> void:
 			_draw_in_ring(pics.texture, pics.at, bool(pics.flip), mod, rdrive, pics.size)
 		if pics.has("spin"):
 			_draw_in_ring(pics.spin.texture, pics.spin.at, false, mod, rdrive, pics.spin.size)
+		if pics.has("kit"):
+			_draw_in_ring(pics.kit.texture, pics.kit.at, false, mod, rdrive, pics.kit.size)
 		_draw_passenger13(slot, pics, mod, rdrive)   # B-334: its load goes through the ring with it
 		if rpic != null:
 			shown[0] = {"texture": rpic, "at": pics.at, "size": pics.size, "flip": false}
@@ -2506,10 +2519,13 @@ func _draw_unit(slot: Dictionary) -> void:
 			shown[0] = {"texture": FFV.state_pic(deck, ArtCatalog.facing_index(float(slot.facing))), "at": pics.at, "size": pics.size, "flip": false}
 		if pics.has("spin"):
 			_blit(pics.spin, mod)
+		if pics.has("kit"):
+			_blit(pics.kit, mod)
 		_draw_passenger13(slot, pics, mod)
 		_draw_fires13(slot, pics, deck, mod)
-	if pics.has("spin"):
-		shown.append(pics.spin)
+	for l in ["spin", "kit"]:
+		if pics.has(l):
+			shown.append(pics[l])
 	if not _deck_pic.is_empty():
 		shown.append(_deck_pic)
 	if hostile:
@@ -2586,13 +2602,19 @@ func _draw_passenger13(slot: Dictionary, pics: Dictionary, mod: Color, ring := {
 						_draw_in_ring(lpic, origin, false, mod, ring, pics.size)
 			"passenger":
 				var proxy := {"id": int(pass_u.id), "def": String(pass_u.def), "kind": "unit", "facing": float(slot.facing) + PI}
+				if pass_u.has("design13"):
+					proxy["kits13"] = PackageLook13.of(pass_u)
 				var spr := ArtCatalog.entity_sprite(proxy, col, _t)
 				ptex = floor_pictures(spr, origin + (part.anchor as Vector2) * k, true)
 				if not ptex.is_empty():
 					if ring.is_empty():
 						_blit(ptex, mod)
+						if ptex.has("kit"):
+							_blit(ptex.kit, mod)
 					else:
 						_draw_in_ring(ptex.texture, ptex.at, bool(ptex.flip), mod, ring, ptex.size)
+						if ptex.has("kit"):
+							_draw_in_ring(ptex.kit.texture, ptex.kit.at, false, mod, ring, ptex.kit.size)
 					parts = FFV.carrier_parts(entry, row, stage, true, (ptex.size as Vector2) / k, -(spr.get("offset", Vector2.ZERO) as Vector2) / k)
 			"chain":
 				var c0 := origin + (part.from as Vector2) * k

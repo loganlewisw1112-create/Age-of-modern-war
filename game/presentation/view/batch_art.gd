@@ -12,6 +12,7 @@ const G3View = preload("res://presentation/view/g3_view.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
 const Cut13 = preload("res://presentation/art/cut13.gd")   # G13 slice 8: very large sheets, read frame by frame
+const Turret13 = preload("res://presentation/view/turret13.gd")
 
 var atlas = BatchAtlas.new()
 var cut = Cut13.new()
@@ -320,6 +321,13 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 		return
 	if Cut13.has(def):
 		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
+		var tur: Dictionary = Turret13.of(def)
+		if not tur.is_empty() and tur.own:   # its turret is a sheet of its own (turret13.gd), read frame by frame (mbt) or whole (ifv)
+			if Cut13.has(tur.sheet):
+				cut.first(cut.set_of(tur.sheet, HD_K if hd else 1, team, ck))
+			else:
+				prefetch(tur.sheet, owner, alive, team, ck)
+		_sh_prefetch_wreck(def)
 		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
@@ -644,6 +652,13 @@ func _sh_prefetch_unit(s: Dictionary, def: String, team: Color) -> void:
 	if v61 is Dictionary and (v61 as Dictionary).get("turret") is Dictionary:
 		var tt: Dictionary = v61.turret
 		_img(String(tt.get("file", "")), String(tt.get("mask", "")), team, false)
+	_sh_prefetch_wreck(def)
+
+
+## The wreck def leaves, so that it is there on the frame the vehicle is destroyed.
+func _sh_prefetch_wreck(def: String) -> void:
+	if not (norm_async and static_async):
+		return
 	var vw: Dictionary = ArtCatalog.manifest().get("vehicle_wrecks", {}).get(def, {})
 	if not vw.is_empty():
 		_img(String(vw.file), "", Color.WHITE, false)
@@ -1083,7 +1098,9 @@ static func _v61_block(s: Dictionary, frames: Array) -> Dictionary:
 	if v.has("bank_l") and v.has("bank_r"):
 		swap[int(v.bank_l)] = int(v.bank_r)
 		swap[int(v.bank_r)] = int(v.bank_l)
-	return {"b": b, "keep": keep, "mirror": -1, "swap": swap}
+	# G13 slice 7: "own_rows": the owner approved each heading of the redrawn units, so none is replaced by a mirrored one
+	var own := s.get("spec") is Dictionary and bool((s.spec as Dictionary).get("own_rows", false))
+	return {"b": b, "keep": keep, "mirror": 0 if own else -1, "swap": swap}
 
 
 ## G6.1 (ANIMC61): opaque-pixel overlap of flip(row r0) vs row r1 (column 0) for the three mirrored pairs.
@@ -1296,10 +1313,12 @@ static func split_with(raw: Image, m: Image, lut: PackedByteArray, s: Dictionary
 
 ## G6.1: atlas page / source rect / mirror flag of column fi, sheet row `row` for a cache_unit entry c
 ## (sets out_page, out_src, out_flip). Columns of block B map through the lut; rows 2/6/7 mirror rows 0/4/3.
+## A thing that turns keeps its last picture until the one of the new row is read (Cut13.pick).
 func frame_src(c: Array, fi: int, row: int) -> void:
 	var fsz := Vector2(c[4], c[5])
 	if c.size() > 46:   # G13 slice 8: a sheet read frame by frame
-		fi = cut.pick(c, fi)
+		fi = cut.pick(c, fi, row, Cut13.LAST)
+		row = cut.row_out
 		if fi < 0:
 			out_page = -1
 			return
@@ -1623,6 +1642,7 @@ static func spin12_of(spec: Dictionary, frames: Array) -> Dictionary:
 			sc.append(ci)
 	var pv: Array = spec.get("pivot", [0, 0])
 	return {"file": String(src.file), "hd_file": String(src.get("hd_file", "")), "n": int(src.n), "part": String(src.get("part", "")),
+		"def": String(spec.get("file", "")).get_file().get_basename() if bool(spec.get("cut", false)) else "",   # G13 slice 7: read cell by cell (Cut13)
 		"hz": hza, "ramp_s": maxf(0.01, float(src.get("ramp_s", 0.6))), "skip": skip, "skip_cols": sc,
 		"fw": int(spec.get("fw", 0)), "fh": int(spec.get("fh", 0)), "pivot": Vector2(float(pv[0]), float(pv[1])),
 		"facings": int(spec.get("facings", 8))}
@@ -1650,7 +1670,43 @@ static func gutter_sheet(img: Image, cw: int, ch: int, cols: int, rows: int, g: 
 	if fix:
 		out.fix_alpha_edges()
 	return out
+func _spin_entry(cd: String, use_hd: bool) -> Array:
+	var ck := "%s|cut%d" % [cd, HD_K if use_hd else 1]
+	if not _spc.has(ck):
+		var e := []
+		e.resize(48)
+		e[46] = cut.spin_set(cd, HD_K if use_hd else 1)
+		e[47] = -1
+		_spc[ck] = e
+	cut.sync = not norm_async
+	return _spc[ck]
+
+
+## G13 slice 7: can the turning layer of sp12 (spin12_of) be drawn in this heading? When not, it is being read from now on.
+func spin_ready(sp12: Dictionary, row: int, use_hd: bool) -> bool:
+	var cd := String(sp12.get("def", ""))
+	if cd == "" or Cut13.spin_index(cd).is_empty():
+		return true
+	return cut.any_of(int(_spin_entry(cd, use_hd)[46]), 0, row) >= 0
+
+
 func resolve_spin(sp12: Dictionary, col: int, row: int, use_hd: bool) -> bool:
+	var cd := String(sp12.get("def", ""))
+	if cd != "" and not Cut13.spin_index(cd).is_empty():   # G13 slice 7: the cells on the screen, not the whole sheet
+		var se := _spin_entry(cd, use_hd)
+		var s: Dictionary = cut.sets[int(se[46])]
+		var want := posmod(col, (s.frames as Array).size())
+		var fi: int = cut.pick(se, want, row)
+		if fi < 0:   # another phase of the turn until this one is read
+			fi = cut.any_of(int(se[46]), want, row)
+		out_page = -1
+		if fi < 0:
+			return false
+		var q := fi * 8 + row
+		out_page = s.pg[q]
+		out_src = Rect2(s.tb[q], s.sz[q])
+		out_off = s.off[q]
+		return true
 	var file := String(sp12.get("hd_file", "")) if use_hd else String(sp12.get("file", ""))
 	if use_hd and file == "":
 		file = String(sp12.get("file", ""))
@@ -1756,6 +1812,26 @@ func resolve_fire(def: String, fire: Dictionary) -> void:
 	out_page = _hurt_page[tex]
 	out_src = Rect2(Vector2.ZERO, fire.size)
 	out_off = (fire.at as Vector2) - Vector2(float(pv[0]), float(pv[1]))
+
+
+var kit_books := {}   # G13 slice 7: package_look13.gd's kept pushes; they name pages of this object
+var kit_gen := -1
+
+
+## G13 slice 7: the page of a package kit's picture (package_look13.gd), drawn whole like the pictures above.
+func kit_page(tex: Texture2D) -> int:
+	var p = _hurt_page.get(tex)
+	if p == null:
+		p = _hurt_add(tex)
+		_hurt_page[tex] = p
+	return p
+
+
+## G13 slice 7: is the picture of cache entry c the hi-def one (2) or the normal one (1)? c[44] alone does not say: Cut13 marks every entry as hi-def.
+func density(c: Array) -> int:
+	if c.size() > 46:
+		return int(cut.sets[int(c[46])].k)
+	return int(c[44]) if c.size() > 44 else 1
 
 
 func _hurt_add(tex: Texture2D) -> int:
@@ -2021,12 +2097,13 @@ func resolve_static(e: Dictionary, team: Color, ck: String, appearance := "") ->
 		_static_art(e, kind, team, ck, appearance)
 		if _st_wait:
 			# draw12z: its sheet builds on a worker thread: the previous picture of the same thing (a state change: damaged,
-			# next build stage, turned head), else the fallback sprite; nothing is kept, so it asks again next frame
+			# next build stage, turned head), else nothing for those few frames (G13 slice 7: a new building stood there as a
+			# team-coloured block first); nothing is kept, so it asks again next frame
 			static_waits += 1
 			if c == null or int(c[1]) < 0 or String(c[0]).get_slice("|", 0) != String(e.get("def", "")) \
 					or String(c[0]).get_slice("|", 1) != ck:   # never another side's colour
 				static_standins += 1
-				_fallback(e, team)
+				out_page = -1
 				return
 		else:
 			if out_page >= 0:
@@ -2064,7 +2141,7 @@ func _state_code(e: Dictionary, kind: String) -> int:
 
 var _st_wait := false        # draw12z: the last _static_art handed its sheet to a worker thread
 var static_waits := 0        # draw12z: static requests answered "not yet" (probe / tests)
-var static_standins := 0     # draw12z: of those, drawn as the fallback sprite (no earlier picture of the same thing)
+var static_standins := 0     # draw12z: of those, not drawn yet (no earlier picture of the same thing)
 
 
 func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearance: String) -> void:

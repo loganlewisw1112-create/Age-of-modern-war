@@ -155,7 +155,7 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 			position_on_map = apron
 		var direction := apron - silhouette if bool(shaft.up) else silhouette - apron
 		var proxy := {"id": vehicle.id, "def": vehicle.def, "kind": "unit", "facing": direction.angle(),
-			"moving": phase in ["roll_in", "roll_out"]}
+			"moving": phase in ["roll_in", "roll_out"], "kits13": vehicle.get("kits13", "")}
 		var sprite := _lift_sprite(vehicle, proxy, color, float(mv.get("_anim_time")))
 		var tex: Texture2D = sprite.texture
 		var depth := maxf(0, travel)
@@ -166,6 +166,8 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
 		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
 		_spin12_region(sprite, Rect2(anchor + offset * shrink, tex.get_size() * shrink), Rect2(Vector2.ZERO, tex.get_size()), shade)
+		if sprite.has("kit"):   # G13 slice 7: its packages
+			draw_texture_rect(sprite.kit.texture, Rect2(anchor + (sprite.kit.offset as Vector2) * shrink, sprite.kit.texture.get_size() * shrink), false, shade)
 		if FFV.hurt_level(vehicle) == 2:
 			FFV.draw_fires(self, FFV.hurt_fires(vehicle, "", ArtCatalog.facing_index(float(proxy.facing)), float(mv.get("_anim_time"))), anchor + offset * shrink, tex.get_size() * shrink, shade)
 
@@ -200,7 +202,7 @@ func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
 	if rise > 0.0:
 		draw_colored_polygon(_oval(at + Vector2(0, -2.0), rx * 0.56 * (0.5 + 0.5 * rise), rx * 0.27 * (0.5 + 0.5 * rise), 0.0), Color("#120f0c"))
 		var color: Color = mv.team_color(int(exit.owner)) if mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
-		var proxy := {"id": int(exit.get("id", 0)), "def": String(exit.def), "kind": "unit", "facing": PI * 0.25, "boring": "up"}
+		var proxy := {"id": int(exit.get("id", 0)), "def": String(exit.def), "kind": "unit", "facing": PI * 0.25, "boring": "up", "kits13": exit.get("kits13", "")}
 		var sprite := ArtCatalog.entity_sprite(proxy, color, t)
 		var tex: Texture2D = sprite.get("texture")
 		if tex != null:
@@ -209,6 +211,9 @@ func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
 			var offset: Vector2 = sprite.get("offset", Vector2.ZERO)
 			draw_texture_rect_region(tex, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out))
 			_spin12_region(sprite, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out), Color.WHITE)
+			if sprite.has("kit"):   # G13 slice 7: the same rows of its branch
+				draw_texture_rect_region(sprite.kit.texture, Rect2(at.x + offset.x, at.y - 4.0, size.x, out),
+					Rect2(Vector2(0, size.y - out) + offset - (sprite.kit.offset as Vector2), Vector2(size.x, out)))
 			# the hull fades into the dark of the hole where it is cut off
 			for k in 4:
 				draw_rect(Rect2(at.x - rx * 0.3, at.y - 4.0 + k * 2.0, rx * 0.6, 2.0), Color(0.07, 0.06, 0.05, 0.6 - 0.15 * k))
@@ -458,6 +463,7 @@ func _diamond_wh(o: Vector2, wh: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([_w2s(o), _w2s(o + Vector2(wh.x, 0)), _w2s(o + wh), _w2s(o + Vector2(0, wh.y))])
 
 
+const Ring13 = preload("res://presentation/view/ring13.gd")   # G13 slice 7
 const _MotionW = preload("res://presentation/view/motion.gd")   # G7 WALL7
 const PIP_MAX := 16   # G7: garrisons with more slots show a count badge instead of one pip per slot
 
@@ -478,8 +484,10 @@ func _draw_rings() -> void:
 			draw_polyline(pts, col, 2.0)
 			continue
 		var rp: Vector2 = mv.render_pos(e)
-		var c: Vector2 = _w2s(rp)
 		var el = mv.get("entity_layer")
+		if e.kind == "resource" and el != null:
+			rp = el.piles.at(e)   # G13 slice 7: where the pile is drawn
+		var c: Vector2 = _w2s(rp)
 		if el != null and e.kind == "unit" and not (el._ww_cells as Dictionary).is_empty():   # G7 WALL7 CR 3428: ring on the wall top
 			var ww = el._ww_cells.get(Vector2i(floori(rp.x), floori(rp.y)))
 			if ww != null:
@@ -488,7 +496,7 @@ func _draw_rings() -> void:
 		# flight lift, so it does not take the drop / hoist hover's extra height either (only the bar does, _bar_pos12)
 		var r := 0.5
 		if e.kind == "unit":
-			r = float(Content.unit(e.def).get("radius", 0.3)) + 0.25
+			r = Ring13.radius(String(e.get("art_def", e.def)), float(Content.unit(e.def).get("radius", 0.3)) + 0.25)   # G13 slice 7: round the picture
 		var tex = _ring(r * 2.0)
 		if tex != null:
 			draw_texture(tex, c - tex.get_size() * 0.5, col)

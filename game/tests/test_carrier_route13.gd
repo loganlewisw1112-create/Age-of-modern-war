@@ -3599,6 +3599,10 @@ func test_b298_a_standing_trip_vehicle_still_covers_its_bay() -> void:
 
 # ---------------------------------------------------------------- s2-dbg38: B-303, B-304 (orch round22)
 const B303_NO_VEHICLE := ["network13_keep", "network13_ship", "understrike_plan", "understrike_work_decision", "understrike_blockage"]
+## Slice 7 (Network13.DESIGN_COMMANDS): these two name a vehicle and Retrofit13.apply ends the wait first (test_retrofit13 plays it); reorg13_refit names
+## companies and must end it for each member it takes (test_reorg13). The others name designs, plans, ground or companies, never a vehicle in a bunker.
+const B303_S7_ENDS := ["retrofit13_order", "retrofit13_cancel", "reorg13_refit"]
+const B303_S7_NO_VEHICLE := ["design13_save", "design13_rename", "design13_delete", "blueprint13_copy", "blueprint13_delete", "blueprint13_go", "blueprint13_change", "blueprint13_cancel", "template13_place", "template13_cancel", "reorg13_split", "reorg13_merge", "reorg13_transfer", "reorg13_cancel"]
 
 
 ## B-303: frees the first bay that lets the waiting vehicle park (reva38's R38d: the first other vehicle whose removal gives it a spot).
@@ -3702,7 +3706,7 @@ func test_b303_every_bunker_command_passes_the_one_park_wait_end() -> void:
 			continue
 		if h == Network13:
 			check(Network13.LINK_COMMANDS.has(t) or Network13.TRIP_COMMANDS.has(t) or Network13.CARRIER_COMMANDS.has(t)
-				or Network13.FLOOR_COMMANDS.has(t) or B303_NO_VEHICLE.has(t) or Network13.s6_of(t) != null, "%s: routed through an apply that ends the park wait" % t)
+				or Network13.FLOOR_COMMANDS.has(t) or B303_NO_VEHICLE.has(t) or Network13.s6_of(t) != null or B303_S7_ENDS.has(t) or B303_S7_NO_VEHICLE.has(t), "%s: routed through an apply that ends the park wait" % t)
 			continue
 		check(not (t.begins_with("understrike_") or t.begins_with("network13_")) or B303_NO_VEHICLE.has(t), "%s: a bunker command outside the park-wait end" % t)
 	var s := _b297_waiter(909988)

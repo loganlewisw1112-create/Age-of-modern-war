@@ -469,6 +469,8 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 		var v := Floor11.find_unit(entrance, vid)
 		if not v.is_empty():
 			end_park_wait(v)
+			if w.sys_state.has("reorg13") and not cmd.has("reorg13"):
+				SimWorld.Reorg13.ordered(w, [vid])   # slice 7: a company refit lets go of it
 			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
 			if w.sys_state.has("finds13"):
 				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find
@@ -513,7 +515,7 @@ static func on_hold(v: Dictionary) -> bool:
 ## carries PARK_KEY, so retry_parks checks that spot again every tick once the vehicle is on that floor and stops it short if a hull stands there.
 ## s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13, by any path: this one writer leaves its Hold as it is.
 static func _park_order(floor_id: int, unit: Dictionary, target: Vector2, extra: Dictionary = {}) -> void:
-	if on_hold(unit):
+	if on_hold(unit) or unit.has("refit13"):   # slice 7: nor one that is being refitted
 		return
 	var order := {"type": "move", "floor_id": floor_id, "target": target, "path": [], "phase": "plan"}
 	order.merge(extra, true)
@@ -546,10 +548,19 @@ static func _spot_clear(floor: Dictionary, unit: Dictionary, spot: Vector2, w: S
 			continue
 		if v.has("ufp") and (v.ufp as Vector2).distance_to(spot) < reach:
 			if is_nan(fa):
+				if _covers(v.ufp, float(v.get("ufacing", PARKED_FACING)), vh, spot, half):
+					return false   # whatever its facing: the way there is not searched
 				fa = _stop_facing(floor, unit, spot)
 			if _box_gap(spot, fa, half, v.ufp, float(v.get("ufacing", PARKED_FACING)), vh) < 0.0:
 				return false
 	return true
+
+
+## Slice 7 (speed): true when the hull at `at` reaches into the circle a hull of `half` covers at `spot` at every facing. A waiting repair line asks each tick for a
+## spot another vehicle stands on, and the search for the way there (its facing) was most of that tick's time.
+static func _covers(at: Vector2, facing: float, vh: Vector2, spot: Vector2, half: Vector2) -> bool:
+	var off := ((spot - at).rotated(-facing).abs() - vh).max(Vector2.ZERO)
+	return off.length() < minf(half.x, half.y) - 0.001
 
 
 ## s2-dbg42 (round24): the facing `unit` has when it stops at `spot` on `floor`: Floor11._walk turns it to each step it drives, so it is the
@@ -1791,7 +1802,7 @@ static func make_landing_way(w: SimWorld, entrance: Dictionary, floor: Dictionar
 			pts.append(Floor11._landing({"id": int(rider.id) + j}, "lift", floor))
 		var hulls := _hulls(floor, rider, w)
 		for v in hulls:
-			if not (v.get("uorder", {}) as Dictionary).is_empty() or is_carrier(v) \
+			if not (v.get("uorder", {}) as Dictionary).is_empty() or is_carrier(v) or v.has("refit13") \
 					or not pts.any(func(p): return _hull_room([p], [v], rider) < 0.0):
 				continue
 			var spot := _way_spot(entrance, floor, v, hulls, pts, rider, w)
@@ -5242,6 +5253,8 @@ static func _load_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		return "Park the vehicle on the carrier's floor."
 	if not Content13.CARRY_FITS.has(String(v.def)):
 		return "%s does not fit on the carrier." % _unit_name(v)
+	if not SimWorld.Design13.fits_carrier(v):
+		return "%s does not fit on the carrier with its packages." % _unit_name(v)   # slice 7
 	return ""
 
 

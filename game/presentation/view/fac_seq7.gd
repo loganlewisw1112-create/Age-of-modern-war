@@ -65,6 +65,10 @@ var facs: Array = []            # CnFacility.render_entries (last read)
 var lay: Dictionary = {}        # fac id -> layout {o, cs, zones, doors, grid, occ, keys}
 var teams: Dictionary = {}      # tid -> {fac, phase, apcs [ids], crew {apc id: [[id, def]]}, owner}
 var heli: Dictionary = {}       # dropship id -> fac id
+## Where a craft's own picture has its ramp and engines, in tiles from its middle: ramp lamps from l0 back by dl, s to
+## each side; light on the ground from s0 back to s1, w0 to w1 wide each side; engine glow at fans along the hull.
+const LAMPS := {"l0": 2.2, "dl": 0.45, "s": 0.9, "s0": 2.4, "s1": 4.0, "w0": 0.9, "w1": 1.5, "fans": [-1.3, 1.3], "r": 1.0}
+const CRAFT_LAMPS := {"a_vtol_dropship": {"l0": 0.72, "dl": 0.21, "s": 0.24, "s0": 1.35, "s1": 2.5, "w0": 0.22, "w1": 0.6, "fans": [0.0], "r": 0.55}}
 var ts: Dictionary = {}         # tid -> last seen phase
 var actors: Array = []
 var puffs: Array = []           # {p world, h px, v world/s, vh px/s, t0, life, r0, r1, col, a}
@@ -515,6 +519,11 @@ func _ufacing(snap: Dictionary, id: int) -> float:
 	return float((snap.facing as PackedFloat32Array)[i]) if i >= 0 else 0.0
 
 
+func _udef(snap: Dictionary, id: int) -> String:
+	var i: int = mv.snap_index(id)
+	return String((snap.defs as Array)[(snap.def as PackedInt32Array)[i]]) if i >= 0 and snap.has("defs") else ""
+
+
 func _umoving(snap: Dictionary, id: int) -> bool:
 	var i: int = mv.snap_index(id)
 	if i < 0:
@@ -728,6 +737,7 @@ func _tick_crafts(snap: Dictionary) -> void:
 		C.landed = landed
 		C.pos = p
 		C.f = _ufacing(snap, int(cid))
+		C.g = CRAFT_LAMPS.get(_udef(snap, int(cid)), LAMPS)
 		var g = (snap.get("g7u", {}) as Dictionary).get(int(cid))
 		var was_down := _ramp_down(C)
 		C.bay = String(g.get("bay", "")) if g is Dictionary else ""
@@ -1420,20 +1430,21 @@ func _draw_glow() -> void:
 		var p: Vector2 = C.pos
 		var fwd := Vector2.from_angle(float(C.f))
 		var sd := Vector2(-fwd.y, fwd.x)
+		var L: Dictionary = C.get("g", LAMPS)
 		if _ramp_down(C):
-			var spill := PackedVector2Array([_scr(p - fwd * 2.4 + sd * 0.9), _scr(p - fwd * 2.4 - sd * 0.9), _scr(p - fwd * 4.0 - sd * 1.5), _scr(p - fwd * 4.0 + sd * 1.5)])
+			var spill := PackedVector2Array([_scr(p - fwd * L.s0 + sd * L.w0), _scr(p - fwd * L.s0 - sd * L.w0), _scr(p - fwd * L.s1 - sd * L.w1), _scr(p - fwd * L.s1 + sd * L.w1)])
 			glow.draw_colored_polygon(spill, Color(1.0, 0.82, 0.55, 0.11))   # SEQ7-3: 0.22 washed out the APC on the ramp
 			# SEQ7-3: ramp-edge strobes readable at zoom 1.75: 4 lamps per edge chasing toward the bay (the way in), a lit
 			# lamp = hot core + halo, the others a steady dim amber so the ramp edges read between flashes
 			for k in 4:
 				for s: float in [-1.0, 1.0]:
 					var on_k := 3 - (int(t * 8.0) % 4) == k
-					var q := _scr(p - fwd * (2.2 + 0.45 * float(k)) + sd * s * 0.9) + Vector2(0, -2)
+					var q := _scr(p - fwd * (float(L.l0) + float(L.dl) * float(k)) + sd * s * float(L.s)) + Vector2(0, -2)
 					if on_k:
-						glow.draw_circle(q, 7.0, Color(1.0, 0.55, 0.10, 0.35))
-						glow.draw_circle(q, 3.2, Color(1.0, 0.85, 0.45, 1.0))
+						glow.draw_circle(q, 7.0 * float(L.r), Color(1.0, 0.55, 0.10, 0.35))
+						glow.draw_circle(q, 3.2 * float(L.r), Color(1.0, 0.85, 0.45, 1.0))
 					else:
-						glow.draw_circle(q, 1.8, Color(1.0, 0.60, 0.15, 0.65))
+						glow.draw_circle(q, 1.8 * float(L.r), Color(1.0, 0.60, 0.15, 0.65))
 			# marshaller's wands (lit batons) with a halo at each tip
 			var mp := p - fwd * 4.3 + sd * 1.9
 			for tip in _wand_tips(mp):
@@ -1441,7 +1452,7 @@ func _draw_glow() -> void:
 				glow.draw_circle(tip, 1.6, Color(1.0, 0.80, 0.40, 1.0))
 		var k := float(C.get("k", 0.0))
 		if k > 0.05:
-			for u: float in [-1.3, 1.3]:
+			for u: float in L.fans:
 				for v: float in [-1.5, 1.5]:
 					var q := _scr(p + fwd * u + sd * v)
 					glow.draw_set_transform(q, 0.0, Vector2(1.0, 0.5))

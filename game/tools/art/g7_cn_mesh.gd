@@ -364,6 +364,13 @@ static var _zid := 0
 ## Parts with layer < 0 are ground marks (dust) drawn first without depth. Sprite parts (soldier figures) are drawn
 ## to a scratch canvas and composited per pixel as an upright billboard standing at their world point. Translucent
 ## decals (alpha < 0.98: rotor discs, smoke, glow) are deferred and blended last, far to near, tested, not written.
+## keep_team (G13 slice 7, off by default): a rotor or propeller disc in front of a team panel leaves the panel in the team mask, so
+## the team colour shows through the disc. The picture itself is the same either way.
+static var keep_team := false
+## Object id of a part whose pixels no see-through surface (rotor disc) is laid over.
+const OVER_DISC := -2
+
+
 static func render_z(cv, S: Array, o: Vector2, seed := 1) -> void:
 	for pt in S:
 		pt["c"] = pt.sum / float(maxi(1, pt.n))
@@ -402,7 +409,7 @@ static func render_z(cv, S: Array, o: Vector2, seed := 1) -> void:
 			multi = true
 			_sprite_z(cv, zb, pt, o)
 			continue
-		if _zid != 0:
+		if _zid > 0:
 			multi = true
 		var fs: Array = []
 		for fc in pt.f:
@@ -422,8 +429,11 @@ static func render_z(cv, S: Array, o: Vector2, seed := 1) -> void:
 		_edges(cv, zb)
 	late.sort_custom(func(x, y): return _dmid(x) < _dmid(y))
 	_zid = 0
+	var team: Image = cv.mask.duplicate() if keep_team else null
 	for d in late:
 		_dec_z(cv, zb, d, o, false)
+	if team != null:
+		cv.mask = team
 
 
 ## Separate objects in depth (cargo / soldiers vs the craft): where two different objects meet and the neighbour is
@@ -530,7 +540,7 @@ static func _scan(cv, zb: PackedFloat32Array, pts: PackedVector2Array, pl: Vecto
 			for x in range(maxi(0, int(ceil(xs[k] - 0.5))), mini(w, int(ceil(xs[k + 1] - 0.5)))):
 				var d := pl.x * (x + 0.5) + pl.y * sy + pl.z
 				var i := y * w + x
-				if d >= zb[i] - tol:
+				if d >= zb[i] - tol and (write or _ids[i] != OVER_DISC):
 					if write and d > zb[i]:
 						zb[i] = d
 						_ids[i] = _zid
@@ -557,7 +567,7 @@ static func _line_z(cv, zb: PackedFloat32Array, a: Vector2, b: Vector2, col: Col
 		if x0 >= 0 and y0 >= 0 and x0 < w and y0 < int(cv.h):
 			var d := lerpf(da, db, float(s) / float(n))
 			var i := y0 * w + x0
-			if d >= zb[i] - tol:
+			if d >= zb[i] - tol and (write or _ids[i] != OVER_DISC):
 				if write and d > zb[i]:
 					zb[i] = d
 					_ids[i] = _zid

@@ -26,6 +26,7 @@ extends RefCounted
 const Movement = preload("res://sim/systems/movement.gd")
 const Construction = preload("res://sim/systems/construction.gd")
 const Fieldworks = preload("res://sim/systems/fieldworks.gd")  # G6 (MECH6a): fieldwork lines
+const Foot13 = preload("res://sim/systems/foot13.gd")
 
 const MAX_LINE := 64
 const KIND_WALL := 0
@@ -126,6 +127,9 @@ static func _reserved(w: SimWorld, fid: int) -> Dictionary:
 		var segs: Array = ln.segs
 		for i in range(int(ln.next), segs.size()):
 			out[Vector2i(int(segs[i][0]), int(segs[i][1]))] = true
+			if ln.has("tpl13"):   # G13 slice 7: a template's buildings are larger than one cell
+				for c in Foot13.tiles_at(SimWorld.Template13._seg_rect(segs[i]).position, SimWorld.Template13._seg_rect(segs[i]).size):
+					out[c] = true
 	return out
 
 
@@ -405,13 +409,16 @@ static func _tick_lines(w: SimWorld, st: Dictionary) -> void:
 			if b != null and b.kind == "building" and not bool(b.built):
 				live.append(int(bid))
 		ln.started = live
-		if not keep.is_empty() and (int(ln.next) < (ln.segs as Array).size() or not live.is_empty()):
+		if (not keep.is_empty() or ln.has("tpl13") and SimWorld.Template13.crewless(w, ln)) and (int(ln.next) < (ln.segs as Array).size() or not live.is_empty()):
 			lines_keep.append(ln)
 		else:
 			for id in keep:
 				var e = w.entities.get(int(id))
 				if e != null:
 					_leave(e)
+			if ln.has("tpl13"):
+				SimWorld.Template13.finished(w, ln)
+				continue
 			w.emit("LineFinished", {"line": int(ln.id), "owner": int(ln.owner)})
 	st.lines = lines_keep
 
@@ -433,6 +440,11 @@ static func _next_job(w: SimWorld, ln: Dictionary, e: Dictionary, busy: Dictiona
 	var segs: Array = ln.segs
 	var fid := int(ln.owner)
 	while int(ln.next) < segs.size():
+		if ln.has("tpl13"):   # G13 slice 7: a template chooses what comes next, and waits instead of skipping
+			if not SimWorld.Template13.pick(w, ln):
+				return SimWorld.Template13.help(w, ln, e)
+			if int(ln.next) >= segs.size():
+				break
 		var s: Array = segs[int(ln.next)]
 		var c := Vector2i(int(s[0]), int(s[1]))
 		var def_id := String(s[2])
@@ -452,6 +464,8 @@ static func _next_job(w: SimWorld, ln: Dictionary, e: Dictionary, busy: Dictiona
 			return true
 		ln.next = int(ln.next) + 1
 		var bid := w.spawn_building(def_id, fid, c, false)
+		if ln.has("tpl13"):
+			ln.tpl13.undo_ids.append(bid)
 		var b: Dictionary = w.entities[bid]
 		b.paid = {"credits": int(cost.get("credits", 0)), "salvage": int(cost.get("salvage", 0)), "ore": int(cost.get("ore", 0))}
 		if int(cost.get("timber", 0)) > 0:

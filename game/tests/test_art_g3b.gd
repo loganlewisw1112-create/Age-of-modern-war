@@ -84,7 +84,10 @@ func test_g3b_units() -> void:
 			check_eq(img.get_size(), Vector2i(int(spec.fw) * frames.size(), int(spec.fh) * facings), "sheet size for " + def)
 			# Limit raised from 128 to 256 px by the owner, 2026-12-06 ("yes apply them": frame limit to 256). The
 			# large borers, catalog aircraft and the Overlord (230 x 142) outgrew the G3b limit.
-			check(int(spec.fw) >= 24 and int(spec.fw) <= 256 and int(spec.fh) >= 24 and int(spec.fh) <= 256, "sane frame size " + def)
+			# G13 slice 7: the upgraded aircraft are drawn at the true sizes the owner set one by one (2026-12-11). The largest, the
+			# Airlift, needs 434 x 272; every other sheet keeps the 256 limit.
+			var most := Vector2i(434, 272) if String(spec.file).begins_with("res://assets/art/g14_upgrade/") else Vector2i(256, 256)
+			check(int(spec.fw) >= 24 and int(spec.fw) <= most.x and int(spec.fh) >= 24 and int(spec.fh) <= most.y, "sane frame size " + def)
 		check(AC._image(String(spec.get("mask", ""))) != null, "team mask for " + def)
 		if u.get("leaves_wreck", false):
 			check(man.get("vehicle_wrecks", {}).has(def), "wreck sheet for " + def)

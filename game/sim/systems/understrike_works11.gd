@@ -367,11 +367,13 @@ static func plan(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dict
 			shoring += 1
 	if U._borer_support(floor, "pre_shored") > 0:
 		shoring = 0   # G12: a lining borer shores as it goes; it charges ore per tile instead
-	out.cost = _sum(out.cost, shoring_cost(floor), shoring)
+	out.cost = _sum(out.cost, shoring_cost(floor, U.plain_side(w, entrance)), shoring)
 	var lining := lining_ore(floor)
 	if lining > 0:
 		out.cost = _sum(out.cost, {"ore": lining}, (out.cells as Array).size())
 	var ticks := (out.cells as Array).size() * 16
+	if kind == "gallery":
+		ticks = ticks * gallery_percent(w, entrance, floor) / 100   # G13 slice 7: Second Shift
 	if kind == "wing":
 		ticks += int(template_def(out.template).fit_ticks)
 	elif kind == "stair":
@@ -423,7 +425,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if String(cmd.get("choice", "")) == "approve":
 			if String(work.state) != "fault":
 				return "Crews are not waiting on a fault here."
-			return w.can_afford(fid, shoring_cost(floor))
+			return w.can_afford(fid, shoring_cost(floor, U.plain_side(w, entrance)))
 		return ""
 	if bool(w.cfg.get("live_mode", false)):
 		return "Excavation is unavailable in Live mode."
@@ -484,14 +486,24 @@ static func _from_below_error(w: SimWorld, entrance: Dictionary, floor: Dictiona
 
 
 ## G12: what shoring one fault costs on this floor (a Titan-class borer's rock bolting makes it cheaper).
-static func shoring_cost(floor: Dictionary) -> Dictionary:
-	var cut := clampi(U._borer_support(floor, "shoring_discount"), 0, 90)
+static func shoring_cost(floor: Dictionary, plain := false) -> Dictionary:
+	var cut := clampi(U._borer_support(floor, "shoring_discount", plain), 0, 90)
 	if cut == 0:
 		return SHORING_COST
 	var out := {}
 	for k in SHORING_COST:
 		out[k] = int(int(SHORING_COST[k]) * (100 - cut) / 100.0)
 	return out
+
+
+## G13 slice 7: percent of the plain time a vehicle gallery's tile takes on this floor: the best of its whole gallery borers (Second Shift), else 100.
+static func gallery_percent(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> int:
+	var best := 100
+	if not w.sys_state.has("design13") or floor.has("occupied_by") or U.plain_side(w, entrance):
+		return best
+	for unit in floor.get("vehicles", []):
+		best = mini(best, SimWorld.Design13.tile_percent(unit, "gallery_tile"))
+	return best
 
 
 ## G12: extra ore per dug tile while a lining borer (definition field understrike_lining_ore) is parked on the floor.
@@ -523,7 +535,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if cmd.type == "understrike_work_decision":
 		var work := find_work(floor, int(cmd.work_id))
 		if String(cmd.get("choice", "")) == "approve":
-			if w.spend(fid, shoring_cost(floor), "understrike_shoring"):
+			if w.spend(fid, shoring_cost(floor, U.plain_side(w, entrance)), "understrike_shoring"):
 				if not work.has("shored"):
 					work.shored = []
 				work.shored.append(work.fault)
@@ -703,6 +715,8 @@ static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dic
 			if w.sys_state.has("finds13") and SimWorld.Finds13.hit(w, entrance, floor, work, c):
 				return   # G13 slice 6: something lies here, the crew waits for a decision
 			work.cell_ticks = int(DIG_TICKS[rock])
+			if String(work.kind) == "gallery":
+				work.cell_ticks = SimWorld.Design13.share(int(work.cell_ticks), gallery_percent(w, entrance, floor), i)   # G13 slice 7
 		work.cell_ticks = maxi(0, int(work.cell_ticks) - rate)
 		if int(work.cell_ticks) > 0:
 			return

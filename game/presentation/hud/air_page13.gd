@@ -429,7 +429,7 @@ static func _cabin_card(w: SimWorld, p: Dictionary, sel: Array) -> Dictionary:
 	var cars: Array = []
 	for f in e.get("understrike_floors", []):
 		for u in f.get("vehicles", []):
-			if AirWing13.Lift13.light(String(u.def)):
+			if AirWing13.Lift13.light(String(u.def)) and not u.has("refit13"):   # slice 7: one that is being refitted stays
 				cars.append([u, f])
 	for c in cars.slice(0, 3):
 		out.append(_b("Board %s" % unit_name(String(c[0].def)), "from %s" % depth(w, int(e.id), int(c[1].id)), "This light vehicle is towed into the cabin.", String(c[0].def), _one(ps, "air_load", {"vehicle_id": int(c[0].id)})))

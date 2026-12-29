@@ -15,6 +15,7 @@ const VTOL := "a_cg_qrf_vtol"
 const ROPE := Color8(40, 40, 36)
 const EntityLayer = preload("res://presentation/view/entity_layer.gd")
 const BatchArt = preload("res://presentation/view/batch_art.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
 
 
@@ -35,6 +36,8 @@ func _cell_stats(spec: Dictionary, img: Image, j: int) -> Array:
 	var fw := int(spec.fw)
 	var fh := int(spec.fh)
 	var py := int(spec.pivot[1])
+	# G13 slice 7: on the true-size craft the edge of the green lamp on the wing tip has the uniform's colour; doors, ropes and men are within 40 px
+	var px := int(spec.pivot[0]) if bool(spec.get("cut", false)) else -1
 	var out: Array = []
 	for k in 8:
 		var y0 := ArtCatalog.unit_sheet_row(k, 8) * fh
@@ -50,7 +53,7 @@ func _cell_stats(spec: Dictionary, img: Image, j: int) -> Array:
 				if c.r8 == ROPE.r8 and c.g8 == ROPE.g8 and c.b8 == ROPE.b8:
 					rope += 1
 				# troop uniform (104, 112, 84) under any light: green above red, blue 70-80 % of green
-				if c.g > c.r and c.b > 0.7 * c.g and c.b < 0.8 * c.g and c.g > 0.16:
+				if (px < 0 or absi(x - px) <= 40) and c.g > c.r and c.b > 0.7 * c.g and c.b < 0.8 * c.g and c.g > 0.16:
 					troop += 1
 		out.append([rope, troop, low])
 	return out
@@ -104,7 +107,22 @@ func test_deploy_frames_exist_and_the_rope_reaches_the_ground() -> void:
 	print("VTOLJOIN12 hold rows with rope=%d / 16, rope foot below the hull (px) %s" % [rows_rope, str(lows)])
 	check_eq(rows_rope, 16, "a rope shows in the hold frames in every facing (two ropes: one is always in view)")
 	# vtoljoin12c: rows 1 and 5 have both feet beside the craft, 16 px below the pivot (the idle hull ends 9 px below)
-	check(lows.min() >= 6, "the rope reaches the ground below the hull in every facing: %s" % str(lows))
+	if Cut13.has(VTOL):   # G13 slice 7: at its true size the nose reaches further down the screen than a rope 2 m behind it: each rope on its own
+		var off: Array = []
+		var seen: Array = []
+		var j0 := frames.find("deploy12_0")
+		for h in [2, 3]:
+			for k in 8:
+				for sd in 2:
+					var st := _rope_at(spec, sh[1], j0, frames.find(String(names[h])), k, _ground_px(Vector2(spec.pivot[0], spec.pivot[1]), TR.rope_foot(Vector2.ZERO, k * PI / 4.0, sd)))
+					if int(st[0]) > 2:
+						off.append("hold %d row %d %s: %d px off" % [h, k, ["left", "right"][sd], int(st[0])])
+					seen.append(int(st[1]))
+		print("VTOLROPE13 rope px round each rope's line, hold 2 and 3, row by row [left, right] %s" % str(seen))
+		check(off.is_empty(), "both ropes reach the ground at the simulation's rope feet, in the open, in every facing: %s" % str(off))
+		check(seen.min() >= 15, "each of the two ropes is in view in every facing: %s" % str(seen))
+	else:
+		check(lows.min() >= 6, "the rope reaches the ground below the hull in every facing: %s" % str(lows))
 	# vtoljoin12: in every facing at least one rope carries a visible man (the both-ropes frames 10-13)
 	var per_row: Array = [0, 0, 0, 0, 0, 0, 0, 0]
 	for s in range(10, 14):
@@ -132,6 +150,24 @@ func test_deploy_frames_exist_and_the_rope_reaches_the_ground() -> void:
 		var st0 := _cell_stats(spec, sh[1], frames.find(nm))
 		for k in 8:
 			check_eq(int(st0[k][1]), 0, "%s row %d: nobody in the door" % [nm, k])
+
+
+## What frame j adds to the hover frame j0 (ropes out, nobody on them) round the rope whose foot is at p: [distance of the nearest added pixel
+## to the foot, up to 6, added pixels within 14 px of the rope's upright]. The far rope of a side-on heading is drawn fainter, so any added
+## pixel that is not see-through counts.
+func _rope_at(spec: Dictionary, img: Image, j0: int, j: int, k: int, p: Vector2) -> Array:
+	var fw := int(spec.fw)
+	var fh := int(spec.fh)
+	var near := 6
+	var n := 0
+	for y in range(maxi(0, int(p.y) - 70), mini(fh, int(p.y) + 7)):
+		for x in range(maxi(0, int(p.x) - 14), mini(fw, int(p.x) + 15)):
+			var c := img.get_pixel(j * fw + x, k * fh + y)
+			if c.a8 < 90 or c.v > 0.2 or img.get_pixel(j0 * fw + x, k * fh + y).is_equal_approx(c):
+				continue
+			n += 1
+			near = mini(near, maxi(absi(x - roundi(p.x)), absi(y - roundi(p.y))))
+	return [near, n]
 
 
 ## Mean x of the troop-uniform pixels in column j, sheet row k; NAN when none.
@@ -532,6 +568,16 @@ func _pushed(el, id: int, cols: Array) -> Array:
 	var c = el.art._ec.get(id)
 	if not (c is Array):
 		return ["nocache"]
+	if int(c[33]) >= Cut13.PAGE:   # G13 slice 7: a cut unit has a page for every picture, and the places in them repeat
+		var pages := {}
+		for col in cols:
+			for r in 8:
+				pages[int((c[43] as PackedInt32Array)[int(col) * 8 + r])] = int(col)
+		var got: Array = []
+		for ii in int(el._n):
+			if pages.has(int(el._page[ii])):
+				got.append(pages[int(el._page[ii])])
+		return got
 	var tb: PackedVector2Array = c[38]
 	var dep := {}
 	for col in cols:

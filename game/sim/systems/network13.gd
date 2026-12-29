@@ -30,6 +30,8 @@ const Cave13 = preload("res://sim/systems/cave13.gd")
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
 const AirWing13 = preload("res://sim/systems/air_wing13.gd")   # slice 5: factories, hangars, aircraft
 
+const CS7 = preload("res://sim/systems/content13_s7.gd")   # slice 7: designs, refits, blueprints, templates, companies (their scripts: SimWorld.Design13 ...)
+
 const KEY := "network13"
 const HUMAN_A := "human_a"
 const OWNER_SYNC_TICKS := 20   # bunker owner scan (capture), over bunker records only
@@ -39,6 +41,7 @@ const FREIGHT_COMMANDS := ["network13_keep", "network13_ship"]   # slice 2 (D7):
 const CARRIER_COMMANDS := ["network13_load_vehicle", "network13_unload_vehicle", "network13_set_home"]   # slice 2: Trips13 (WP8a)
 const FLOOR_COMMANDS := ["network13_upgrade_floor", "network13_cancel_upgrade", "network13_clear_module", "network13_fill_work",
 	"network13_floor_switch"]   # slice 2 (D7): FullFloor13
+const DESIGN_COMMANDS := CS7.ORDERS   # slice 7: {order: {to: its file, field: type}}
 const S6 := [Finds13, Lab13, Refine13, Spoil13, Raids13S6, Cave13]   # slice 6 (CONTRACTS_S6): tick order
 const S6_ORDERS := [Finds13, Lab13, Refine13, Spoil13]   # each with COMMANDS, validate, apply
 const NOT_BUILT := "Not built yet."
@@ -52,6 +55,7 @@ static func setup(w: SimWorld) -> void:
 	Rail13.setup(w)   # slice 4: state only when cfg.rail13
 	AirTube13.setup(w)   # slice 5: state only when cfg.airwing13
 	AirWing13.setup(w)   # slice 5
+	SimWorld.Design13.setup(w)   # slice 7: state only when cfg.design13
 
 
 ## D1 (U3-35): an old G12 save joins the network, only by the explicit `--load-options=network13` (main.gd), once, right
@@ -239,7 +243,7 @@ static func busy(w: SimWorld, unit_id: int) -> bool:
 			return true
 		if link.has("lining") and int(link.lining.get("atlas", -1)) == unit_id:
 			return true
-	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id) or Spoil13.hauls(w, unit_id)   # slice 6: a machine that works a find
+	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id) or Spoil13.hauls(w, unit_id) or SimWorld.Retrofit13.busy(w, unit_id)   # slices 6 and 7: a machine that works a find, a vehicle being refitted
 
 
 ## Lift lane rule (C7, A15): the vehicle is on a trip that passes through `dest` (its portal floor on the way out, or
@@ -286,6 +290,7 @@ static func common_error(w: SimWorld, cmd: Dictionary) -> String:
 
 const ID_FIELDS := ["issuer", "building_id", "portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id",
 	"carrier_id", "floor_id", "work_id", "order_id",   # slice 2 (D7) id fields
+	"design_id", "job_id", "company_id", "to_company", "platoon_id",   # slice 7 (CS7.ORDERS checks them more strictly)
 	"find_id"]   # slice 6
 ## Slice 6 orders only: what each other field must be. Checked before any int() or bool(): {field: allowed types}.
 const S6_FIELDS := {"yes": [TYPE_BOOL], "dig": [TYPE_BOOL], "on": [TYPE_BOOL], "slot": [TYPE_STRING], "kind": [TYPE_STRING], "project": [TYPE_STRING],
@@ -308,6 +313,8 @@ static func _s6_error(w: SimWorld, cmd: Dictionary) -> String:
 
 
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
+	if DESIGN_COMMANDS.has(cmd.type):
+		return _design_validate(w, cmd)   # slice 7
 	for field in ID_FIELDS:   # int() on anything but a number aborts the check, and the order would then be half applied
 		if cmd.has(field) and not typeof(cmd[field]) in [TYPE_INT, TYPE_FLOAT]:
 			return "This order is not valid."
@@ -336,6 +343,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
+	if DESIGN_COMMANDS.has(cmd.type):
+		_design_apply(w, cmd)   # slice 7
+		return
 	var entrance: Dictionary = w.entities[int(cmd.building_id)]
 	if LINK_COMMANDS.has(String(cmd.type)):
 		Links13.apply(w, cmd, entrance)
@@ -353,6 +363,51 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		s6_of(String(cmd.type)).apply(w, cmd, entrance)   # slice 6
 
 
+# ---------------------------------------------------------------- slice 7 orders
+## Side, field types and, where the order names one, the own bunker; then the file of the order speaks.
+static func _design_validate(w: SimWorld, cmd: Dictionary) -> String:
+	if CS7.shape_error(cmd) != "":
+		return CS7.BAD_SHAPE
+	if not SimWorld.Design13.on(w):
+		return "Designs, blueprints and templates are not on in this match."
+	var fid := int(cmd.get("issuer", -1))
+	if not w.factions.has(fid) or not bool(w.factions[fid].alive):
+		return "Your side has been defeated."
+	if String(w.factions[fid].faction_def) != HUMAN_A:
+		return "Only Modern Human sides can do this."
+	var entrance := {}
+	if cmd.has("building_id"):
+		var err := common_error(w, cmd)
+		if err != "":
+			return err
+		entrance = w.entities[int(cmd.building_id)]
+	match String(DESIGN_COMMANDS[cmd.type].to):
+		"design":
+			return SimWorld.Design13.validate(w, cmd)
+		"retrofit":
+			return SimWorld.Retrofit13.validate(w, cmd, entrance)
+		"blueprint":
+			return SimWorld.Blueprint13.validate(w, cmd, entrance)
+		"template":
+			return SimWorld.Template13.validate(w, cmd)
+	return SimWorld.Reorg13.validate(w, cmd)
+
+
+static func _design_apply(w: SimWorld, cmd: Dictionary) -> void:
+	var entrance: Dictionary = w.entities.get(int(cmd.get("building_id", -1)), {})
+	match String(DESIGN_COMMANDS[cmd.type].to):
+		"design":
+			SimWorld.Design13.apply(w, cmd)
+		"retrofit":
+			SimWorld.Retrofit13.apply(w, cmd, entrance)
+		"blueprint":
+			SimWorld.Blueprint13.apply(w, cmd, entrance)
+		"template":
+			SimWorld.Template13.apply(w, cmd)
+		_:
+			SimWorld.Reorg13.apply(w, cmd)
+
+
 # ---------------------------------------------------------------- tick and hooks
 ## world.gd step, after UnderstrikeFloor11.tick, only when on (C9).
 static func tick(w: SimWorld) -> void:
@@ -365,6 +420,9 @@ static func tick(w: SimWorld) -> void:
 			var entrance: Dictionary = w.entities.get(id, {})
 			if not entrance.is_empty() and int(entrance.owner) != int(net.bunkers[id].owner):
 				Stock13.on_capture(w, entrance, int(net.bunkers[id].owner), int(entrance.owner))   # stock frozen / returned (Q16)
+				if w.sys_state.has(SimWorld.Design13.KEY):   # slice 7
+					SimWorld.Retrofit13.on_capture(w, entrance, int(net.bunkers[id].owner), int(entrance.owner))
+					SimWorld.Blueprint13.on_capture(w, entrance, int(net.bunkers[id].owner), int(entrance.owner))
 				net.bunkers[id].owner = int(entrance.owner)   # a capture: links check live owners (Links13.usable)
 	if not net.links.is_empty():
 		Links13.tick(w)
@@ -384,6 +442,11 @@ static func tick(w: SimWorld) -> void:
 	if w.sys_state.has(AirTube13.KEY):
 		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
 		AirWing13.tick(w)   # slice 5: aircraft, after the tube has moved on
+	if w.sys_state.has(SimWorld.Design13.KEY):   # slice 7
+		SimWorld.Design13.tick(w)
+		SimWorld.Retrofit13.tick(w)
+		SimWorld.Blueprint13.tick(w)
+		SimWorld.Reorg13.tick(w)
 	if w.sys_state.has("finds13"):
 		for sys in S6:   # slice 6
 			sys.tick(w)
@@ -400,6 +463,9 @@ static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int
 	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
 	AirWing13.on_entrance_destroyed(w, entrance, killer)   # slice 5: aircraft below go with it, those outside look for a home
 	AirTube13.on_entrance_destroyed(w, entrance, killer)   # slice 5
+	if w.sys_state.has(SimWorld.Design13.KEY):   # slice 7: refits and plans end with the bunker
+		SimWorld.Retrofit13.on_entrance_destroyed(w, entrance, killer)
+		SimWorld.Blueprint13.on_entrance_destroyed(w, entrance, killer)
 	for pid in _sorted(net.portals):
 		if int(net.portals[pid].bunker) == id:
 			net.portals.erase(pid)
@@ -524,6 +590,8 @@ static func count_check(w: SimWorld) -> Array[String]:
 	errors.append_array(Rail13.check(w))
 	errors.append_array(AirTube13.check(w))   # slice 5
 	errors.append_array(AirWing13.check(w))   # slice 5
+	for part in [SimWorld.Design13, SimWorld.Retrofit13, SimWorld.Blueprint13, SimWorld.Reorg13]:   # slice 7
+		errors.append_array(part.audit(w))
 	for id in entrance_ids:
 		for floor in w.entities[id].get("understrike_floors", []):
 			var held := Floor11.reserved_bays(floor)

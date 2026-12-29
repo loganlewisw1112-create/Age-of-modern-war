@@ -62,6 +62,17 @@ func test_one_shadow_per_aircraft() -> void:
 
 
 # ------------------------------------------------------------------ APC gun recoil
+## The entity layer as the gun layer uses it (G13 slice 7: the redrawn guns ask it for their hi-def pictures, Turret13.part).
+class _ElStub12:
+	extends RefCounted
+	const BatchArt = preload("res://presentation/view/batch_art.gd")
+	var art = BatchArt.new()
+	var mv = null
+	var _k12m: Dictionary = {}
+	func _proxy(id: int, dname: String, ow: int, facing: float, _fl: int) -> Dictionary:
+		return {"id": id, "kind": "unit", "def": dname, "owner": ow, "facing": facing}
+
+
 func test_apc_gun_recoils_along_barrel_with_hull_spring() -> void:
 	AC.load_all()
 	var ag = ApcGun7.new()
@@ -81,7 +92,8 @@ func test_apc_gun_recoils_along_barrel_with_hull_spring() -> void:
 	check_eq(ApcGun7.recoil_px(d, 2, 0, VA.KICK12_S + 0.01, km), Vector2.ZERO, "back in battery after the kick window")
 	check_eq(ApcGun7.recoil_px(d, 2, 0, -0.1, km), Vector2.ZERO, "nothing before the shot")
 	# drawn: a stub layer (no world): the gun sprite offset moves by the recoil at the shot, not later
-	var el := {"art": BatchArt.new(), "mv": null, "_k12m": {dn: km}}
+	var el := _ElStub12.new()
+	el._k12m = {dn: km}
 	var t := 10.0
 	var a0: Array = ag.sprites(el, 77, dn, 0, 0.0, t, TEAM, "t", Vector2.ZERO)
 	check(not a0.is_empty(), "gun sprites drawn")

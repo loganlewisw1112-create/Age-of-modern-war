@@ -722,7 +722,8 @@ static func _portal_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary, 
 			var name := Network13.bunker_name(w, int(far.id))
 			var route := Links13.route(w, Vector2i(e.cell), Vector2i(far.cell))
 			var tiles: int = maxi(0, route.cells.size() - 1)
-			var secs := ceili(tiles * int(Network13.Content13.rule("BORE_TICKS")) * SimWorld.DT)
+			var pace: int = SimWorld.Design13.tile_percent(SimWorld.Design13.find_unit(w, veh), "gallery_tile")   # slice 7: Second Shift
+			var secs := ceili(tiles * int(Network13.Content13.rule("BORE_TICKS")) * pace / 100 * SimWorld.DT)
 			var tip := "The Leviathan on this floor bores a link to %s: %d tiles, %d ore a tile, about %d s." % [name, tiles, bore_ore(), secs]
 			var cmd := {"type": "network13_connect", "building_id": bid, "portal_id": pid, "to_portal_id": int(t.portal.id), "vehicle_id": veh}
 			var key := "C" if t == targets[page * CONNECT_PER_PAGE] else ""
