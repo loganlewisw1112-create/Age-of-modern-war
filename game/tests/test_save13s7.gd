@@ -173,8 +173,18 @@ func test_a_blueprint_at_work() -> void:
 	_ok(w, {"type": "blueprint13_copy", "building_id": int(a.id), "name": "Home"})
 	_save(w, "blueprint kept")
 	_ok(w, {"type": "blueprint13_go", "building_id": int(c.id), "blueprint_id": 1, "skip": [5, 6], "now": true})
-	var asks := func() -> bool: return String(B.job_of(w, int(c.id)).get("why", "")).contains("now costs")
-	_through(w, "plan", func(): return "".join(B.job_of(w, int(c.id)).get("state", [])) + (" asks" if asks.call() else ""), [], func(): return asks.call() or B.job_of(w, int(c.id)).is_empty(), 6000)
+	var asked := [0]
+	var key := func() -> String:
+		var job: Dictionary = B.job_of(w, int(c.id))
+		var asks := String(job.get("why", "")).contains("now costs")
+		if asks:   # Build Now accepts the new price, in every match alike
+			asked[0] += 1
+			for one in [w] + _twins.map(func(t): return t[1]):
+				one.submit({"type": "blueprint13_change", "issuer": 0, "building_id": int(c.id), "skip": [5, 6], "now": true})
+		return "-".join(job.get("state", [])) + (" asks" if asks else "")
+	_through(w, "plan", key, [], func(): return B.job_of(w, int(c.id)).is_empty(), 12000)
+	check(asked[0] > 0, "saved while it asks")
+	check_eq(c.understrike_floors.map(func(f): return String(f.get("room", {}).get("type", ""))), ["workshop", "barracks", ""], "the plan is built")
 	check(_twins.size() >= 2, "saved in several states: %s" % str(_twins.map(func(t): return t[0])))
 
 
@@ -212,6 +222,29 @@ func test_companies_split_moved_refitted_and_merged() -> void:
 	w.run_ticks(200)
 	_twins[0][1].run_ticks(200)
 	check_eq(_twins[0][1].state_hash(), w.state_hash(), "merged: equal later")
+
+
+## A platoon that goes from one company to another.
+func test_a_platoon_moved() -> void:
+	var h := preload("res://tests/test_reorg13.gd").new()
+	var w: SimWorld = h._reorg_world()
+	var e: Dictionary = h._shop(w)
+	var big: Dictionary = h._company(w, [["mbt", 32]], h._near(e))
+	var small: Dictionary = h._company(w, [["ifv", 4]], h._near(e, Vector2i(10, 8)))
+	if not check(big.platoons.size() >= 2, "a company of several platoons"):
+		return
+	_save(w, "before the move")
+	var had := [big.platoons.size(), small.platoons.size()]
+	var gid := int(big.platoons[0])
+	for one in [w, _twins[0][1]]:
+		_ok(one, {"type": "reorg13_transfer", "platoon_id": gid, "to_company": int(small.id)})
+	check_eq([big.platoons.size(), small.platoons.size()], [had[0] - 1, had[1] + 1], "moved")
+	_save(w, "moved")
+	w.run_ticks(300)
+	for t in _twins:
+		t[1].run_ticks(300)
+		check_eq(t[1].state_hash(), w.state_hash(), "%s: equal 300 ticks on" % t[0])
+	_books(w, "moved")
 
 
 func test_a_borer_with_its_branch_at_work() -> void:
