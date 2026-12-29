@@ -10,6 +10,32 @@
 
 - **Plan gaps closed (2026-12-15):** a sweep found approved work with no build item. Added: the four full bunker floors (FLR-02 to FLR-05, RES-01 to RES-03; [`g13/FULL_FLOORS.md`](g13/FULL_FLOORS.md)), the design for "sophisticated power" (LOG-05i; [`g13/POWER_GRID.md`](g13/POWER_GRID.md)) and the owner's 2026-12-10 maglev interview, which had never reached the repo ([`g13/MAGLEV.md`](g13/MAGLEV.md) section 2). The owner answered decisions 43-47; defaults 49-56 are Claude's and stand until the owner changes them. The slice numbers did not change.
 
+## Status at the close (2026-12-29)
+
+All nine slices are built, reviewed and merged into `MAIN-g12-current`. **The owner has not played them yet: every practice match and all new art are OWNER PENDING.** Costs, times and strengths are first guesses, marked PROVISIONAL.
+
+| Slice | Pull request | Practice match | Play list |
+|---|---|---|---|
+| 1 network | 9 | `PLAY_G13_S1.bat` | [play list](g13/SLICE1_PLAY.md) |
+| 2 freight | 24 | `PLAY_G13_S2.bat` | [play list](g13/SLICE2_PLAY.md) |
+| 3 civilian bunker | 25 | `PLAY_G13_S3.bat` | [play list](g13/SLICE3_PLAY.md) |
+| 4 rail and attacks | 27 | `PLAY_G13_S4.bat` | [play list](g13/SLICE4_PLAY.md) |
+| 5 air wing | 28 | `PLAY_G13_S5.bat` | [play list](g13/SLICE5_PLAY.md) |
+| 6 finds, lab, refinery | 29 | `PLAY_G13_S6.bat` | [play list](g13/SLICE6_PLAY.md) |
+| 7 designs, refits, companies | 30 | `PLAY_G13_S7.bat` | [play list](g13/SLICE7_PLAY.md) |
+| 8 surface strike group | 26 | `PLAY_G13_S8.bat` | [play list](g13/SLICE8_PLAY.md) |
+| 9 maglev, shared power | 31 | `PLAY_G13_S9.bat` | [play list](g13/SLICE9_PLAY.md) |
+
+**Checked at the close:** the full test suite (502 files, 5,401 passed; the one failure came from sound files not prepared in that folder and passes with them); with G13 off the same results as G12 on five seeds and the same tick time within noise (1.012); old saves of slices 3, 4, 5, 6 and 8 load; all nine matches played from the exported game without a missing picture or a script error (`.plan/g13/run/evidence/end/EXPORT.md`).
+
+**Not met or not checked:**
+- **U3-22, the 1.7x G6 bar:** missed. 1.89x in the plain fight of 2,000 units, 2.36x with ten of everything. G12 itself measures 1.88x on this laptop. The bar is the owner's to keep or reset. The 60 frames per second bar is met (65 to 71 in slow moments).
+- **Drawing got slower:** 2,000 units are drawn at 81 to 84 frames per second on average, against 100 to 105 in G12. It came with slice 7, most likely from the upgraded vehicle pictures.
+- **Vehicles that stand together overlap on the screen:** they are drawn at true size and still keep the old distance (tank 11.9 m long, 5.6 m apart). More distance changes every battle, so it waits for the owner.
+- **Not played by anyone outside this project.** Computer opponents do not use the maglev, the heavy strip or branched borers; allied sides are untested there.
+- **No finished .exe:** the export templates are not installed. What was exported and played is the game pack with the engine beside it.
+- **Known small points:** `.plan/g13/run/BUGS.md` (follow-ups). **New art to look at:** `.plan/g13/run/OWNER_REVIEW.md`.
+
 ## Sources behind this scope
 
 - [Roadmap G13 section](ROADMAP.md) (lines 210-223), with the G14, G16, G17 and G18 sections and merge decisions (lines 229-288, 334-347).

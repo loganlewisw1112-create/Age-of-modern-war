@@ -216,3 +216,35 @@ Run date: -. Machine state: -. Commit: -. Runs per side: -.
 **Gates and named slowdowns**: 2k G13 on / G6 <= 1.7x: -. Any slowdown for the owner: -. (Smoke pointer only, invalid as a timing: on a busy machine
 `n13.raids` was the largest part by far at 10 bunkers, about 1.2 to 2.4 ms per tick against 0.01 to 0.15 for the others; this matches
 revb2 finding 3 (the per-link scan rebuilds the candidate list over all units) and must be confirmed or dropped by the idle run.)
+
+## G13 close (commit 851efd611, 2026-12-29, laptop on the charger, everything else suspended)
+
+- **G13 off against G12**, 2k, 5 runs a side: 25.85 to 26.17 ms, 1.012, same hash (7c1f48cd7949b196). PASS.
+- **Network on against G12**, bunkers10, 3 runs a side: 27.84 to 29.32 ms, 1.053 with a noise band of 2.1 %. A named slowdown of 1.5 ms per tick, not inside the noise.
+- **Against G6** (`bench13_s9.sh --runs 3`; the driver marks this report "not to be quoted", because the processor was 27 % busy at the start of run 3):
+
+| Scene | Mean ms | against 2k on G6 | against 2k on G12 |
+|---|---|---|---|
+| G6 2k | 13.74 | 1 | |
+| G12 2k | 25.86 | 1.88 | 1 |
+| 2k | 25.97 | 1.89 | 1.00 |
+| civil10 | 27.00 | 1.97 | 1.04 |
+| maglev2 | 26.27 | 1.91 | 1.02 |
+| maglev5 | 26.42 | 1.92 | 1.02 |
+| maglev10 (spread 33 %) | 29.47 | 2.14 | 1.14 |
+| grid10 | 27.70 | 2.02 | 1.07 |
+| all10 | 32.44 | 2.36 | 1.25 |
+
+  The bar of NET-06 (1.7) is missed, by G12 itself too.
+- **Frames per second**, 2k in a window, 30 s, average / 10th percentile, gate 60:
+
+| Version | Runs |
+|---|---|
+| G12 | 105/83, 100/85, 100/81, 101/82 |
+| slice 4 | 93/71, 99/81 |
+| slice 8 | 97/83, 97/76 |
+| slice 5 | 95/75, 99/74 |
+| slice 7 | 83/69, 85/64 |
+| slice 9 | 84/71, 84/69, 81/67, 82/65 |
+
+  The drop came with slice 7 (which contains slice 6). Most likely the 74 upgraded vehicle pictures; not measured apart.
