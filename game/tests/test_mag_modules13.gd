@@ -19,6 +19,8 @@ const ALL := ["storage", "weapons", "air", "service"]
 var keep: Array = []     # ids of vehicles that must be there exactly once on every tick
 var fly: Array = []      # ids of aircraft: the same
 var every := 5           # count_check of the whole match on every such tick (random play: 1); vehicles and aircraft are counted on each
+var may_die := false     # random play: a terminal or a train is lost, and who was in it: told by exactly one event, and never seen again
+var died := {}
 var phases: Array = []   # what the watched aircraft (fly[0]) went through
 
 
@@ -27,6 +29,8 @@ func _mw(overrides := {}) -> SimWorld:
 	keep = []
 	fly = []
 	phases = []
+	may_die = false
+	died = {}
 	every = 5
 	var w := _world({"maglev13": true, "airwing13": true, "victory": "endless"}.merged(overrides, true))
 	if w.sys_state.has("air_wing13"):
@@ -150,6 +154,11 @@ func _check_books(w: SimWorld) -> void:
 				seen[int(u.id)] = int(seen.get(int(u.id), 0)) + 1
 	for r in Rail13.riders(w):
 		seen[int(r.unit.id)] = int(seen.get(int(r.unit.id), 0)) + 1
+	if may_die:
+		_deaths(w)
+		for id in died:
+			if int(seen.get(id, 0)) != 0 or not Craft13.craft(w, id).is_empty():
+				first_error = "tick %d: %d was lost and is there again" % [w.tick, id]
 	for id in keep:
 		if int(seen.get(int(id), 0)) != 1:
 			first_error = "tick %d: unit %d is there %d times" % [w.tick, int(id), int(seen.get(int(id), 0))]
@@ -166,6 +175,16 @@ func _check_books(w: SimWorld) -> void:
 				printerr("TRACE ", w.tick, " ", now, " ", c.why)
 		if OS.has_environment("MOD13_TRACE") and w.tick % 100 == 0:
 			printerr("TRACE ", w.tick, " ", [c.get("state"), c.get("act"), c.get("leg"), c.get("why"), c.get("alt"), c.get("floor"), Time.get_ticks_msec()])
+
+
+func _deaths(w: SimWorld) -> void:
+	for ev in w.events:
+		if String(ev.type) == "EntityDestroyed" and (keep.has(int(ev.id)) or fly.has(int(ev.id)) or died.has(int(ev.id))):
+			if died.has(int(ev.id)):
+				first_error = "tick %d: %d is lost twice" % [w.tick, int(ev.id)]
+			died[int(ev.id)] = w.tick
+			keep.erase(int(ev.id))
+			fly.erase(int(ev.id))
 
 
 func _saved(w: SimWorld) -> SimWorld:
@@ -309,6 +328,14 @@ func test_switch_power_and_damage() -> void:
 	check(not T.mods.air.has("cut13"), "the mark is off again")
 	_run(w, 25)
 	check_eq(Mod.module_error(w, T, "air"), "", "and light")
+	var ids := _parks(w, e, ["ifv"])
+	Floor11.find_unit(e, ids[0]).hp = 60.0
+	Maglev13.floor_of(w, T).room.cut13 = true                      # the whole terminal, from this moment on
+	for m in ALL:
+		check(Mod.module_error(w, T, m).begins_with("No power in "), "%s without power: %s" % [m, Mod.module_error(w, T, m)])
+	_refused(w, _order("maglev13_service", e, {"unit_id": ids[0]}), Mod.module_error(w, T, "service"), "service in the dark")
+	Maglev13.floor_of(w, T).room.erase("cut13")
+	_ok(w, _order("maglev13_service", e, {"unit_id": ids[0]}), "and with power")
 	_books_ok()
 
 
@@ -352,6 +379,15 @@ func test_cells_and_racks() -> void:
 	check_eq(places.size(), 35, "35 different cells")
 	check(not places.has(str(["north", 0, 0])) and not places.has(str(["south", 2, 0])), "the returns lift and the way out are none")
 	check_eq(Mod.cell_place(35), [], "no more")
+	var ids := _parks(w, e, ["ifv", "a_apc"])
+	for i in Mod.CELLS - 1:
+		T.mods.storage.cells[i] = Floor11.find_unit(e, ids[0]).duplicate(true).merged({"id": 900000 + i}, true)
+	check_eq(Mod.free_cells(T), 1, "one cell is free")
+	T.errands = {ids[0]: "RET"}                                    # the one who is called has it
+	_refused(w, _mod(e, "storage", {"act": "in", "unit_id": ids[1]}), "The storage module is full.", "no second one for the last cell")
+	T.erase("errands")
+	for i in Mod.CELLS:
+		T.mods.storage.cells[i] = {}
 	var has := Stock13.capacity(w, e, "ore")
 	_ok(w, _mod(e, "storage", {"on": false}), "off")
 	check_eq(has - Stock13.capacity(w, e, "ore"), Mod.HIGH_BAY, "the racks hold this much more")
@@ -480,13 +516,16 @@ func test_service_refusals_and_a_wreck() -> void:
 	_until(w, "in its bay", 4000, func(): return T.lanes.has("SV0") and String(T.actors[T.lanes.SV0].at) == "SV0")
 	_run(w, 20)
 	Mod.damage(w, T, "service", 9999)
-	_until(w, "it does not wait in a wreck", 4000, _home(e, [ids[0]]))
+	_run(w, 2)
+	check(T.actors.values().all(func(x): return not x.has("errand")), "it does not wait in a wreck")
+	_until(w, "it drives back to a bay", 4000, _home(e, [ids[0]]))
+	check(float(Floor11.find_unit(e, ids[0]).hp) < float(Floor11.find_unit(e, ids[0]).max_hp), "as damaged as it was: nobody mended it in a wreck")
 	_books_ok()
 
 
 # ---------------------------------------------------------------- weapons
 func test_the_shared_lift_brings_real_rounds() -> void:
-	var f := _one(["weapons"], ["air_wyvern", "air_stores"])
+	var f := _one(["weapons"], ["air_gryphon", "air_stores"])      # the Gryphon hangar has no lift of its own, as the terminal
 	var w: SimWorld = f[0]
 	var e: Dictionary = f[1]
 	var T: Dictionary = f[2]
@@ -494,16 +533,25 @@ func test_the_shared_lift_brings_real_rounds() -> void:
 	var B := Stores13.of(w, int(e.id))
 	check(B.racks.has(int(T.floor_id)), "the terminal has a rack")
 	_until(w, "rounds in the terminal", 12000, func(): return int(B.racks[int(T.floor_id)].ammo) >= 40)
+	Stores13.draw(w, int(e.id), int(T.floor_id), 20)
+	_until(w, "a load is on its way up", 12000, func(): return B.lifts.values().any(func(l): return int(l.to) == int(T.floor_id) and l.state == "up"))
 	var n := int(B.racks[int(T.floor_id)].ammo)
 	_ok(w, _mod(e, "weapons", {"on": false}), "off")
-	_run(w, 600)
-	check(int(B.racks[int(T.floor_id)].ammo) <= n + 40, "nothing more comes")
-	n = int(B.racks[int(T.floor_id)].ammo)
-	_run(w, 600)
-	check_eq(int(B.racks[int(T.floor_id)].ammo), n, "and what is there stays")
+	_run(w, 2)
+	check(B.lifts.values().all(func(l): return int(l.to) != int(T.floor_id) or l.state == "back"), "the load turns round")
+	_run(w, 1200)
+	check_eq(int(B.racks[int(T.floor_id)].ammo), n, "nothing more comes, and what is there stays")
 	check_eq(Stores13._floor_error(w, B, int(T.floor_id)), "The weapons lift room is switched off.", "the lift knows why")
 	check_eq(Stores13.draw(w, int(e.id), int(T.floor_id), 10), "", "aircraft are armed from it")
 	check_eq(int(B.racks[int(T.floor_id)].ammo), n - 10, "and it goes off the rack")
+	var hangar := int(e.understrike_floors[4].id)                  # the lift does not stand and wait for the room that is off: it goes on serving the others
+	_until(w, "the hangar's rack is full", 12000, func(): return int(B.racks[hangar].ammo) + Stores13.rule("frame") > int(Stores13.C5.stores("racks")[B.racks[hangar].type]))
+	check_eq(Stores13.draw(w, int(e.id), int(T.floor_id), int(B.racks[int(T.floor_id)].ammo)), "", "the terminal's rack is empty")
+	var some := int(B.racks[hangar].ammo)
+	check_eq(Stores13.draw(w, int(e.id), hangar, 40), "", "the hangar draws 40")
+	_until(w, "and gets them back", 4000, func(): return int(B.racks[hangar].ammo) >= some)
+	n = int(B.racks[int(T.floor_id)].ammo)
+	check_eq(n, 0, "the terminal gets none")
 	_ok(w, _mod(e, "weapons", {"on": true}), "on")
 	_until(w, "it fills up", 12000, func(): return int(B.racks[int(T.floor_id)].ammo) > n)
 	_books_ok()
@@ -536,6 +584,17 @@ func test_two_basilisks_in_one_car() -> void:
 	var f := _pair("basilisk", 2)
 	var w: SimWorld = f[0]
 	_ok(w, _send(f[1], f[2], fly), "sent")
+	var M: Dictionary = _T(w, f[2]).mods.air
+	_until(w, "the first is off", 20000, func(): return int(M.path) >= 0)
+	var first := int(M.path)
+	check_eq(String(M.cart.at), "AC", "it stands on the cart under the crane")
+	var rolling := int(M.cart.len)
+	M.cart.len = 0                                                 # as while a train in the throat keeps the crossing shut
+	for car in f[3].cars:
+		if car.has("crafts"):
+			check_eq(Mod.unboard(w, f[3], car), "Waiting for the airframe cart.", "the second one waits aboard, however long the cart stands there")
+	check_eq([int(M.path), int(M.cart.load)], [first, first], "the first keeps its way")
+	M.cart.len = rolling
 	_until(w, "both are over there", 20000, func(): return fly.all(func(id): return int(Craft13.craft(w, id).bunker) == int(f[2].id) and Craft13.craft(w, id).state != "car"))
 	_books_ok()
 
@@ -592,6 +651,9 @@ func test_held_up_in_every_phase() -> void:
 		if ph != "car":
 			check(String(c.why).begins_with("No power"), "%s: %s" % [ph, c.why])
 			check(e.understrike_floors.any(func(fl): return int(fl.id) == int(c.floor)), "%s: on a real floor" % ph)
+			check_eq([int(c.book), c.car.has("end")], [-1, false], "%s: it hangs in no tube in the dark" % ph)
+			if ph == "up":
+				check_eq([String(c.car.ph), int(T.mods.air.cradle)], ["stall", -1], "back in its stall, the cradle is free")
 		check_eq(String(c.state), "car", ph + ": still there")
 		Maglev13.floor_of(w, T).room.erase("cut13")
 		Mod.damage(w, T, "air", 9999)
@@ -902,30 +964,50 @@ func _play(seed_no: int) -> void:
 	var sent := {}
 	var why := {}
 	var been := {}                                                 # what really happened, not only what was ordered
+	var tell := func(evs: Array):
+		for ev in evs:
+			if String(ev.type).begins_with("Mag13"):
+				been[ev.type] = int(been.get(ev.type, 0)) + 1
+				check(ev.owners == [0], "%s is told to its owner only" % ev.type)
+	may_die = true
 	var dark := {}
+	var held := {}
+	var lose: Dictionary = {2: bs[2], 4: bs[0]}.get(seed_no, {})
 	for i in 9000:
 		for e in bs:
-			if int(dark.get(int(e.id), -1)) == i:
-				Maglev13.floor_of(w, _T(w, e)).room.erase("cut13")
-				Maglev13.floor_of(w, _T(w, e)).erase("raid")
-		if i % 15 == 3:
+			var floor: Dictionary = Maglev13.floor_of(w, _T(w, e)) if not _T(w, e).is_empty() else {}
+			if int(dark.get(int(e.id), -1)) == i and floor.has("room"):
+				floor.room.erase("cut13")
+			if int(held.get(int(e.id), -1)) == i:
+				floor.erase("occupied_by")
+				floor.erase("occupation_strength")
+		if i == 6000 and not lose.is_empty():
+			var floor: Dictionary = Maglev13.floor_of(w, _T(w, lose))
+			w.events = []
+			Maglev13.lose_terminal(w, int(lose.id), 1, "test")
+			floor.erase("room")
+			tell.call(w.events)
+			_deaths(w)                                             # the next step begins a new list
+			w.events = []
+		if i % 15 == 3 and not keep.is_empty() and not fly.is_empty():
 			var e: Dictionary = bs[rng.randi_range(0, 2)]
 			var to: Dictionary = bs[rng.randi_range(0, 2)]
-			var T := _T(w, e)
 			var veh: int = keep[rng.randi_range(0, keep.size() - 1)]
 			var air: int = fly[rng.randi_range(0, fly.size() - 1)]
 			var cmd := {}
-			var what := rng.randi_range(0, 13)
+			var what := rng.randi_range(0, 14)
 			if rng.randi_range(0, 3) > 0:                          # mostly an order for something that is there
 				for b in bs:
-					if what <= 6 and (_on_floor(b, veh) >= 0 or Mod.stored(_T(w, b)).any(func(row): return int(row.unit_id) == veh)):
+					if what <= 6 and (_on_floor(b, veh) >= 0 or not _T(w, b).is_empty() and Mod.stored(_T(w, b)).any(func(row): return int(row.unit_id) == veh)):
 						e = b
 						what = what if what == 6 else 3 if _on_floor(b, veh) < 0 else 0
 					elif what in [7, 8, 9] and int(Craft13.craft(w, air).bunker) == int(b.id):
 						e = b
-				T = _T(w, e)
 				if what in [7, 8] and to == e:
 					to = bs[(bs.find(e) + 1) % 3]
+			var T := _T(w, e)
+			if T.is_empty() and what in [10, 11, 12, 14]:
+				what = 7
 			match what:
 				0, 1, 2:
 					cmd = _mod(e, "storage", {"act": "in", "unit_id": veh})
@@ -942,60 +1024,79 @@ func _play(seed_no: int) -> void:
 					cmd = _mod(e, "air", {"act": "launch", "unit_id": air})
 				10:
 					var m: String = ALL[rng.randi_range(0, 3)]
-					cmd = _mod(e, m, {"on": not bool(T.mods[m].on)})
+					if not bool(T.mods[m].on) or rng.randi_range(0, 2) == 0:   # off now and then, on again soon: else nothing flies
+						cmd = _mod(e, m, {"on": not bool(T.mods[m].on)})
+					for k in ALL:
+						if k != m and not bool(T.mods[k].on):
+							cmd = _mod(e, k, {"on": true})
 				11:
 					if rng.randi_range(0, 3) == 0:
 						Mod.damage(w, T, ALL[rng.randi_range(0, 3)], rng.randi_range(100, 700))
 				12:
-					if not dark.has(int(e.id)) or int(dark[int(e.id)]) < i:
+					if int(dark.get(int(e.id), -1)) < i:
 						dark[int(e.id)] = i + rng.randi_range(20, 300)
 						Maglev13.floor_of(w, T).room.cut13 = true
 				13:
-					cmd = _order("maglev13_send", e, {"to": int(to.id), "load": {"vehicles": [veh]}}) if rng.randi_range(0, 1) == 0 else \
-						{"type": "maglev13_order", "issuer": 0, "train_id": Mag.ids(w)[rng.randi_range(0, 2)], "act": "recall"}
+					cmd = _order("maglev13_send", e, {"to": int(to.id), "load": {"vehicles": [veh]}}) if rng.randi_range(0, 2) > 0 or Mag.ids(w).is_empty() else \
+						{"type": "maglev13_order", "issuer": 0, "train_id": Mag.ids(w)[rng.randi_range(0, Mag.ids(w).size() - 1)], "act": "recall"}
+				14:
+					if int(held.get(int(e.id), -1)) < i and rng.randi_range(0, 1) == 0:
+						held[int(e.id)] = i + rng.randi_range(20, 250)
+						Maglev13.floor_of(w, T).occupied_by = 1
+						Maglev13.floor_of(w, T).occupation_strength = 8
+						been["raiders"] = int(been.get("raiders", 0)) + 1
 			if not cmd.is_empty():
 				var no := w.preview_command(cmd)
-				var key: String = String(cmd.type) + " " + String(cmd.get("act", cmd.get("module", "")))
+				var key: String = String(cmd.type) + " " + String(cmd.get("act", cmd.get("module", "crafts" if cmd.get("load", {}).has("crafts") else "")))
 				if no == "":
-					do_cmd(w, 0, cmd)
+					tell.call(do_cmd(w, 0, cmd))
+					_check_books(w)                                    # the tick of the order itself
 					sent[key] = int(sent.get(key, 0)) + 1
 				else:
 					why[no] = int(why.get(no, 0)) + 1
-		for ev in _run(w, 1):
-			if String(ev.type).begins_with("Mag13"):
-				been[ev.type] = int(been.get(ev.type, 0)) + 1
-				check(ev.owners == [0], "%s is told to its owner only" % ev.type)
+		tell.call(_run(w, 1))
 		if first_error != "":
 			break
 	check_eq(first_error, "", "seed %d: the books" % seed_no)
-	for e in bs:
+	var open: Array = bs.filter(func(e): return not _T(w, e).is_empty())
+	check_eq(open.size(), 3 if lose.is_empty() else 2, "terminals that stand")
+	for e in open:
 		var T := _T(w, e)
 		Maglev13.floor_of(w, T).room.erase("cut13")
+		Maglev13.floor_of(w, T).erase("occupied_by")
+		Maglev13.floor_of(w, T).erase("occupation_strength")
 		for m in ALL:
 			T.mods[m].on = true
+	var busy := func(e: Dictionary) -> bool:
+		var T := _T(w, e)
+		return not T.actors.is_empty() or not Mod.here(T).is_empty() or T.has("errands") or String(T.mods.storage.crane.st) != "idle"
+	var calm := func(id: int) -> bool:                             # three aircraft trains, and a terminal keeps one: with a terminal gone the third one waits and says so
+		var t: Dictionary = w.sys_state.rail13.trains[id]
+		return String(t.state) == "idle" or not lose.is_empty() and int(t.home) < 0 and String(t.reason).begins_with("It has no home")
 	if first_error == "":
 		for i in 9000:
-			_run(w, 1)
-			for e in bs:
+			tell.call(_run(w, 1))
+			for e in open:
 				for id in Mod.here(_T(w, e)):
 					if i % 100 == 0 and w.preview_command(_mod(e, "air", {"act": "launch", "unit_id": id})) == "":
-						do_cmd(w, 0, _mod(e, "air", {"act": "launch", "unit_id": id}))
-			if first_error != "" or bs.all(func(e): return _T(w, e).actors.is_empty() and Mod.here(_T(w, e)).is_empty() and String(_T(w, e).mods.storage.crane.st) == "idle" and not _T(w, e).has("errands")) \
-					and Mag.ids(w).all(func(id): return String(w.sys_state.rail13.trains[id].state) == "idle"):
+						tell.call(do_cmd(w, 0, _mod(e, "air", {"act": "launch", "unit_id": id})))
+						_check_books(w)
+			if first_error != "" or not open.any(busy) and Mag.ids(w).all(calm):
 				break
 	var left := ""
-	for e in bs:
+	for e in open:
 		var T := _T(w, e)
-		if not T.actors.is_empty() or not Mod.here(T).is_empty() or T.has("errands"):
-			left += "\n%s errands %s here %s" % [T.actors, T.get("errands"), Mod.here(T).map(func(id): return Mod.craft_row(w, id))]
+		if busy.call(e):
+			left += "\n%s errands %s here %s crane %s" % [T.actors, T.get("errands"), Mod.here(T).map(func(id): return Mod.craft_row(w, id)), T.mods.storage.crane]
 	for id in Mag.ids(w):
 		var t: Dictionary = w.sys_state.rail13.trains[id]
-		left += "" if t.state == "idle" else "\n%s %s %s at %s: %s" % [t.name, t.state, t.leg, t.at, t.reason]
-	print("play %d: %s\nhappened %s\nrefused %s" % [seed_no, sent, been, why])
+		left += "" if calm.call(id) else "\n%s %s %s at %s: %s" % [t.name, t.state, t.leg, t.at, t.reason]
+	print("play %d: %s\nhappened %s lost %s\nrefused %s" % [seed_no, sent, been, died, why])
 	check_eq(left, "", "seed %d: calm in the end" % seed_no)
-	check(int(sent.get("maglev13_send ", 0)) >= 3, "aircraft and vehicles were sent")
-	for type in ["Mag13Stored", "Mag13Fetched", "Mag13CraftAboard", "Mag13CraftOff", "Mag13CraftReady"]:
-		check(int(been.get(type, 0)) >= 1, "seed %d: %s" % [seed_no, type])
+	check(int(sent.get("maglev13_send crafts", 0)) >= 5, "seed %d: aircraft were sent" % seed_no)
+	for type in ["Mag13Stored", "Mag13Fetched", "Mag13CraftAboard", "Mag13CraftOff", "Mag13CraftReady", "raiders"]:
+		check(int(been.get(type, 0)) >= 2, "seed %d: %s at least twice" % [seed_no, type])
+	check(lose.is_empty() == died.is_empty(), "seed %d: lost with the terminal, and only then: %s" % [seed_no, died])
 	_books_ok()
 
 

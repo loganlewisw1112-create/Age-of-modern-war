@@ -1015,6 +1015,8 @@ static func rows(w: SimWorld, T: Dictionary) -> Array:
 		var M: Dictionary = T.mods[key]
 		row.merge({"on": bool(M.on), "hp": int(M.hp), "max_hp": HP, "down": bool(M.down), "error": module_error(w, T, key), "why": String(M.why)})
 		match key:
+			"heavy":
+				row.merge(_mag().MagHeavy13.row(w, T))
 			"storage":
 				row.merge({"cells": CELLS, "free": free_cells(T), "high_bay": high_bay(w, int(T.bunker)), "want": (M.want as Array).duplicate(), "stored": stored(T), "crane": {"st": String(M.crane.st), "t": int(M.crane.t),
 					"total": int(M.crane.total), "place": cell_place(int(M.crane.cell)), "unit_id": int(M.crane.unit.get("id", -1)), "def": String(M.crane.unit.get("def", ""))}})

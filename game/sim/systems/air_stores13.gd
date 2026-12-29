@@ -228,7 +228,7 @@ static func _go(lift: Dictionary, state: String, ticks: int) -> void:
 ## Within the tick, from what the gates have just found: nothing stands in this lift's way. False: lift_error says what.
 static func _runs(w: SimWorld, B: Dictionary, lift: Dictionary) -> bool:
 	var found := AirTube13.found_now(w, int(B.bunker))
-	return not bool(lift.down) and bool(lift.on) and (found.has(int(B.deep)) or C5.stores("lifts")[lift.name].from != "deep") and (int(lift.to) < 0 or found.has(int(lift.to)) and (B.racks.get(int(lift.to), {}).get("type", "") != "maglev_terminal" or _floor_error(w, B, int(lift.to)) == ""))
+	return not bool(lift.down) and bool(lift.on) and (found.has(int(B.deep)) or C5.stores("lifts")[lift.name].from != "deep") and (int(lift.to) < 0 or found.has(int(lift.to)))
 
 
 static func _tick_lift(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictionary, power: bool) -> void:
@@ -240,6 +240,9 @@ static func _tick_lift(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: D
 		return   # it stands where it is, with what it carries
 	if idle:
 		_pick(w, B, lift, entrance)
+		return
+	if lift.state != "back" and B.racks.get(int(lift.to), {}).get("type", "") == "maglev_terminal" and _floor_error(w, B, int(lift.to)) != "":
+		_go(lift, "back", rule("ride") * maxi(1, _way(entrance, B, lift, int(lift.to))))   # slice 9: that room is off or wrecked: the load goes back, the other floors want theirs
 		return
 	lift.t = int(lift.t) - 1
 	if int(lift.t) > 0:
