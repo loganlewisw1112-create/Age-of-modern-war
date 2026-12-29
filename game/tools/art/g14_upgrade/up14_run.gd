@@ -26,6 +26,8 @@ func _init() -> void:
 			lane = s.substr(7)
 		elif s.begins_with("--out="):
 			outn = s.substr(6)
+		elif s == "--near":
+			load("res://tools/art/g14_upgrade/upg_work14.gd").other_side = true
 		elif s.begins_with("--ids="):
 			ids = Array(s.substr(6).split(",", false))
 	if dir == "":

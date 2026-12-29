@@ -24,6 +24,11 @@ const APC := {"g7_cn_strike_apc": {"x": -4.212, "rz": 2.55, "rk": Vector2(-2.05,
 	"g7_op_tactical_apc": {"x": -3.612, "rz": 2.45, "rk": Vector2(-1.55, 0.29), "pan": Vector2(-1.2, -3.0), "em": Vector2(-3.0, 0.75)}}
 const LEL := 0.62          # elevation of the rocket launchers when they fire
 const LOIT := 1.0          # ... of the munition truck's container
+## up14_run.gd --near: the two helicopters fire from the pod under the other wing, for the headings where the body hides the +y one
+## (up14_flash.py puts the two drawings together).
+static var other_side := false
+
+
 ## The mouth of a raised launcher (model metres): the muzzle point of its firing frames.
 static func muzzle(id: String) -> Variant:
 	match id:
@@ -44,9 +49,9 @@ static func muzzle(id: String) -> Variant:
 		# aircraft: the mouth of the rocket pod or the nose of the outer missile on the +y side, flying height ("up") added; the measured points
 		# were a wire cutter or the canopy, and the missile points counted a missile from its middle
 		"a_attack_heli":
-			return Vector3(2.12, 1.45, 1.31)
+			return Vector3(2.12, -1.45 if other_side else 1.45, 1.31)
 		"a_cg_watch_rotor":
-			return Vector3(1.16, 1.5, 0.88)
+			return Vector3(1.16, -1.5 if other_side else 1.5, 0.88)
 		"a_strike_jet":
 			return Vector3(-0.1, 5.4, 2.97)
 		"a_interceptor":
