@@ -781,9 +781,20 @@ static func draw_header(view) -> void:
 	view._labels.draw_polygon(PackedVector2Array([low, low + Vector2(r.size.x, 0), low + Vector2(r.size.x, 64), low + Vector2(0, 64)]), PackedColorArray([Color(BG, 0.72), Color(BG, 0.72), Color(BG, 0.0), Color(BG, 0.0)]))
 
 
+## The dark grounds of the warning lines under the state of the floor, one a line. under_floor_view keeps them free: the names of places (STAIRS) step clear of them.
+static func line_boxes(view) -> Array:
+	var out: Array = []
+	for line in words().lines:
+		var c := Vector2(view.content_rect.get_center().x, view.content_rect.position.y + 98.0 + 20.0 * out.size())
+		var w: float = view.UiKit.font(true).get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		out.append(Rect2(c.x - w * 0.5 - 8.0, c.y - 14.0, w + 16.0, 20.0))
+	return out
+
+
 ## The labels' own layer, over everything.
 static func draw_labels(view) -> void:
 	var say := words()
+	var boxes := line_boxes(view)
 	for i in say.tags.size():
 		var at: Vector2 = say.tags[i][0]
 		var p: Vector2 = view.to_screen(at * 0.25)
@@ -793,10 +804,8 @@ static func draw_labels(view) -> void:
 			view._labels.draw_rect(box.grow_individual(5, 1, 5, 1), Color(BG, 0.85))
 			view._label(Vector2(box.get_center().x, box.position.y + 13.0), say.tags[i][1], say.tags[i][2], 13, true, true)
 	for i in say.lines.size():
-		var c := Vector2(view.content_rect.get_center().x, view.content_rect.position.y + 98.0 + 20.0 * i)
-		var w: float = view.UiKit.font(true).get_string_size(say.lines[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		view._labels.draw_rect(Rect2(c.x - w * 0.5 - 8.0, c.y - 14.0, w + 16.0, 20.0), Color(BG, 0.85))      # the floor moves under it
-		view._fixed(c, say.lines[i][0], say.lines[i][1], 13, true, true)
+		view._labels.draw_rect(boxes[i], Color(BG, 0.85))      # the floor moves under it
+		view._fixed(Vector2((boxes[i] as Rect2).get_center().x, (boxes[i] as Rect2).position.y + 14.0), say.lines[i][0], say.lines[i][1], 13, true, true)
 	var keys := "Arrows / screen edge / middle button  move over the floor"
 	var wide: float = view.UiKit.font(false).get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	view._fixed(Vector2(view.content_rect.end.x - 16 - wide, view.content_rect.position.y + 44), keys, view.DIM, 12, false)

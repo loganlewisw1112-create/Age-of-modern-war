@@ -607,7 +607,7 @@ func _fit_rooms() -> void:
 	var bounds := FFV.AirFloor13.bounds(current_floor()) if FFV.AirFloor13.uses(current_floor()) else FFV.rooms_bounds(type)
 	var s := minf(content_rect.size.x / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.25, 3.0)
-	position = (content_rect.get_center() - bounds.get_center() * _scale).round()
+	position = FFV.MaglevFloor13.lies_at(content_rect.get_center(), bounds.get_center(), _scale)   # beside the whole px: an air floor is made of pieces, and stray px stood in them
 	scale = Vector2(_scale, _scale)
 
 
@@ -676,8 +676,7 @@ func _fit() -> void:
 	# the dig zone behind the west wall reaches 200 px past the floor's left corner: keep it on screen too
 	var s := minf((content_rect.size.x - 400.0) / bounds.size.x, content_rect.size.y / bounds.size.y)
 	_scale = clampf(floorf(s * 4.0) / 4.0, 0.5, 3.0)
-	var origin := content_rect.get_center() - bounds.get_center() * _scale
-	position = origin.round()
+	position = FFV.MaglevFloor13.lies_at(content_rect.get_center(), bounds.get_center(), _scale)   # as in _fit_rooms
 	scale = Vector2(_scale, _scale)
 
 
@@ -2783,6 +2782,8 @@ func _draw_labels() -> void:
 	if not room.is_empty():
 		name = String(Understrike11.room_def(room.type).name).to_upper()
 	_draw_state_labels(floor, e, room, name)   # first: the names of places make way for what goes on
+	if FFV.MaglevFloor13.uses(floor):
+		_tags.append_array(FFV.MaglevFloor13.line_boxes(self))
 	var at := Vector2(ROOM.position.x + 0.6, ROOM.position.y + 0.3)
 	for i in _portals:
 		if String(i.look) == "launch":   # the launch fan's stand stands under the label's corner: the label moves down and left of it onto the open floor

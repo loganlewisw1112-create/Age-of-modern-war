@@ -468,7 +468,7 @@ func test_other_orders_to_a_ship_on_the_way() -> void:
 	_run(w, 100)
 	_ok(w, _order(f[1], "stay", j), "stay below")
 	_until(w, "down again", 400, func(): return _rests(H, j))
-	_refused(w, {"type": "move", "issuer": 0, "unit_ids": [j], "target": far}, "No valid units selected.", "an order to one below")
+	_refused(w, {"type": "move", "issuer": 0, "unit_ids": [j], "target": far}, "The Juggernaut is below, on the heavy strip of Bunker 1: bring it up first.", "an order to one below")
 	_ok(w, _order(f[1], "auto", j), "and up after all")
 	_until(w, "above", 900, func(): return w.entities.has(j))
 	_books_ok()

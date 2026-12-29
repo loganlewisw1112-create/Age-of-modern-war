@@ -240,7 +240,12 @@ func build(segs: Array) -> Array:
 			_head(out, hm, pts, int(rec.head), hw, bool(rec.from_b))
 		for r in rec.get("riders", []):
 			_rider(out, hm, pts, r, hw)
-	return out
+	return out.filter(func(pc): return drawable(pc[0]))
+
+
+## False for a piece without an area, or one that the ground's slope turns against itself on the screen: the engine cannot fill it and would say so each time.
+static func drawable(poly: PackedVector2Array) -> bool:
+	return not Geometry2D.triangulate_polygon(poly).is_empty()
 
 
 ## One run of tiles in its own look: lined (grey ribbed ribbon), boring (brown), or open (sand).
