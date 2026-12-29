@@ -133,7 +133,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
 			return "This sector is secure."
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) == int(floor.id)):
-			return "Station infantry on this floor first."
+			var closed := SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, floor)   # G13 slice 6 (review F-2)
+			return closed if closed != "" else "Station infantry on this floor first."
 		if bool(floor.get("secure_order", false)):
 			return "Infantry are already securing this sector."
 		return ""
@@ -144,6 +145,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) != target):
 			return "No infantry are stationed on another floor."
 		if _squad_for_march(entrance, target).is_empty():
+			var closed := SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, _floor(entrance, target))
+			if closed != "":
+				return closed   # G13 slice 6 (review F-2)
 			if floors.any(func(level): return level.has("blockage")):
 				return "The main stairs have collapsed. Reopen them, or order the squad from the floor map."
 			return "Secure the intervening floors before moving the reserve."
@@ -884,6 +888,7 @@ static func _resolve_sector(w: SimWorld, entrance: Dictionary, floor: Dictionary
 			floor.erase("raid")
 			_collapse_stairs(w, entrance, floor)
 			if w.sys_state.has("network13"):
+				SimWorld.UnderstrikeFloor11.on_floor_lost(w, entrance)   # slice 6 (review F-2)
 				SimWorld.Stock13.loot(w, entrance, floor)   # G13: located stock; the Machine destroys, never loots (Q15)
 				if w.sys_state.has("finds13"):
 					SimWorld.Network13.Raids13S6.on_occupied(w, entrance, floor)   # G13 slice 6: a lab, a refinery or a find is held from now
@@ -1003,10 +1008,17 @@ static func _tick_infantry_marches(w: SimWorld, entrance: Dictionary) -> void:
 		unit.understrike_floor_id = next
 		if next == int(march.floor_id):
 			unit.erase("understrike_march")
+			come_to_fight(w, _floor(entrance, next))
 			w.emit("UnderstrikeInfantryMoved", {"building_id": entrance.id, "floor_id": next,
 				"unit_id": unit.id, "count": 1})
 		else:
 			march.step_at = w.tick + INFANTRY_STAIR_TICKS
+
+
+## G13 slice 6 (review F-2): infantry sent to a floor that raiders hold retakes it when it gets there, without a second order.
+static func come_to_fight(w: SimWorld, floor: Dictionary) -> void:
+	if w.sys_state.has("network13") and floor.has("occupied_by"):
+		floor.secure_order = true
 
 
 static func infantry_on_floor(entrance: Dictionary, floor_id: int) -> Array:

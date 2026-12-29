@@ -523,6 +523,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return "Those units are no longer in the bunker."
 		if order in ["move", "attack_move", "hold"] and SimWorld.Network13.Trips13.kneeling(w, int(unit.id)):   # B-154 (A56)
 			return "This carrier is kneeling to load or unload at the portal: wait until it has risen."
+		if order in ["move", "attack_move"] and way_error(w, entrance, unit, dest) != "":   # G13 slice 6 (review F-2)
+			return way_error(w, entrance, unit, dest)
 		if order in ["move", "attack_move"] and is_vehicle(entrance, unit) and floor_of(entrance, unit) != dest:
 			incoming += 1
 	if incoming > 0:
@@ -672,7 +674,7 @@ static func _tick_wings(w: SimWorld, entrance: Dictionary, floor: Dictionary, po
 static func _auto_reinforce(w: SimWorld, entrance: Dictionary) -> void:
 	var target := {}
 	for floor in entrance.understrike_floors:
-		if floor.has("raid") or floor.has("occupied_by"):
+		if (floor.has("raid") or floor.has("occupied_by")) and nobody_comes(w, entrance, floor) == "":
 			target = floor
 			break
 	if target.is_empty():
@@ -682,7 +684,7 @@ static func _auto_reinforce(w: SimWorld, entrance: Dictionary) -> void:
 		if unit.has("uorder") or unit.has("ustair") or unit.has("understrike_march") or not unit.has("ufp") or unit.has("force13"):   # G13 slice 4: the command post sends its own
 			continue
 		var home := floor_of(entrance, unit)
-		if home.is_empty() or home == target or home.has("raid") or home.has("occupied_by"):
+		if home.is_empty() or home == target or home.has("raid") or home.has("occupied_by") or way_error(w, entrance, unit, target) != "":
 			continue
 		unit.uorder = {"type": "attack_move", "floor_id": int(target.id), "path": [], "phase": "plan", "reinforce": true,
 			"target": Vector2(7.6 + (sent % 4) * 0.8, 5.0 + float(sent / 4) * 0.8)}
@@ -746,7 +748,7 @@ static func _tick_unit(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> v
 		return
 	var order: Dictionary = unit.get("uorder", {})
 	if unit.has("ustair"):
-		_tick_stair(w, unit, order)
+		_tick_stair(w, entrance, unit, order)
 		return
 	if String(order.get("phase", "")) == "lift":
 		return   # waiting for or riding the lift (_tick_transfer)
@@ -862,7 +864,84 @@ static func stair_route(w: SimWorld, entrance: Dictionary, here: int, there: int
 	return String(stair_link(w, entrance, here, there).get("kind", ""))
 
 
-static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> void:
+# ---------------------------------------------------------------- G13 slice 6 (review F-2): the way to a floor raiders hold
+## Why `unit` can never get to `dest`, a floor raiders hold, and what to do instead; "" when it can, or when it only has to wait (a stairway is being
+## cleared, dug or built). To every other floor the lift goes. G13 off: always "".
+static func way_error(w: SimWorld, entrance: Dictionary, unit: Dictionary, dest: Dictionary) -> String:
+	if not w.sys_state.has("network13") or not dest.has("occupied_by"):
+		return ""
+	var floors: Array = entrance.understrike_floors
+	var at := floor_index(entrance, int(floor_of(entrance, unit).get("id", -1)))
+	var to := floor_index(entrance, int(dest.id))
+	if at < 0 or at == to:
+		return ""
+	if is_vehicle(entrance, unit):
+		return "Raiders hold B%d: the lift does not stop there. Send infantry to take it back first." % (to + 1)
+	while at != to:
+		var next := at + signi(to - at)
+		var top := mini(at, next)
+		var ways := links(entrance, top)
+		if next != to and floors[next].has("occupied_by") and not ways.any(func(l): return String(l.kind) != "main"):
+			return "Raiders hold B%d on the way there: take that floor back first." % (next + 1)
+		if ways.is_empty() and not _opens(floors[top]):
+			if next > at and floors[top].has("occupied_by"):
+				return "The stairs from B%d down have collapsed: secure B%d first, then reopen them." % [top + 1, top + 1]
+			return stairs_text(floors, top)
+		at = next
+	return ""
+
+
+## True when a way down from this floor opens by itself: its stairs are being cleared, or a rear stairway or a bypass is under way.
+static func _opens(top: Dictionary) -> bool:
+	var b: Dictionary = top.get("blockage", {})
+	return b.has("clearing") or top.has("rear_stair") or (b.has("bypass") and not top.has("occupied_by"))
+
+
+## What to do about the collapsed stairs between floor `top` and the one below it.
+static func stairs_text(floors: Array, top: int) -> String:
+	if floors[top].has("occupied_by"):
+		return "The stairs from B%d up to B%d have collapsed: station infantry on B%d and order Reopen Stairs there." % [top + 2, top + 1, top + 2]
+	return "The stairs from B%d down to B%d have collapsed: order Reopen Stairs on B%d first." % [top + 1, top + 2, top + 1]
+
+
+## "" when infantry of this bunker can walk to the held floor `dest` or stands there, else why none can. G13 off: "".
+static func nobody_comes(w: SimWorld, entrance: Dictionary, dest: Dictionary) -> String:
+	if not w.sys_state.has("network13") or not dest.has("occupied_by"):
+		return ""
+	var why := ""
+	for unit in U.bunked_infantry(entrance):
+		var no := way_error(w, entrance, unit, dest)
+		if no == "":
+			return ""
+		why = no if why == "" else why
+	var top := floor_index(entrance, int(dest.id))
+	if why == "" and dest.has("blockage") and links(entrance, top).is_empty() and not _opens(dest):
+		return stairs_text(entrance.understrike_floors, top)
+	return why
+
+
+## Raiders have taken a floor of this bunker: orders and marches that can no longer be carried out end, told once a floor. Orders that G13 wrote itself
+## and the reaction force's are looked after by their own systems, and what rides in the cabin stays there.
+static func on_floor_lost(w: SimWorld, entrance: Dictionary) -> void:
+	var ended := {}
+	for unit in bunker_units(entrance):
+		var order: Dictionary = unit.get("understrike_march", unit.get("uorder", {}))
+		if not order.has("floor_id") or order.has("force13") or SimWorld.Network13.Trips13.g13_drive(order) or in_cabin(entrance, int(unit.id)):
+			continue
+		if int(unit.get("ustair", {}).get("to", -1)) == int(order.floor_id):
+			continue   # on the last stairs already: it gets there and fights (review R2-6)
+		if way_error(w, entrance, unit, U._floor(entrance, int(order.floor_id))) == "":
+			continue
+		_dequeue(entrance, int(unit.id))
+		unit.erase("uorder")
+		unit.erase("understrike_march")
+		ended[int(order.floor_id)] = int(ended.get(int(order.floor_id), 0)) + 1
+	for floor in entrance.understrike_floors:
+		if ended.has(int(floor.id)):
+			w.emit("UnderstrikeOrdersEnded", {"building_id": entrance.id, "floor_id": floor.id, "count": ended[int(floor.id)]})
+
+
+static func _tick_stair(w: SimWorld, entrance: Dictionary, unit: Dictionary, order: Dictionary) -> void:
 	var st: Dictionary = unit.ustair
 	if w.tick < int(st.at):
 		return
@@ -877,6 +956,8 @@ static func _tick_stair(w: SimWorld, unit: Dictionary, order: Dictionary) -> voi
 	unit.erase("ustair")
 	if not order.is_empty():
 		order.phase = "plan"
+		if int(order.get("floor_id", -1)) == int(st.to):
+			U.come_to_fight(w, U._floor(entrance, int(st.to)))
 
 
 static func _follow(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, order: Dictionary, speed: float) -> void:

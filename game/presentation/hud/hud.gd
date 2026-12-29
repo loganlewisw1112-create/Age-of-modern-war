@@ -1314,7 +1314,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 ## content (a production item whose unit has understrike_borer). Twelve buttons do not fit beside the floor controls.
 func _build_borers_card(e: Dictionary) -> void:
 	var bid := int(e.id)
-	_card_title.text = "B%d  ·  BORERS  ·  built in a Vehicle Workshop bay" % (bunker.floor_index() + 1)
+	_card_title.text = "B%d  ·  %s  ·  built in a Vehicle Workshop bay" % [bunker.floor_index() + 1, "BORERS AND MACHINES" if _world() != null and _world().sys_state.has("network13") else "BORERS"]
 	for recipe in Content.building(String(e.def)).get("produces", []):
 		if SimWorld.Understrike11.is_borer_recipe(String(recipe)):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(recipe))
@@ -1826,6 +1826,9 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 						if rec.cmd.type == "queue_unit" and SimWorld.Understrike11.is_borer_recipe(String(order.get("item", ""))):
 							tip = "%s\n%s" % [String(Content.unit(String(Content.production(order.item).spawns[0])).get("understrike_job", "")),
 								HT.cost_text_long(Content.production(order.item).cost)]
+						elif rec.cmd.type == "queue_unit" and Content13.is_bay_recipe(String(order.get("item", ""))):   # G13: the machines and the Dray carrier are built where the borers are
+							tip = "%s\n%s" % [String(Content.unit(String(Content.production(order.item).spawns[0])).get("understrike_job", "")),
+								HT.cost_text_long(Content.production(order.item).cost)]
 						elif rec.cmd.type == "queue_unit":
 							btn.visible = floor.get("room", {}).get("type") == "barracks"
 							tip = HT.cost_text_long(Content.production(order.item).cost)
@@ -1924,6 +1927,8 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 								if bl.has("clearing"):
 									btn.text = "Clearing Stairs · %ds" % ceili(int(bl.clearing) * SimWorld.DT)
 								tip = "Clear the collapsed main stairs. Cheap, but it takes %d seconds." % ceili(SimWorld.UnderstrikeWorks11.REOPEN_TICKS * SimWorld.DT)
+								if held.has("occupied_by") and w.sys_state.has("network13"):   # slice 6 (review F-2)
+									tip += " Raiders hold the upper end: infantry on the floor below does it, then send them up to retake the floor."
 							else:
 								btn.text = "Dig Bypass
 %s" % HT.cost_text(SimWorld.UnderstrikeWorks11.BYPASS_COST)
@@ -2350,7 +2355,9 @@ func _on_events(events: Array) -> void:
 					"stair", "foot": what = "Stairway"
 				_bunker_alert(w, ev, what + " finished on %s", HT.GREEN)
 			"UnderstrikeStairsCollapsed":
-				_bunker_alert(w, ev, "Raiders collapsed the main stairs below %s: reopen them or dig a bypass  (Space: view)", HT.RED)
+				_bunker_alert(w, ev, "Raiders collapsed the main stairs below %s: " + ("infantry on the floor below can reopen them" if w.sys_state.has("network13") else "reopen them or dig a bypass") + "  (Space: view)", HT.RED)
+			"UnderstrikeOrdersEnded":   # G13 slice 6 (review F-2)
+				_bunker_alert(w, ev, "No way to %s any more: " + ("%d units stay where they are" % int(ev.count) if int(ev.count) != 1 else "one unit stays where it is"), HT.YELLOW)
 			"UnderstrikeStairsReopened":
 				_bunker_alert(w, ev, "Main stairs below %s are open again", HT.GREEN)
 			"UnderstrikeLiftEmergency":

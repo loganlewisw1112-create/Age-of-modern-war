@@ -158,6 +158,8 @@ func test_another_side_digs_on_without_a_word() -> void:
 	S.run(w, 5)
 	check(not s.find.ask.is_empty(), "the builder was asked")
 	s.b.owner = 1
+	Finds13._tidy(w)
+	check(String(s.floor.works[-1].state) != "done" and s.find.ask.is_empty(), "the question was the old owner's: it is over at once, not when the work is done")
 	w.events.clear()
 	for i in 200:
 		Works.tick_floor(w, s.b, s.floor, true)

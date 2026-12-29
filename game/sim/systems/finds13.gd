@@ -850,7 +850,12 @@ static func machine_here(entrance: Dictionary, id: int) -> Dictionary:
 ## network13_set_home for a machine: the floor it stands on becomes its home. A carrier's home is a bunker (home13); a machine works inside
 ## one, so it keeps the floor as well.
 static func home_error(entrance: Dictionary, unit: Dictionary) -> String:
-	return "This is already its home." if home_floor(entrance, unit) == int(_stands_on(entrance, int(unit.id)).id) else ""
+	var here := _stands_on(entrance, int(unit.id))
+	if home_floor(entrance, unit) == int(here.id):
+		return "This is already its home."
+	if Floor11.vehicle_capacity(here) <= 0:   # go_home would never find it a bay there
+		return "B%d has no parking bays: drive the machine to the floor that will be its home first." % (Floor11.floor_index(entrance, int(here.id)) + 1)
+	return ""
 
 
 static func set_home(entrance: Dictionary, unit: Dictionary) -> void:

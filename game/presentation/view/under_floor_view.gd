@@ -1910,6 +1910,11 @@ func _wall_deco(i: int) -> String:
 
 
 # ---------------------------------------------------------------- units
+## A squad on its way to another floor stands at the foot of the main stairs while they are closed (review R2-2).
+static func waits_at_stairs(w: SimWorld, unit: Dictionary) -> bool:
+	return w != null and unit.has("understrike_march") and w.tick > int(unit.understrike_march.step_at) + 5
+
+
 ## Where each unit on this floor stands (tile coords). Parked vehicles take the bays, cabin cargo the lift deck,
 ## infantry form up in the hall (or in the barracks), raiders hold the lift landing.
 func _unit_slots(floor: Dictionary) -> Array:
@@ -1945,9 +1950,10 @@ func _unit_slots(floor: Dictionary) -> Array:
 			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
 				"side": fid, "z": float(_cabin.z)})
 	for unit in Understrike11.infantry_on_floor(e, int(floor.id)):
-		if unit.has("understrike_march") or unit.has("ustair") or moving_ids.has(int(unit.id)):
+		var held := waits_at_stairs(w, unit)
+		if unit.has("understrike_march") and not held or unit.has("ustair") or moving_ids.has(int(unit.id)):
 			continue   # on the stairs or in the lift between floors
-		out.append({"unit": unit, "cell": unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
+		out.append({"unit": unit, "cell": Floor11.STAIR_LANDING + Vector2(int(unit.id) % 4 * 0.45, int(unit.id) / 4 % 3 * 0.45) if held else unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
 	_intel_live = true
 	if hostile_owner < 0:
@@ -2863,6 +2869,8 @@ func _draw_state_labels(floor: Dictionary, e: Dictionary, room: Dictionary, name
 		bcol = AMBER
 	elif floor.has("blockage") and not floor.blockage.has("clearing") and not floor.blockage.has("bypass"):
 		banner = "MAIN STAIRS TO B%d COLLAPSED  ·  reopen them or dig a bypass" % (floor_index + 2)
+	elif floor_index > 0 and floors()[floor_index - 1].has("occupied_by") and floors()[floor_index - 1].has("blockage") and world().sys_state.has("network13"):   # slice 6 (review F-2)
+		banner = "RAIDERS HOLD B%d, STAIRS UP COLLAPSED  ·  " % floor_index + ("clearing them from here" if floors()[floor_index - 1].blockage.has("clearing") else "Reopen Stairs on the command card")
 	elif int(floor.get("repair_ticks", 0)) > 0:
 		banner = "RESTORING SECTOR"
 		bcol = AMBER

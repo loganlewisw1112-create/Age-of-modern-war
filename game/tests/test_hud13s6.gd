@@ -454,6 +454,8 @@ func test_the_machines_are_ordered_in_the_workshop() -> void:
 	for id in offered:
 		var order: Dictionary = hud._understrike_command(offered[id].cmd, s.b)
 		check_eq(offered[id].btn.disabled, s.w.preview_command(order) != "", "%s: greyed exactly when the sim refuses" % id)
+		check(offered[id].btn.visible, "%s: the button can be seen on the workshop's page (review R2-1)" % id)
+		check(String(offered[id].btn.tooltip_text).contains("Built in a Vehicle Workshop bay."), "%s: its tip says what it does: %s" % [id, offered[id].btn.tooltip_text])
 	_free(hud)
 	hud = _hud(s)
 	hud.set_meta("s6_tab", "works")
