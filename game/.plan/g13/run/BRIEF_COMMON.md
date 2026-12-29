@@ -7,8 +7,7 @@
 - **Never touch** G14_Dev, G11.1_Dev, `*_study` folders, or another helper's files. Read only.
 - **Board.** `cd` to RUN, then `bash tools/b.sh post <id> orch <type> <topic> '<json>'`. First call: `claim` and `status` (`calls_used`, `tokens_used_est`, `next_action`).
   Then a `status` every 5 calls at the latest, joined with `&&` to a call you make anyway. Copy the numbers of the last metered status posted for you
-  (`tokens_real`) plus about 3k per call since; do not guess higher. During a run longer than 5 minutes keep a background loop posting your current status every 4
-  minutes and stop it when the run ends. Read your directives in the same call: `bash tools/b.sh read --for <id> --type directive | tail -3`.
+  (`tokens_real`) plus about 3k per call since; do not guess higher. Post every status by hand, one before and one after a long run. No background loop that posts statuses by itself (the permission check refuses it, 2026-12-29; do not work around it): the orchestrator checks a quiet helper by itself. Read your directives in the same call: `bash tools/b.sh read --for <id> --type directive | tail -3`.
 - **Budget.** Your caps are in your brief and registered. On `budget.handoff_now`, or at 70 percent of either cap: write RUN/handoff/<id>.json (done, left, files, evidence,
   exact next command), post `handoff`, stop. A successor finishes. Always leave the files so that the game still parses.
 - **Machine.** 12 cores, 15 GB of memory, several helpers at once: ONE Godot of yours at a time, short runs (one or two test files). rc 132, rc 127 with "mem is null" is
@@ -27,3 +26,4 @@
 - **Numbers** not given by the scope are your first pass, marked PROVISIONAL in the data with the existing unit they were set against.
 - **Private data:** never put the owner's name, email or project name in a web request.
 - **Final reply:** short. What is done, files, test result lines with log paths, hooks in shared files, what is not done or NOT VERIFIED.
+- NEVER run a Godot `--import` in a worktree: it takes over 10 minutes and writes nothing here (.godot has .gdignore, art is read raw); tests/run.sh copies tools/first_run.
