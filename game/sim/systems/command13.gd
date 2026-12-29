@@ -303,6 +303,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if String(cmd.type) == "command13_force":
 		for id in cmd.bunker_unit_ids:
 			if bool(cmd.on):
+				if SimWorld.Network13.Maglev13.on(w):                   # slice 9: it waits for no train and no module any more
+					SimWorld.Network13.Rail13.Trains13.let_go(w, _member(entrance, int(id)))
+					SimWorld.Network13.Trips13.leave_hall_way(w, entrance, _member(entrance, int(id)))
 				_join(entrance, post, int(id))
 			else:
 				_leave(entrance, post, int(id))

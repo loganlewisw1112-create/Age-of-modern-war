@@ -473,7 +473,7 @@ static func _upgrade_buttons(hud, w: SimWorld, e: Dictionary, floor: Dictionary)
 	if not up.is_empty() and String(up.phase) == "dig":
 		_btn(hud, "Cancel Dig", "Sh+C", "SHIFT+C", "Stop and get back what is not dug yet.", func(): pass, base.merged({"type": "network13_cancel_upgrade"}))
 	if finished:
-		_btn(hud, "Clear Module", "Sh+X", "SHIFT+X", "Remove the module for half its price back.", func(): pass, base.merged({"type": "network13_clear_module"}))
+		_btn(hud, "Clear Module", "Sh+X", "SHIFT+X", "Remove the module for half its price back." + SimWorld.Network13.Maglev13.clear_loss(w, e, floor), func(): pass, base.merged({"type": "network13_clear_module"}))
 	if room.has("full13"):
 		var off := Stock13.floor_off(room)   # B-232: enabled=false counts as off on a full floor
 		_btn(hud, "Switch On" if off else "Switch Off", "Sh+O", "SHIFT+O", "Start it again." if off else "Shut this floor down.", func(): pass,

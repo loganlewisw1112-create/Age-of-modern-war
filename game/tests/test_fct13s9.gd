@@ -217,7 +217,8 @@ func test_rule2_a_terminal_taken_by_enemy_soldiers() -> void:
 		var a := b(w, "a")
 		var floor: Dictionary = Network13.Maglev13.floor_of(w, Network13.Maglev13.terminal(w, int(e.id)))
 		var exit := _exit_cell(w, e)
-		check(exit != Vector2i.MAX, "a place for the exit")
+		if not check(exit != Vector2i.MAX, "a place for the exit"):
+			continue
 		floor.surface_exit = exit
 		w.run_ticks(maxi(0, 600 - w.tick))
 		check_eq(Network13.Maglev13.shut(w, Network13.Maglev13.terminal(w, int(e.id))), "", "before: the terminal works")
@@ -257,7 +258,7 @@ func test_rule2_a_terminal_taken_by_enemy_soldiers() -> void:
 		check_eq(Network13.count_check(w) + Stock13.check(w) + Network13.Maglev13.check(w) + Network13.Grid13.check(w), [], "%s: the books balance" % id)
 
 
-## Open ground 7 to 12 tiles from this entrance and further from every other one.
+## The nearest open ground at least 7.5 tiles from every entrance.
 static func _exit_cell(w: SimWorld, e: Dictionary) -> Vector2i:
 	for d in range(8, 16):
 		for c in P13._ring(e.cell, d):

@@ -256,7 +256,7 @@ static func pace(unit: Dictionary) -> int:
 
 
 static func _long(unit: Dictionary) -> bool:   # longer than a tray: it needs both of its bay
-	return C9.millimetres(Content13.CARRY_MEASURED.get(String(unit.get("def", "")), Vector3.ZERO))[0] > int(C9.CARRIER.tray)
+	return _mag().MagTrains13.size_of(unit)[0] > int(C9.CARRIER.tray)
 
 
 ## A free outer tray for one that gets off, "" = none. The one with the shortest way out first; beside a long vehicle nobody finds room.
@@ -889,14 +889,14 @@ static func pose(T: Dictionary, x: Dictionary) -> Array:
 
 
 ## Vehicles and soldiers in the hall. riding: it is in the main lift's cabin, the landing waits for it. raised: ticks of `rise` above the hall on the terminal lift.
-static func rows(w: SimWorld, T: Dictionary) -> Array:
+static func rows(w: SimWorld, T: Dictionary) -> Array:   # ride_def: who sits in the main lift now, "" = nobody
 	var out: Array = []
 	for id in _sorted(T.actors):
 		var x: Dictionary = T.actors[id]
 		var dir := [0, 0]
 		if int(x.get("len", 0)) > 0:
 			dir = P.pose(String(x.way[int(x.i)]), String(x.way[int(x.i) + 1]), int(x.dist)).dir
-		out.append({"id": int(id), "kind": String(x.kind), "unit_id": int(x.unit.get("id", x.get("ride", {}).get("id", -1))), "def": String(x.unit.get("def", "")), "count": maxi(1, (x.get("units", []) as Array).size()),
+		out.append({"id": int(id), "kind": String(x.kind), "unit_id": int(x.unit.get("id", x.get("ride", {}).get("id", -1))), "def": String(x.unit.get("def", "")), "ride_def": _ride_def(w, T, x), "count": maxi(1, (x.get("units", []) as Array).size()),
 			"at": pose(T, x), "dir": dir, "place": String(x.get("at", "")), "goal": String(x.goal), "bay": String(x.get("to_bay", "")), "deck": int(x.get("deck", DECK)), "resting": int(x.get("rest", 0)) > 0,
 			"riding": not (x.get("ride", {}) as Dictionary).is_empty(), "raised": int(T.lift.t) if int(T.lift.load) == int(id) else 0, "wait": String(x.wait)})
 	return out
@@ -904,7 +904,7 @@ static func rows(w: SimWorld, T: Dictionary) -> Array:
 
 ## Bays with their cranes, doors and trays; tables: `way` 0 at the track .. C9.TABLE_TICKS at the siding; the terminal lift.
 static func machines(w: SimWorld, T: Dictionary) -> Dictionary:
-	var out := {"bays": [], "tables": [], "lift": {"t": int(T.lift.t), "rise": _rise_ticks(w, T), "load": int(T.lift.load), "on": bool(T.lift.on)}, "note": crew_note(w, T)}
+	var out := {"bays": [], "tables": [], "lift": {"t": int(T.lift.t), "rise": _rise_ticks(w, T), "load": int(T.lift.load), "on": bool(T.lift.on), "why": _stop(w, T)}, "note": crew_note(w, T)}
 	for id in P.bays():
 		var bay: Dictionary = T.bays[id]
 		var job: Dictionary = bay.job
@@ -915,6 +915,14 @@ static func machines(w: SimWorld, T: Dictionary) -> Dictionary:
 		var tab: Dictionary = T.tables[t]
 		out.tables.append({"id": t, "st": String(tab.st), "way": table_way(tab), "car": String(tab.car.get("type", ""))})
 	return out
+
+
+static func _stop(w: SimWorld, T: Dictionary) -> String:
+	return _mag().shut(w, T) if _mag().shut(w, T) != "" else _mag().power_error(w, T)
+
+
+static func _ride_def(w: SimWorld, T: Dictionary, x: Dictionary) -> String:
+	return "" if (x.get("ride", {}) as Dictionary).is_empty() else String(Floor11.find_unit(w.entities[int(T.bunker)], int(x.ride.id)).get("def", ""))
 
 
 static func table_way(tab: Dictionary) -> int:

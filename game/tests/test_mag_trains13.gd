@@ -467,7 +467,7 @@ func test_what_may_not_be_sent() -> void:
 	var mbt := _park(w, a, "mbt", 0)
 	check(w.preview_command(_send(a, b, {"vehicles": [int(mbt.id)]})).begins_with("That vehicle is too wide for a car: send it by road."), "a main battle tank")
 	var ifv := _park(w, a, "ifv", 0)
-	_refused(w, _send(a, b, {"vehicles": [int(ifv.id)]}), "No free train has the cars for that: choose the cars with the order.", "no carrier car")
+	_refused(w, _send(a, b, {"vehicles": [int(ifv.id)]}), Mag.NO_CARS, "no carrier car")
 	_refused(w, _send(a, b, {"vehicles": [int(ifv.id)]}, {"cars": SUPPLY}), "These cars do not take that load.", "the wrong cars chosen")
 	Rail13.cut_track(w, f[2][0], [5], "test")
 	_refused(w, _send(a, b, ore), "%s: the line is cut." % Rail13.name_of(w, int(b.id)), "cut")

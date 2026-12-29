@@ -288,9 +288,11 @@ static func damage(w: SimWorld, T: Dictionary, module: String, amount: int, by :
 	if not has(T, module) or amount <= 0:
 		return false
 	var M: Dictionary = T.mods[module]
+	var was := [int(M.hp) < HP, bool(M.down)]
 	M.hp = maxi(0, int(M.hp) - amount)
 	M.down = bool(M.down) or int(M.hp) == 0
-	_emit(w, T, "Mag13ModuleHit", {"module": module, "hp": int(M.hp), "down": bool(M.down), "by": by})
+	if was != [int(M.hp) < HP, bool(M.down)]:                      # the first hit and the last one, not each second of a raid
+		_emit(w, T, "Mag13ModuleHit", {"module": module, "hp": int(M.hp), "down": bool(M.down), "by": by})
 	return true
 
 
@@ -325,13 +327,15 @@ static func _here_error(w: SimWorld, T: Dictionary, id: int) -> String:
 	if unit.is_empty() or not Floor11.is_vehicle(entrance, unit) or Floor11.floor_of(entrance, unit).is_empty():
 		return "Choose vehicles that stand in this bunker."
 	var name: String = _rail().unit_name(unit)
+	if _mag().MagTrains13.claim_error(w, unit) != "":
+		return _mag().MagTrains13.claim_error(w, unit)
 	if T.get("errands", {}).has(id):
 		return "It is on its way already."
 	if trips._in_lift(entrance, id) or trips.carrier_busy(w, id):
 		return "The %s is busy: wait until it stands in a bay." % name
 	if not Content13.CARRY_MEASURED.has(String(unit.def)):
 		return "The %s has not been cleared for the terminal's hall." % name
-	var size := C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])
+	var size: Array = _mag().MagTrains13.size_of(unit)
 	match P.hall_error(size[1], size[2]):
 		"wide":
 			return "The %s is too wide for the lanes of the hall." % name
@@ -453,7 +457,7 @@ static func service_error(w: SimWorld, T: Dictionary, id: int) -> String:
 	var bay := _bay_for(unit)
 	if bay == "":
 		return "The %s needs no service." % name
-	var long: int = C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])[0]
+	var long: int = _mag().MagTrains13.size_of(unit)[0]
 	return "" if P.service_error(bay, long) == "" else "The %s is %.1f m long: this service bay takes %.1f m." % [name, long / 1000.0, int(P.SERVICE_MM[bay]) / 1000.0]
 
 
@@ -466,7 +470,7 @@ static func _serve(w: SimWorld, T: Dictionary, x: Dictionary, bay: String) -> bo
 		SimWorld.Network13.BorerParts13.repair(unit, heal)
 		return false
 	var fuel := _short_of_fuel(unit)
-	if bay == "SV0" and fuel > 0 and P.service_error("SV1", C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])[0]) == "":
+	if bay == "SV0" and fuel > 0 and P.service_error("SV1", _mag().MagTrains13.size_of(unit)[0]) == "":
 		x.errand = "SV1"
 		return false
 	if bay == "SV1" and fuel > 0:
@@ -784,6 +788,8 @@ static func _tick_air(w: SimWorld, T: Dictionary, M: Dictionary) -> void:
 			var c: Dictionary = Craft.craft(w, id)
 			c.why = String(M.why)
 			_off_cradle(w, M, c)
+		if bool(M.cross):                                          # its battery brings the cart off the crossing, so that track A1 is not shut with the hangar
+			_tick_cart(w, T, M)
 		return
 	_tick_cart(w, T, M)
 	if int(M.path) >= 0:

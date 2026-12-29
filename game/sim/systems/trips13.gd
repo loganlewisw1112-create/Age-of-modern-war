@@ -472,12 +472,20 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 			if w.sys_state.has("reorg13") and not cmd.has("reorg13"):
 				SimWorld.Reorg13.ordered(w, [vid])   # slice 7: a company refit lets go of it
 			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
+			leave_hall_way(w, entrance, v)   # slice 9: nor drive on to the maglev hall
 			if w.sys_state.has("finds13"):
 				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find
 				SimWorld.Network13.Spoil13.ordered(w, entrance, cmd, vid)   # and a truck's spoil trip
 			(SimWorld.Network13.trip_of(w, vid) as Dictionary).erase(HOLD_LATER)   # B-336: the newest order counts
 			if not passenger_of(v).is_empty():
 				end_park_wait(passenger_of(v))
+
+
+## Slice 9: a vehicle that was let go on its drive to the maglev hall turns back to a bay. The hall lets nobody down whom it did not call: it would wait at the lift for ever.
+static func leave_hall_way(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> void:
+	var trains := SimWorld.Network13.Rail13.Trains13
+	if SimWorld.Network13.Maglev13.on(w) and unit.get("uorder", {}).has(trains.BOARD_KEY) and not Floor11.in_cabin(entrance, int(unit.id)):
+		trains._release(w, entrance, unit)
 
 
 ## B-303: the ids of the vehicles `cmd` names (CMD_VEHICLE_KEYS), in field order.

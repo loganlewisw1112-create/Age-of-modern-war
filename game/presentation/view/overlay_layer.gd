@@ -243,7 +243,7 @@ func _bunker_quad(center: Vector2, rect: Rect2, color: Color, rise: float = 0.0)
 	var vertices := PackedVector2Array()
 	for offset in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
 		vertices.append(_w2s(center + offset) - Vector2(0, rise))
-	draw_colored_polygon(vertices, color)
+	draw_primitive(vertices, PackedColorArray([color]), PackedVector2Array())   # not draw_colored_polygon: that one reports an error for marks thinner than it can cut into triangles
 
 
 # ---------------------------------------------------------------- G6 (VIEW6) overlays

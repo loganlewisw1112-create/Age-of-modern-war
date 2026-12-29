@@ -956,6 +956,7 @@ func _common_validate(c: Dictionary) -> String:
 		return Network13.CS7.BAD_SHAPE   # G13 slice 7: its orders are never converted, so before the int() below
 	if c.has("unit_ids"):
 		var ok_ids := []
+		var asked: Array = Array(c.unit_ids)
 		for raw in c.unit_ids:
 			var id := int(raw)
 			var e = entities.get(id)
@@ -963,6 +964,8 @@ func _common_validate(c: Dictionary) -> String:
 				ok_ids.append(id)
 		c.unit_ids = ok_ids
 		if ok_ids.is_empty():
+			if sys_state.has("maglev13") and Network13.Maglev13.MagHeavy13.below_words(self, fid, asked) != "":
+				return Network13.Maglev13.MagHeavy13.below_words(self, fid, asked)   # G13 slice 9: an Anvil or a Juggernaut on the heavy strip
 			return "No valid units selected."
 		if sys_state.has("env12"):   # G12: a storm grounds aircraft
 			var grounded := Env12.ground_filter(self, c)

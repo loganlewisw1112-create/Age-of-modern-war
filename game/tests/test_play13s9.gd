@@ -133,6 +133,11 @@ func test_the_match_is_complete_on_many_maps() -> void:
 		check_eq(m.sys_state.network13.bunkers.size(), 10, "seed %d: ten bunkers" % n)
 		check_eq(m.sys_state.maglev13.terminals.size(), 9, "seed %d: nine terminals" % n)
 		check_eq(Network13.count_check(m) + Stock13.check(m) + Mag.check(m) + Network13.Grid13.check(m), [], "seed %d: the books" % n)
+		var field: Dictionary = m.buildings_of(0, "a_airfield")[0]
+		var lo: Dictionary = SimWorld.Airfield.layout(m, int(field.id))
+		var paved: Array = [lo.apron] + lo.runways.map(func(l): return Rect2(l[0], Vector2.ZERO).expand(l[1]).grow(0.9))
+		check(paved.size() >= 2 and paved.all(func(r): return r.has_area()), "seed %d: an apron and a runway" % n)
+		check_eq(m.buildings_of(0).filter(func(x): return paved.any(func(r): return (r as Rect2).intersects(F.S8.Foot13.rectf(x)))).map(func(x): return [x.def, x.cell]), [], "seed %d: nothing stands on the airfield's paving" % n)
 		m.run_ticks(40)
 		var line: Dictionary = m.sys_state.network13.links.get(F.link(m, "a", "c"), {"route": []})
 		check(line.route.size() > 0 and Practice._way(m, 0, line.route, Practice.GUNS).size() == 3, "seed %d: the scouts find a way to the line of Bunker 4, out of reach of the guns" % n)

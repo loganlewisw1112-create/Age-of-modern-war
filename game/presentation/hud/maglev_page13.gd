@@ -374,7 +374,7 @@ static func _terminal_card(w: SimWorld, p: Dictionary, T: Dictionary) -> Diction
 
 
 static func _lift_word(M: Dictionary) -> String:
-	return "switched off" if not bool(M.lift.on) else "going up" if int(M.lift.load) >= 0 else "free"
+	return "switched off" if not bool(M.lift.on) else "stands still" if String(M.lift.get("why", "")) != "" else "going up" if int(M.lift.load) >= 0 else "free"
 
 
 static func terminal_lines(w: SimWorld, p: Dictionary, T: Dictionary, M: Dictionary) -> Array:
@@ -627,9 +627,10 @@ static func _load_card(w: SimWorld, fid: int, p: Dictionary, T: Dictionary, st: 
 	var n := func(key: String) -> int: return (st.get(key, []) as Array).size()
 	var lines: Array = ["From %s to %s" % [T.name, name], "Load: " + _load_words(w, fid, id, st)]
 	var send := _b("Send", "", "", {"why": "Choose where it goes first."})
+	var buy: Array = []
 	if to >= 0:
 		var cmd := {"type": "maglev13_send", "building_id": id, "to": to, "load": load}
-		send = _b("Send", "to %s" % name, "The nearest free train with the right cars takes it. Cars that are missing are bought here.", {"cmd": cmd, "then": {"view": "trains", "id": id}, "icon": "us_" + C9.TERMINAL})
+		send = _b("Send", "to %s" % name, "The nearest free train with the right cars takes it.", {"cmd": cmd, "then": {"view": "trains", "id": id}, "icon": "us_" + C9.TERMINAL})
 		var plan: Dictionary = Mag.MagTrains13.plan(w, fid, id, to, load) if not load.is_empty() else {"error": "Choose something to send."}
 		if String(plan.error) == "":
 			lines.append("%s takes it, about %s on the way" % [w.sys_state.rail13.trains[int(plan.train)].name, secs(int(plan.ticks))])
@@ -637,6 +638,13 @@ static func _load_card(w: SimWorld, fid: int, p: Dictionary, T: Dictionary, st: 
 				lines.append("New cars: %s, %s" % [cars_words(plan.buy), HT.cost_text_long(Mag.MagTrains13._price(plan.buy))])
 		else:
 			lines.append(String(plan.error))
+			var more: Dictionary = Mag.MagTrains13.plan(w, fid, id, to, load, {"cars": plan.want}) if not (plan.get("want", []) as Array).is_empty() else {}
+			if not more.is_empty():
+				var cost: String = HT.cost_text_long(Mag.MagTrains13._price(more.buy)) if String(more.error) == "" else ""
+				if cost != "":
+					lines.append("New cars: %s, %s" % [cars_words(more.buy), cost])
+				buy.append(_b("Buy Cars and Send", "to %s" % name, "A free train that stands here gets these cars: %s. The cars it has now stay here as spare cars.\n%s" % [cars_words(plan.want), cost],
+					{"cmd": cmd.merged({"cars": plan.want}), "then": {"view": "trains", "id": id}, "key": "B", "icon": "us_" + C9.TERMINAL} if cost != "" else {"why": String(more.error)}))
 	else:
 		lines.append("You have no other maglev terminal." if p.terminals.size() < 2 else "Choose where it goes first.")
 	return {"title": "SEND A TRAIN  ·  from %s" % T.name, "lines": lines, "buttons": [
@@ -646,7 +654,7 @@ static func _load_card(w: SimWorld, fid: int, p: Dictionary, T: Dictionary, st: 
 		_b("Soldiers", "%d chosen" % n.call("squads"), "Soldiers who rest in this bunker.", _with(st, {"view": "squads", "page": 0})),
 		_b("Aircraft", "%d chosen" % n.call("crafts"), "Wyverns and Basilisks. Both terminals need the air transfer hangar.", _with(st, {"view": "crafts", "page": 0})),
 		_b("Empty the List", "choose anew", "Takes everything off the list.", _with(st, {"goods": {}, "vehicles": [], "squads": [], "crafts": []}) if not load.is_empty() else {"why": "Nothing is on the list."}),
-		send], "back": {"view": "terminal", "id": id}}
+		send] + buy, "back": {"view": "terminal", "id": id}}
 
 
 static func _load_words(w: SimWorld, fid: int, id: int, st: Dictionary) -> String:
@@ -887,8 +895,10 @@ static func _lift_card(w: SimWorld, T: Dictionary) -> Dictionary:
 	var id := int(T.bunker)
 	var L: Dictionary = _yard(w, id).lift
 	var lines: Array = [cap(_lift_word({"lift": L}))]
+	if String(L.why) != "":
+		lines.append(String(L.why))
 	for x in Mag.Yard13.rows(w, _live(w, id)):
-		if int(x.id) == int(L.load) or String(x.place) == "lift" or String(x.goal) == "lift":
+		if int(x.id) == int(L.load) or Mag.Yard13.LIFT in [String(x.place), String(x.goal)]:
 			lines.append("%s: %s" % [_actor_name(x), String(x.wait) if String(x.wait) != "" else "going up" if int(x.id) == int(L.load) else "on its way to it"])
 	lines.append("A vehicle that gets off a train and finds no free bay rides up here to the surface.")
 	return {"title": "TERMINAL LIFT  ·  %s" % T.name, "lines": lines, "buttons": [_switch(id, "lift", bool(L.on), "Switched off, vehicles without a bay wait in the hall."), _b("Show", "in the hall", "Moves the view to it.", {"show": [id, "terminal_lift"]}),
@@ -896,7 +906,8 @@ static func _lift_card(w: SimWorld, T: Dictionary) -> Dictionary:
 
 
 static func _actor_name(x: Dictionary) -> String:
-	return plural(int(x.count), "soldier") if String(x.kind) == "squad" else String(Content.unit(String(x.def)).get("name", "Cart")) if String(x.def) != "" else "Cart"
+	var def := String(x.def) if String(x.def) != "" else String(x.get("ride_def", ""))
+	return plural(int(x.count), "soldier") if String(x.kind) == "squad" else String(Content.unit(def).get("name", "Cart")) if def != "" else "Cart"
 
 
 static func _who_card(w: SimWorld, T: Dictionary, st: Dictionary) -> Dictionary:
@@ -1112,7 +1123,7 @@ static func _evac_card(w: SimWorld, fid: int, p: Dictionary, T: Dictionary, st: 
 		out.buttons = [_b("Start", "", "", {"why": "You have no other maglev terminal."})]
 		return out
 	var next := int(others[(others.map(func(q): return int(q.bunker)).find(to) + 1) % others.size()].bunker)
-	out.buttons = [_b("To: %s" % Mag._rail().name_of(w, to), "press to change", "Where they go.", _with(st, {"to": next})),
+	out.buttons = [_b("To: %s" % Mag._rail().name_of(w, to), "press to change", "Where they go.", _with(st, {"to": next}) if others.size() > 1 else {"why": "It is the only other terminal."}),
 		_b("How Many: %s" % ("all" if n <= 0 else str(n)), "press to change", "All, or a part of them.", _with(st, {"n": {0: 72, 72: 144}.get(n, 0)})),
 		_b("Start", "by train", "They walk to the platform and board the troop cars.", {"cmd": {"type": "evac13_start", "from": id, "to": to, "count": "all" if n <= 0 else n, "by": "maglev"}})]
 	return out

@@ -228,6 +228,10 @@ static func _dig(w: SimWorld, fid: int, at: Dictionary, row: Array) -> Dictionar
 	if not at.has(row[1]) or not (row[4] as Array).all(func(k): return at.has(k)):
 		return {}
 	var taken := Practice12._taken(w)
+	for r in _paved(w, fid):
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				taken[Vector2i(x, y)] = true
 	var size := int(Content.building(U.ENTRANCE).get("size", 3))
 	var mine: Array = []
 	var others: Array = []
@@ -265,6 +269,14 @@ static func _dig(w: SimWorld, fid: int, at: Dictionary, row: Array) -> Dictionar
 			if id >= 0:
 				return w.entities[id]
 	return {}
+
+
+## The aprons and runways of this side, in tiles, with a tile round them: no entrance is dug through them.
+static func _paved(w: SimWorld, fid: int) -> Array:
+	var out := []
+	for e in w.buildings_of(fid):
+		out.append_array(S8._paving(String(e.def), Vector2i(e.cell)).map(func(r): return (r as Rect2i).grow(1)))
+	return out
 
 
 static func _legal(w: SimWorld, fid: int, c: Vector2i, outside: bool) -> bool:

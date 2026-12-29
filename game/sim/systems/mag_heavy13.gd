@@ -147,6 +147,18 @@ static func bunker_of(w: SimWorld, id: int) -> int:
 	return -1
 
 
+## World._common_validate, an order to nobody else: "" or where this big machine of side `fid` is, and how it comes up again.
+static func below_words(w: SimWorld, fid: int, ids: Array) -> String:
+	if not _mag().on(w):
+		return ""
+	for id in ids:
+		var b := bunker_of(w, int(id)) if typeof(id) in [TYPE_INT, TYPE_FLOAT] else -1
+		if b >= 0 and int(_mag().terminal(w, b).owner) == fid:
+			var H: Dictionary = _mag().terminal(w, b).heavy
+			return "The %s is below, on the heavy strip of %s: bring it up first." % [_name(H[place_of(H, int(id))].load), SimWorld.Network13.Rail13.name_of(w, b)]
+	return ""
+
+
 ## Units on the strip: Maglev13.units_in counts them from here.
 static func units_in(T: Dictionary) -> Array:
 	return [] if T.heavy.is_empty() else STATIONS.map(func(k): return T.heavy[k].load).filter(func(u): return not u.is_empty())

@@ -222,12 +222,25 @@ static func tick(w: SimWorld) -> void:
 			track.line.erase("back")
 			track.line.erase("work")
 			continue
-		if w.tick < int(track.line.back) or gang_error(w, track) != "" or not _net().Links13.usable(w, w.sys_state.network13.links.get(id, {})):
+		if w.tick < int(track.line.back) or gang_error(w, track) != "":
 			continue
-		if not (track.cut as Array).is_empty() and not bool(track.laying):
+		var usable: bool = _net().Links13.usable(w, w.sys_state.network13.links.get(id, {}))
+		var from := int(track.from) if usable else rescue_end(w, track)
+		if from < 0:
+			continue
+		if not (track.cut as Array).is_empty() and (not bool(track.laying) or int(track.from) != from):
 			track.laying = true
-			track.pause = ""                                       # both ends are ours, else the link is not usable: any `from` will do
+			track.from = from                                      # both ends are ours, else the link is not usable: any `from` will do
+			track.pause = ""
 		_splice(w, track)
+
+
+## One end of this link is destroyed and a train of its owner stands in it: the bunker at the other end, from where crews mend the way home for it. -1 = no.
+static func rescue_end(w: SimWorld, track: Dictionary) -> int:
+	var ends: Array = [int(track.a), int(track.b)].filter(func(b): return w.entities.has(b))
+	if ends.size() != 1 or _net().Rail13.holder(w, ends[0]) != int(track.owner) or not String(w.sys_state.network13.links.get(int(track.link), {}).get("state", "")) in ["open", "severed"]:
+		return -1
+	return ends[0] if w.sys_state.rail13.trains.values().any(func(t): return int(t.lk) == int(track.link) and int(t.owner) == int(track.owner)) else -1
 
 
 static func _splice(w: SimWorld, track: Dictionary) -> void:
@@ -305,6 +318,8 @@ static func _held(w: SimWorld, T: Dictionary, floor: Dictionary, by: int) -> voi
 		parts.append("throat")
 	if not parts.is_empty():
 		_tell(w, T, parts, sides, by)
+	for module in _net().Maglev13.MagModules13.ORDER:              # down in 30 seconds, as the substation
+		_net().Maglev13.MagModules13.damage(w, T, module, HOLD_DAMAGE, by)
 	T.hp = int(T.hp) - HOLD_DAMAGE
 	if int(T.hp) <= 0:
 		_net().Maglev13.lose_terminal(w, int(T.bunker), by, "Raiders held it for two minutes and blew it up.")

@@ -427,6 +427,22 @@ static func clear_error(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 	return "" if units_in(T).is_empty() and parked_cars(T).is_empty() else "Empty the maglev terminal first: vehicles or cars stand in it."
 
 
+## The page of the floor, on the button that clears it: what goes with the terminal and is not paid back, "" = nothing.
+static func clear_loss(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> String:
+	var T := terminal(w, int(entrance.id)) if on(w) else {}
+	if T.is_empty() or int(T.floor_id) != int(floor.get("id", -2)):
+		return ""
+	var out: Array = MagModules13.ORDER.filter(func(m): return MagModules13.has(T, m)).map(func(m): return String(C9.MODULES[m].name))
+	for job in T.jobs:
+		out.append("the train being made up" if String(job.what) == "train" else "%s, still being built" % C9.MODULES[job.module].name if job.has("module") else "work in progress")
+	var spare := 0
+	for type in T.pool:
+		spare += int(T.pool[type])
+	if spare > 0:
+		out.append("%d spare %s" % [spare, "car" if spare == 1 else "cars"])
+	return "" if out.is_empty() else "\nLost with it, nothing paid back: %s." % "; ".join(out)
+
+
 # ---------------------------------------------------------------- track (LOG-05b). Rail13 lays, cuts and damages it; what only a maglev needs is here
 ## Rail13.lay_error, once the link is lined: both ends need a terminal of this side.
 static func lay_error(w: SimWorld, fid: int, link: Dictionary) -> String:

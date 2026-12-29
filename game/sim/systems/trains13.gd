@@ -1319,6 +1319,7 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 	if not ship.is_empty():
 		w.emit("Network13ShipmentFailed", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "reason": reason, "goods_lost": lost})
 		SimWorld.Network13.Freight13._close(w, ship)
+	units = SimWorld.Network13.Maglev13.MagHeavy13.with_riders(units)   # soldiers inside a vehicle are counted as lost too
 	lose_units(w, units, pos, by, "rail13_train_lost")
 	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by}.merged(place))
 

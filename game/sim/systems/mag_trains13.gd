@@ -12,11 +12,13 @@ extends RefCounted
 ## becomes such an actor. A bay with `open` false or a `hold` text is not served.
 ## C9: every number but the few below. Events: Mag13TrainMade, Mag13Left, Mag13Arrived, Mag13Held {reason}, Mag13Rerouted, Mag13BayDone.
 
+const NO_CARS := "No free train has the cars for that: buy them, or make up a train that has them."
 const U = preload("res://sim/systems/understrike11.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const C4 = preload("res://sim/systems/content13_s4.gd")
 const C9 = preload("res://sim/systems/content13_s9.gd")
+const ALL_CARS := {"mag_supply": C9.CARS_MAX, "mag_fuel": C9.CARS_MAX, "mag_vehicle": C9.CARS_MAX, "mag_troop": C9.CARS_MAX, "mag_bulk": C9.CARS_MAX, "mag_wyvern": 1, "mag_basilisk": 1, "mag_furies": C9.CARS_MAX, "mag_air_ammo": C9.CARS_MAX}   # what a player may buy for one train
 const MagPlan13 = preload("res://sim/systems/mag_plan13.gd")
 
 const NOT_BUILT := "Not built yet."
@@ -494,6 +496,7 @@ static func start(w: SimWorld, fid: int, from: int, to: int, load: Dictionary, o
 	return String(p.error)
 
 
+## {error NO_CARS, want [types]}: the cars that would take it, for an order that names them (the page's Buy Cars and Send).
 ## What would happen: {error} or {error "", train (id), cars (types it is changed to, [] = as it is), buy [types], load, from, to, ticks (the way alone), opts}. Changes nothing.
 static func plan(w: SimWorld, fid: int, from: int, to: int, load: Dictionary, opts := {}) -> Dictionary:
 	var L := _read(load)
@@ -565,7 +568,7 @@ static func _load_error(w: SimWorld, fid: int, from: int, to: int, L: Dictionary
 		var why := vehicle_error(w, entrance, unit)
 		if why != "":
 			return why
-		L.sizes.append([int(id), C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])])
+		L.sizes.append([int(id), size_of(unit)])
 		bays += _rail().bays_of(unit)
 	if bays > 0 and not _bays_free(w, to, L.vehicles.map(func(id): return Floor11.find_unit(entrance, int(id))), bays, -1):
 		return "%s has no free bay for that." % _name(w, to)
@@ -580,14 +583,29 @@ static func _load_error(w: SimWorld, fid: int, from: int, to: int, L: Dictionary
 	return ""
 
 
+## "" or who has this vehicle, so that neither a train nor the terminal takes it: the reaction force (slice 4), a refit of its own or of its company (slice 7).
+static func claim_error(w: SimWorld, unit: Dictionary) -> String:
+	if unit.has(SimWorld.Network13.Command13.FLAG):
+		return SimWorld.Network13.Command13.IN_FORCE % _rail().unit_name(unit)
+	return SimWorld.Retrofit13.claim_error(w, unit)
+
+
+## [length, width, height] in millimetres, with its packages (slice 7).
+static func size_of(unit: Dictionary) -> Array:
+	return C9.millimetres(SimWorld.Design13.size_with(String(unit.def), SimWorld.Design13.packs_of(unit)))
+
+
 ## Why this vehicle does not go by maglev, whatever train is free.
 static func vehicle_error(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> String:
 	var trips := SimWorld.Network13.Trips13
 	if unit.is_empty() or not Floor11.is_vehicle(entrance, unit) or Floor11.floor_of(entrance, unit).is_empty():
 		return "Choose vehicles that stand in this bunker."
+	if claim_error(w, unit) != "":
+		return claim_error(w, unit)
 	if trips._in_lift(entrance, int(unit.id)) or trips.carrier_busy(w, int(unit.id)):
 		return "The %s is busy: wait until it stands in a bay." % _rail().unit_name(unit)
-	var err := C9.car_error(String(unit.def), Content13.CARRY_MEASURED, _rail().unit_name(unit))
+	var sizes: Dictionary = {String(unit.def): SimWorld.Design13.size_with(String(unit.def), SimWorld.Design13.packs_of(unit))} if Content13.CARRY_MEASURED.has(String(unit.def)) else {}
+	var err := C9.car_error(String(unit.def), sizes, _rail().unit_name(unit))
 	if err != "":
 		return err
 	if not trips.goods_of(unit).is_empty():
@@ -640,7 +658,28 @@ static func _pick(w: SimWorld, fid: int, from: int, L: Dictionary) -> Dictionary
 			return {"train": int(t.id), "cars": cars}
 	if not best.is_empty():
 		return {"train": best[0][2]}
-	return {"error": _none_free(w, fid, from) if free == 0 else "No free train has the cars for that: choose the cars with the order."}
+	return {"error": _none_free(w, fid, from)} if free == 0 else {"error": NO_CARS, "want": _cars_to_buy(w, from, L, here)}
+
+
+## NO_CARS: the cars for this load that cost the least beside those of the first free train here and the spare ones ([] = no six cars take it).
+static func _cars_to_buy(w: SimWorld, from: int, L: Dictionary, here: Array) -> Array:
+	var have := (types(here[0]) if not here.is_empty() else []).duplicate()
+	var pool: Dictionary = _mag().terminal(w, from).pool
+	var best: Array = []
+	for skip in ["", "mag_bulk"]:                                  # a bulk car, or a supply car that carries it too
+		var some := ALL_CARS.duplicate()
+		some.erase(skip)
+		var cars: Array = _cars_from(L, some).map(func(t): return String(t))
+		if not cars.is_empty() and (best.is_empty() or _missing(_sum(_count(have), pool), cars).size() < _missing(_sum(_count(have), pool), best).size()):
+			best = cars
+	return best
+
+
+static func _sum(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate()
+	for key in b:
+		out[key] = int(out.get(key, 0)) + int(b[key])
+	return out
 
 
 ## The player's own choice of cars: a free train that stands here is made up anew; what is missing is bought.
@@ -654,9 +693,16 @@ static func _with_cars(w: SimWorld, fid: int, from: int, L: Dictionary, cars: Ar
 		return {"error": "These cars do not take that load."}
 	var T: Dictionary = _mag().terminal(w, from)
 	var best := {}
+	var why := ""
 	for id in ids(w):
 		var t := _train(w, id)
-		if int(t.owner) != fid or not _free(t) or int(t.at) != from or (_is_air(cars) and not _is_air(types(t)) and _home_error(w, int(t.home), cars, 0) != ""):
+		if int(t.owner) != fid or not _free(t):
+			continue
+		if int(t.at) != from:
+			why = "No free train stands in %s, and only there can it get other cars." % _name(w, from) if why == "" else why
+			continue
+		if _is_air(cars) and not _is_air(types(t)) and _home_error(w, int(t.home), cars, 0) != "":
+			why = _home_error(w, int(t.home), cars, 0)
 			continue
 		var have := _count(types(t))
 		for type in T.pool:
@@ -665,7 +711,7 @@ static func _with_cars(w: SimWorld, fid: int, from: int, L: Dictionary, cars: Ar
 		if best.is_empty() or buy.size() < best.buy.size():
 			best = {"train": int(id), "cars": cars.map(func(c): return String(c)), "buy": buy}
 	if best.is_empty():
-		return {"error": _none_free(w, fid, from)}
+		return {"error": why if why != "" else _none_free(w, fid, from)}
 	err = SimWorld.Network13.Stock13.can_spend_at(w, w.entities[from], _price(best.buy)) if not best.buy.is_empty() else ""
 	return best if err == "" else {"error": err}
 
@@ -784,7 +830,7 @@ static func _to_join(w: SimWorld, from: int, to: int, unit: Dictionary) -> Dicti
 		var units: Array = []
 		for other in (t.job.ids as Array).map(func(i): return Floor11.find_unit(w.entities[from], int(i))) + [unit]:
 			if not other.is_empty():
-				sizes.append([int(other.id), C9.millimetres(Content13.CARRY_MEASURED[String(other.def)])])
+				sizes.append([int(other.id), size_of(other)])
 				units.append(other)
 		bays += int(t.get("reserve", {}).get("bays", 0))
 		if assign(types(t), {"goods": {}, "sizes": sizes, "squad": []}).ids.is_empty() and _bays_free(w, to, units, bays, int(id)):
@@ -964,7 +1010,7 @@ static func _adopt(w: SimWorld, train: Dictionary) -> void:
 			best = int(id)
 			near = n
 	train.home = best
-	_say(w, train, "" if best >= 0 else "It has no home: no maglev terminal it can reach keeps less than two trains.")
+	_say(w, train, "" if best >= 0 else "It has no home: no maglev terminal it can reach keeps less than two trains%s." % (", or each keeps a train with an aircraft car already" if _is_air(types(train)) else ""))
 
 
 ## Why nothing moves where it stands, "" = it does.
@@ -1022,7 +1068,7 @@ static func _leave(w: SimWorld, train: Dictionary, claims: Dictionary) -> String
 			train.home = -1
 			_adopt(w, train)
 		if int(train.home) < 0:
-			return _put_down_here(w, train, String(train.reason))
+			return _put_down_here(w, train, String(train.reason), claims)
 	elif _gone(w, _goal(train), owner):
 		_give_up(w, train, ("%s is no longer yours." if _rail().holder(w, _goal(train)) != owner else "%s has no maglev terminal any more.") % _name(w, _goal(train)))
 		return String(train.reason)
@@ -1043,8 +1089,8 @@ static func _leave(w: SimWorld, train: Dictionary, claims: Dictionary) -> String
 		var why: String = _mag().shut(w, _mag().terminal(w, to))
 		why = "Waiting: %s" % (why if why != "" else way_error(w, here, to))
 		if String(train.leg) == "dest" and _sq().residents(train) > 0 and (here == int(train.job.from) or w.tick - int(train.mag.since) >= FULL_TICKS) and String(train.berth) != "BY":
-			return _put_down_here(w, train, why)                   # residents do not wait for a line: at home they walk, elsewhere they find a bed
-		return _put_down_here(w, train, why) if String(train.leg) == "home" else why
+			return _put_down_here(w, train, why, claims)                   # residents do not wait for a line: at home they walk, elsewhere they find a bed
+		return _put_down_here(w, train, why, claims) if String(train.leg) == "home" else why
 	var target: Dictionary = _mag().terminal(w, to)
 	var berths: Dictionary = target.berths.duplicate()
 	for b in claims.berths.get(to, []):
@@ -1190,9 +1236,16 @@ static func _change_track(w: SimWorld, train: Dictionary, berth: String) -> void
 	train.state = "run"
 
 
+## Aircraft get on or off here.
+static func _needs_crane(train: Dictionary) -> bool:
+	return _is_air(types(train)) and (not _mod().aboard(train).is_empty() or String(train.leg) == "source" and train.job.has("crafts"))
+
+
 ## It stands in its goal: the work begins when it is at a platform. From the by-pass it changes to one, or changes places with a train that has nothing to do here.
+## So does a train with an aircraft car from A2: only A1 has the crane.
 static func _draw_up(w: SimWorld, train: Dictionary, claims: Dictionary) -> String:
-	if String(train.berth) != "BY":
+	var from := String(train.berth)
+	if from != "BY" and not (from == "A2" and _needs_crane(train)):
 		_at_goal(w, train)
 		return String(train.reason)
 	var T: Dictionary = _mag().terminal(w, int(train.at))
@@ -1205,8 +1258,8 @@ static func _draw_up(w: SimWorld, train: Dictionary, claims: Dictionary) -> Stri
 	if who.is_empty():
 		return "Waiting for a free track in %s." % _name(w, int(train.at))
 	b = String(who.berth)
-	T.berths.BY = -1
-	_change_track(w, who, "BY")
+	T.berths[from] = -1
+	_change_track(w, who, from)
 	T.berths[b] = -1
 	train.mag.was = "wait"
 	train.mag.to = b
@@ -1627,11 +1680,14 @@ static func _at_goal(w: SimWorld, train: Dictionary) -> void:
 
 
 ## A load that has no way home comes off where the train stands, when this is a platform of its side; else it waits.
-static func _put_down_here(w: SimWorld, train: Dictionary, why: String) -> String:
-	if not _empty(train) and String(train.berth) != "BY" and _here_error(w, train) == "":
-		_begin_unload(w, train)
-		return ""
-	return why
+## From the by-pass it draws up to one first.
+static func _put_down_here(w: SimWorld, train: Dictionary, why: String, claims: Dictionary) -> String:
+	if _empty(train) or _here_error(w, train) != "":
+		return why
+	if String(train.berth) == "BY" or String(train.berth) == "A2" and _needs_crane(train):
+		return _draw_up(w, train, claims)
+	_begin_unload(w, train)
+	return ""
 
 
 static func _begin_load(w: SimWorld, train: Dictionary) -> void:
@@ -1646,7 +1702,7 @@ static func _begin_load(w: SimWorld, train: Dictionary) -> void:
 		if unit.is_empty():
 			_tr()._drop(w, train, int(id), {})
 		else:
-			sizes.append([int(id), C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])])
+			sizes.append([int(id), size_of(unit)])
 	var here := U.bunked_infantry(entrance).map(func(u): return int(u.id))
 	train.job.squad = train.job.squad.filter(func(id): return here.has(int(id)))
 	var load := {"goods": train.job.goods, "sizes": sizes, "squad": train.job.squad, "people": people}

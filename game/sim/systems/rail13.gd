@@ -243,7 +243,8 @@ static func _lay_step(w: SimWorld, track: Dictionary) -> String:
 	var link: Dictionary = w.sys_state.network13.links.get(int(track.link), {})
 	if holder(w, int(track.from)) != int(track.owner):
 		return "Paused: %s is not yours. Order the track from the other end." % name_of(w, int(track.from))
-	if not SimWorld.Network13.Links13.usable(w, link):
+	var rescue: bool = String(track.kind) == "maglev" and SimWorld.Network13.Maglev13.MagAttacks13.rescue_end(w, track) == int(track.from)   # slice 9: a train waits in it for the way home
+	if not rescue and not SimWorld.Network13.Links13.usable(w, link):
 		return "Paused: the link is %s." % String(link.get("state", "gone")) if String(link.get("state", "")) != "open" else "Paused: an end of the link is not secure."
 	if not U.bunker_has_power(w, entrance_of(w, int(track.from))):
 		return "Paused: no power in %s." % name_of(w, int(track.from))
