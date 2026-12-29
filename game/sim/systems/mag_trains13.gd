@@ -3,7 +3,7 @@ extends RefCounted
 ##   mag {berth (the track it stands on or runs to), v (milli-tiles a tick), block [[bunker, throat]] it holds now, reserve {bunker: berth} booked and not under it,
 ##        prio (index into MagPlan13.RANKS), phase "" | "out" | "in" (rolling between its berth and the throat's end), way (milli-tiles between it and the berth), since, dark [tick, tick], pw [{}, {}],
 ##        to?, was? (it changes tracks inside the terminal, and what it did before), aside? (it runs to this terminal only to make room: _clear_out), make? (ticks: cars being changed), dir?, plan?, stops?, stop? (what is loaded or unloaded, and where it must stand)}
-##   job {} | {kind "load", from, to, goods {key: n}, ids [vehicles], squad [soldiers], limit, ship?, known}
+##   job {} | {kind "load", from, to, goods {key: n}, ids [vehicles], squad [soldiers], limit, ship?, known, people?, until? (residents of an evacuation: squads13)}
 ## Safety: a docked train sets off only when every link of its way, the by-pass of every terminal it runs through and its berth at the end are free, and takes them in one go. So a train
 ## under way never waits for one that stands. One that stands and has nothing to do here makes room: to the other track or the by-pass (_make_room). Trains at home are at most two a
 ## terminal and there are three tracks, so the way home is never shut for good; one whose goal stays full takes its load home (_full_for_good).
@@ -47,6 +47,14 @@ static func _tr() -> GDScript:
 	return SimWorld.Network13.Rail13.Trains13
 
 
+static func _sq() -> GDScript:
+	return SimWorld.Network13.Maglev13.Squads13
+
+
+static func _mod() -> GDScript:                                    # LOG-05e: aircraft
+	return SimWorld.Network13.Maglev13.MagModules13
+
+
 static func _name(w: SimWorld, bunker: int) -> String:
 	return _rail().name_of(w, bunker)
 
@@ -66,7 +74,7 @@ static func _is_air(cars: Array) -> bool:
 
 
 static func _empty(train: Dictionary) -> bool:
-	return units_of(train).is_empty() and _tr().goods_of(train).is_empty()
+	return units_of(train).is_empty() and _tr().goods_of(train).is_empty() and _sq().residents(train) == 0 and _mod().aboard(train).is_empty()
 
 
 ## It stands in a berth: nothing of it moves.
@@ -98,9 +106,9 @@ static func _text(v: Variant) -> bool:                             # load.goods 
 
 # ---------------------------------------------------------------- the ways
 ## Trips13.find_route for this kind of track, kept until a link, a track or a terminal changes (a waiting train asks again and again).
-static func route(w: SimWorld, from: int, to: int) -> Array:
+static func route(w: SimWorld, from: int, to: int, ways: Array = []) -> Array:   # ways: _ways_now of this very moment, for who asks often
 	var memo: Dictionary = w.cache.get("mag13_routes", {})
-	var sig := _ways_now(w)
+	var sig := _ways_now(w) if ways.is_empty() else ways
 	if memo.get("sig", []) != sig:
 		memo = {"sig": sig, "ways": {}}
 		w.cache["mag13_routes"] = memo
@@ -114,7 +122,7 @@ static func _ways_now(w: SimWorld) -> Array:
 	var out: Array = []
 	var tracks: Dictionary = w.sys_state.rail13.tracks
 	for lid in _rail().sorted(tracks):
-		if _mag().is_maglev(tracks[lid]) and _rail().whole(tracks[lid]) and SimWorld.Network13.Links13.usable(w, w.sys_state.network13.links.get(lid, {})):
+		if _mag().is_maglev(tracks[lid]) and _rail().whole(tracks[lid]) and _mag().MagAttacks13.line_error(w, tracks[lid]) == "" and SimWorld.Network13.Links13.usable(w, w.sys_state.network13.links.get(lid, {})):
 			out.append(int(lid))
 	out.append(-1)
 	for id in _rail().sorted(_mag().state(w).terminals):
@@ -151,18 +159,8 @@ static func way_ticks(w: SimWorld, way: Array) -> int:
 static func way_error(w: SimWorld, from: int, to: int) -> String:
 	if from == to or not route(w, from, to).is_empty():
 		return ""
-	var tracks: Dictionary = w.sys_state.rail13.tracks
-	var seen := {from: true}
-	var again := true
-	while again:                      # would the laid tracks join them, were they whole and every terminal open?
-		again = false
-		for lid in _rail().sorted(tracks):
-			var t: Dictionary = tracks[lid]
-			if _mag().is_maglev(t) and int(t.done) >= int(t.length) and seen.has(int(t.a)) != seen.has(int(t.b)):
-				seen[int(t.a)] = true
-				seen[int(t.b)] = true
-				again = true
-	return "%s: the line is cut." % _name(w, to) if seen.has(to) else "No maglev link leads to %s." % _name(w, to)
+	var why: String = _mag().MagAttacks13.fault_between(w, from, to)   # what is wrong on the way the laid tracks would give
+	return "No maglev link leads to %s." % _name(w, to) if why == "" else "%s: %s." % [_name(w, to), why]
 
 
 # ---------------------------------------------------------------- what fits into which car
@@ -170,7 +168,7 @@ static func _car_for(key: String) -> Array:
 	return GOODS_CARS.get(key, ["mag_supply"])
 
 
-## Shares a load out over these cars. load {goods {key: n}, sizes [[id, [length, width, height]]], squad [ids]}. {cars [{goods, ids, squad}] beside `cars`, goods, ids, squad: what found no room}.
+## Shares a load out over these cars. load {goods {key: n}, sizes [[id, [length, width, height]]], squad [ids], people? n}. {cars [{goods, ids, squad, people?}] beside `cars`, goods, ids, squad, people: what found no room}.
 static func assign(cars: Array, load: Dictionary) -> Dictionary:
 	var out := {"cars": cars.map(func(_c): return {"goods": {}, "ids": [], "squad": []}), "goods": {}, "ids": [], "squad": []}
 	var keys: Array = load.goods.keys()
@@ -190,14 +188,26 @@ static func assign(cars: Array, load: Dictionary) -> Dictionary:
 			out.goods[key] = left
 	var sizes: Array = load.sizes
 	var squad: Array = load.squad
+	var people := int(load.get("people", 0))
+	var air: Array = load.get("air", [])                              # [[aircraft id, car type]]
 	for i in cars.size():
-		if String(cars[i]) == "mag_vehicle":
+		if not air.is_empty() and C9.CARS.get(String(cars[i]), {}).has("crafts"):
+			var fit := air.filter(func(a): return String(a[1]) == String(cars[i])).slice(0, int(C9.CARS[cars[i]].crafts))
+			out.cars[i].crafts = fit.map(func(a): return int(a[0]))
+			air = air.filter(func(a): return not fit.has(a))
+		elif String(cars[i]) == "mag_vehicle":
 			var n := MagPlan13.carrier_takes(sizes.map(func(s): return s[1]), C9.CARRIER)
 			out.cars[i].ids = sizes.slice(0, n).map(func(s): return int(s[0]))
 			sizes = sizes.slice(n)
 		elif String(cars[i]) == "mag_troop":
 			out.cars[i].squad = squad.slice(0, int(C9.CARS.mag_troop.soldiers))
 			squad = squad.slice(int(C9.CARS.mag_troop.soldiers))
+			if people > 0 and out.cars[i].squad.is_empty():           # soldiers or residents, not both in one car
+				out.cars[i].people = mini(people, int(C9.CARS.mag_troop.residents))
+				people -= int(out.cars[i].people)
+	if not air.is_empty():
+		out.crafts = air.map(func(a): return int(a[0]))
+	out.people = people
 	out.ids = sizes.map(func(s): return int(s[0]))
 	out.squad = squad.duplicate()
 	return out
@@ -206,7 +216,8 @@ static func assign(cars: Array, load: Dictionary) -> Dictionary:
 ## Everybody finds a place, and some of every good does. "all": every unit of the goods too.
 static func _fits(cars: Array, load: Dictionary) -> Dictionary:
 	var got := assign(cars, load)
-	return {"ok": got.ids.is_empty() and got.squad.is_empty() and got.goods.keys().all(func(k): return int(got.goods[k]) < int(load.goods[k])), "all": got.goods.is_empty()}
+	var some: bool = int(got.people) == 0 or int(got.people) < int(load.get("people", 0))
+	return {"ok": some and not got.has("crafts") and got.ids.is_empty() and got.squad.is_empty() and got.goods.keys().all(func(k): return int(got.goods[k]) < int(load.goods[k])), "all": got.goods.is_empty() and int(got.people) == 0}
 
 
 static func _count(cars: Array) -> Dictionary:
@@ -232,6 +243,12 @@ static func _cars_from(load: Dictionary, have: Dictionary) -> Array:
 	if not load.squad.is_empty():
 		want.mag_troop = load.squad.size()
 		room.mag_troop = int(C9.CARS.mag_troop.soldiers)
+	elif int(load.get("people", 0)) > 0:
+		want.mag_troop = int(load.people)
+		room.mag_troop = int(C9.CARS.mag_troop.residents)
+	for a in load.get("air", []):
+		want[a[1]] = int(want.get(a[1], 0)) + 1
+		room[a[1]] = int(C9.CARS[a[1]].crafts)
 	var cars: Array = []
 	for t in MagPlan13.cars_for(want, room, C9.CARS_MAX).cars:
 		if cars.count(t) < int(have.get(t, 0)):
@@ -452,7 +469,7 @@ static func _sent(w: SimWorld, cmd: Dictionary, bunker: int) -> Dictionary:
 
 
 ## Entry point (LOG-05g): "" when a train took this load {goods {key: n}, vehicles [ids], squads [soldier ids]}, else why none does.
-## opts: cars [types] (the player's choice: missing ones are bought), order (id of a standing order), prio (index into MagPlan13.RANKS).
+## opts: cars [types] (the player's choice: missing ones are bought), order (id of a standing order), prio (index into MagPlan13.RANKS), people (residents of an evacuation, as many as find a seat).
 static func start(w: SimWorld, fid: int, from: int, to: int, load: Dictionary, opts := {}) -> String:
 	var p := plan(w, fid, from, to, load, opts)
 	if String(p.error) == "":
@@ -465,7 +482,8 @@ static func plan(w: SimWorld, fid: int, from: int, to: int, load: Dictionary, op
 	var L := _read(load)
 	if L.is_empty():
 		return {"error": NOT_VALID}
-	if L.goods.is_empty() and L.vehicles.is_empty() and L.squads.is_empty() and L.crafts.is_empty():
+	L.people = int(opts.get("people", 0))
+	if L.goods.is_empty() and L.vehicles.is_empty() and L.squads.is_empty() and L.crafts.is_empty() and L.people == 0:
 		return {"error": "Choose something to send."}
 	if to == from or not w.sys_state.network13.bunkers.has(to) or _rail().holder(w, to) != fid:
 		return {"error": "Choose another bunker of yours as the destination."}
@@ -534,13 +552,14 @@ static func _load_error(w: SimWorld, fid: int, from: int, to: int, L: Dictionary
 		bays += _rail().bays_of(unit)
 	if bays > 0 and not _bays_free(w, to, L.vehicles.map(func(id): return Floor11.find_unit(entrance, int(id))), bays, -1):
 		return "%s has no free bay for that." % _name(w, to)
-	var here := U.bunked_infantry(entrance)
 	for id in L.squads:
-		if not here.any(func(u): return int(u.id) == int(id) and not u.has("force13")):
-			return "Choose soldiers who rest in this bunker."
+		var why: String = _sq().soldier_error(w, entrance, int(id))
+		if why != "":
+			return why
 	L.squad = L.squads
 	if not L.crafts.is_empty():
-		return "The air wing is not on in this match." if not w.sys_state.has("air_wing13") else NOT_BUILT   # LOG-05e: AirWing13.move_craft (job S4)
+		L.air = []
+		return _mod().load_error(w, fid, from, to, L.crafts, L.air)      # LOG-05e
 	return ""
 
 
@@ -578,11 +597,12 @@ static func _pick(w: SimWorld, fid: int, from: int, L: Dictionary) -> Dictionary
 	var best: Array = []
 	var here: Array = []
 	var free := 0
+	var ways := _ways_now(w)
 	for id in ids(w):
 		var t := _train(w, id)
 		if int(t.owner) != fid or not _free(t):
 			continue
-		var out := route(w, int(t.at), from)
+		var out := route(w, int(t.at), from, ways)
 		if int(t.at) != from and out.is_empty():
 			continue
 		free += 1
@@ -663,8 +683,14 @@ static func _begin(w: SimWorld, p: Dictionary) -> void:
 	if not p.cars.is_empty():
 		_change_cars(w, train, p.cars, p.buy)
 	train.job = {"kind": "load", "from": from, "to": to, "goods": L.goods.duplicate(), "ids": [], "squad": L.squad.duplicate(), "limit": 0, "known": 0}
+	if int(L.people) > 0:
+		train.job.people = int(L.people) - int(assign(types(train), L).people)
+		train.job.until = w.tick + 2 * int(p.ticks) + C4.BOARD_LIMIT
 	if not L.goods.is_empty():
 		_open_shipment(w, train, int(p.opts.get("order", -1)))
+	if not L.crafts.is_empty():
+		train.job.crafts = L.crafts.duplicate()
+		_mod().ship(w, train, L.crafts, to)
 	var vehicles: Array = L.vehicles.map(func(id): return Floor11.find_unit(entrance, int(id)))
 	var bays := 0
 	for unit in vehicles:
@@ -838,6 +864,7 @@ static func order(w: SimWorld, cmd: Dictionary) -> void:
 			if String(train.state) in ["idle", "wait"]:
 				train.reason = ""
 		"recall":
+			_sq().recalled(w, train)
 			_give_up(w, train, "The train was called back.")
 		"home":
 			train.home = int(cmd.bunker_id)
@@ -945,6 +972,9 @@ static func _wait(w: SimWorld, train: Dictionary) -> void:
 
 
 static func _go_home(w: SimWorld, train: Dictionary) -> void:
+	for id in train.job.get("crafts", []):                         # who is not aboard by now stays here
+		if _mod().coming(w, train, int(id)):
+			_mod().unship(w, int(id))
 	train.job = {}
 	train.leg = "home"
 	train.mag.prio = MagPlan13.RANKS.size() - 1
@@ -993,6 +1023,8 @@ static func _leave(w: SimWorld, train: Dictionary, claims: Dictionary) -> String
 	if way.is_empty():
 		var why: String = _mag().shut(w, _mag().terminal(w, to))
 		why = "Waiting: %s" % (why if why != "" else way_error(w, here, to))
+		if String(train.leg) == "dest" and _sq().residents(train) > 0 and (here == int(train.job.from) or w.tick - int(train.mag.since) >= FULL_TICKS) and String(train.berth) != "BY":
+			return _put_down_here(w, train, why)                   # residents do not wait for a line: at home they walk, elsewhere they find a bed
 		return _put_down_here(w, train, why) if String(train.leg) == "home" else why
 	var target: Dictionary = _mag().terminal(w, to)
 	var berths: Dictionary = target.berths.duplicate()
@@ -1265,7 +1297,13 @@ static func _roll_out(w: SimWorld, train: Dictionary) -> void:
 		var T: Dictionary = _mag().terminal(w, here)
 		var side := ""
 		if m.has("to"):
-			side = "E" if not int(_throat(T, "W").train) in [-1, int(train.id)] else "W"
+			side = "E" if not int(_throat(T, "W").train) in [-1, int(train.id)] or _mag().MagAttacks13.throat_error(w, T, "W") != "" else "W"
+			if (m.block as Array).is_empty() and _mag().MagAttacks13.throat_error(w, T, side) != "":
+				_say(w, train, "Waiting: %s." % _mag().MagAttacks13.throat_error(w, T, side))
+				return
+		elif not _next_ok(w, train, 0):                            # cut or wrecked before it moved
+			_back_in(w, train)
+			return
 		else:
 			side = _mag().throat(w.sys_state.rail13.tracks[int(train.route[0])], here)
 		if (m.block as Array).size() > 0:
@@ -1287,11 +1325,16 @@ static func _roll_out(w: SimWorld, train: Dictionary) -> void:
 		m.reserve[here] = String(m.stood)
 		m.erase("stood")
 		_free_throats(w, train)
-	else:                                                          # the way was cut or shut meanwhile: back into its berth
-		_drop_ahead(w, train, [])
-		train.route = []
-		m.berth = String(train.berth)
-		m.phase = "in"
+	else:                                                          # the way was cut or shut meanwhile
+		_back_in(w, train)
+
+
+## Back into the berth it was leaving.
+static func _back_in(w: SimWorld, train: Dictionary) -> void:
+	_drop_ahead(w, train, [])
+	train.route = []
+	train.mag.berth = String(train.berth)
+	train.mag.phase = "in"
 
 
 ## The way it set off for is still worth it: its goal is this side's (what is only shut for now is waited for outside).
@@ -1352,13 +1395,13 @@ static func _enter(w: SimWorld, train: Dictionary, bunker: int) -> void:
 static func _next_ok(w: SimWorld, train: Dictionary, i: int) -> bool:
 	var lid := int(train.route[i])
 	var track: Dictionary = w.sys_state.rail13.tracks.get(lid, {})
-	return not track.is_empty() and _rail().whole(track) and int(track.lock) == int(train.id) and SimWorld.Network13.Links13.usable(w, w.sys_state.network13.links.get(lid, {}))
+	return not track.is_empty() and _rail().whole(track) and _mag().MagAttacks13.line_error(w, track) == "" and int(track.lock) == int(train.id) and SimWorld.Network13.Links13.usable(w, w.sys_state.network13.links.get(lid, {}))
 
 
 ## Milli-tiles to the nearest cut tile ahead in this direction, -1 = none. The tile it stands on does not count.
 static func _to_cut(track: Dictionary, pos: int, dir: int) -> int:
 	var best := -1
-	for t in track.cut:
+	for t in _mag().MagAttacks13.cuts(track):                      # trough or power line
 		var n := int(t) * 1000 - pos if dir > 0 else pos - (int(t) + 1) * 1000
 		if n >= 0 and (best < 0 or n < best):
 			best = n
@@ -1383,6 +1426,9 @@ static func _dark_end(w: SimWorld, train: Dictionary, track: Dictionary) -> Stri
 		var T: Dictionary = _mag().terminal(w, bunker)
 		if int(train.mag.dark[i]) > w.tick or (not T.is_empty() and _mag().power_error(w, T) != ""):
 			return "No power for the line in %s." % _name(w, bunker)
+		var sub: String = "" if T.is_empty() else _mag().MagAttacks13.shut(w, T)
+		if sub != "":                                              # it feeds the line from there
+			return "No power for the line: %s" % sub
 	return ""
 
 
@@ -1397,7 +1443,7 @@ static func _in_link(w: SimWorld, train: Dictionary) -> void:
 	var why := dark
 	var lost := false
 	if cut >= 0:
-		why = "the track is cut ahead"
+		why = "the track is cut ahead" if (track.line.cut as Array).is_empty() or _to_cut({"cut": track.cut, "line": {"cut": []}}, int(train.pos), dir) == cut else "the power line is cut ahead"
 	elif _gone(w, node, int(train.owner)):
 		lost = true
 		why = "%s is lost" % _name(w, node)
@@ -1452,6 +1498,9 @@ static func _run_in(w: SimWorld, train: Dictionary, node: int, _left: int) -> St
 		return "Waiting outside %s: %s" % [_name(w, node), shut]
 	var i := int(train.i)
 	var side: String = _mag().throat(w.sys_state.rail13.tracks[int(train.lk)], node)
+	var wreck: String = _mag().MagAttacks13.throat_error(w, _mag().terminal(w, node), side)
+	if wreck != "":
+		return "Waiting outside %s: %s." % [_name(w, node), wreck]
 	if i < (train.route as Array).size() - 1:
 		if _next_ok(w, train, i + 1) and _has_berth(w, train, node) and _still_ours(w, train):
 			var out: String = _mag().throat(w.sys_state.rail13.tracks[int(train.route[i + 1])], node)
@@ -1526,7 +1575,7 @@ static func _turn(w: SimWorld, train: Dictionary, why: String) -> void:
 	var line: String = _rail().line_name(w, track)
 	_free_throats(w, train)
 	if _to_cut(track, int(train.pos), -int(train.dir)) >= 0:
-		_hold(w, train, "Stopped in the tunnel %s: %s, and behind too. Relay it." % [line, why])
+		_hold(w, train, "Stopped in the tunnel %s: %s, and behind too. Crews relay it as soon as it is safe." % [line, why])
 		return
 	var behind := _end_ahead(track, -int(train.dir))
 	if _gone(w, behind, int(train.owner)) or not _has_berth(w, train, behind) and not _rebook(w, train, behind):
@@ -1567,6 +1616,10 @@ static func _put_down_here(w: SimWorld, train: Dictionary, why: String) -> Strin
 
 
 static func _begin_load(w: SimWorld, train: Dictionary) -> void:
+	var people: int = _sq().still_here(w, train)
+	if train.job.has("people") and people == 0:
+		_give_up(w, train, "The evacuation is over.")
+		return
 	var entrance: Dictionary = w.entities[int(train.at)]
 	var sizes: Array = []
 	for id in (train.job.ids as Array).duplicate():
@@ -1577,17 +1630,24 @@ static func _begin_load(w: SimWorld, train: Dictionary) -> void:
 			sizes.append([int(id), C9.millimetres(Content13.CARRY_MEASURED[String(unit.def)])])
 	var here := U.bunked_infantry(entrance).map(func(u): return int(u.id))
 	train.job.squad = train.job.squad.filter(func(id): return here.has(int(id)))
-	var got := assign(types(train), {"goods": train.job.goods, "sizes": sizes, "squad": train.job.squad})
+	var load := {"goods": train.job.goods, "sizes": sizes, "squad": train.job.squad, "people": people}
+	if train.job.has("crafts"):
+		load.air = _mod().waiting(w, train)
+	var got := assign(types(train), load)
+	for id in got.get("crafts", []):                               # no room: it stays
+		_mod().unship(w, int(id))
 	for id in got.ids:                                             # joined, and the cars are others now
 		_tr()._drop(w, train, int(id), Floor11.find_unit(entrance, int(id)))
 	var ship: Dictionary = _tr()._ship(w, train)
 	if not ship.is_empty():
 		ship.state = "loading"
 		ship.reason = ""
+		for key in ship.want:                                      # what its cars take: Freight13.inbound counts on it until the last one is full
+			ship.want[key] = int(ship.want[key]) - int(got.goods.get(key, 0))
 	train.job.limit = w.tick + C4.BOARD_LIMIT
 	train.mag.plan = got.cars
 	train.state = "loading"
-	_open_bays(w, train, "in", range(got.cars.size()).filter(func(i): return not (got.cars[i].goods.is_empty() and got.cars[i].ids.is_empty() and got.cars[i].squad.is_empty())))
+	_open_bays(w, train, "in", range(got.cars.size()).filter(func(i): return not (got.cars[i].goods.is_empty() and got.cars[i].ids.is_empty() and got.cars[i].squad.is_empty()) or got.cars[i].has("people") or not got.cars[i].get("crafts", []).is_empty()))
 
 
 static func _begin_unload(w: SimWorld, train: Dictionary) -> void:
@@ -1597,7 +1657,7 @@ static func _begin_unload(w: SimWorld, train: Dictionary) -> void:
 		ship.reason = ""
 	train.state = "unloading"
 	train.mag.put = {}
-	_open_bays(w, train, "out", range(train.cars.size() - 1).filter(func(i): return not (train.cars[i + 1].goods.is_empty() and _mag().car_units(train.cars[i + 1]).is_empty())))
+	_open_bays(w, train, "out", range(train.cars.size() - 1).filter(func(i): return not (train.cars[i + 1].goods.is_empty() and _mag().car_units(train.cars[i + 1]).is_empty()) or _sq().seats_taken(train.cars[i + 1]) > 0 or train.cars[i + 1].has("crafts")))
 
 
 ## `work`: indexes of the cars (the nose not counted) that have something to do. A train that stands right for all of them stops once.
@@ -1638,10 +1698,19 @@ static func _open_stop(w: SimWorld, train: Dictionary) -> void:
 			what = "vehicle"
 			n = (car.units if out else m.plan[int(q[0])].ids).size()
 			per = C9.VEHICLE_TICKS
+		elif C9.CARS[car.type].has("crafts"):
+			what = "craft"
+			n = (_mod().car_crafts(car) if out else m.plan[int(q[0])].get("crafts", [])).size()
+			per = _mod().CRANE_TICKS
 		elif String(car.type) == "mag_troop":
 			what = "squad"
 			n = (car.squad if out else m.plan[int(q[0])].squad).size()
 			per = C9.SQUAD_TICKS
+			var folk: int = _sq().seats_taken(car) if out else int(m.plan[int(q[0])].get("people", 0))
+			if folk > 0:
+				what = "people"
+				n = (folk + _sq().GROUP - 1) / _sq().GROUP
+				per = _sq().GROUP * _sq().RESIDENT_TICKS
 		var total: int = 2 * C9.BAY_OPEN + n * per
 		T.bays[_bay(train, int(q[1]))].job = {"train": int(train.id), "car": int(q[0]), "dir": String(m.dir), "what": what, "left": total, "total": total, "n": n, "done": 0, "per": per, "pause": ""}
 
@@ -1750,6 +1819,10 @@ static func _actor(T: Dictionary, unit_id: int) -> Dictionary:
 static func _board(w: SimWorld, train: Dictionary, car: Dictionary, job: Dictionary, bay: String) -> String:
 	var entrance: Dictionary = w.entities[int(train.at)]
 	var plan: Dictionary = train.mag.plan[int(job.car)]
+	if String(job.what) == "people":
+		return _sq().board(w, train, car, int(plan.people))
+	if String(job.what) == "craft":
+		return _mod().board(w, train, car, int(plan.crafts[int(job.done)]))
 	if String(job.what) == "squad":
 		var id := int(plan.squad[int(job.done)])
 		if bool(_mag().terminal(w, int(train.at)).get("hall", false)):
@@ -1794,6 +1867,10 @@ static func _board(w: SimWorld, train: Dictionary, car: Dictionary, job: Diction
 static func _get_off(w: SimWorld, train: Dictionary, car: Dictionary, what: String, bay: String) -> String:
 	var bunker := int(train.at)
 	var entrance: Dictionary = w.entities[bunker]
+	if what == "people":
+		return _sq().get_off(w, train, car)
+	if what == "craft":
+		return _mod().unboard(w, train, car)
 	if what == "squad":
 		var soldier: Dictionary = car.squad.pop_front()
 		if bool(_mag().terminal(w, bunker).get("hall", false)):
@@ -1937,6 +2014,8 @@ static func forgotten(w: SimWorld, train: Dictionary) -> void:
 			if int(T.throats[side].train) == int(train.id):
 				T.throats[side].train = -1
 	_shut_bays(w, train)
+	_sq().lost(w, train)
+	_mod().train_lost(w, train)
 
 
 ## Maglev13.on_entrance_destroyed, before the terminal and the trains in it go: bookings and reserves (Maglev13.lose_terminal takes the homes).
@@ -1992,7 +2071,7 @@ static func rows(w: SimWorld, fid: int) -> Array:
 		out.append({"id": int(id), "name": String(train.name), "cars": types(train), "state": String(train.state), "leg": String(train.leg), "at": int(train.at), "home": int(train.home), "to": goal,
 			"at_name": _name(w, int(train.at)) if int(train.at) >= 0 else "", "home_name": _name(w, int(train.home)) if int(train.home) >= 0 else "", "to_name": _name(w, goal) if goal >= 0 else "",
 			"goods": _tr().goods_of(train), "vehicles": units_of(train).map(func(u): return _rail().unit_name(u)), "load": train.cars.slice(1).map(func(c): return {"type": String(c.type),
-				"goods": (c.goods as Dictionary).duplicate(), "vehicles": (c.units as Array).map(func(u): return _rail().unit_name(u)), "soldiers": (c.squad as Array).size()}),
+				"goods": (c.goods as Dictionary).duplicate(), "vehicles": (c.units as Array).map(func(u): return _rail().unit_name(u)), "soldiers": (c.squad as Array).size(), "crafts": _mod().car_crafts(c).duplicate(), "residents": _sq().seats_taken(c)}), "residents": _sq().residents(train),
 			"hp": int(train.hp), "max_hp": int(train.max_hp), "hold": bool(train.hold), "reason": String(train.reason), "pose": _tr().pose(w, train), "order_errors": orders})
 	return out
 
@@ -2025,8 +2104,10 @@ static func check(w: SimWorld) -> Array[String]:
 		for i in range(1, t.cars.size()):
 			var car: Dictionary = t.cars[i]
 			if (car.units as Array).size() > int(C9.CARS[car.type].get("vehicles", 0)) or (car.squad as Array).size() > int(C9.CARS[car.type].get("soldiers", 0)) \
-					or car.goods.keys().any(func(k): return not _car_for(String(k)).has(String(car.type))):
+					or car.goods.keys().any(func(k): return not _car_for(String(k)).has(String(car.type))) or _mod().car_crafts(car).size() > int(C9.CARS[car.type].get("crafts", 0)) \
+					or int(car.craft_id) != int((_mod().car_crafts(car) + [-1])[0]):
 				errors.append("Train %d has a load in its %s that does not belong there." % [int(id), car.type])
+		errors.append_array(_sq().check(w, t))
 	for id in _rail().sorted(_mag().state(w).terminals):
 		var T: Dictionary = _mag().state(w).terminals[id]
 		for b in ["A1", "A2", "BY"]:

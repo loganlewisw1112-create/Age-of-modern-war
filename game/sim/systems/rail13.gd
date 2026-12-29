@@ -149,10 +149,19 @@ static func whole(track: Dictionary) -> bool:
 	return int(track.done) >= int(track.length) and (track.cut as Array).is_empty()
 
 
+## Slice 9, with the maglev on: a link of another side that this one has neither found nor holds an end of. No refusal may tell that it is there.
+static func mag_secret(w: SimWorld, fid: int, link: Dictionary) -> bool:
+	if int(link.get("owner", fid)) == fid or not SimWorld.Network13.Maglev13.on(w):
+		return false
+	return not SimWorld.Network13.Raids13.seen(w, fid, int(link.id)) and not _ends(w, link).any(func(b): return int(b) >= 0 and holder(w, int(b)) == fid)
+
+
 static func lay_error(w: SimWorld, fid: int, link_id: int, bunker: int, kind := "rail") -> String:
 	var link: Dictionary = w.sys_state.network13.links.get(link_id, {})
 	if link.is_empty():
 		return "Choose an open link."
+	if mag_secret(w, fid, link):
+		return "Choose an open link."   # slice 9: as for a link that is not there
 	if int(link.get("owner", fid)) != fid:
 		return SimWorld.Network13.Links13.NOT_BORED_BY_YOU
 	if not _ends(w, link).has(bunker):
@@ -238,6 +247,8 @@ static func _lay_step(w: SimWorld, track: Dictionary) -> String:
 		return "Paused: the link is %s." % String(link.get("state", "gone")) if String(link.get("state", "")) != "open" else "Paused: an end of the link is not secure."
 	if not U.bunker_has_power(w, entrance_of(w, int(track.from))):
 		return "Paused: no power in %s." % name_of(w, int(track.from))
+	if String(track.kind) == "maglev" and SimWorld.Network13.Maglev13.MagAttacks13.gang_error(w, track) != "":   # slice 9: crews go back by themselves, not among raiders
+		return SimWorld.Network13.Maglev13.MagAttacks13.gang_error(w, track)
 	var k := C4.kind(String(track.kind))
 	if int(track.ticks) <= 0:
 		if not SimWorld.Network13.Stock13.spend_at(w, entrance_of(w, int(track.from)), {"ore": int(k.ore)}, "rail13_track"):
@@ -273,9 +284,11 @@ static func cut_track(w: SimWorld, link_id: int, tiles: Array, cause: String, by
 	if hit < 0:
 		return false
 	track.cut.sort()
-	if String(track.kind) == "maglev":
-		SimWorld.Network13.Maglev13.MagAttacks13.on_cut(w, track, tiles, by)   # slice 9
-	w.emit("Rail13TrackCut", {"owners": [int(track.owner)], "link_id": link_id, "tile": hit, "cause": cause, "by": by})
+	var ev := {"owners": [int(track.owner)], "link_id": link_id, "tile": hit, "cause": cause, "by": by}
+	if String(track.kind) == "maglev":   # slice 9
+		SimWorld.Network13.Maglev13.MagAttacks13.on_cut(w, track, tiles, by)
+		ev.merge({"kind": "maglev", "quiet": SimWorld.Network13.Maglev13.MagAttacks13.grid_tells(w, [link_id])})
+	w.emit("Rail13TrackCut", ev)
 	return true
 
 
@@ -313,7 +326,7 @@ static func passes(w: SimWorld, link: Dictionary, a: int, b: int, from: int, to:
 	if track.is_empty() or String(track.kind) != kind or not whole(track):
 		return false
 	if kind == "maglev":
-		return SimWorld.Network13.Maglev13.passes(w, a, b)   # slice 9: terminals instead of stations and hubs
+		return SimWorld.Network13.Maglev13.MagAttacks13.line_error(w, track) == "" and SimWorld.Network13.Maglev13.passes(w, a, b)   # slice 9: terminals instead of stations and hubs
 	if a == from and not serves(w, a, link) and not hub_open(w, a):   # a stop between was asked for its hub on the way in
 		return false
 	return serves(w, b, link) if b == to else hub_open(w, b)

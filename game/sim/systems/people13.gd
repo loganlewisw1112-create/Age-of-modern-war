@@ -59,6 +59,8 @@ static func tick(w: SimWorld) -> void:
 				people[id] = _found(entrance)
 				Life13.of(w, entrance)
 	Evac13.tick(w)   # POP-05
+	if w.tick % C3.PEOPLE_TICKS == 0 and SimWorld.Network13.Maglev13.on(w):
+		SimWorld.Network13.Maglev13.Squads13.people_step(w)   # slice 9: who sits in a train eats and breathes there
 	if w.tick % C3.PEOPLE_TICKS != 0 or live.is_empty():
 		return
 	for id in (SimWorld.Network13.Far13.due(w, live) if w.sys_state.has("far13") else live):   # slice 9: a distant bunker is summed up later

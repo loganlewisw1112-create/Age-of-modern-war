@@ -559,8 +559,11 @@ func test_another_side_neither_lays_nor_takes_up() -> void:
 		return
 	w.step()
 	var secret := w.preview_command(_up(999999).merged({"issuer": 1}, true))
+	check_eq(w.preview_command(_up(f[3]).merged({"issuer": 1}, true)), secret, "a maglev it has not found: the same words as for no link at all (DEF-04)")
+	check_eq(w.preview_command(_lay(f[3]).merged({"issuer": 1}, true)), w.preview_command(_lay(999999).merged({"issuer": 1}, true)), "to lay in it too")
+	SimWorld.Network13.Raids13._mark_seen(w, 1, f[3])
 	var found := w.preview_command(_up(f[3]).merged({"issuer": 1}, true))
-	check_eq(found, SimWorld.Network13.Links13.NOT_BORED_BY_YOU, "the same words as every other order at another side's link")
+	check_eq(found, SimWorld.Network13.Links13.NOT_BORED_BY_YOU, "found: the same words as every other order at another side's link")
 	check(secret != "" and found != "" and w.sys_state.rail13.tracks.has(f[3]), "refused: %s / %s" % [secret, found])
 	check(not found.contains("train") and not found.contains("Bunker"), "it learns nothing of the line: %s" % found)
 	w.sys_state.network13.links[f[3]].owner = 0

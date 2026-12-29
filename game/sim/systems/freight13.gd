@@ -106,9 +106,12 @@ static func inbound(w: SimWorld, bunker_id: int, key: String) -> int:
 	var n := 0
 	for sid in _sorted(ships):
 		var ship: Dictionary = ships[sid]
-		if int(ship.to) != bunker_id or bool(ship.get("delivered", false)) or not BEFORE_DELIVERY.has(String(ship.state)):
+		var by_car := ship.has("train") and String(ship.state) in ["loading", "unloading"] and SimWorld.Network13.Maglev13.Squads13.by_car(w, ship)   # slice 9
+		if int(ship.to) != bunker_id or bool(ship.get("delivered", false)) or not (BEFORE_DELIVERY.has(String(ship.state)) or by_car):
 			continue
 		var goods: Dictionary = ship.get("goods", {})
+		if by_car and String(ship.state) == "loading":
+			goods = {}   # its cars are filled one after another: all that was asked for is on its way
 		n += int(goods.get(key, 0)) if not goods.is_empty() else int(ship.get("want", {}).get(key, 0))
 	return n
 
@@ -248,10 +251,11 @@ static func _clearing_needed(w: SimWorld, order: Dictionary, text: String) -> bo
 # ---------------------------------------------------------------- commands (D7)
 static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
 	var mag: bool = SimWorld.Network13.Maglev13.on(w)   # slice 9: `by`, "maglev" or none
-	if mag and cmd.has("by") and typeof(cmd.by) != TYPE_STRING:
+	if mag and (not SimWorld.Network13.Maglev13.Squads13.by_ok(cmd) or cmd.has("to_bunker") and not _whole(cmd.to_bunker)):
 		return INVALID
 	if String(cmd.get("type", "")) == "network13_keep":
-		return _keep_error(w, cmd, entrance)
+		var why := _keep_error(w, cmd, entrance)
+		return SimWorld.Network13.Maglev13.Squads13.keep_error(w, cmd, entrance) if why == "" and mag else why
 	var err := _ship_error(w, cmd, entrance)
 	return SimWorld.Network13.Maglev13.Squads13.ship_error(w, cmd, entrance, err) if mag else err
 

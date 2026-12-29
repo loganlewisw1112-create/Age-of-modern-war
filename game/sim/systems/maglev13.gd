@@ -37,7 +37,7 @@ const BERTHS := ["A1", "A2", "BY", "H1", "H2"]
 const SHAPES := {
 	"maglev13_build": [{"building_id": "num", "floor_id": "num"}, {}],
 	"maglev13_take_up": [{"link_id": "num"}, {"building_id": "num"}],
-	"maglev13_module": [{"building_id": "num", "module": "text"}, {"on": "flag"}],
+	"maglev13_module": [{"building_id": "num", "module": "text"}, {"on": "flag", "cancel": "flag", "act": "text", "unit_id": "num"}],
 	"maglev13_train": [{"building_id": "num", "cars": "list"}, {}],
 	"maglev13_layout": [{"name": "text"}, {"cars": "list", "drop": "flag", "building_id": "num"}],
 	"maglev13_send": [{"building_id": "num", "to": "num", "load": "dict"}, {"cars": "list"}],
@@ -373,6 +373,7 @@ static func lose_terminal(w: SimWorld, bunker: int, by: int, reason: String) -> 
 static func _lose_contents(w: SimWorld, T: Dictionary, entrance: Dictionary, by: int) -> void:
 	state(w).terminals.erase(int(T.bunker))
 	Yard13.forget(w, T)
+	MagModules13.lose_all(w, T, by)
 	for id in w.sys_state.rail13.trains:   # one that calls it home looks for another
 		var train: Dictionary = w.sys_state.rail13.trains[id]
 		if is_maglev(train) and int(train.home) == int(T.bunker):
@@ -403,6 +404,7 @@ static func units_in(T: Dictionary) -> Array:
 		out.append_array(T.actors[id].get("units", []))
 	for car in parked_cars(T):
 		out.append_array(car_units(car))
+	out.append_array(MagModules13.units_in(T))
 	out.append_array(MagHeavy13.units_in(T))
 	return out
 
@@ -414,6 +416,8 @@ static func clear_error(w: SimWorld, entrance: Dictionary, floor: Dictionary) ->
 		return ""
 	if BERTHS.any(func(b): return int(T.berths[b]) >= 0):
 		return "A train stands in the maglev terminal or is on its way to it."
+	if not MagModules13.here(T).is_empty():
+		return "Empty the maglev terminal first: aircraft stand in its air transfer hangar."
 	return "" if units_in(T).is_empty() and parked_cars(T).is_empty() else "Empty the maglev terminal first: vehicles or cars stand in it."
 
 
@@ -470,6 +474,8 @@ static func passes(w: SimWorld, a: int, b: int) -> bool:
 
 static func take_up_error(w: SimWorld, fid: int, link_id: int) -> String:
 	var link: Dictionary = w.sys_state.network13.links.get(link_id, {})
+	if not link.is_empty() and _rail().mag_secret(w, fid, link):
+		return "This link carries no track."
 	if not link.is_empty() and int(link.get("owner", fid)) != fid:
 		return SimWorld.Network13.Links13.NOT_BORED_BY_YOU
 	var track: Dictionary = w.sys_state.rail13.tracks.get(link_id, {})
@@ -517,6 +523,7 @@ static func tick(w: SimWorld) -> void:
 		MagModules13.step(w, T)
 		MagHeavy13.step(w, T)
 		MagAttacks13.step(w, T)
+	MagAttacks13.tick(w)
 	MagTrains13.tick(w)
 
 
@@ -576,7 +583,7 @@ static func page(w: SimWorld, fid: int) -> Dictionary:
 		var floor := terminal_floor(w.entities[id])
 		if not T.is_empty():
 			out.terminals.append({"bunker": int(id), "name": _rail().name_of(w, int(id)), "floor_id": int(T.floor_id), "reason": shut(w, T), "power": power_error(w, T),
-				"hp": int(T.hp), "max_hp": C9.TERMINAL_HP, "berths": T.berths.duplicate(), "pool": T.pool.duplicate(), "jobs": T.jobs.duplicate(true)})
+				"hp": int(T.hp), "max_hp": C9.TERMINAL_HP, "berths": T.berths.duplicate(), "pool": T.pool.duplicate(), "jobs": T.jobs.duplicate(true), "modules": MagModules13.rows(w, T)}.merged(MagAttacks13.row(w, T)))
 		elif not floor.is_empty():
 			out.building.append({"bunker": int(id), "name": _rail().name_of(w, int(id)), "floor_id": int(floor.id), "left": int(floor.room.get("remaining_ticks", 0)), "total": int(C9.TERMINAL_FLOOR.ticks)})
 	for id in sorted(w.sys_state.network13.links):
@@ -588,7 +595,7 @@ static func page(w: SimWorld, fid: int) -> Dictionary:
 		var bunker: int = ends[0] if int(ends[0]) >= 0 and _rail().holder(w, int(ends[0])) == fid else ends[1]
 		out.tracks.append({"link_id": int(id), "a": int(ends[0]), "b": int(ends[1]), "a_name": _rail().name_of(w, int(ends[0])), "b_name": _rail().name_of(w, int(ends[1])), "kind": String(track.get("kind", "")),
 			"done": int(track.get("done", 0)), "length": int(link.length), "cut": (track.get("cut", []) as Array).size(), "laying": bool(track.get("laying", false)), "reason": String(track.get("pause", "")),
-			"train": int(track.get("lock", -1)), "lay_error": _rail().lay_error(w, fid, int(id), bunker, MAGLEV), "take_up_error": take_up_error(w, fid, int(id)), "take_up_ore": take_up_ore(track) if not track.is_empty() else 0})
+			"train": int(track.get("lock", -1)), "lay_error": _rail().lay_error(w, fid, int(id), bunker, MAGLEV), "take_up_error": take_up_error(w, fid, int(id)), "take_up_ore": take_up_ore(track) if not track.is_empty() else 0}.merged(MagAttacks13.track_row(w, track)))
 	return out
 
 
