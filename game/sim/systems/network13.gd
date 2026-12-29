@@ -20,6 +20,12 @@ const Attacks13 = preload("res://sim/systems/attacks13.gd")   # slice 4: raiders
 const Command13 = preload("res://sim/systems/command13.gd")   # slice 4: the Security + command floor
 const BorerParts13 = preload("res://sim/systems/borer_parts13.gd")   # slice 4 DEF-05: a borer's parts
 const Signature13 = preload("res://sim/systems/signature13.gd")   # slice 4 DEF-06: how far a borer is heard
+const Finds13 = preload("res://sim/systems/finds13.gd")   # slice 6, all six only with sys_state.finds13
+const Lab13 = preload("res://sim/systems/lab13.gd")
+const Refine13 = preload("res://sim/systems/refine13.gd")
+const Spoil13 = preload("res://sim/systems/spoil13.gd")
+const Raids13S6 = preload("res://sim/systems/raids13_s6.gd")
+const Cave13 = preload("res://sim/systems/cave13.gd")
 
 const AirTube13 = preload("res://sim/systems/air_tube13.gd")   # slice 5: launch tube, portal, pad, launch control
 const AirWing13 = preload("res://sim/systems/air_wing13.gd")   # slice 5: factories, hangars, aircraft
@@ -33,6 +39,8 @@ const FREIGHT_COMMANDS := ["network13_keep", "network13_ship"]   # slice 2 (D7):
 const CARRIER_COMMANDS := ["network13_load_vehicle", "network13_unload_vehicle", "network13_set_home"]   # slice 2: Trips13 (WP8a)
 const FLOOR_COMMANDS := ["network13_upgrade_floor", "network13_cancel_upgrade", "network13_clear_module", "network13_fill_work",
 	"network13_floor_switch"]   # slice 2 (D7): FullFloor13
+const S6 := [Finds13, Lab13, Refine13, Spoil13, Raids13S6, Cave13]   # slice 6 (CONTRACTS_S6): tick order
+const S6_ORDERS := [Finds13, Lab13, Refine13, Spoil13]   # each with COMMANDS, validate, apply
 const NOT_BUILT := "Not built yet."
 
 
@@ -231,7 +239,7 @@ static func busy(w: SimWorld, unit_id: int) -> bool:
 			return true
 		if link.has("lining") and int(link.lining.get("atlas", -1)) == unit_id:
 			return true
-	return not trip_of(w, unit_id).is_empty()
+	return not trip_of(w, unit_id).is_empty() or Finds13.works(w, unit_id) or Spoil13.hauls(w, unit_id)   # slice 6: a machine that works a find
 
 
 ## Lift lane rule (C7, A15): the vehicle is on a trip that passes through `dest` (its portal floor on the way out, or
@@ -240,6 +248,8 @@ static func passing_to(w: SimWorld, unit: Dictionary, dest: Dictionary) -> bool:
 	if not on(w):
 		return false
 	var order: Dictionary = unit.get("uorder", {})
+	if (order.has("find13") or order.has("haul13")) and int(order.get("floor_id", -1)) == int(dest.id):
+		return true   # slice 6: a machine on its way to a find, a truck to the Storage floor: neither parks there
 	if not order.has("net13_trip"):
 		return false
 	var net: Dictionary = w.sys_state[KEY]
@@ -275,7 +285,26 @@ static func common_error(w: SimWorld, cmd: Dictionary) -> String:
 
 
 const ID_FIELDS := ["issuer", "building_id", "portal_id", "to_portal_id", "link_id", "vehicle_id", "to_bunker", "trip_id",
-	"carrier_id", "floor_id", "work_id", "order_id"]   # slice 2 (D7) id fields
+	"carrier_id", "floor_id", "work_id", "order_id",   # slice 2 (D7) id fields
+	"find_id"]   # slice 6
+## Slice 6 orders only: what each other field must be. Checked before any int() or bool(): {field: allowed types}.
+const S6_FIELDS := {"yes": [TYPE_BOOL], "dig": [TYPE_BOOL], "on": [TYPE_BOOL], "slot": [TYPE_STRING], "kind": [TYPE_STRING], "project": [TYPE_STRING],
+	"addon_type": [TYPE_STRING], "line": [TYPE_STRING], "count": [TYPE_INT, TYPE_FLOAT]}
+
+
+## The slice 6 file that takes this order, or null.
+static func s6_of(type: String) -> Variant:
+	for sys in S6_ORDERS:
+		if sys.COMMANDS.has(type):
+			return sys
+	return null
+
+
+static func _s6_error(w: SimWorld, cmd: Dictionary) -> String:
+	for field in S6_FIELDS:
+		if cmd.has(field) and not (S6_FIELDS[field] as Array).has(typeof(cmd[field])):
+			return "This order is not valid."
+	return "" if w.sys_state.has("finds13") else "Finds in the rock are not on in this match."
 
 
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
@@ -299,6 +328,10 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return FullFloor13.validate(w, cmd, entrance)
 	if CARRIER_COMMANDS.has(String(cmd.type)):
 		return Trips13.validate(w, cmd, entrance)   # WP8a: load / unload a vehicle, set home
+	var s6 = s6_of(String(cmd.type))
+	if s6 != null:
+		err = _s6_error(w, cmd)
+		return err if err != "" else s6.validate(w, cmd, entrance)
 	return "Unknown network order."
 
 
@@ -315,6 +348,9 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		FullFloor13.apply(w, cmd, entrance)
 	elif CARRIER_COMMANDS.has(String(cmd.type)):
 		Trips13.apply(w, cmd, entrance)   # WP8a
+	elif s6_of(String(cmd.type)) != null:
+		Trips13.player_command(w, cmd)   # B-303, here for every slice 6 order
+		s6_of(String(cmd.type)).apply(w, cmd, entrance)   # slice 6
 
 
 # ---------------------------------------------------------------- tick and hooks
@@ -348,12 +384,18 @@ static func tick(w: SimWorld) -> void:
 	if w.sys_state.has(AirTube13.KEY):
 		AirTube13.tick(w)   # slice 5: tubes, portals, launch control
 		AirWing13.tick(w)   # slice 5: aircraft, after the tube has moved on
+	if w.sys_state.has("finds13"):
+		for sys in S6:   # slice 6
+			sys.tick(w)
 
 
 ## First line of Understrike11.on_entrance_destroyed, before G12 destroys what is on the floors (C7).
 static func on_entrance_destroyed(w: SimWorld, entrance: Dictionary, killer: int) -> void:
 	var net: Dictionary = w.sys_state[KEY]
 	var id := int(entrance.id)
+	if w.sys_state.has("finds13"):
+		for sys in S6:   # slice 6, while its portals still stand
+			sys.on_entrance_destroyed(w, entrance)
 	Stock13.on_destroyed(w, entrance)   # slice 2: its stock and held stock leave the ledger (D5)
 	Rail13.on_entrance_destroyed(w, entrance, killer)   # slice 4: before its portals and floors go
 	AirWing13.on_entrance_destroyed(w, entrance, killer)   # slice 5: aircraft below go with it, those outside look for a home

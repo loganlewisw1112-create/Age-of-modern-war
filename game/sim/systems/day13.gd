@@ -41,9 +41,11 @@ static func work_floors(w: SimWorld, entrance: Dictionary, people: Dictionary, m
 		if not U.sector_operational(floor):
 			continue
 		var room: Dictionary = floor.get("room", {})
-		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0 and Life13.floor_type(floor) == "":
+		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0 and Life13.floor_type(floor) == "" and SimWorld.Lab13.counts(room):
 			for row in C3.room_jobs(String(room.get("type", ""))):
 				take.call(String(row[0]), int(row[1]) * (C3.FULL_JOB_MULT if room.has("full13") else 1), int(floor.id))
+		for row in SimWorld.Lab13.job_rows(floor):   # slice 6: add-on labs, refinery
+			take.call(String(row[0]), int(row[1]), int(floor.id))
 		for work in floor.get("works", []):
 			var template := String(work.get("template", ""))
 			if String(work.get("kind", "")) == "wing" and String(work.get("state", "")) == "done" \

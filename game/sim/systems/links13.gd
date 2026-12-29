@@ -168,7 +168,8 @@ static func _validate_reopen(w: SimWorld, cmd: Dictionary, entrance: Dictionary)
 	if String(link.state) == "blocked":
 		if link.has("clear"):
 			return "Crews are already clearing this link."
-		return SimWorld.Stock13.can_spend_at(w, entrance, Content13.rule("REOPEN_COST"))
+		var need := int(Content13.rule("REOPEN_COST").ore)
+		return SimWorld.Stock13.can_spend_at(w, entrance, {"ore": need - SimWorld.Network13.Spoil13.saves(w, entrance, need)})   # slice 6: spoil for up to half of it
 	var vid := int(cmd.get("vehicle_id", -1))
 	if _borer_on(w, entrance, here, vid, "gallery").is_empty():
 		return "A collapsed link must be re-bored: park a Leviathan-class borer on B%d." % _b(w, here)
@@ -209,7 +210,9 @@ static func apply(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> void:
 		"network13_reopen_link":
 			var link: Dictionary = net.links[int(cmd.link_id)]
 			if String(link.state) == "blocked":
-				if SimWorld.Stock13.spend_at(w, entrance, Content13.rule("REOPEN_COST"), "network13_reopen"):
+				var stone: int = SimWorld.Network13.Spoil13.saves(w, entrance, int(Content13.rule("REOPEN_COST").ore))   # slice 6
+				if SimWorld.Stock13.spend_at(w, entrance, {"ore": int(Content13.rule("REOPEN_COST").ore) - stone}, "network13_reopen"):
+					SimWorld.Network13.Spoil13.use(w, entrance, stone)
 					link.clear = {"ticks": int(Content13.rule("REOPEN_TICKS"))}
 				return
 			var here := _end_here(w, link, entrance)   # collapsed: re-bore the span round the cut (C6)
@@ -361,8 +364,10 @@ static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, 
 	if steps <= 0:
 		return ""
 	if int(job.ticks) >= tile_ticks:
-		if not SimWorld.Stock13.spend_at(w, entrance, {"ore": ore}, cause):
+		var stone: int = SimWorld.Network13.Spoil13.saves(w, entrance, ore) if cause == "network13_line" or job.has("span") else 0   # slice 6: spoil for up to half the ore
+		if not SimWorld.Stock13.spend_at(w, entrance, {"ore": ore - stone}, cause):
 			return "Paused: not enough ore (%d a tile)." % ore
+		SimWorld.Network13.Spoil13.use(w, entrance, stone)
 	job.ticks = int(job.ticks) - steps
 	if int(job.ticks) <= 0:
 		job.ticks = tile_ticks
@@ -407,6 +412,9 @@ static func _tick_bore(w: SimWorld, link: Dictionary) -> void:
 			why = ""
 			w.emit("Network13BoreProgress", {"building_id": int(near.id), "link_id": int(link.id), "done": int(bore.done),
 				"length": int(link.length)})
+			if w.sys_state.has("finds13"):
+				SimWorld.Finds13.on_tile(w, link, int(bore.done))   # slice 6: the bore may cut through a find
+				SimWorld.Network13.Spoil13.bored(w, near, int(net.portals[int(bore.from)].floor_id), int(bore.done))
 			var end := int(bore.span[1]) + 1 if bore.has("span") else int(link.length)
 			if int(bore.done) >= end:
 				_bore_done(w, link)

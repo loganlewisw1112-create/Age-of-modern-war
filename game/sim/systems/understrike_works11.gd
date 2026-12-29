@@ -408,6 +408,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			return side_error
 	if SimWorld.Life13.C3.WINGS.has(String(cmd.get("template", ""))) and not SimWorld.Life13.may_build(w, fid):
 		return "Choose a wing."   # G13 civil13: the clinic is Human A's, in civilian matches
+	if String(cmd.get("kind", "")) == "wing" and SimWorld.Finds13.not_a_plan(w, String(cmd.get("template", ""))):
+		return "Choose a wing."   # G13 slice 6: a find's chamber is opened by find13_open only
 	var entrance: Dictionary = w.entities.get(int(cmd.get("building_id", -1)), {})
 	if entrance.get("def") != U.ENTRANCE or int(entrance.get("owner", -1)) != fid:
 		return "Select a bunker entrance you control."
@@ -425,6 +427,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return ""
 	if bool(w.cfg.get("live_mode", false)):
 		return "Excavation is unavailable in Live mode."
+	if cmd.type == "understrike_blockage" and floor.has("blockage") and floor.has("occupied_by") and w.sys_state.has("network13"):
+		return _from_below_error(w, entrance, floor, cmd)
 	if not U.sector_operational(floor) or floor.has("raid"):
 		return "Secure this sector before digging."
 	if not U.bunker_has_power(w, entrance):
@@ -453,6 +457,30 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	if _g13_local(w, p):
 		return SimWorld.Network13.Stock13.can_spend_at(w, entrance, p.cost)   # G13 (A39): the portal is paid where it is dug
 	return w.can_afford(fid, p.cost)
+
+
+## G13 slice 6 (review F-2): raiders hold this floor and its stairs have collapsed. Infantry on the floor below clears them from there, by hand (no power
+## needed), at the price and in the time of a reopening. "" when it can, else why not.
+static func below_error(entrance: Dictionary, floor: Dictionary) -> String:
+	var floors: Array = entrance.understrike_floors
+	var i: int = SimWorld.UnderstrikeFloor11.floor_index(entrance, int(floor.id))
+	if i + 1 >= floors.size():
+		return "No stairs lead down from here."
+	var below: Dictionary = floors[i + 1]
+	if below.has("raid") or below.has("occupied_by"):
+		return "Raiders are on B%d too: secure that floor first." % (i + 2)
+	if U.infantry_on_floor(entrance, int(below.id)).is_empty():
+		return "Raiders hold B%d: station infantry on B%d to clear the stairs from below." % [i + 1, i + 2]
+	return ""
+
+
+static func _from_below_error(w: SimWorld, entrance: Dictionary, floor: Dictionary, cmd: Dictionary) -> String:
+	if String(cmd.get("choice", "")) != "reopen":
+		return "Raiders hold this end of the stairs: reopen the stairs from the floor below instead."
+	var why := below_error(entrance, floor)
+	if why != "":
+		return why
+	return "Infantry is already clearing the stairs." if floor.blockage.has("clearing") else w.can_afford(int(cmd.issuer), REOPEN_COST)
 
 
 ## G12: what shoring one fault costs on this floor (a Titan-class borer's rock bolting makes it cheaper).
@@ -526,7 +554,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		_start(w, entrance, floor, p2)
 
 
-## G13 (A39): a link portal's price comes from this bunker's located stock first (Stock13.spend_at). G12 works and G13 off
+## G13 (A39): the price of a link portal (and of a slice 6 wing) comes from this bunker's located stock first (Stock13.spend_at). G12 works and G13 off
 ## keep the plain ledger spend.
 static func _g13_local(w: SimWorld, p: Dictionary) -> bool:
 	return w.sys_state.has("network13") and Content13.is_g13_template(String(p.get("template", "")))
@@ -566,6 +594,8 @@ static func _cancel(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 			var partner := find_work(other, int(work.link))
 			if not partner.is_empty() and other != floor:
 				pairs.append([other, partner])
+	if w.sys_state.has("finds13"):
+		SimWorld.Finds13.on_work_cancelled(w, work)   # G13 slice 6: a half-dug chamber of a find
 	for pair in pairs:
 		var f: Dictionary = pair[0]
 		var item: Dictionary = pair[1]
@@ -600,14 +630,13 @@ static func _forfeit_g13_works(w: SimWorld, entrance: Dictionary, floor: Diction
 # ---------------------------------------------------------------- tick
 static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, powered: bool) -> void:
 	_forfeit_g13_works(w, entrance, floor)
+	var b: Dictionary = floor.get("blockage", {})
+	if b.has("clearing") and floor.has("occupied_by") and w.sys_state.has("network13") and below_error(entrance, floor) == "":
+		_clear_stairs(w, entrance, floor)   # slice 6 (review F-2): from below
 	if not powered or not U.sector_operational(floor) or floor.has("raid"):
 		return
-	var b: Dictionary = floor.get("blockage", {})
 	if b.has("clearing"):
-		b.clearing = maxi(0, int(b.clearing) - 1)
-		if int(b.clearing) == 0:
-			floor.erase("blockage")
-			w.emit("UnderstrikeStairsReopened", {"building_id": entrance.id, "floor_id": floor.id})
+		_clear_stairs(w, entrance, floor)
 	var works: Array = floor.get("works", [])
 	if works.is_empty():
 		return
@@ -641,6 +670,14 @@ static func tick_floor(w: SimWorld, entrance: Dictionary, floor: Dictionary, pow
 					_finished(w, entrance, floor, work)
 
 
+static func _clear_stairs(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> void:
+	var b: Dictionary = floor.blockage
+	b.clearing = maxi(0, int(b.clearing) - 1)
+	if int(b.clearing) == 0:
+		floor.erase("blockage")
+		w.emit("UnderstrikeStairsReopened", {"building_id": entrance.id, "floor_id": floor.id})
+
+
 static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dictionary, state: Dictionary, rate: int) -> void:
 	var cells: Array = work.cells
 	var i := int(work.done)
@@ -663,6 +700,8 @@ static func _dig(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: Dic
 					floor.faults.append(c)
 				w.emit("UnderstrikeFault", {"building_id": entrance.id, "floor_id": floor.id, "work_id": work.id, "cell": c})
 				return
+			if w.sys_state.has("finds13") and SimWorld.Finds13.hit(w, entrance, floor, work, c):
+				return   # G13 slice 6: something lies here, the crew waits for a decision
 			work.cell_ticks = int(DIG_TICKS[rock])
 		work.cell_ticks = maxi(0, int(work.cell_ticks) - rate)
 		if int(work.cell_ticks) > 0:
@@ -699,6 +738,8 @@ static func _finished(w: SimWorld, entrance: Dictionary, floor: Dictionary, work
 		SimWorld.Network13.Links13.on_portal_built(w, entrance, floor, work)   # G13 (C9): the link portal is ready
 	elif w.sys_state.has("network13") and String(work.template) == "station":
 		SimWorld.Network13.Rail13.on_station_built(w, entrance, floor, work)   # G13 slice 4
+	if w.sys_state.has("finds13"):
+		SimWorld.Finds13.on_work_done(w, entrance, work)   # G13 slice 6: a find's chamber stands
 
 
 # ---------------------------------------------------------------- G13 fill-in (slice 2, D7; FULL_FLOORS section 3 Proposed)
@@ -725,6 +766,8 @@ static func fill_in(w: SimWorld, entrance: Dictionary, floor: Dictionary, work: 
 	if String(work.get("template", "")) == "portal" and w.sys_state.has("network13"):
 		(w.sys_state.network13.get("portals", {}) as Dictionary).erase(int(work.id))
 	SimWorld.Network13.Rail13.on_filled(w, entrance, work)   # G13 slice 4: a station's record and shaft
+	if w.sys_state.has("finds13"):
+		SimWorld.Finds13.on_work_filled(w, work)   # G13 slice 6
 	if not refund.is_empty():
 		w.credit(int(entrance.owner), refund, "network13_fill_refund")
 		for key in SimWorld.Network13.Stock13.KEYS:

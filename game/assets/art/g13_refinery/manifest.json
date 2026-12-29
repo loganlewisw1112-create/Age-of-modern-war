@@ -1,0 +1,174 @@
+{
+	"ad_pass": false,
+	"approved": false,
+	"blocked": [
+		[
+			0,
+			0
+		],
+		[
+			1,
+			0
+		],
+		[
+			2,
+			0
+		],
+		[
+			4,
+			0
+		],
+		[
+			5,
+			0
+		],
+		[
+			6,
+			0
+		],
+		[
+			0,
+			1
+		],
+		[
+			1,
+			1
+		],
+		[
+			2,
+			1
+		],
+		[
+			4,
+			1
+		],
+		[
+			5,
+			1
+		],
+		[
+			6,
+			1
+		],
+		[
+			0,
+			3
+		],
+		[
+			1,
+			3
+		],
+		[
+			2,
+			3
+		],
+		[
+			4,
+			3
+		],
+		[
+			5,
+			3
+		],
+		[
+			6,
+			3
+		],
+		[
+			0,
+			4
+		],
+		[
+			1,
+			4
+		]
+	],
+	"doors": {
+		"n": [
+			3,
+			4
+		],
+		"w": [
+			6,
+			2
+		]
+	},
+	"idle": "the running look without its motion and crew layers",
+	"looks": {
+		"damaged": {
+			"atlas": "damaged_a.png",
+			"bytes": 19472,
+			"frames": 42,
+			"ground": "damaged.png",
+			"hz": 8,
+			"quads": "damaged_a.bin"
+		},
+		"destroyed": {
+			"atlas": "destroyed_a.png",
+			"bytes": 40340,
+			"frames": 42,
+			"ground": "destroyed.png",
+			"hz": 8,
+			"quads": "destroyed_a.bin"
+		},
+		"dug": {
+			"atlas": "dug_a.png",
+			"bytes": 4976,
+			"frames": 1,
+			"ground": "dug.png",
+			"hz": 8,
+			"quads": "dug_a.bin"
+		},
+		"fit1": {
+			"atlas": "fit1_a.png",
+			"bytes": 7064,
+			"frames": 1,
+			"ground": "fit1.png",
+			"hz": 8,
+			"quads": "fit1_a.bin"
+		},
+		"fit2": {
+			"atlas": "fit2_a.png",
+			"bytes": 7364,
+			"frames": 1,
+			"ground": "fit2.png",
+			"hz": 8,
+			"quads": "fit2_a.bin"
+		},
+		"running": {
+			"atlas": "running_a.png",
+			"bytes": 48752,
+			"frames": 42,
+			"ground": "running.png",
+			"hz": 8,
+			"quads": "running_a.bin"
+		},
+		"shutdown": {
+			"atlas": "shutdown_a.png",
+			"bytes": 8524,
+			"frames": 1,
+			"ground": "shutdown.png",
+			"hz": 8,
+			"quads": "shutdown_a.bin"
+		}
+	},
+	"origin": [
+		176,
+		128
+	],
+	"posts": 3,
+	"read": "life format (presentation/view/life_view13.gd): ground picture, atlas of 16 px tiles, quads per layer and band; bands are the room's own x + y; origin = the pixel of tile (0, 0) in the picture",
+	"size": [
+		416,
+		336
+	],
+	"source": "tools/art/g13_s6_rooms.gd",
+	"status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
+	"tile": 16,
+	"tiles": [
+		7,
+		5
+	],
+	"type": "refinery",
+	"version": 1
+}

@@ -10,6 +10,7 @@ const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Network13 = preload("res://sim/systems/network13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const Lab13 = preload("res://sim/systems/lab13.gd")
 
 const KEY := "SHIFT+R"
 const WAIT_FIT := "The rooms behind the walls are drawn once the fit-out is done."
@@ -26,12 +27,23 @@ static func rooms_enabled(floor: Dictionary) -> bool:
 	return (floor.get("room", {}) as Dictionary).has("full13") or FFV.stage_art(floor, "hall") != ""
 
 
-static func rooms_title(view_mode: String) -> String:
-	return "Hall" if view_mode == "rooms" else "Back Rooms"
+static func rooms_title(view_mode: String, strip := false) -> String:
+	return {"rooms": "Back Rooms", "strip": "Add-on Labs"}.get(next_mode(view_mode, strip), "Hall")
 
 
-static func rooms_tip(view_mode: String) -> String:
-	return "Back to the hall." if view_mode == "rooms" else "Show the rooms behind the walls."
+static func rooms_tip(view_mode: String, strip := false) -> String:
+	return {"rooms": "Show the rooms behind the walls.", "strip": "Show the tunnel and the add-on labs. Drag, the arrow keys or the edge of the screen move along it."}.get(
+		next_mode(view_mode, strip), "Back to the hall.")
+
+
+## Slice 6: the modes in the order of the button: hall, back rooms, on a lab floor its strip, hall again.
+static func next_mode(view_mode: String, strip := false) -> String:
+	return "rooms" if view_mode == "hall" else "strip" if view_mode == "rooms" and strip else "hall"
+
+
+## True on a lab floor whose strip can be shown.
+static func has_strip(w: SimWorld, fid: int, floor: Dictionary) -> bool:
+	return w != null and Lab13.on(w) and not Lab13.strip(w, fid, int(floor.get("id", -1))).is_empty()
 
 
 ## The view's mode ("hall" for anything without one).
@@ -47,9 +59,10 @@ static func build(hud, _e: Dictionary, floor: Dictionary) -> void:
 	var fv = hud.bunker.floor_view() if hud.bunker.active else null
 	var mode := mode_of(fv)
 	var finished: bool = rooms_enabled(floor)
-	FreightPage13._btn(hud, rooms_title(mode), "Sh+R", KEY, rooms_tip(mode), func():
+	var strip := has_strip(w, hud._pf(), floor)
+	FreightPage13._btn(hud, rooms_title(mode, strip), "Sh+R", KEY, rooms_tip(mode, strip), func():
 		if fv != null and fv.get("view_mode") != null:   # a view without the mode (a test stub) has nothing to switch
-			fv.view_mode = "hall" if mode_of(fv) == "rooms" else "rooms"
+			fv.view_mode = next_mode(mode_of(fv), strip)
 		FreightPage13._refresh(hud), {}, "" if finished else WAIT_FIT)
 
 

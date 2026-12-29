@@ -3702,7 +3702,7 @@ func test_b303_every_bunker_command_passes_the_one_park_wait_end() -> void:
 			continue
 		if h == Network13:
 			check(Network13.LINK_COMMANDS.has(t) or Network13.TRIP_COMMANDS.has(t) or Network13.CARRIER_COMMANDS.has(t)
-				or Network13.FLOOR_COMMANDS.has(t) or B303_NO_VEHICLE.has(t), "%s: routed through an apply that ends the park wait" % t)
+				or Network13.FLOOR_COMMANDS.has(t) or B303_NO_VEHICLE.has(t) or Network13.s6_of(t) != null, "%s: routed through an apply that ends the park wait" % t)
 			continue
 		check(not (t.begins_with("understrike_") or t.begins_with("network13_")) or B303_NO_VEHICLE.has(t), "%s: a bunker command outside the park-wait end" % t)
 	var s := _b297_waiter(909988)

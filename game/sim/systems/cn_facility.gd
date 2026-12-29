@@ -1534,6 +1534,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 					var tiers: Array = conf().get("lab_tiers", [])
 					if int(F.lab.tier) >= tiers.size() or float(F.lab.up) >= 0.0:
 						return "No lab upgrade available."
+					if w.sys_state.has("lab13") and SimWorld.Lab13.tier_block(w, F) != "":   # G13 slice 6: one tier, paid once
+						return SimWorld.Lab13.tier_block(w, F)
 					return w.can_afford(int(cmd.issuer), tiers[int(F.lab.tier)].get("cost", {}))
 				"cn_evacuate":
 					return "Already evacuating." if bool(F.evac) else ""

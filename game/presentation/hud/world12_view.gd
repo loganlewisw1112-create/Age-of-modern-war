@@ -8,14 +8,20 @@ extends Node2D
 ##     side makes out of it and the word it learned.
 ##   Ecology map (option ecology): F8 or the "Ecology map" button colours every region by plant health (green
 ##     full, yellow half, brown bare; water and ground with no plants are left clear). The panel under the button
-##     names the region under the mouse: ground, plant health, animals.
+##     names the region under the mouse: ground, plant health, animals. The button stands in the HUD's group bar beside the idle
+##     button, so it keeps the HUD's scale and is hidden with it inside a bunker, where F8 does nothing.
+##     G13 slice 6 (rule finds13, with ecology on or off): the player's own caverns and hydroponics floors, a ring at the bunker
+##     each lies under (green whole, yellow harmed, brown dead) and a line in the panel with what lives there (Cave13.map_rows).
 ## attach(mv, hud) adds it to the match view only when the match has one of those options on; it reads the world
 ## only between steps (mv.world_readable()).
 ## Dev: --eco-overlay (after `--`) starts with the ecology map shown (screenshots).
 
+const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 const EcoMatch12 = preload("res://sim/systems/eco_match12.gd")
 const KEY_F := "forge12m"
 const KEY_E := "eco12m"
+const KEY_C := "cave13"
+const CAVE_LINES := 6           # habitats named in the panel
 const BARK_S := 4.5
 const MAX_BARKS := 4
 const C_BARE := Color(0.50, 0.30, 0.14)
@@ -28,12 +34,13 @@ var barks: Array = []        # {pos, head, sub, until}
 var eco_shown := false
 var _lang := false
 var _eco := false
+var _caves := false
+var cave_rows: Array = []    # Cave13.map_rows of the player's side, as last read
 var _clock := 0.0
 var _acc := 1.0
 var _polys: Array = []       # region index -> PackedVector2Array (canvas)
 var _cols: Array = []        # region index -> Color (alpha 0 = not drawn)
 var _eco_layer: Node2D
-var _ui: CanvasLayer
 var _btn: Button
 var _panel: Label
 var _box: PanelContainer
@@ -47,7 +54,8 @@ static func attach(view, the_hud) -> Node:
 		return null
 	var lang: bool = w.sys_state.has(KEY_F)
 	var eco: bool = w.sys_state.has(KEY_E)
-	if not lang and not eco:
+	var caves: bool = w.sys_state.has(KEY_C)
+	if not lang and not eco and not caves:
 		return null
 	var n = (load("res://presentation/hud/world12_view.gd") as GDScript).new()
 	n.name = "World12View"
@@ -55,6 +63,7 @@ static func attach(view, the_hud) -> Node:
 	n.hud = the_hud
 	n._lang = lang
 	n._eco = eco
+	n._caves = caves
 	view.add_child(n)
 	return n
 
@@ -63,31 +72,22 @@ func _ready() -> void:
 	z_index = 6
 	if mv.has_signal("world_events"):
 		mv.world_events.connect(_on_events)
-	if not _eco:
+	if not _eco and not _caves:
 		return
 	_eco_layer = Node2D.new()
 	_eco_layer.z_as_relative = false
 	_eco_layer.z_index = 1   # over the ground, under units and buildings (entity layer is 2), so team colours stay true
 	_eco_layer.draw.connect(_draw_eco)
 	add_child(_eco_layer)
-	_ui = CanvasLayer.new()
-	_ui.layer = 12
-	add_child(_ui)
-	_btn = Button.new()
-	_btn.text = "Ecology map (F8)"
+	if hud == null:
+		return
+	_btn = UiKit.button("Ecology map", "F8", "Colour every region by the health of its plants: green full, yellow half, brown stripped bare." if _eco else \
+		"Show what lives in your caverns and hydroponics floors: green whole, yellow harmed, brown dead.")
+	_btn.custom_minimum_size = Vector2(0, 28)
 	_btn.toggle_mode = true
-	_btn.tooltip_text = "Colour every region by the health of its plants: green full, yellow half, brown stripped bare."
-	# G12 close-out (orchestrator): bottom right, just left of the [.] Idle button, clear of the objectives panel
-	_btn.anchor_left = 1.0
-	_btn.anchor_right = 1.0
-	_btn.anchor_top = 1.0
-	_btn.anchor_bottom = 1.0
-	_btn.offset_left = -278.0
-	_btn.offset_right = -100.0
-	_btn.offset_top = -255.0
-	_btn.offset_bottom = -228.0
 	_btn.toggled.connect(func(on: bool): _show_eco(on))
-	_ui.add_child(_btn)
+	hud.extras.bar.add_child(_btn)
+	hud.extras.bar.move_child(_btn, 0)
 	# the key: bottom left on a dark box, above the hover line (hud.gd BOTTOM_H + 10..32) and left of the cargo strip
 	_box = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -104,7 +104,7 @@ func _ready() -> void:
 	_box.offset_top = -330.0
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_box.visible = false
-	_ui.add_child(_box)
+	hud.layer.root.add_child(_box)
 	_panel = Label.new()
 	_panel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel.custom_minimum_size = Vector2(300, 0)
@@ -120,16 +120,32 @@ func _show_eco(on: bool) -> void:
 	if _btn != null and _btn.button_pressed != on:
 		_btn.set_pressed_no_signal(on)
 	if _box != null:
-		_box.visible = on
+		_box.visible = on and not _below()
 	_acc = 1.0
 	if _eco_layer != null:
 		_eco_layer.queue_redraw()
 
 
+## The key stands above the list of the selected units (Roster71Panel), which grows upward in the same corner.
+func _place_box() -> void:
+	var root: Control = hud.layer.root
+	var list = root.get_node_or_null("Roster71Panel")
+	var bottom := -260.0
+	if list != null and list.visible:
+		bottom = minf(bottom, list.position.y - root.size.y - 8.0)
+	_box.offset_bottom = bottom
+	_box.offset_top = bottom - 70.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _eco and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8:
+	if (_eco or _caves) and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8 and not _below():
 		_show_eco(not eco_shown)
 		get_viewport().set_input_as_handled()
+
+
+## A bunker screen is open: the surface map and all that belongs to it are out of sight.
+func _below() -> bool:
+	return mv != null and mv.get("bunker_active") == true
 
 
 func _world():
@@ -146,14 +162,17 @@ func _process(dt: float) -> void:
 		barks = keep
 		follow_barks()
 		queue_redraw()
-	if not (_eco and eco_shown):
+	if not ((_eco or _caves) and eco_shown):
 		return
+	if _box != null:
+		_box.visible = not _below()
+		_place_box()
 	_acc += dt
 	if _acc < 1.0 or not mv.world_readable():
 		return
 	_acc = 0.0
 	var w = _world()
-	if w == null or not w.sys_state.has(KEY_E):
+	if w == null or not (w.sys_state.has(KEY_E) or w.sys_state.has(KEY_C)):
 		return
 	_refresh_eco(w)
 
@@ -275,6 +294,14 @@ static func health_colour(h: float) -> Color:
 
 
 func _refresh_eco(w) -> void:
+	cave_rows = SimWorld.Cave13.map_rows(w, int(mv.get("player_fid"))) if w.sys_state.has(KEY_C) else []
+	if not w.sys_state.has(KEY_E):
+		_polys = []
+		_cols = []
+		_eco_layer.queue_redraw()
+		if _panel != null:
+			_panel.text = cave_text(cave_rows)
+		return
 	var st: Dictionary = w.sys_state[KEY_E]
 	var cols := int(st.cols)
 	var rows := int(st.rows)
@@ -298,7 +325,21 @@ func _refresh_eco(w) -> void:
 			var lines: Array = EcoMatch12.info(w, {"pos": mp})
 			if not lines.is_empty():
 				line = "\n" + String(lines[0]).replace("Ground: ", "Under the mouse: ")
-		_panel.text = "Plant health by region: green full, yellow half, brown bare." + line
+		_panel.text = "Plant health by region: green full, yellow half, brown bare." + line + ("\n" + cave_text(cave_rows) if _caves else "")
+
+
+## The panel's lines about life underground.
+static func cave_text(rows: Array) -> String:
+	if rows.is_empty():
+		return "Underground: you have opened no wet cavern and built no hydroponics floor yet."
+	var out := "Underground, a ring at each bunker: green whole, yellow harmed, brown dead."
+	for row in rows.slice(0, CAVE_LINES):
+		out += "\n%s: %s" % [row.name, row.text]
+	return out + ("\nand %d more" % (rows.size() - CAVE_LINES) if rows.size() > CAVE_LINES else "")
+
+
+static func look_colour(look: int) -> Color:
+	return [C_FULL, C_HALF, C_BARE][clampi(look, 0, 2)]
 
 
 func _draw_eco() -> void:
@@ -308,3 +349,8 @@ func _draw_eco() -> void:
 		var c: Color = _cols[i]
 		if c.a > 0.0:
 			_eco_layer.draw_colored_polygon(_polys[i], c)
+	var at := {}   # habitats of one bunker so far: their rings lie in one another
+	for row in cave_rows:
+		var n := int(at.get(int(row.bunker), 0))
+		at[int(row.bunker)] = n + 1
+		_eco_layer.draw_arc(mv.world_to_screen(Vector2(row.cell) + Vector2(1.5, 1.5)), 52.0 + 9.0 * n, 0.0, TAU, 40, look_colour(int(row.look)), 5.0, true)

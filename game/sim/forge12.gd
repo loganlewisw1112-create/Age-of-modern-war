@@ -53,7 +53,9 @@ const INTENTS := {
 }
 const SLOT_WORDS := {"north": "north", "south": "south", "east": "east", "west": "west", "near": "nearby", "far": "far off",
 	"here": "here", "there": "over there", "water": "water", "food": "food", "metal": "metal", "fuel": "fuel", "power": "power"}
-const NAME_KINDS := {"person": [2, 3], "place": [2, 4], "unit": [2, 3], "operation": [2, 3]}
+const NAME_KINDS := {"person": [2, 3], "place": [2, 4], "unit": [2, 3], "operation": [2, 3],
+	# G13 slice 6 (XG-02): added at the end; the ones above are unchanged
+	"site": [2, 3], "artifact": [2, 3], "material": [2, 3], "bunker": [2, 2], "district": [2, 2]}
 
 
 # ================================================================ profile checks

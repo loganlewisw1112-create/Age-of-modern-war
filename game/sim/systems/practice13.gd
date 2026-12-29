@@ -9,6 +9,7 @@ const Practice12 = preload("res://sim/systems/practice12.gd")
 const Movement = preload("res://sim/systems/movement.gd")
 const Terrain = preload("res://sim/terrain.gd")
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
+const S6 = preload("res://sim/systems/practice13_s6.gd")
 
 const HUMAN_A := "human_a"
 const STAGE := 10
@@ -67,7 +68,8 @@ static func setup(w: SimWorld) -> void:
 	var b := _bunker_b(w, fid, a)
 	if not b.is_empty():
 		_three_floors(w, b)
-		SimWorld.Network13.Links13.build_portal_now(w, b, b.understrike_floors[0], PORTAL_X)
+		if not S6.on(w):   # slice 6 keeps B1 free for its lab and puts the portal deeper
+			SimWorld.Network13.Links13.build_portal_now(w, b, b.understrike_floors[0], PORTAL_X)
 	w.sys_state.network13["practice"] = {"cave_in": "armed", "first": -1}
 	if bool(w.cfg.get("practice13_s2", false)) and not b.is_empty():
 		_slice2(w, fid, a, b)
@@ -145,6 +147,8 @@ static func _bunker_b(w: SimWorld, fid: int, a: Dictionary) -> Dictionary:
 				continue
 			if others.any(func(o): return absi(o.x - c.x) + absi(o.y - c.y) < ENEMY_GAP):
 				continue
+			if S6.on(w) and not S6.holds(w, c):
+				continue
 			if not Construction.placement_error(w, fid, U.ENTRANCE, c).is_empty():   # B-038: the check a real build faces
 				continue
 			if not String(SimWorld.Network13.Links13.route(w, a.cell, c).error).is_empty():
@@ -186,6 +190,8 @@ static func tick(w: SimWorld) -> void:
 		preload("res://sim/systems/practice13_s4.gd").tick(w, p.s4)
 	if p.has("s5"):
 		preload("res://sim/systems/air_practice13.gd").tick(w, p.s5)   # slice 5: the Machine's flights
+	if p.has("s6"):
+		S6.tick(w, p.s6)
 	if String(p.cave_in) != "armed":
 		return
 	var ids: Array = net.trips.keys()

@@ -1,0 +1,18 @@
+{
+	"_note": "Slice 6 cave species and habitat numbers (job 7, s6-sim4), read by cave13.gd for sim/xeno12.gd. Keys starting with _ are notes. Every number is PROVISIONAL: it was set so that an undisturbed habitat stands in balance from its first step (births = deaths + eaten), not taken from a source. Animals drawn and counted for the player: salamander and bat (docs/g13/discoveries/CAVE_LIFE.md: nine salamanders, a full roost); the rest is their food.",
+	"species": {
+		"cave_film": {"id": "cave_film", "name": "Film on wet rock", "kind": "producer", "needs": {"temp": [4, 16], "water": [0.7, 1.0]}, "growth": 0.2, "mortality": 0.0, "yield": 1.0, "capacity": 125},
+		"cave_shrimp": {"id": "cave_shrimp", "name": "Cave shrimp", "kind": "herbivore", "diet": ["cave_film"], "needs": {"temp": [4, 16], "water": [0.7, 1.0]}, "growth": 0.2, "mortality": 0.05, "intake": 0.02, "yield": 0.1, "territory": 381},
+		"cave_salamander": {"id": "cave_salamander", "name": "Pale cave salamander", "plural": "pale cave salamanders", "kind": "carnivore", "diet": ["cave_shrimp"], "needs": {"temp": [4, 16], "water": [0.7, 1.0]}, "growth": 0.08, "mortality": 0.04, "intake": 0.1, "yield": 1.0, "territory": 18},
+		"crops": {"id": "crops", "name": "Crops under lamps", "plural": "racks of crops", "kind": "producer", "needs": {"temp": [16, 28], "water": [0.5, 1.0]}, "growth": 0.3, "mortality": 0.0, "yield": 1.0, "capacity": 160},
+		"mouth_plants": {"id": "mouth_plants", "name": "Plants at the cave mouth", "kind": "producer", "needs": {"temp": [4, 28], "water": [0.4, 1.0]}, "growth": 0.2, "mortality": 0.0, "yield": 1.0, "capacity": 143},
+		"night_moth": {"id": "night_moth", "name": "Night moths", "kind": "herbivore", "diet": ["mouth_plants"], "needs": {"temp": [4, 28], "water": [0.2, 1.0]}, "growth": 0.3, "mortality": 0.05, "intake": 0.02, "yield": 0.1, "territory": 529},
+		"horseshoe_bat": {"id": "horseshoe_bat", "name": "Horseshoe bat", "plural": "horseshoe bats", "kind": "carnivore", "diet": ["night_moth"], "needs": {"temp": [4, 28], "water": [0.2, 1.0]}, "growth": 0.08, "mortality": 0.04, "intake": 0.1, "yield": 1.0, "territory": 48}
+	},
+	"habitats": {
+		"sealed": {"region": {"biome": "cavern", "temp": 11, "water": 0.9, "fertility": 1.0, "area": 1.0}, "start": {"cave_film": 100, "cave_shrimp": 200, "cave_salamander": 9}, "shown": ["cave_salamander"]},
+		"mouth": {"region": {"biome": "cavern", "temp": 11, "water": 0.9, "fertility": 1.0, "area": 1.0}, "start": {"cave_film": 100, "cave_shrimp": 200, "cave_salamander": 9, "mouth_plants": 100, "night_moth": 300, "horseshoe_bat": 24}, "shown": ["cave_salamander", "horseshoe_bat"]},
+		"hydroponics": {"region": {"biome": "hydroponics", "temp": 22, "water": 0.8, "fertility": 1.0, "area": 1.0}, "start": {"crops": 160}, "shown": ["crops"]}
+	},
+	"harm": {"plant_half": 40, "plant_max": 0.9, "animal_half": 15, "animal_max": 0.95}
+}

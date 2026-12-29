@@ -1,0 +1,755 @@
+{
+ "_meta": "G13 slice 6 XG-02: the locked language packages, written by tools/forge/script13_export.gd. Do not edit: script13.gd refuses a changed package.",
+ "packages": {
+  "bunker_dialect": {
+   "affix_side": {},
+   "canon_version": 1,
+   "checksum": "719f103c3986332c6094f2501c949bf149c066b45331a70b8f6fdb4eea46589e",
+   "engine_version": "forge12/1",
+   "family_id": "human_a",
+   "language_id": "bunker_dialect",
+   "lexicon": {
+    "aircraft": {
+     "canon": true,
+     "native": "lidder"
+    },
+    "all": {
+     "canon": true,
+     "native": "whole"
+    },
+    "attack": {
+     "canon": true,
+     "native": "breach"
+    },
+    "base": {
+     "canon": true,
+     "native": "pit"
+    },
+    "building": {
+     "canon": true,
+     "native": "topper"
+    },
+    "city": {
+     "canon": true,
+     "native": "warren"
+    },
+    "danger": {
+     "canon": true,
+     "native": "gas"
+    },
+    "dead": {
+     "canon": true,
+     "native": "stilled"
+    },
+    "defend": {
+     "canon": true,
+     "native": "shore"
+    },
+    "destroy": {
+     "canon": true,
+     "native": "cave"
+    },
+    "east": {
+     "canon": true,
+     "native": "eastle"
+    },
+    "enemy": {
+     "canon": true,
+     "native": "knocker"
+    },
+    "far": {
+     "canon": true,
+     "native": "long"
+    },
+    "few": {
+     "canon": true,
+     "native": "handful"
+    },
+    "finish": {
+     "canon": true,
+     "native": "tap"
+    },
+    "fire": {
+     "canon": true,
+     "native": "spark"
+    },
+    "food": {
+     "canon": true,
+     "native": "bait"
+    },
+    "forest": {
+     "canon": true,
+     "native": "timber"
+    },
+    "friend": {
+     "canon": true,
+     "native": "bunkie"
+    },
+    "fuel": {
+     "canon": true,
+     "native": "juice"
+    },
+    "greeting": {
+     "canon": true,
+     "native": "wellmet"
+    },
+    "ground": {
+     "canon": true,
+     "native": "crust"
+    },
+    "help": {
+     "canon": true,
+     "native": "hand"
+    },
+    "here": {
+     "canon": true,
+     "native": "thisface"
+    },
+    "hill": {
+     "canon": true,
+     "native": "heap"
+    },
+    "hold": {
+     "canon": true,
+     "native": "prop"
+    },
+    "home": {
+     "canon": true,
+     "native": "billet"
+    },
+    "later": {
+     "canon": true,
+     "native": "nextbell"
+    },
+    "leader": {
+     "canon": true,
+     "native": "overman"
+    },
+    "many": {
+     "canon": true,
+     "native": "skipful"
+    },
+    "metal": {
+     "canon": true,
+     "native": "vein"
+    },
+    "mission": {
+     "canon": true,
+     "native": "shift"
+    },
+    "move": {
+     "canon": true,
+     "native": "tram"
+    },
+    "near": {
+     "canon": true,
+     "native": "nigh"
+    },
+    "no": {
+     "canon": true,
+     "native": "nay"
+    },
+    "none": {
+     "canon": true,
+     "native": "nowt"
+    },
+    "north": {
+     "canon": true,
+     "native": "norrard"
+    },
+    "now": {
+     "canon": true,
+     "native": "thisbell"
+    },
+    "one": {
+     "canon": true,
+     "native": "yan"
+    },
+    "peace": {
+     "canon": true,
+     "native": "quiet"
+    },
+    "people": {
+     "canon": true,
+     "native": "shiftmates"
+    },
+    "power": {
+     "canon": true,
+     "native": "hum"
+    },
+    "price": {
+     "canon": true,
+     "native": "tally"
+    },
+    "ready": {
+     "canon": true,
+     "native": "lit"
+    },
+    "request": {
+     "canon": true,
+     "native": "ring"
+    },
+    "retreat": {
+     "canon": true,
+     "native": "backhaul"
+    },
+    "river": {
+     "canon": true,
+     "native": "sump"
+    },
+    "road": {
+     "canon": true,
+     "native": "tramway"
+    },
+    "safe": {
+     "canon": true,
+     "native": "sound"
+    },
+    "see": {
+     "canon": true,
+     "native": "spot"
+    },
+    "send": {
+     "canon": true,
+     "native": "lower"
+    },
+    "sky": {
+     "canon": true,
+     "native": "lid"
+    },
+    "soldier": {
+     "canon": true,
+     "native": "hat"
+    },
+    "south": {
+     "canon": true,
+     "native": "suthard"
+    },
+    "supply": {
+     "canon": true,
+     "native": "tins"
+    },
+    "target": {
+     "canon": true,
+     "native": "mark"
+    },
+    "thanks": {
+     "canon": true,
+     "native": "obliged"
+    },
+    "there": {
+     "canon": true,
+     "native": "yonface"
+    },
+    "three": {
+     "canon": true,
+     "native": "tether"
+    },
+    "trade": {
+     "canon": true,
+     "native": "swap"
+    },
+    "tunnel": {
+     "canon": true,
+     "native": "drift"
+    },
+    "two": {
+     "canon": true,
+     "native": "tan"
+    },
+    "under": {
+     "canon": true,
+     "native": "below"
+    },
+    "unit": {
+     "canon": true,
+     "native": "crew"
+    },
+    "unknown": {
+     "canon": true,
+     "native": "dark"
+    },
+    "vehicle": {
+     "canon": true,
+     "native": "rig"
+    },
+    "war": {
+     "canon": true,
+     "native": "thump"
+    },
+    "water": {
+     "canon": true,
+     "native": "drip"
+    },
+    "weapon": {
+     "canon": true,
+     "native": "bite"
+    },
+    "west": {
+     "canon": true,
+     "native": "westle"
+    },
+    "wounded": {
+     "canon": true,
+     "native": "pinned"
+    },
+    "yes": {
+     "canon": true,
+     "native": "aye"
+    }
+   },
+   "modalities": [
+    "acoustic"
+   ],
+   "morphology": {
+    "agent": "er",
+    "honorific": "old",
+    "negation": "un",
+    "place": "side",
+    "plural": "s"
+   },
+   "name": "Bunker talk",
+   "phonology": {
+    "consonants": [
+     "l",
+     "l",
+     "r",
+     "r",
+     "n",
+     "n",
+     "n",
+     "d",
+     "d",
+     "k",
+     "m",
+     "s",
+     "t",
+     "b",
+     "g",
+     "th"
+    ],
+    "stress": "first",
+    "vowels": [
+     "a",
+     "a",
+     "e",
+     "e",
+     "o",
+     "i"
+    ]
+   },
+   "phonotactics": {
+    "forbid": [
+     "nig",
+     "neg",
+     "kik",
+     "dik",
+     "tit",
+     "kok",
+     "kil",
+     "mon",
+     "kon",
+     "kan",
+     "tard",
+     "gob",
+     "dag",
+     "got",
+     "god",
+     "sod",
+     "sot",
+     "dam",
+     "anal",
+     "ass",
+     "sat",
+     "rek",
+     "tth",
+     "thth",
+     "ss",
+     "dt",
+     "td",
+     "bg",
+     "gb",
+     "gk",
+     "kg",
+     "kb",
+     "bk",
+     "mk",
+     "mg",
+     "sr",
+     "sg",
+     "sth",
+     "gth",
+     "kth",
+     "bth",
+     "mr"
+    ],
+    "max_cluster": 2,
+    "max_letters": 9,
+    "max_syllables": 3,
+    "syllables": {
+     "CV": 2,
+     "CVC": 5
+    }
+   },
+   "schema": 1,
+   "seed": 13061,
+   "word_order": "SVO"
+  },
+  "old_tongue": {
+   "affix_side": {},
+   "canon_version": 1,
+   "checksum": "42cc2cbfb83c2e918d9f90476228e2482ee4e683828b5061b9a4266dbfae096b",
+   "engine_version": "forge12/1",
+   "family_id": "old_tongue",
+   "language_id": "old_tongue",
+   "lexicon": {
+    "aircraft": {
+     "canon": false,
+     "native": "qumi"
+    },
+    "all": {
+     "canon": false,
+     "native": "to"
+    },
+    "attack": {
+     "canon": false,
+     "native": "pusuq"
+    },
+    "base": {
+     "canon": false,
+     "native": "sig"
+    },
+    "building": {
+     "canon": false,
+     "native": "qo"
+    },
+    "city": {
+     "canon": false,
+     "native": "duknet"
+    },
+    "danger": {
+     "canon": false,
+     "native": "pugo"
+    },
+    "dead": {
+     "canon": false,
+     "native": "lita"
+    },
+    "defend": {
+     "canon": false,
+     "native": "gugu"
+    },
+    "destroy": {
+     "canon": false,
+     "native": "de"
+    },
+    "east": {
+     "canon": false,
+     "native": "pep"
+    },
+    "enemy": {
+     "canon": false,
+     "native": "leqih"
+    },
+    "far": {
+     "canon": false,
+     "native": "qozi"
+    },
+    "few": {
+     "canon": false,
+     "native": "ga"
+    },
+    "finish": {
+     "canon": false,
+     "native": "mimpokke"
+    },
+    "fire": {
+     "canon": false,
+     "native": "molpur"
+    },
+    "food": {
+     "canon": false,
+     "native": "wirim"
+    },
+    "forest": {
+     "canon": false,
+     "native": "kuqe"
+    },
+    "friend": {
+     "canon": false,
+     "native": "mol"
+    },
+    "fuel": {
+     "canon": false,
+     "native": "ukmi"
+    },
+    "greeting": {
+     "canon": false,
+     "native": "wolbu"
+    },
+    "ground": {
+     "canon": false,
+     "native": "onighad"
+    },
+    "help": {
+     "canon": false,
+     "native": "sik"
+    },
+    "here": {
+     "canon": false,
+     "native": "qiw"
+    },
+    "hill": {
+     "canon": false,
+     "native": "ki"
+    },
+    "hold": {
+     "canon": false,
+     "native": "himu"
+    },
+    "home": {
+     "canon": false,
+     "native": "kun"
+    },
+    "later": {
+     "canon": false,
+     "native": "be"
+    },
+    "leader": {
+     "canon": false,
+     "native": "mud"
+    },
+    "many": {
+     "canon": false,
+     "native": "hi"
+    },
+    "metal": {
+     "canon": false,
+     "native": "hoqigu"
+    },
+    "mission": {
+     "canon": false,
+     "native": "rubu"
+    },
+    "move": {
+     "canon": false,
+     "native": "na"
+    },
+    "near": {
+     "canon": false,
+     "native": "kumot"
+    },
+    "no": {
+     "canon": false,
+     "native": "papo"
+    },
+    "none": {
+     "canon": false,
+     "native": "mezat"
+    },
+    "north": {
+     "canon": false,
+     "native": "lezog"
+    },
+    "now": {
+     "canon": false,
+     "native": "mapsiw"
+    },
+    "one": {
+     "canon": false,
+     "native": "li"
+    },
+    "peace": {
+     "canon": false,
+     "native": "qi"
+    },
+    "people": {
+     "canon": false,
+     "native": "rat"
+    },
+    "power": {
+     "canon": false,
+     "native": "ineybi"
+    },
+    "price": {
+     "canon": false,
+     "native": "qubeytam"
+    },
+    "ready": {
+     "canon": false,
+     "native": "ornob"
+    },
+    "request": {
+     "canon": false,
+     "native": "qarez"
+    },
+    "retreat": {
+     "canon": false,
+     "native": "yahkaqa"
+    },
+    "river": {
+     "canon": false,
+     "native": "lozmug"
+    },
+    "road": {
+     "canon": false,
+     "native": "dayi"
+    },
+    "safe": {
+     "canon": false,
+     "native": "helbe"
+    },
+    "see": {
+     "canon": false,
+     "native": "gi"
+    },
+    "send": {
+     "canon": false,
+     "native": "po"
+    },
+    "sky": {
+     "canon": false,
+     "native": "qiymad"
+    },
+    "soldier": {
+     "canon": false,
+     "native": "qan"
+    },
+    "south": {
+     "canon": false,
+     "native": "daka"
+    },
+    "supply": {
+     "canon": false,
+     "native": "dodi"
+    },
+    "target": {
+     "canon": false,
+     "native": "lu"
+    },
+    "thanks": {
+     "canon": false,
+     "native": "haza"
+    },
+    "there": {
+     "canon": false,
+     "native": "otgo"
+    },
+    "three": {
+     "canon": false,
+     "native": "dasnewa"
+    },
+    "trade": {
+     "canon": false,
+     "native": "nusqa"
+    },
+    "tunnel": {
+     "canon": false,
+     "native": "sigu"
+    },
+    "two": {
+     "canon": false,
+     "native": "genyi"
+    },
+    "under": {
+     "canon": false,
+     "native": "pa"
+    },
+    "unit": {
+     "canon": false,
+     "native": "ra"
+    },
+    "unknown": {
+     "canon": false,
+     "native": "zuguhu"
+    },
+    "vehicle": {
+     "canon": false,
+     "native": "het"
+    },
+    "war": {
+     "canon": false,
+     "native": "big"
+    },
+    "water": {
+     "canon": false,
+     "native": "yase"
+    },
+    "weapon": {
+     "canon": false,
+     "native": "ubwitri"
+    },
+    "west": {
+     "canon": false,
+     "native": "hos"
+    },
+    "wounded": {
+     "canon": false,
+     "native": "pe"
+    },
+    "yes": {
+     "canon": false,
+     "native": "re"
+    }
+   },
+   "modalities": [
+    "visual"
+   ],
+   "morphology": {
+    "agent": "wi",
+    "honorific": "yu",
+    "negation": "tam",
+    "place": "tey",
+    "plural": "pez"
+   },
+   "name": "Old tongue",
+   "phonology": {
+    "consonants": [
+     "b",
+     "d",
+     "g",
+     "h",
+     "k",
+     "l",
+     "m",
+     "n",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "w",
+     "y",
+     "z"
+    ],
+    "stress": "penult",
+    "vowels": [
+     "a",
+     "e",
+     "i",
+     "o",
+     "u"
+    ]
+   },
+   "phonotactics": {
+    "forbid": [
+     "qq",
+     "yy",
+     "ww",
+     "hh"
+    ],
+    "max_cluster": 2,
+    "max_letters": 8,
+    "max_syllables": 3,
+    "syllables": {
+     "CV": 5,
+     "CVC": 3,
+     "VC": 1
+    }
+   },
+   "schema": 1,
+   "seed": 13062,
+   "word_order": "SOV"
+  }
+ }
+}

@@ -1114,6 +1114,7 @@ func _asked_match() -> Dictionary:
 func test_b328_no_static_query_state_in_the_g13_sim() -> void:
 	var known := {"content13.gd": ["_units_cache", "_prod_cache", "_unlocks_cache"], "floor_types13.gd": ["_blocked_cache"],
 		"freight13.gd": ["fake_trips"], "trips13.gd": ["job_event_spy"],
+		"script13.gd": ["_data", "_pkgs", "_marks"],   # sign systems, locked languages, strokes: read from their files when the script loads, never written later
 		"strike13.gd": ["_t"]}   # as content13.gd: whole at load, never written again
 	var re := RegEx.create_from_string("(?m)^\\s*static\\s+var\\s+(\\w+)")
 	var seen := 0

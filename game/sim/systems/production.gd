@@ -31,8 +31,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 					return "Only Modern Human crews can operate UNDERSTRIKE production."
 				var recipe := String(cmd.get("item", ""))
 				var borer := _workshop_recipe(recipe)
-				if Content13.is_carrier_recipe(recipe) and not Content13.unlocks(w, b.def).has(recipe):
-					return "Unknown production item '%s'." % recipe   # G13 off: the carrier is not on offer
+				if Content13.is_bay_recipe(recipe) and not Content13.unlocks(w, b.def).has(recipe):
+					return "Unknown production item '%s'." % recipe   # G13 (or slice 6) off: not on offer
 				var cut13 := SimWorld.Power13.why(b, "workshop" if borer else "barracks") if w.sys_state.has("power13") else ""
 				if cut13 != "" and SimWorld.Power13.is_cut(b, "workshop" if borer else "barracks"):
 					return cut13
@@ -148,9 +148,9 @@ static func tick(w: SimWorld) -> void:
 				w.emit("ProductionBlocked", {"building_id": int(b.id), "reason": new_status, "owner": int(b.owner)})
 
 
-## A bunker recipe built in a workshop bay instead of the barracks: a borer, or (G13) the freight carrier.
+## A bunker recipe built in a workshop bay instead of the barracks: a borer, or (G13) the freight carrier and the slice 6 machines.
 static func _workshop_recipe(item: String) -> bool:
-	return SimWorld.Understrike11.is_borer_recipe(item) or Content13.is_carrier_recipe(item)
+	return SimWorld.Understrike11.is_borer_recipe(item) or Content13.is_bay_recipe(item)
 
 
 ## Advances the head item. Returns the blocked reason ("" if it is progressing / completed).

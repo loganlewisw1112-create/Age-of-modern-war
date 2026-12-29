@@ -65,6 +65,8 @@ static func _zero() -> Dictionary:
 static func _clear_cuts(entrance: Dictionary) -> void:
 	for floor in entrance.get("understrike_floors", []):
 		(floor.get("room", {}) as Dictionary).erase("cut13")
+		for type in floor.get("room", {}).get("addons13", {}):   # slice 6
+			floor.room.addons13[type].erase("cut13")
 		for work in floor.get("works", []):
 			work.erase("cut13")
 
@@ -74,7 +76,7 @@ static func _live(floor: Dictionary) -> bool:
 	var room: Dictionary = floor.get("room", {})
 	return not room.is_empty() and U.sector_operational(floor) and int(room.get("remaining_ticks", 0)) == 0 \
 		and bool(room.get("enabled", true)) and not bool(room.get("off13", false)) and not Stock13.floor_off(room) \
-		and String(room.get("up13", {}).get("phase", "")) != "fit"
+		and String(room.get("up13", {}).get("phase", "")) != "fit" and SimWorld.Lab13.counts(room)
 
 
 static func _wings(floor: Dictionary) -> Array:
@@ -100,8 +102,12 @@ static func store_max(entrance: Dictionary) -> int:
 static func sources(w: SimWorld, entrance: Dictionary) -> Array:
 	var side := U._has_power(w, int(entrance.owner)) and not SimWorld.CoalitionDark10.blackout_power_cut(w, int(entrance.id))
 	side = side and not SimWorld.Supply13.cut_off(w, int(entrance.id))   # LIFE-01c isolation run
-	return [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
+	var out := [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
 		{"id": "emergency", "backup": true, "output": C3.EMERGENCY_GEN * power_rooms(entrance)}]
+	var heat: int = SimWorld.Lab13.heat(w, entrance)   # slice 6: opened hot ground
+	if heat > 0:
+		out.append({"id": "heat", "backup": false, "output": heat})
+	return out
 
 
 ## Everything that draws, in shortage order (class, then floor): [{cls, load, type, floor_id, floor, ref}]. Reads only.
@@ -115,7 +121,7 @@ static func consumers(entrance: Dictionary) -> Array:
 		var rows: Array = []
 		if _live(floor):
 			var room: Dictionary = floor.room
-			var row: Array = C3.ROOM_LOADS.get(String(room.get("type", "")), [])
+			var row: Array = C3.ROOM_LOADS.get(String(room.get("type", "")), C3.C6.LOADS.get(String(room.get("type", "")), []))
 			if not row.is_empty():
 				var full: Dictionary = FloorTypes13.TYPES.get(String(room.get("full13", "")), {})
 				rows.append([row[0], int(full.get("power", row[1])), String(room.type), room])
@@ -125,6 +131,7 @@ static func consumers(entrance: Dictionary) -> Array:
 			var row: Array = C3.WING_LOADS.get(String(work.template), [])
 			if not row.is_empty() and bool(work.get("enabled", true)):   # G13 B-356: a switched-off clinic draws nothing
 				rows.append([row[0], int(row[1]), String(work.template) + " wing", work])
+		rows.append_array(SimWorld.Lab13.load_rows(floor))   # slice 6: add-on labs, refinery
 		for r in rows:
 			by_class[r[0]].append({"cls": r[0], "load": r[1], "type": r[2], "floor_id": int(floor.id), "floor": i + 1, "ref": r[3]})
 	var out: Array = []
@@ -214,7 +221,7 @@ static func _why_text(c: Dictionary) -> String:
 	if C5.FLOORS.has(String(c.type)):
 		return C5.GRID_WHY % C5.FLOORS[c.type].name
 	var key := String(c.type).get_slice(" ", 0)
-	var label := String(C3.NAMES.get(key, key.capitalize()))
+	var label := String(C3.NAMES.get(key, C3.C6.LABELS.get(key, key.capitalize())))
 	if String(c.type).ends_with(" wing") and key != "utility":
 		label += " Wing"
 	return String(C3.WHY[c.cls]) % label

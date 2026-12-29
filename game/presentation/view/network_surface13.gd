@@ -5,6 +5,7 @@ extends Node2D
 
 const KEY := "network13"
 const ViewUtil = preload("res://presentation/view/view_util.gd")
+const FindsView13 = preload("res://presentation/view/finds_view13.gd")   # slice 6
 ## Two looks were drawn and compared (RUN/evidence/s1/wp3d-look1/2-*.png): 1 = trench (light lip, dark body), 2 = tube (shaded cylinder).
 static var look := 1
 const C_CUT := Color(0.95, 0.25, 0.2, 1.0)
@@ -18,6 +19,7 @@ var hud
 var _acc := 0.0
 var _segs: Array = []   # [{cells, dug, state, lined, head, cut}] for the player's links
 var _sig := ""
+var _finds: Array = []   # slice 6: the signs over the finds this side knows (FindsView13.surface_rows), [] in a match without finds
 var _polys: Array = []   # [[PackedVector2Array, Color]] built only when the links, the view or the zoom change
 
 
@@ -50,7 +52,8 @@ func _process(delta: float) -> void:
 	if mv.has_method("world_readable") and not mv.world_readable():
 		return
 	_segs = segments(mv._world, int(mv.player_fid))
-	var sig := "%s|%d|%.2f" % [str(_segs), ViewUtil.view_facing, _zoom()]
+	_finds = FindsView13.surface_rows(mv._world, int(mv.player_fid))
+	var sig := "%s|%s|%d|%.2f|%d" % [str(_segs), str(_finds), ViewUtil.view_facing, _zoom(), FindsView13.sign_beat(_finds, _now())]
 	if sig != _sig:
 		_sig = sig
 		_polys = build(_segs)
@@ -135,6 +138,10 @@ static func lined_indexes(rec: Dictionary) -> Array:
 		out.append(n - 1 - i if bool(rec.get("lined_from_b", false)) else i)
 	return out
 
+
+
+static func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func _zoom() -> float:
@@ -343,3 +350,6 @@ func _rider(out: Array, hm: Dictionary, pts: Array, r: Dictionary, hw: float) ->
 func _draw() -> void:
 	for pc in _polys:
 		draw_colored_polygon(pc[0], pc[1])
+	if not _finds.is_empty():
+		var hm := _hm()
+		FindsView13.draw_signs(self, _finds, func(cell: Vector2i): return _pt(hm, Vector2(cell) + Vector2(0.5, 0.5)), _now())
