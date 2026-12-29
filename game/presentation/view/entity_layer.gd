@@ -22,6 +22,7 @@ const RealInfo = preload("res://presentation/ui6/realism_info.gd")
 const AmmoBearer = preload("res://sim/systems/ammo_bearer.gd")            # G6.1 BEARER61 load pips
 const Ring13 = preload("res://presentation/view/ring13.gd")       # G13 slice 7: which units are redrawn, how wide they are
 const Turret13 = preload("res://presentation/view/turret13.gd")   # G13 slice 7: separate turrets of mbt / ifv
+const PackageLook13 = preload("res://presentation/view/package_look13.gd")   # G13 slice 7: package kits over their vehicles
 const VehAnim61 = preload("res://presentation/view/veh_anim61.gd")        # G6.1 (ANIMC61) vehicle frame selection
 const ApcGun7 = preload("res://presentation/view/apc_gun7.gd")          # G7 MUZZLE7-2 CR 5911 (13.9c-28a) CN APC roof-gun overlays
 const Wood12BldView = preload("res://presentation/view/wood12_bld_view.gd")   # G12 timber (wood12b): wood building deck / sawing pictures
@@ -826,6 +827,7 @@ func on_destroyed(id: int, def_name: String = "") -> void:
 		_sw.forget(id)
 	_sw_reg.erase(id)
 	VehAnim61.forget(id)   # G12 slice 12: its fire12 / reload12 shot clock
+	PackageLook13.forget(id)
 	art.forget(id)
 	art.forget(-1 - id)  # G5: its sling-load sprite cache
 	_seen_wrecks.erase(id)
@@ -1466,6 +1468,10 @@ func _refresh(rc: bool, rs: bool) -> void:
 	var rp6_n := rp6.size() if rp6.size() == hl_n else 0
 	var g6u: Dictionary = sn.get("g6u", {})
 	var has_g6 := not g6u.is_empty()
+	var kits13: Dictionary = sn.get("kits13", {})   # G13 slice 7: unit id -> kits seen on it
+	var has_kits := not kits13.is_empty()
+	if has_kits and not _sw_reg.is_empty():
+		_sw_drop_kits(kits13)
 	var gc6 := {"art_override": 0, "disguised": 0, "cloaked": 0, "submerged": 0, "garrisoned": 0, "lifted": 0, "command": 0}
 	g6_counts = gc6
 	for ck in _decor:
@@ -2193,23 +2199,39 @@ func _refresh(rc: bool, rs: bool) -> void:
 		_n = ii + 1
 		if i < hp_a.size() and hp_a[i] < 0.5 and art.hurt_defs.has(dname):   # B-333: a damaged carrier
 			_hurt13(ii, dname, fi, row, hp_a[i], c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), layer, float(ky), sp, id, t, mod6)
-		if use_sw and (mcls > 0 or (mcls == 0 and _sw65)) and not is_same(_sw_reg.get(id), c):   # G7.1 SWARMNAT71: plain from the next frame on?
+		var kt: String = kits13.get(id, "") if has_kits and dname == defs[def_a[i]] else ""   # G13 slice 7; a disguise has none
+		var kup := 0
+		var kbk := {}
+		var has_spin: bool = c.size() > 45 and not (c[45] as Dictionary).is_empty()
+		if kt != "":
+			kbk = PackageLook13.book(art, dname, kt, art.density(c))
+			if kbk.mast:
+				kup = PackageLook13.mast(id, (fl & RenderSnap.FLAG_MOVING) != 0, t)
+			if not has_spin:
+				PackageLook13.push(self, kbk, "hull", fi, row, sp, layer, float(ky), mod6, kup)
+		if use_sw and kt == "" and (mcls > 0 or (mcls == 0 and _sw65)) and not is_same(_sw_reg.get(id), c):   # G7.1 SWARMNAT71: plain from the next frame on?
 			_sw_reg_unit(id, c, def_a[i], ow, mcls, v61, dname, defs[def_a[i]])
 		if use_rc and _rc_k[i] == 0 and not held13:   # G7.1 PERFDRAW71-8: first full draw of this unit in this snapshot: record it?
-			_rc_k[i] = _rc_put(i, id, c, fl, a61, row, fi, ii, dname, defs[def_a[i]], sq_al > 0, gv == null and sqb == 0 and ad == null \
+			_rc_k[i] = _rc_put(i, id, c, fl, a61, row, fi, ii, dname, defs[def_a[i]], sq_al > 0, gv == null and sqb == 0 and ad == null and kt == "" \
 				and ww_ky < 0 and not has_cr and tur.is_empty() and mcls < 0 and not a12 and not Wood12Anim.DEFS.has(dname) and not (c.size() > 45 and not (c[45] as Dictionary).is_empty()) and not (has_g6 and (fl & RenderSnap.FLAG_G6) != 0) \
 				and not (has_x7 and x7.get(id) != null) and not (not v61.is_empty() and ApcGun7.DEFS.has(dname)) and layer == (1 if c[12] else 0), t)
 		if tur.size() == 2:   # G13 slice 7: the turret on its ring, on the simulated bearing
 			_push_tur13(tur, id, ow, fi, row, sp, hl, layer, mod6, neutral, g7u.get(id) if has_g7 else null)
+			if kt != "":
+				_push_tur_kits(tur, id, dname, kt, fi, row, sp, hl, layer, mod6, g7u.get(id) if has_g7 else null, kup)
 		elif not tur.is_empty():  # G6.1 (ANIMC61): turret over its hull (same depth, later index sorts after)
 			_push(layer, sp.y + hl, tur[0], Rect2(tur[1], tur[3]), sp + (tur[2] as Vector2), tur[3], mod6)
 			gc61.turret += 1
 		if not v61.is_empty() and ApcGun7.DEFS.has(dname):   # G7 MUZZLE7-2 CR 5911 (13.9c-28a): APC pods / RWS over the hull, same depth key
 			for gs in apc_gun7.sprites(self, id, dname, row, motion.out_face if mcls >= 0 else fac_a[i], t, _team.get(ow, neutral), String(_ck.get(ow, "x")), sp):
 				_push(layer, float(ky), gs[0], gs[1], sp + (gs[2] as Vector2), gs[3], mod6)
-		if c.size() > 45 and not (c[45] as Dictionary).is_empty():   # MOTION12: spinning part over the body (and turret), same depth key
+			if kt != "":   # G13 slice 7: a roof cage stands over the roof guns
+				PackageLook13.push(self, kbk, "late", fi, row, sp, layer, float(ky), mod6)
+		if has_spin:   # MOTION12: spinning part over the body (and turret), same depth key
 			_push_spin12(id, c, c[45], fi, row, fl, (ad != null and not (fl & RenderSnap.FLAG_LANDED)) or (ad == null and bool(c[12])),
 				layer, float(ky), sp + Vector2(0.0, spin_dy), t, mod6)
+			if kt != "":   # G13 slice 7: a borer's branch lies over its cutter
+				PackageLook13.push(self, kbk, "hull", fi, row, sp, layer, float(ky), mod6, kup)
 		if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12pv): logs on board, then the crane in front of them, same depth key
 			for lc in Wood12Anim.layers(art.w12_of(dname), sn, id, fi, t):
 				if art.resolve_w12(dname, int(lc), row, c.size() > 44 and int(c[44]) > 1, _team.get(ow, neutral), String(_ck.get(ow, "x"))):
@@ -2587,11 +2609,51 @@ func _push_tur13(tur: Array, id: int, ow: int, fi: int, row: int, sp: Vector2, h
 		_push(layer, sp.y + hl, p[0], p[1], sp + ring[row] + (p[2] as Vector2), p[3], mod6)
 
 
+## G13 slice 7: the kits on the turret just pushed, in the heading it was drawn in (Cut13 keeps the last one until the new one is read).
+func _push_tur_kits(tur: Array, id: int, dname: String, kt: String, fi: int, row: int, sp: Vector2, hl: float, layer: int, mod6: Color, g7, up: int) -> void:
+	var c = art._ec.get(-6000000 - id)
+	var ring: PackedVector2Array = tur[0].ring[fi]
+	if c == null or int(c[2]) < 0 or ring.size() != 8:
+		return
+	var tc := int(tur[1])
+	var tr := _tur_row(row, g7)
+	if c.size() > 46:
+		if int(c[47]) < 0:
+			return
+		tc = int(c[47]) >> 3
+		tr = int(c[47]) & 7
+	PackageLook13.push(self, PackageLook13.book(art, dname, kt, art.density(c)), "tur", tc, tr, sp + ring[row], layer, sp.y + hl, mod6, up)
+
+
+## G13 slice 7: the kits of the vehicle that hangs under carrier id, drawn standing in heading row at `at`.
+func push_hung_kits(id: int, def: String, row: int, at: Vector2, y: float, mod: Color) -> void:
+	var kt := String((mv.snap.get("kits13", {}) as Dictionary).get(-1 - id, ""))
+	var c = art._ec.get(-1 - id)
+	if kt == "" or c == null or int(c[2]) < 0:
+		return
+	var bk := PackageLook13.book(art, def, kt, art.density(c))
+	for g in ["hull", "late"]:
+		PackageLook13.push(self, bk, g, 0, row, at, 1, y, mod)
+
+
+## G13 slice 7: the native loop (SWARMNAT71) draws bodies only, so a vehicle that got its first package comes back to this one.
+func _sw_drop_kits(kits13: Dictionary) -> void:
+	for id in kits13:
+		if _sw_reg.has(id):
+			_sw_reg.erase(id)
+			if _sw != null:
+				_sw.forget(id)
+
+
+## The sheet row of the turret: its simulated bearing, the hull's heading when it was never laid.
+func _tur_row(row: int, g7) -> int:
+	var tb = (g7 as Dictionary).get("tb") if g7 is Dictionary else null
+	return ViewFacing.sheet_row(posmod(int(round(float(tb) * FACING_INV)), 8)) if tb != null else row
+
+
 ## The picture of the turret on its simulated bearing (Turret13.part), [] while its first one is read.
 func _tur13(tur: Array, id: int, ow: int, row: int, neutral: Color, g7) -> Array:
-	var tb = (g7 as Dictionary).get("tb") if g7 is Dictionary else null
-	var tr := ViewFacing.sheet_row(posmod(int(round(float(tb) * FACING_INV)), 8)) if tb != null else row
-	return Turret13.part(self, tur[0].sheet, -6000000 - id, ow, 0.0, tur[1], tr, _team.get(ow, neutral), String(_ck.get(ow, "x")))
+	return Turret13.part(self, tur[0].sheet, -6000000 - id, ow, 0.0, tur[1], _tur_row(row, g7), _team.get(ow, neutral), String(_ck.get(ow, "x")))
 
 
 func _proxy(id: int, dname: String, ow: int, facing: float, fl: int, sq_al: int = 0) -> Dictionary:
@@ -2843,6 +2905,7 @@ func _g5_slung(defs: Array, id: int, ow: int, facing: float, sp: Vector2, t: flo
 	art.resolve_unit(_proxy(-1 - id, String(defs[0]), ow, facing, 0), _team.get(ow, mv.team_color(-1)), String(_ck.get(ow, "x")), t)
 	if art.out_page >= 0:
 		_push(1, sp.y - 2.0, art.out_page, art.out_src, sp + Vector2(0, 18 - ground_dy) + art.out_off, art.out_src.size, Color.WHITE)
+		push_hung_kits(id, String(defs[0]), ViewFacing.sheet_row(posmod(int(round(facing * FACING_INV)), 8)), sp + Vector2(0, 18 - ground_dy), sp.y - 2.0, Color.WHITE)
 		gc5.slung += 1
 
 

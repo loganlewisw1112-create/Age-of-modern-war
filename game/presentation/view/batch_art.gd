@@ -1802,6 +1802,26 @@ func resolve_fire(def: String, fire: Dictionary) -> void:
 	out_off = (fire.at as Vector2) - Vector2(float(pv[0]), float(pv[1]))
 
 
+var kit_books := {}   # G13 slice 7: package_look13.gd's kept pushes; they name pages of this object
+var kit_gen := -1
+
+
+## G13 slice 7: the page of a package kit's picture (package_look13.gd), drawn whole like the pictures above.
+func kit_page(tex: Texture2D) -> int:
+	var p = _hurt_page.get(tex)
+	if p == null:
+		p = _hurt_add(tex)
+		_hurt_page[tex] = p
+	return p
+
+
+## G13 slice 7: is the picture of cache entry c the hi-def one (2) or the normal one (1)? c[44] alone does not say: Cut13 marks every entry as hi-def.
+func density(c: Array) -> int:
+	if c.size() > 46:
+		return int(cut.sets[int(c[46])].k)
+	return int(c[44]) if c.size() > 44 else 1
+
+
 func _hurt_add(tex: Texture2D) -> int:
 	if tex == null:
 		return -1

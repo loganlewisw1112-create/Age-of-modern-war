@@ -897,7 +897,7 @@ func _refresh_selection(w: SimWorld) -> void:
 	_insp_hp.visible = true
 	if ents.size() == 1:
 		var e: Dictionary = ents[0]
-		_insp_icon.texture = ArtCatalog.icon(String(e.def))
+		_insp_icon.texture = ArtCatalog.icon_of(e)
 		var own: bool = int(e.owner) == pf
 		var oname := "Neutral"
 		if w.factions.has(int(e.owner)):
@@ -952,7 +952,7 @@ func _refresh_selection(w: SimWorld) -> void:
 			counts[e.def] = int(counts.get(e.def, 0)) + 1
 			hp += float(e.hp)
 			mhp += float(e.max_hp)
-		_insp_icon.texture = ArtCatalog.icon(String(ents[0].def))
+		_insp_icon.texture = ArtCatalog.icon_of(ents[0])
 		_insp_name.text = "%d selected" % ents.size()
 		_insp_hp.max_value = maxf(1.0, mhp)
 		_insp_hp.value = hp

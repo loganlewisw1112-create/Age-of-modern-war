@@ -501,6 +501,9 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 				var fi := unit_frame(e, spec, anim_time)
 				var row := facing_index(float(e.get("facing", 0.0)))
 				var srow := unit_sheet_row(row, int(spec.get("facings", 8)))
+				var kit := _kit13(e, def, spec, maxi(0, fi), srow, team_color, anim_time) if e.has("kits13") or e.has("design13") else {}   # G13 slice 7
+				if not kit.is_empty():
+					fi = kit.body
 				var out := {}
 				if hd_on:   # G12 slice 12 (HD12): the hi-def frame, same size and offset as the normal one
 					out = hd_sprite(spec, team_color, maxi(0, fi), srow)
@@ -519,6 +522,8 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 						if spt != null:
 							out = out.duplicate()
 							out["spin"] = {"texture": spt, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1]))}
+				if not kit.is_empty() and used_hd == (int(kit.k) == 2):   # both sharp or both soft
+					out["kit"] = kit.over   # {texture, offset}: drawn over the body and its spin layer, at the same anchor
 				return out
 		"building":
 			var b: Dictionary = _man.get("buildings", {}).get(def, {})
@@ -545,6 +550,32 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			if not rb.is_empty():
 				return {"texture": _texture(String(rb.file)), "offset": Vector2(-float(rb.pivot[0]), -float(rb.pivot[1])), "flip_h": false}
 	return placeholder_for(e, team_color)  # G5 scaffold: team-tinted silhouette by class (was a magenta square)
+
+
+## G13 slice 7: the package kits on unit e (its "kits13" text or design13): {body: the frame column drawn under them, k: density, over: {texture,
+## offset}}; {} without kits, or while their sheets are still being read (the vehicle is drawn as it is until then).
+static var _look_scr = null
+static func _look13():   # loaded late: package_look13.gd names this script
+	if _look_scr == null:
+		_look_scr = load("res://presentation/view/package_look13.gd")
+	return _look_scr
+
+
+static func _kit13(e: Dictionary, def: String, spec: Dictionary, fi: int, srow: int, team: Color, anim_time: float) -> Dictionary:
+	var kits: String = _look13().of(e)
+	var k := _density13(spec)
+	if kits == "" or int(spec.get("facings", 8)) != 8 or not _look13().ready(def, kits, k):
+		return {}
+	var hp := float(e.get("hp_frac", float(e.get("hp", 1.0)) / maxf(1.0, float(e.get("max_hp", e.get("hp", 1.0))))))
+	var cols: Vector2i = _look13().columns(def, spec, fi, bool(e.get("moving", false)), int(e.get("id", 0)), hp, anim_time)
+	var over: Dictionary = _look13().over(def, spec, kits, cols, srow, team, k)
+	return {} if over.is_empty() else {"body": cols.x, "k": k, "over": over}
+
+
+## The density entity_sprite draws spec at: 2 hi-def, 1 normal.
+static func _density13(spec: Dictionary) -> int:
+	var h = spec.get("hd")
+	return 2 if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and String(h.get("file", "")) != "" and int(spec.get("facings", 8)) == 8 else 1
 
 
 ## B-108: the sheet column entity_sprite draws for unit e (its state, and its ANIM12 set at anim_time); -1 when the sheet has no such
@@ -1040,6 +1071,8 @@ static func warm_unit(e: Dictionary, team_color: Color, anim_time: float) -> boo
 		return true
 	if not sheets_ready(rels):
 		return false
+	if (e.has("kits13") or e.has("design13")) and _look13().of(e) != "" and not _look13().ready(def, _look13().of(e), _density13(spec)):   # G13 slice 7
+		return false
 	var fi := maxi(0, unit_frame(e, spec, anim_time))
 	var srow := unit_sheet_row(facing_index(float(e.get("facing", 0.0))), int(spec.get("facings", 8)))
 	var h = spec.get("hd")
@@ -1413,6 +1446,11 @@ static func icon(id: String) -> Texture2D:
 	var tex := _fit_icon(frame)
 	_texs[key] = tex
 	return tex
+
+
+## G13 slice 7: the icon of one unit, with the packages seen on it. icon() for everything without packages.
+static func icon_of(e: Dictionary) -> Texture2D:
+	return _look13().icon(String(e.def), e) if e.has("design13") else icon(String(e.def))
 
 
 static func _fit_icon(frame: Image) -> Texture2D:

@@ -293,7 +293,7 @@ func inspect(hud, w: SimWorld) -> void:
 	if sel.size() == 1:
 		var u: Dictionary = sel[0]
 		var d := Content.unit(String(u.def))
-		hud._insp_icon.texture = ArtCatalog.icon(String(u.def))
+		hud._insp_icon.texture = ArtCatalog.icon_of(u)
 		hud._insp_name.text = "%s  (B%d)" % [String(d.get("name", u.def)), index + 1]
 		hud._insp_hp.visible = true
 		hud._insp_hp.max_value = maxf(1.0, float(u.max_hp))
@@ -351,7 +351,7 @@ Right-click the lift%s to send it to the surface" % (" or stairs" if not (home.g
 			counts[u.def] = int(counts.get(u.def, 0)) + 1
 			hp += float(u.hp)
 			mhp += float(u.max_hp)
-		hud._insp_icon.texture = ArtCatalog.icon(String(sel[0].def))
+		hud._insp_icon.texture = ArtCatalog.icon_of(sel[0])
 		var depths := {}
 		for u in sel:
 			depths[Floor11.floor_index(e, int(Floor11.floor_of(e, u).get("id", -1))) + 1] = true

@@ -155,7 +155,7 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 			position_on_map = apron
 		var direction := apron - silhouette if bool(shaft.up) else silhouette - apron
 		var proxy := {"id": vehicle.id, "def": vehicle.def, "kind": "unit", "facing": direction.angle(),
-			"moving": phase in ["roll_in", "roll_out"]}
+			"moving": phase in ["roll_in", "roll_out"], "kits13": vehicle.get("kits13", "")}
 		var sprite := _lift_sprite(vehicle, proxy, color, float(mv.get("_anim_time")))
 		var tex: Texture2D = sprite.texture
 		var depth := maxf(0, travel)
@@ -166,6 +166,8 @@ func _draw_lift_vehicles(entrance: Dictionary, shaft: Dictionary, center: Vector
 		shade.a = 1.0 - smoothstep(0.45, 0.94, depth)
 		draw_texture_rect(tex, Rect2(anchor + offset * shrink, tex.get_size() * shrink), false, shade)
 		_spin12_region(sprite, Rect2(anchor + offset * shrink, tex.get_size() * shrink), Rect2(Vector2.ZERO, tex.get_size()), shade)
+		if sprite.has("kit"):   # G13 slice 7: its packages
+			draw_texture_rect(sprite.kit.texture, Rect2(anchor + (sprite.kit.offset as Vector2) * shrink, sprite.kit.texture.get_size() * shrink), false, shade)
 		if FFV.hurt_level(vehicle) == 2:
 			FFV.draw_fires(self, FFV.hurt_fires(vehicle, "", ArtCatalog.facing_index(float(proxy.facing)), float(mv.get("_anim_time"))), anchor + offset * shrink, tex.get_size() * shrink, shade)
 
@@ -200,7 +202,7 @@ func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
 	if rise > 0.0:
 		draw_colored_polygon(_oval(at + Vector2(0, -2.0), rx * 0.56 * (0.5 + 0.5 * rise), rx * 0.27 * (0.5 + 0.5 * rise), 0.0), Color("#120f0c"))
 		var color: Color = mv.team_color(int(exit.owner)) if mv.has_method("team_color") else Color(0.5, 0.7, 0.9)
-		var proxy := {"id": int(exit.get("id", 0)), "def": String(exit.def), "kind": "unit", "facing": PI * 0.25, "boring": "up"}
+		var proxy := {"id": int(exit.get("id", 0)), "def": String(exit.def), "kind": "unit", "facing": PI * 0.25, "boring": "up", "kits13": exit.get("kits13", "")}
 		var sprite := ArtCatalog.entity_sprite(proxy, color, t)
 		var tex: Texture2D = sprite.get("texture")
 		if tex != null:
@@ -209,6 +211,9 @@ func _draw_breakthrough(exit: Dictionary, center: Vector2) -> void:
 			var offset: Vector2 = sprite.get("offset", Vector2.ZERO)
 			draw_texture_rect_region(tex, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out))
 			_spin12_region(sprite, Rect2(at.x + offset.x, at.y - 4.0, size.x, out), Rect2(0, size.y - out, size.x, out), Color.WHITE)
+			if sprite.has("kit"):   # G13 slice 7: the same rows of its branch
+				draw_texture_rect_region(sprite.kit.texture, Rect2(at.x + offset.x, at.y - 4.0, size.x, out),
+					Rect2(Vector2(0, size.y - out) + offset - (sprite.kit.offset as Vector2), Vector2(size.x, out)))
 			# the hull fades into the dark of the hole where it is cut off
 			for k in 4:
 				draw_rect(Rect2(at.x - rx * 0.3, at.y - 4.0 + k * 2.0, rx * 0.6, 2.0), Color(0.07, 0.06, 0.05, 0.6 - 0.15 * k))
