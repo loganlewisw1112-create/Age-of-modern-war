@@ -14,6 +14,7 @@ signal selection_changed(ids: Array)
 signal floor_requested(index: int)
 signal surface_requested
 signal rail_picked(what: Dictionary)   # slice 4: {kind: train | station | lift | hub, id}
+signal maglev_picked(what: Dictionary)   # slice 9: {kind: place, id (maglev_floor13.PLACES or a bay "A1:0"), building_id, floor_id}; {} when it is given up
 signal command_requested(cmd: Dictionary)
 
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
@@ -123,6 +124,7 @@ const PORTAL_LABEL_Y := 128.0   # px above the floor: over the chamber's wall to
 var _rail13 := RailView13.new()        # G13 slice 4: station, hub, freight lift and trains, drawn from their own manifest
 var _portal13 := PortalView13.new()   # G13: the link portal drawn from its own manifest
 var _residents := Residents13.new()
+var maglev_pan := FFV.MaglevFloor13.Pan.new()   # slice 9: where the player looks on the maglev terminal; never in the simulation
 var _portals: Array = []              # PortalView13.info() of every portal wing on this floor (empty with G13 off)
 var _portal_anim: Dictionary = {}     # portal id -> {leaf, boom} frames in play
 var _portal_notes: Array = []         # [{cell, text}] a vehicle waiting at the portal and why
@@ -221,6 +223,7 @@ func _notification(what: int) -> void:
 		FFV.Life.leave()
 		art_wait()        # B-095: nor the art decode
 		FFV.finish_jobs()   # nor a full floor's sheets
+		FFV.MaglevFloor13.finish()   # nor the maglev terminal's
 
 
 ## Arm a dig tool (command card): the dig zones drop to a floor-level plan and the cursor carries the footprint.
@@ -307,6 +310,8 @@ func hover_text() -> String:
 				var hp := roundi(100.0 * float(u.get("hp", 1)) / maxf(1.0, float(u.get("max_hp", 1))))
 				return "%s  ·  %d%% health" % [String(d.get("name", u.def)), hp]
 	var floor := current_floor()
+	if hover_area.begins_with("mag:"):
+		return FFV.MaglevFloor13.hover_text(hover_area)   # slice 9
 	if hover_area.begins_with("wing:"):
 		var def: Dictionary = Works.template_def(hover_area.trim_prefix("wing:"))
 		return "%s  ·  %s" % [def.name, def.function]
@@ -605,6 +610,7 @@ func to_screen(cell: Vector2, z: float = 0.0) -> Vector2:
 
 # ---------------------------------------------------------------- frame
 func _process(delta: float) -> void:
+	FFV.MaglevFloor13.pump(self)   # slice 9: also hidden, until its pictures are gone
 	if not visible:
 		return
 	_t += delta
@@ -726,7 +732,7 @@ func _on_hand_over(_events: Array) -> void:
 		return
 	if RailView13.on(w):
 		_rail13.read(w, entrance(), floor_index)   # slice 4
-	FFV.MaglevFloor13.read(w, entrance(), floor_index)   # slice 9
+	FFV.MaglevFloor13.read(w, entrance(), floor_index, fid)   # slice 9
 	var net: Dictionary = w.sys_state[PortalView13.KEY]
 	var floor := current_floor()
 	for id in net.trips:
@@ -1484,7 +1490,9 @@ func _draw_floor_pass() -> void:
 	var vp := get_viewport_rect().size
 	var floor := current_floor()
 	_ci.draw_rect(Rect2(-position / _scale, vp / _scale), _behind(floor))
-	if not floor.is_empty() and not _tiles.is_empty():
+	if FFV.MaglevFloor13.uses(floor):   # slice 9: its pictures hold the rock, the ground, the main lift and the stairs
+		FFV.MaglevFloor13.draw_ground(_ci, floor, world(), entrance(), _t, Color.WHITE)
+	elif not floor.is_empty() and not _tiles.is_empty():
 		_draw_rock()
 		_draw_floor(floor)
 		_draw_markings(floor)
@@ -1517,7 +1525,7 @@ func _draw() -> void:
 	var floor := current_floor()
 	if floor.is_empty() or _tiles.is_empty():
 		return
-	if has_lips(floor) or _frame_look(floor).is_empty():
+	if (has_lips(floor) or _frame_look(floor).is_empty()) and not FFV.MaglevFloor13.uses(floor):
 		_draw_lips()
 	_draw_orders(floor)
 	_draw_objects(floor)
@@ -1722,6 +1730,11 @@ func _draw_objects(floor: Dictionary) -> void:
 func _object_items(floor: Dictionary, look = null) -> Array:
 	var items: Array = []   # [sort key, callable]
 	var dark := _dim(floor)
+	if FFV.MaglevFloor13.uses(floor):   # slice 9: walls, stairs and the lift's posts are in the picture
+		items = FFV.MaglevFloor13.prop_items(self, floor, world(), entrance(), _t, Color.WHITE)
+		if bool(_cabin.visible):
+			items.append([float(LIFT.position.x + LIFT.position.y) + 0.1, _sprite.bind("lift_cabin", Vector2(LIFT.position), float(_cabin.z), dark)])
+		return _unit_items(floor, items)
 	var ff := FFV.uses(floor, shown_mode())   # G13: a full floor's picture holds the module room's walls, partitions and props
 	if not ff and not (_hides_x(0, 0) and _hides_y(0, 0)):   # both walls beside the corner are cut away: no lone pillar
 		items.append([-2.0, _sprite.bind("wall_corner", Vector2.ZERO, 0.0, dark)])
@@ -1795,7 +1808,10 @@ func _object_items(floor: Dictionary, look = null) -> Array:
 		items.append([key, _sprite.bind(String(rec[0]), Vector2(float(rec[1]), float(rec[2])), 0.0, dark)])
 	_dig_objects(floor, items, dark)
 	_residents.items(self, floor, items)
-	# units
+	return _unit_items(floor, items)
+
+
+func _unit_items(floor: Dictionary, items: Array) -> Array:
 	_units.clear()
 	for u in _unit_slots(floor):
 		var cell: Vector2 = u.get("key_cell", u.cell)
@@ -2518,7 +2534,7 @@ func _draw_lights() -> void:
 	var powered := _powered()
 	var raid := floor.has("raid") or floor.has("occupied_by")
 	var room: Dictionary = floor.get("room", {})
-	for c in ([] if FFV.Life.uses(floor) else LIGHTS_HALL):   # a life floor's picture has its own lamps; its lift deck stays plain steel
+	for c in ([] if FFV.Life.uses(floor) or FFV.MaglevFloor13.uses(floor) else LIGHTS_HALL):   # a life floor's picture (and the maglev terminal's) has its own lamps; its lift deck stays plain steel
 		_glow("glow_cool" if powered else "glow_amber", c, 0.42 if powered else 0.40 + 0.12 * sin(_t * 2.0 + c.x))
 	for c in ([] if _picture_holds_room(floor) else LIGHTS_ROOM):   # a full floor (or a dig / fit-out stage picture) has no module room to light
 		var lit := powered and not room.is_empty()
@@ -2641,6 +2657,8 @@ func _draw_labels() -> void:
 	_tags.clear()
 	if floor.is_empty() or not visible:
 		return
+	if FFV.MaglevFloor13.uses(floor):
+		FFV.MaglevFloor13.draw_header(self)
 	var e := entrance()
 	var w := world()
 	var room: Dictionary = floor.get("room", {})
@@ -2708,6 +2726,8 @@ func _draw_labels() -> void:
 		var paused := w != null and not Understrike11.bunker_has_power(w, e)
 		_tag(centre, "CONSTRUCTION PAUSED  ·  no power" if paused else "BUILDING %s  %d%%" % [name, int(p * 100.0)], AMBER, 14, true, true)
 	_draw_work_labels(floor)
+	if FFV.MaglevFloor13.uses(floor):
+		FFV.MaglevFloor13.draw_labels(self)   # slice 9
 	if _drag_from != null and (_drag_now - (_drag_from as Vector2)).length() > 6.0:
 		var r := Rect2(_drag_from as Vector2, _drag_now - (_drag_from as Vector2)).abs()
 		_labels.draw_rect(r, Color(0.62, 0.95, 0.55, 0.12))
@@ -2916,6 +2936,8 @@ static func _solid(img: Image) -> BitMap:
 
 
 func _area_at(c: Vector2) -> String:
+	if FFV.MaglevFloor13.uses(current_floor()):
+		return FFV.MaglevFloor13.area_at(self, c)   # slice 9
 	var ci := Vector2i(floori(c.x), floori(c.y))
 	if _dig.open.has(ci):
 		var work: Dictionary = _dig.open[ci]
@@ -2950,6 +2972,9 @@ func _handled() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if FFV.MaglevFloor13.uses(current_floor()) and FFV.MaglevFloor13.input(self, event):   # slice 9: a move over the floor
+		_handled()
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -3025,6 +3050,8 @@ func _finish_select(at: Vector2, additive: bool) -> void:
 				picked.append(int(rec.id))
 	elif hover_id >= 0:
 		picked.append(hover_id)
+	elif not additive and FFV.MaglevFloor13.uses(current_floor()) and FFV.MaglevFloor13.pick(self, at):
+		return   # slice 9: a place of the terminal; the selected units stay selected
 	else:   # slice 4: a click on a train, the platform, the freight lift or the hub opens its card
 		var rail := _rail13.pick((at - position) / _scale, cell_of((at - position) / _scale)) if RailView13.on(world()) else {}
 		if not rail.is_empty() and not additive:
@@ -3081,7 +3108,7 @@ func _right_click(at: Vector2 = Vector2.INF) -> void:
 ## Floor-map order for the whole selection (units on other floors route here through the stairs or the lift).
 func _order(kind: String, at: Vector2) -> void:
 	var floor := current_floor()
-	if floor.is_empty() or selection.is_empty():
+	if floor.is_empty() or selection.is_empty() or (FFV.MaglevFloor13.uses(floor) and not Rect2(0, 0, W, D).has_point(at)):   # slice 9: beyond the floor grid
 		return
 	var target := Vector2(clampf(at.x, 0.5, W - 0.5), clampf(at.y, 0.5, D - 0.5))
 	if _dig.open.has(Vector2i(floori(at.x), floori(at.y))):
