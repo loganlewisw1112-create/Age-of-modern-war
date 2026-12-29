@@ -110,6 +110,8 @@ static func _rally_point(w: SimWorld, fid: int) -> Vector2:
 ## Called every tick by SimWorld.step(). Scans this tick's own-command results every tick and
 ## thinks every think_interval_ticks of the configured difficulty.
 static func think(w: SimWorld, fid: int) -> void:
+	if bool(w.cfg.get("practice13_s6", false)) and preload("res://sim/systems/practice13_s6.gd").quiet(w):
+		return   # G13 slice 6 practice: the Machine holds its base until its first party has come and gone
 	if bool(w.cfg.get("practice13_s3", false)) or bool(w.cfg.get("practice13_s5", false)):   # slice 5: its flights are flown by air_practice13.gd
 		return   # G13 slice 3 practice: the Machine holds its base (its units still fire back); its raids razed the bunkers within days
 	think_with(w, fid, null)

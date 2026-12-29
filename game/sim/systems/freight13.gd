@@ -53,7 +53,7 @@ static func _name(w: SimWorld, entrance_id: int) -> String:
 
 
 static func _words(key: String) -> String:
-	return key.replace("_", " ")
+	return SimWorld.Network13.Content13.C6.MATERIAL_WORDS.get(key, key.replace("_", " "))   # slice 6: "unclassified material"
 
 
 static func _whole(v) -> bool:

@@ -2,6 +2,8 @@ extends RefCounted
 ## G13 slice 3 numbers (docs/g13/CONTRACTS_S3 "content13_s3"). Every number is PROVISIONAL (first pass, balance before the
 ## slice closes); the comment after it is its anchor. Integers only. Power is in grid units; one grid step is one second.
 
+const C6 = preload("res://sim/systems/content13_s6.gd")
+
 # ---------------------------------------------------------------- PWR-01
 const GRID_TICKS := 20            # PROVISIONAL: one grid step a second (the sim's 20 ticks), as understrike11 _tick_sectors
 const SURFACE_FEED := 120         # PROVISIONAL: what the side's surface grid can send down; above a G12 bunker with every room (about 90)
@@ -195,7 +197,7 @@ const JOB_ORDER := ["engineer", "control_operator", "filter_operator", "membrane
 static func room_jobs(type: String) -> Array:
 	if ROOM_POSTS.has(type):
 		return (ROOM_POSTS[type] as Array).map(func(p): return [p, 1])
-	return [ROOM_JOBS[type]] if ROOM_JOBS.has(type) else []
+	return [ROOM_JOBS[type]] if ROOM_JOBS.has(type) else C6.POSTS.get(type, [])   # slice 6: the main lab
 
 ## Surface supply: the entrance's fans, heat exchanger and main carry SURFACE_SERVED residents while the grid serves life
 ## support and B1 is open and not raided. Air and heat are counted in resident-steps (one resident for one population step),

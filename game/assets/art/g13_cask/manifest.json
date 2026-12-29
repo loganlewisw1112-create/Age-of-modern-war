@@ -1,0 +1,533 @@
+{
+  "ad_pass": false,
+  "approved": false,
+  "buildings": {},
+  "group": "g13_cask",
+  "icons": {
+    "a_g13_cask": "icons/a_g13_cask.png"
+  },
+  "infantry": {},
+  "status": "ART DIRECTOR PASS PENDING - OWNER REVIEW PENDING",
+  "tile": [
+    64,
+    32
+  ],
+  "vehicles": {
+    "a_g13_cask": {
+      "anim12_unarmed": true,
+      "anim61": {
+        "damaged": "damaged_light",
+        "idle12": [
+          "idle",
+          "idle12_1",
+          "idle12_2"
+        ],
+        "motion12": {
+          "kinds": [
+            "wheeled"
+          ],
+          "ride": {
+            "bounces_per_cycle": 2,
+            "heave_m": 0.06
+          },
+          "roll": {
+            "deg_per_frame": 22.5,
+            "sym": 4,
+            "wheel_r_m": 0.55
+          }
+        },
+        "move12": [
+          "move12_0",
+          "move12_1",
+          "move12_2",
+          "move12_3",
+          "move12_4",
+          "move12_5",
+          "move12_6",
+          "move12_7"
+        ],
+        "move12_tile": 2.315,
+        "turn_l12": "turn_l12",
+        "turn_r12": "turn_r12",
+        "v": 1
+      },
+      "block": {
+        "draw": "the marked block in the rock, over the machine at the same pivot: marked_<kind> during set and out, held_<kind> during saw; from back_<kind> on it is in the pictures",
+        "sheet": "block"
+      },
+      "clips": {
+        "back_cut_stone": {
+          "frames": [
+            "back_cut_stone_0",
+            "back_cut_stone_1",
+            "back_cut_stone_2",
+            "back_cut_stone_3",
+            "back_cut_stone_4",
+            "back_cut_stone_5",
+            "back_cut_stone_6",
+            "back_cut_stone_7",
+            "back_cut_stone_8",
+            "back_cut_stone_9"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "back_plates": {
+          "frames": [
+            "back_plates_0",
+            "back_plates_1",
+            "back_plates_2",
+            "back_plates_3",
+            "back_plates_4",
+            "back_plates_5",
+            "back_plates_6",
+            "back_plates_7",
+            "back_plates_8",
+            "back_plates_9"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "back_ribs": {
+          "frames": [
+            "back_ribs_0",
+            "back_ribs_1",
+            "back_ribs_2",
+            "back_ribs_3",
+            "back_ribs_4",
+            "back_ribs_5",
+            "back_ribs_6",
+            "back_ribs_7",
+            "back_ribs_8",
+            "back_ribs_9"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "damaged_heavy": {
+          "frames": [
+            "damaged_heavy"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "damaged_light": {
+          "frames": [
+            "damaged_light"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        },
+        "idle": {
+          "frames": [
+            "idle"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "idle12": {
+          "frames": [
+            "idle",
+            "idle12_1",
+            "idle12_2"
+          ],
+          "hz": 4.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "lift_cut_stone": {
+          "frames": [
+            "lift_cut_stone_0",
+            "lift_cut_stone_1",
+            "lift_cut_stone_2",
+            "lift_cut_stone_3",
+            "lift_cut_stone_4",
+            "lift_cut_stone_5",
+            "lift_cut_stone_6",
+            "lift_cut_stone_7",
+            "lift_cut_stone_8",
+            "lift_cut_stone_9",
+            "lift_cut_stone_10",
+            "lift_cut_stone_11",
+            "lift_cut_stone_12",
+            "lift_cut_stone_13"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "lift_plates": {
+          "frames": [
+            "lift_plates_0",
+            "lift_plates_1",
+            "lift_plates_2",
+            "lift_plates_3",
+            "lift_plates_4",
+            "lift_plates_5",
+            "lift_plates_6",
+            "lift_plates_7",
+            "lift_plates_8",
+            "lift_plates_9",
+            "lift_plates_10",
+            "lift_plates_11",
+            "lift_plates_12",
+            "lift_plates_13"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "lift_ribs": {
+          "frames": [
+            "lift_ribs_0",
+            "lift_ribs_1",
+            "lift_ribs_2",
+            "lift_ribs_3",
+            "lift_ribs_4",
+            "lift_ribs_5",
+            "lift_ribs_6",
+            "lift_ribs_7",
+            "lift_ribs_8",
+            "lift_ribs_9",
+            "lift_ribs_10",
+            "lift_ribs_11",
+            "lift_ribs_12",
+            "lift_ribs_13"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "move12": {
+          "frames": [
+            "move12_0",
+            "move12_1",
+            "move12_2",
+            "move12_3",
+            "move12_4",
+            "move12_5",
+            "move12_6",
+            "move12_7"
+          ],
+          "hz": 0.0,
+          "loop": true,
+          "sheet": "main"
+        },
+        "out": {
+          "frames": [
+            "out_0",
+            "out_1",
+            "out_2",
+            "out_3",
+            "out_4",
+            "out_5",
+            "out_6",
+            "out_7",
+            "out_8",
+            "out_9"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "saw": {
+          "frames": [
+            "saw_0",
+            "saw_1",
+            "saw_2",
+            "saw_3",
+            "saw_4",
+            "saw_5",
+            "saw_6",
+            "saw_7"
+          ],
+          "hz": 8.0,
+          "loop": true,
+          "note": "the long part of the job",
+          "sheet": "work"
+        },
+        "set": {
+          "frames": [
+            "set_0",
+            "set_1",
+            "set_2",
+            "set_3",
+            "set_4",
+            "set_5",
+            "set_6",
+            "set_7",
+            "set_8",
+            "set_9"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "note": "the crane sets the saw robot down in front of the cab; backwards = it is taken aboard again (after shut)",
+          "sheet": "work"
+        },
+        "shut": {
+          "frames": [
+            "shut_0",
+            "shut_1",
+            "shut_2",
+            "shut_3",
+            "shut_4",
+            "shut_5"
+          ],
+          "hz": 5.0,
+          "loop": false,
+          "sheet": "work"
+        },
+        "turn_l12": {
+          "frames": [
+            "turn_l12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        },
+        "turn_r12": {
+          "frames": [
+            "turn_r12"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "main"
+        },
+        "wreck": {
+          "frames": [
+            "wreck"
+          ],
+          "hz": 0.0,
+          "loop": false,
+          "sheet": "states"
+        }
+      },
+      "face_m": 13.6,
+      "facings": 8,
+      "fh": 99,
+      "file": "units/a_g13_cask.png",
+      "frames": [
+        "idle",
+        "idle12_1",
+        "idle12_2",
+        "move12_0",
+        "move12_1",
+        "move12_2",
+        "move12_3",
+        "move12_4",
+        "move12_5",
+        "move12_6",
+        "move12_7",
+        "turn_l12",
+        "turn_r12"
+      ],
+      "fw": 118,
+      "g7": {
+        "art": "G13 slice 6 (DISC-R1, IND-R1)",
+        "class": "vehicle",
+        "exporter": "tools/art/g13_s6_units.gd",
+        "mirror": -1,
+        "model": "tools/art/g13_finds_vehicles.gd",
+        "scale": "4 m/tile, 9.8 px/m"
+      },
+      "hd": {
+        "file": "units/a_g13_cask@2x.png",
+        "k": 2,
+        "mask": "units/a_g13_cask@2x_mask.png"
+      },
+      "mask": "units/a_g13_cask_mask.png",
+      "order": [
+        "set",
+        "out",
+        "saw",
+        "back_<kind>",
+        "lift_<kind>",
+        "shut",
+        "set backwards"
+      ],
+      "pivot": [
+        57,
+        69
+      ],
+      "sheets": {
+        "block": {
+          "cols": 12,
+          "facing": 6,
+          "fh": 106,
+          "file": "units/a_g13_cask_block.png",
+          "frames": [
+            "marked_cut_stone",
+            "held_cut_stone",
+            "marked_ribs",
+            "held_ribs",
+            "marked_plates",
+            "held_plates"
+          ],
+          "fw": 180,
+          "grid": true,
+          "hd": {
+            "file": "units/a_g13_cask_block@2x.png",
+            "k": 2
+          },
+          "layer": true,
+          "pivot": [
+            63,
+            80
+          ]
+        },
+        "states": {
+          "file": "units/a_g13_cask_states.png",
+          "frames": [
+            "damaged_light",
+            "damaged_heavy",
+            "wreck"
+          ],
+          "hd": {
+            "file": "units/a_g13_cask_states@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_cask_states@2x_mask.png"
+          },
+          "mask": "units/a_g13_cask_states_mask.png"
+        },
+        "work": {
+          "cols": 12,
+          "facing": 6,
+          "fh": 106,
+          "file": "units/a_g13_cask_work.png",
+          "frames": [
+            "set_0",
+            "set_1",
+            "set_2",
+            "set_3",
+            "set_4",
+            "set_5",
+            "set_6",
+            "set_7",
+            "set_8",
+            "set_9",
+            "out_0",
+            "out_1",
+            "out_2",
+            "out_3",
+            "out_4",
+            "out_5",
+            "out_6",
+            "out_7",
+            "out_8",
+            "out_9",
+            "saw_0",
+            "saw_1",
+            "saw_2",
+            "saw_3",
+            "saw_4",
+            "saw_5",
+            "saw_6",
+            "saw_7",
+            "back_cut_stone_0",
+            "back_cut_stone_1",
+            "back_cut_stone_2",
+            "back_cut_stone_3",
+            "back_cut_stone_4",
+            "back_cut_stone_5",
+            "back_cut_stone_6",
+            "back_cut_stone_7",
+            "back_cut_stone_8",
+            "back_cut_stone_9",
+            "lift_cut_stone_0",
+            "lift_cut_stone_1",
+            "lift_cut_stone_2",
+            "lift_cut_stone_3",
+            "lift_cut_stone_4",
+            "lift_cut_stone_5",
+            "lift_cut_stone_6",
+            "lift_cut_stone_7",
+            "lift_cut_stone_8",
+            "lift_cut_stone_9",
+            "lift_cut_stone_10",
+            "lift_cut_stone_11",
+            "lift_cut_stone_12",
+            "lift_cut_stone_13",
+            "back_ribs_0",
+            "back_ribs_1",
+            "back_ribs_2",
+            "back_ribs_3",
+            "back_ribs_4",
+            "back_ribs_5",
+            "back_ribs_6",
+            "back_ribs_7",
+            "back_ribs_8",
+            "back_ribs_9",
+            "lift_ribs_0",
+            "lift_ribs_1",
+            "lift_ribs_2",
+            "lift_ribs_3",
+            "lift_ribs_4",
+            "lift_ribs_5",
+            "lift_ribs_6",
+            "lift_ribs_7",
+            "lift_ribs_8",
+            "lift_ribs_9",
+            "lift_ribs_10",
+            "lift_ribs_11",
+            "lift_ribs_12",
+            "lift_ribs_13",
+            "back_plates_0",
+            "back_plates_1",
+            "back_plates_2",
+            "back_plates_3",
+            "back_plates_4",
+            "back_plates_5",
+            "back_plates_6",
+            "back_plates_7",
+            "back_plates_8",
+            "back_plates_9",
+            "lift_plates_0",
+            "lift_plates_1",
+            "lift_plates_2",
+            "lift_plates_3",
+            "lift_plates_4",
+            "lift_plates_5",
+            "lift_plates_6",
+            "lift_plates_7",
+            "lift_plates_8",
+            "lift_plates_9",
+            "lift_plates_10",
+            "lift_plates_11",
+            "lift_plates_12",
+            "lift_plates_13",
+            "shut_0",
+            "shut_1",
+            "shut_2",
+            "shut_3",
+            "shut_4",
+            "shut_5"
+          ],
+          "fw": 180,
+          "grid": true,
+          "hd": {
+            "file": "units/a_g13_cask_work@2x.png",
+            "k": 2,
+            "mask": "units/a_g13_cask_work@2x_mask.png"
+          },
+          "mask": "units/a_g13_cask_work_mask.png",
+          "pivot": [
+            63,
+            80
+          ]
+        }
+      },
+      "size_m": [
+        9.5,
+        2.6,
+        2.8
+      ]
+    }
+  },
+  "version": 1
+}

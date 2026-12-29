@@ -1,0 +1,12 @@
+{
+  "group": "g13_s6_icons",
+  "icons": {
+    "s6_exotics": "s6_exotics.png",
+    "s6_quartz": "s6_quartz.png",
+    "us_find": "us_find.png",
+    "us_geolab": "us_geolab.png",
+    "us_lab": "us_lab.png",
+    "us_refinery": "us_refinery.png"
+  },
+  "version": 1
+}

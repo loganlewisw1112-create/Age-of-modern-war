@@ -321,11 +321,14 @@ const SHADOW := 0.15          # tiles of floor shadow kept beside the vehicle
 ##   logistics_truck  tools/art/truck.gd: cab .22, bed .23, wheels .21; cab 4.5 + 9.5 = 14, antenna 4.5 + 12 = 16.5 px
 ##   a_old_tank  tools/art/g3b_human_a.gd: tracks .235 + .09 = .325, hull .30, shadow .30; antenna 15 + 10 = 25 px
 ##   a_apc  tools/art/g4_units_a.gd: hull .19, wheels .20, shadow .21; sight 18 px
+## The three machines of slice 6: measured in their hi-def sheets (the solid pixels of the two headings across the picture): the widest reach
+## from the middle line, wheels and bumpers in it, and the highest pixel over it, aerials in it.
 const BODY := {
 	"a_mb_wraith": [0.235, 28.4], "a_mb_needle": [0.2, 33.6], "a_mb_viper": [0.185, 19.4], "a_mb_delver": [0.69, 26.5], "a_mb_badger": [0.375, 36.8],
 	"a_mb_striker": [0.32, 40.2], "a_mb_watchdog": [0.8, 43.1], "a_mb_ironclad": [0.39, 29.7], "a_mb_titan": [0.53, 50.2], "a_mb_leviathan": [1.015, 84.9],
 	"a_mb_phantom": [0.32, 42.7], "a_mb_atlas": [0.49, 48.8],
-	"ifv": [0.30, 16.0], "mbt": [0.34, 16.0], "logistics_truck": [0.23, 16.5], "a_old_tank": [0.33, 25.0], "a_apc": [0.21, 18.0], "a_cg_apc": [0.75, 39.2]}
+	"ifv": [0.30, 16.0], "mbt": [0.34, 16.0], "logistics_truck": [0.23, 16.5], "a_old_tank": [0.33, 25.0], "a_apc": [0.21, 18.0], "a_cg_apc": [0.75, 39.2],
+	"a_g13_splitter": [0.275, 33.0], "a_g13_cask": [0.34, 39.5], "a_g13_ejector": [0.375, 38.0]}
 const BODY_FALLBACK := [0.9, 88.0]   # a def with no measurement: as wide and tall as the opening takes (it is never shaved by a guess)
 
 
@@ -341,6 +344,7 @@ static func body(def: String) -> Dictionary:
 const FADE_DEPTH := 1.6
 const FADE_STRIPS := 6
 const FADE_SEEN := 0.85   # share of FADE_DEPTH after which what is left of a part is under 1/255 of its light: not drawn, so the picture ends there
+const FADE_MIN := 0.9      # tiles: the light never falls to black over less than this, however short a slow, narrow vehicle's slack is (the splitter: 0.6)
 const PLANE_GAP := 0.8    # tiles from the eye to the ring's plane (Trips13.EMERGE_CLEAR)
 
 
@@ -476,7 +480,7 @@ static func ring_pieces(rect: Rect2, zone: String, plane: float, centre: Vector2
 	if along - half_len >= plane:
 		return [{"pts": PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]), "cols": white}]
 	var bl := maxf(half_len - hw, 0.3)
-	var dmax := FADE_DEPTH if lead <= 0.0 else clampf(lead + half_len - bl, 0.5, FADE_DEPTH)
+	var dmax := FADE_DEPTH if lead <= 0.0 else clampf(lead + half_len - bl, FADE_MIN, FADE_DEPTH)
 	if along + half_len + h / 32.0 + 0.1 <= plane - dmax * FADE_SEEN:
 		return []
 	var region := _region(rect, zone, plane, centre, hw, h, open_across)

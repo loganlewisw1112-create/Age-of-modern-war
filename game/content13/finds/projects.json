@@ -1,0 +1,11 @@
+{
+	"_note": "Slice 6 lab projects by id (job 4, s6-sim2). Keys starting with _ are notes. branch: the add-on lab that runs it. effect + value (percent) are read by Lab13.effect. Every number is PROVISIONAL, set against digital_networks (1200 credits, 60 s); one quartz vein gives 280 refined quartz, one rare find 4 to 6 units of unclassified material. All of them help underground only (owner, 2026-12-25).",
+	"s6_ground_sensors": {"name": "Quartz ground sensors", "desc": "Surveys from your bunkers take half the time.", "branch": "geology",
+		"cost": {"credits": 600, "quartz": 40}, "time": 60, "effect": "survey_faster", "value": 50},
+	"s6_heat_wells": {"name": "Quartz-lined heat wells", "desc": "Opened hot ground gives your bunkers half as much power again.", "branch": "geology",
+		"cost": {"credits": 800, "ore": 100, "quartz": 60}, "time": 80, "effect": "heat_more", "value": 50},
+	"s6_crucibles": {"name": "Quartz crucibles", "desc": "Your refineries work a quarter faster.", "branch": "geology",
+		"cost": {"credits": 800, "quartz": 80}, "time": 80, "effect": "refine_faster", "value": 25},
+	"s6_long_tests": {"name": "Long tests on unclassified material", "desc": "Your lab floors and add-on labs work a quarter faster.", "branch": "geology",
+		"cost": {"credits": 1200, "exotics": 3}, "time": 120, "effect": "labs_faster", "value": 25}
+}

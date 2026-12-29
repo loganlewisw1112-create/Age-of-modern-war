@@ -133,12 +133,14 @@ static func jobs_for(entrance: Dictionary) -> Dictionary:
 		var room: Dictionary = floor.get("room", {})
 		var rows: Array = []
 		if not room.is_empty() and int(room.get("remaining_ticks", 0)) == 0 \
-				and (bool(room.get("enabled", true)) or Life13.floor_type(floor) == ""):   # a switched-off civil floor has no crew
+				and (bool(room.get("enabled", true)) or Life13.floor_type(floor) == "") \
+				and SimWorld.Lab13.counts(room):   # a switched-off civil floor has no crew, nor has a lab floor that is off or not finished
 			for row in C3.room_jobs(String(room.get("type", ""))):
 				rows.append([row[0], int(row[1]) * (C3.FULL_JOB_MULT if room.has("full13") else 1)])
 		for work in floor.get("works", []):
 			if String(work.get("kind", "")) == "wing" and String(work.get("state", "")) == "done" and C3.WING_JOBS.has(String(work.template)):
 				rows.append(C3.WING_JOBS[String(work.template)])
+		rows.append_array(SimWorld.Lab13.job_rows(floor))   # slice 6: add-on labs, refinery
 		for r in rows:
 			out[r[0]] = int(out.get(r[0], 0)) + int(r[1])
 	return out
