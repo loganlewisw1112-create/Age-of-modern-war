@@ -374,6 +374,7 @@ static func _lose_contents(w: SimWorld, T: Dictionary, entrance: Dictionary, by:
 	state(w).terminals.erase(int(T.bunker))
 	Yard13.forget(w, T)
 	MagModules13.lose_all(w, T, by)
+	MagHeavy13.forget(w, T)
 	for id in w.sys_state.rail13.trains:   # one that calls it home looks for another
 		var train: Dictionary = w.sys_state.rail13.trains[id]
 		if is_maglev(train) and int(train.home) == int(T.bunker):
@@ -381,7 +382,7 @@ static func _lose_contents(w: SimWorld, T: Dictionary, entrance: Dictionary, by:
 	for car in parked_cars(T):
 		for key in sorted(car.goods):
 			SimWorld.Network13.Stock13._lose(w, int(T.owner), String(key), int(car.goods[key]), int(T.bunker), "destroyed")
-	SimWorld.Network13.Rail13.Trains13.lose_units(w, units_in(T), Vector2(entrance.get("pos", Vector2.ZERO)), by, "maglev13_terminal_lost")
+	SimWorld.Network13.Rail13.Trains13.lose_units(w, MagHeavy13.with_riders(units_in(T)), Vector2(entrance.get("pos", Vector2.ZERO)), by, "maglev13_terminal_lost")
 
 
 ## Cars off a train: on the sidings and the transfer tables.

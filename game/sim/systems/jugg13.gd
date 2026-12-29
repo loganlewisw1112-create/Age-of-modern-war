@@ -519,14 +519,49 @@ static func _lost(w: SimWorld, b, row: Dictionary) -> void:
 	w.emit("JuggHangarLost", {"id": int(e.id), "owner": int(e.owner)})
 
 
-## Entry points (slice 9, LOG-05f; bodies: job S5, on _store and _back). A Juggernaut leaves the map for the maglev's heavy strip as one whole unit; {} when it cannot.
-static func take_below(_w: SimWorld, _id: int) -> Dictionary:
-	return {}
+## Entry points (slice 9, LOG-05f). A Juggernaut that stands leaves the map for the maglev's heavy strip as one whole unit, with the soldiers in it; {} when it cannot.
+static func take_below(w: SimWorld, id: int) -> Dictionary:
+	var e = w.entities.get(id)
+	if e == null or e.def != UNIT or bool(e.get("moving", false)):
+		return {}
+	var a := _rec(w, e)
+	if a.po != "" or a.w != "" or a.has("cr"):
+		return {}
+	SimWorld.Movement.stop_path(e)
+	e.order = {"type": "idle"}
+	e.target = -1
+	for k in ["patrol", "guard", "unload_order"]:
+		e.erase(k)
+	for k in ["nx", "rp", "hc", "un", "tg", "fi", "g", "bay", "ev", "lg"]:
+		a.erase(k)
+	w.entities.erase(id)
+	w.sys_state[KEY].ids.erase(id)
+	SimWorld.Transport._cache(w).carriers.erase(id)   # it is not shot down: its soldiers stay in it
+	SimWorld.Transport._invalidate(w)
+	w.cache.erase("transport")
+	return e
 
 
 ## The unit take_below gave is on the map again at `at`. False when there is no room.
-static func come_up(_w: SimWorld, _unit: Dictionary, _at: Vector2) -> bool:
-	return false
+static func come_up(w: SimWorld, unit: Dictionary, at: Vector2) -> bool:
+	if SimWorld.Anvil13.drop_reason(w, {"id": -1}, unit, at, true) != "":
+		return false
+	_back(w, unit, at)
+	w.cache.erase("transport")
+	return true
+
+
+## Called to the heavy strip: it gets up when it is in a pose, then waits under `order`. Any other order ends that.
+static func wait_for(w: SimWorld, e: Dictionary, order: Dictionary) -> void:
+	var a := _rec(w, e)
+	if a.po != "" or a.w != "":
+		_want(w, e, a, "")
+		a.nx = order
+		return
+	SimWorld.Movement.stop_path(e)
+	e.order = order
+	e.target = -1
+	HotState.touch(w, int(e.id))
 
 
 ## The unit is on the map again under its old id.

@@ -11,7 +11,7 @@ extends RefCounted
 ##   ship e.anvil13 = {home, k: pad 0 / 1, ph, t: ticks left, n: ticks of this phase, m: roof missiles, sm: smoke charges} and, only
 ##     while they hold: job, nx (an order given during a phase, done after it), o (height of its spine above the load's ground line, metres),
 ##     yaw / to (what it turns and drifts to), sr (smoke reload), sk (smoke until tick), li (floodlights by hand), off (roof bay
-##     held), g {gun: cooldown}, bay {ph, t, n, tg}, rl (roof reload), low (went home for fuel), msg (why it waits), hp (last seen)
+##     held), hv (bunker whose heavy strip it is called to, slice 9), g {gun: cooldown}, bay {ph, t, n, tg}, rl (roof reload), low (went home for fuel), msg (why it waits), hp (last seen)
 ##   job = {t: home | land | pick | drop, u: vehicle, at: [x, y], bay: apron bay, yard: building id, then: job, tries}
 ## Orders in the middle of a phase: a new one breaks it off, also while the clamps or chains close: the vehicle stays where it stands and
 ##     stop leaves the ship hovering over it. Once the load is on the hook it stays there until it is set down. While the ship sets a load
@@ -288,14 +288,80 @@ static func _gate(w: SimWorld, row: Dictionary, team: int) -> void:
 	row.gate = team
 
 
-## Entry points (slice 9, LOG-05f; bodies: job S5). A landed, empty Anvil leaves the map for the maglev's heavy strip as one whole unit, and its yard keeps its place; {} when it cannot.
-static func take_below(_w: SimWorld, _id: int) -> Dictionary:
-	return {}
+## Entry points (slice 9, LOG-05f). A landed, empty Anvil leaves the map for the maglev's heavy strip as one whole unit, and its yard keeps its place (_below); {} when it cannot.
+static func take_below(w: SimWorld, id: int) -> Dictionary:
+	var e = w.entities.get(id)
+	if e == null or not is_ship(e.def) or not e.has(KEY) or e[KEY].ph != "down" or e[KEY].has("job") or e[KEY].has("nx") or load_of(e) != null:
+		return {}
+	SimWorld.Movement.stop_path(e)
+	e.order = _hold()
+	e.target = -1
+	for k in ["patrol", "guard", "unload_order", "pickup"]:
+		e.erase(k)
+	for k in ["msg", "hv", "g", "bay", "o", "to", "yaw", "hp", "low"]:
+		e[KEY].erase(k)
+	w.entities.erase(id)
+	w.sys_state[KEY].ids.erase(id)
+	SimWorld.Transport._cache(w).carriers.erase(id)
+	SimWorld.Transport._invalidate(w)
+	return e
 
 
-## The unit take_below gave is on the map again at `at`, under its old id. False when there is no room.
-static func come_up(_w: SimWorld, _unit: Dictionary, _at: Vector2) -> bool:
-	return false
+## The unit take_below gave is on the map again at `at`, landed, under its old id. False when there is no room.
+static func come_up(w: SimWorld, unit: Dictionary, at: Vector2) -> bool:
+	if land_reason(w, unit, at) != "":
+		return false
+	unit.pos = at.snapped(Vector2(Q, Q))
+	unit.facing = 0.0
+	unit.air_landed = true
+	_phase(unit[KEY], "down", 0)
+	SimWorld.Transport._reinsert(w, [unit])
+	w.cache.erase("transport")
+	HotState.touch(w, int(unit.id))
+	var ids: Array = w.sys_state[KEY].ids
+	ids.append(int(unit.id))
+	ids.sort()
+	return true
+
+
+## A ship called to the heavy strip of `bunker` breaks off what it does and waits where it is; every other order takes `hv` off it again.
+static func wait_for(w: SimWorld, e: Dictionary, bunker: int) -> void:
+	var a: Dictionary = e[KEY]
+	a.erase("nx")
+	if a.has("job"):
+		_end_job(w, e, a)
+	if not GROUND.has(a.ph):
+		_break_off(w, e, a)
+	_halt(w, e)
+	a.hv = bunker
+
+
+static func let_go(w: SimWorld, e: Dictionary, bunker: int) -> void:
+	var a: Dictionary = e[KEY]
+	if int(a.get("hv", -1)) != bunker:
+		return
+	a.erase("hv")
+	if a.has("job") and _links(a).any(func(j): return j.has("hvy13")):
+		_end_job(w, e, a)
+		if a.ph == "land":
+			_break_off(w, e, a)
+		_halt(w, e)
+
+
+## Just come up: it clears the pad and flies home. Without a pad of its own, or in a storm, it stays landed.
+static func fly_home(w: SimWorld, e: Dictionary) -> void:
+	if home_row(w, e) == null:
+		_find_home(w, w.sys_state[KEY], e, e[KEY])
+	if home_row(w, e) != null and not SimWorld.Env12.storm(w):
+		_start(w, e, {"t": "home"})
+
+
+## "" or where a ship is that is not on the map and not lost either.
+static func _below(w: SimWorld, id: int) -> String:
+	if id < 0 or not w.sys_state.has("maglev13"):
+		return ""
+	var bunker: int = SimWorld.Network13.Maglev13.MagHeavy13.bunker_of(w, id)
+	return "" if bunker < 0 else "Below, in the heavy strip of %s" % SimWorld.Network13.Rail13.name_of(w, bunker)
 
 
 static func _yard_step(w: SimWorld, st: Dictionary, b: Dictionary) -> void:
@@ -316,7 +382,7 @@ static func _yard_step(w: SimWorld, st: Dictionary, b: Dictionary) -> void:
 		row.apron = [-1, -1, -1, -1, -1]
 	_gate(w, row, SimWorld.Movement.team_of(w, b) if ours else -1)
 	for k in 2:
-		if int(row.ships[k]) >= 0 and not w.entities.has(int(row.ships[k])):
+		if int(row.ships[k]) >= 0 and not w.entities.has(int(row.ships[k])) and _below(w, int(row.ships[k])) == "":
 			row.ships[k] = -1
 	if not ours:
 		return
@@ -449,11 +515,13 @@ static func _find_home(w: SimWorld, st: Dictionary, e: Dictionary, a: Dictionary
 ## In the air with an order that is not ours: an arrival (idle at the goal) goes on, anything else ends the job.
 static func _own_order(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 	if not a.has("job"):
+		a.erase("hv")
 		return
 	var goal = _goal(w, e, a.job)
 	if e.order.type == "idle" and goal != null and Vector2(e.pos).distance_to(goal) < NEAR:
 		_halt(w, e)
 		return
+	a.erase("hv")
 	_end_job(w, e, a)
 
 
@@ -463,6 +531,7 @@ static func _defer(w: SimWorld, e: Dictionary, a: Dictionary) -> void:
 	var stop: bool = o.type in ["idle", "stop", "hold"]
 	_halt(w, e)
 	a.erase("nx")
+	a.erase("hv")
 	if stop and (GROUND.has(a.ph) or a.ph in ["lift", "land"]):
 		return   # goes on landing or taking off
 	if not stop:
@@ -1037,7 +1106,7 @@ static func _yard_reason(w: SimWorld, cmd: Dictionary) -> String:
 	if cmd.type == "anvil_cancel":
 		return "" if not row.ord[k].is_empty() else "%s is not on order." % name
 	if int(row.ships[k]) >= 0:
-		return "%s is still flying: only a lost ship is replaced." % name
+		return "%s is still flying: only a lost ship is replaced." % name if w.entities.has(int(row.ships[k])) else "%s is below in a heavy strip: only a lost ship is replaced." % name
 	if not row.ord[k].is_empty():
 		return "%s is already on order." % name
 	return w.can_afford(int(cmd.issuer), Content.production(SHIPS[k]).cost)
@@ -1160,6 +1229,8 @@ static func _drop_job(w: SimWorld, cmd: Dictionary, e: Dictionary, u: Dictionary
 static func _start(w: SimWorld, e: Dictionary, job: Dictionary) -> void:
 	var a: Dictionary = e[KEY]
 	a.erase("nx")
+	if not job.has("hvy13"):
+		a.erase("hv")
 	if a.ph == "open" or (a.ph == "lower" and int(a.job.u) != int(job.get("u", -1))):   # sets the load down first, then the new job
 		_unplan(w, a)
 		a.job.then = job if job.t != "drop" else {"t": "pick", "u": int(job.u), "then": job}   # the same vehicle again: it has let go of it
@@ -1284,6 +1355,8 @@ static func yard_info(w: SimWorld, b: Dictionary) -> Dictionary:
 		var s := {"id": int(row.ships[k]), "def": SHIPS[k], "text": "Lost: order a new one."}
 		if int(row.ships[k]) >= 0 and w.entities.has(int(row.ships[k])):
 			s.text = ship_text(w.entities[int(row.ships[k])])
+		elif _below(w, int(row.ships[k])) != "":
+			s.text = _below(w, int(row.ships[k]))
 		elif not o.is_empty():
 			s.progress = 1.0 - float(o.left) / maxf(1.0, float(o.total))
 			s.text = why if why != "" else (W_POP if int(o.left) == 0 else "Being built")

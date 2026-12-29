@@ -84,6 +84,15 @@ const MODULES := {
 	"heavy": {"name": "Heavy strip", "cost": {"credits": 3200, "ore": 800, "timber": 800}, "ticks": 3600, "power": 40},           # the terminal and a quarter
 }
 
+## The machines of the heavy strip (LOG-05f), ticks, milli-tiles and tiles. Every number a first pass.
+const HEAVY := {
+	"train_in": 240, "train_out": 160,                         # the heavy train from the portal to the gantry, and empty out again: no anchor
+	"gantry": 180,                                             # three lifts of the aircraft crane (60)
+	"spmt": 50, "hand": 60,                                    # the transporter, milli-tiles a tick (14 km/h), and one craft on or off it (VEHICLE_TICKS)
+	"stops": {"lift": 7000, "gantry": 21250, "tube": 39000},   # along its lane, milli-tiles (content13/maglev/yard.json, heavy)
+	"pad_far": 24, "near": 2.6,                                # tiles: how far from the entrance a pad may lie, and how near its middle counts as on it
+}
+
 ## The shared grid (LOG-05i, docs/g13/POWER_GRID.md): units a second unless said otherwise.
 const GRID := {"turn": 5, "limit": 200, "reserve": 100, "cooling": [3, 3], "cool_down": 1200, "battery": 60}
 
