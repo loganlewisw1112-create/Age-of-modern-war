@@ -373,7 +373,10 @@ static func _free_cars(train: Dictionary) -> int:
 
 ## Why this vehicle cannot go by train at all, whatever train is free ("" = it can): size first, then the way, then room at both ends.
 static func vehicle_error(w: SimWorld, fid: int, from: int, to: int, unit: Dictionary) -> String:
-	var err := C4.gauge_error(String(unit.def), Content13.CARRY_MEASURED, _rail().unit_name(unit))
+	var sizes: Dictionary = Content13.CARRY_MEASURED
+	if unit.has("design13") and sizes.has(String(unit.def)):   # slice 7: as it is now, with its packages
+		sizes = {String(unit.def): SimWorld.Design13.size_with(String(unit.def), SimWorld.Design13.packs_of(unit))}
+	var err := C4.gauge_error(String(unit.def), sizes, _rail().unit_name(unit))
 	if err != "":
 		return err
 	if not SimWorld.Network13.Trips13.goods_of(unit).is_empty():

@@ -246,12 +246,18 @@ static func _has_power(w: SimWorld, fid: int) -> bool:
 ## Both keys exist only when G13 is on, so G13 off is unchanged.
 const REPAIR_NO_WORKSHOP := "Damaged: park it on a Workshop floor for repairs"
 const REPAIR_NOT_IN_BAY := "Repairs start once it parks in a repair bay"
+const REPAIR_REFIT := "No repairs: this vehicle is being refitted"
 
 
 ## B-305 (orch round22): why the sim gives `unit` on `floor` no repair this tick, "" when it does: the one gate of the repair loop
 ## (_tick_operations) and of the unit card (bunker_hud), one short line. Read-only. `powered`: the bunker's power when the caller has it.
 ## `building`: the repair loop's flag, read before this tick's build countdown drops (B-308); the card leaves it out and reads the room.
 static func repair_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
+	return REPAIR_REFIT if unit.has("refit13") else shop_why(w, entrance, floor, unit, powered, building)   # G13 slice 7: never repaired and refitted at once
+
+
+## The part of repair_why that a refit (Retrofit13) asks too.
+static func shop_why(w: SimWorld, entrance: Dictionary, floor: Dictionary, unit: Dictionary, powered: Variant = null, building: Variant = null) -> String:
 	var room: Dictionary = floor.get("room", {})
 	if room.get("type") != "workshop":
 		return REPAIR_NO_WORKSHOP
@@ -376,6 +382,8 @@ static func _exit_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 	var best_ticks := 1 << 30
 	for unit in floor.get("vehicles", []):
 		var def := Content.unit(String(unit.def))
+		if unit.has("refit13"):   # G13 slice 7
+			continue
 		if not def.has("understrike_bore_ticks") or w.tick < int(unit.get("bore_ready_at", 0)) or SimWorld.Network13.BorerParts13.bore_error(unit) != "":
 			continue
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
@@ -392,7 +400,7 @@ static func _site_borer(w: SimWorld, floor: Dictionary, vehicle_id: int = -1) ->
 		var def := Content.unit(String(unit.def))
 		if vehicle_id >= 0 and int(unit.id) != vehicle_id:
 			continue
-		if bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
+		if not unit.has("refit13") and bool(def.get("understrike_bore_site", false)) and def.has("understrike_bore_ticks") and w.tick >= int(unit.get("bore_ready_at", 0)) \
 				and SimWorld.Network13.BorerParts13.bore_error(unit, true) == "":
 			return unit
 	return {}
@@ -1202,7 +1210,7 @@ static func lift_travel_ticks(load: Array) -> int:
 static func _return_load(floor: Dictionary, vehicle_id: int) -> Array:
 	var vehicles: Array = floor.get("vehicles", [])
 	if vehicle_id < 0:
-		return vehicles.filter(func(unit): return not unit.has("force13"))   # G13 slice 4: the reaction force stays
+		return vehicles.filter(func(unit): return not unit.has("force13") and not unit.has("refit13"))   # G13 slice 4: the reaction force stays; slice 7: and one being refitted
 	return vehicles.filter(func(unit): return int(unit.id) == vehicle_id)
 
 

@@ -89,6 +89,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				g6_gate = SimWorld.Food12.can_produce(w, fid, item)   # G12 food (food12): a hungry side trains no infantry
 			if g6_gate != "":
 				return "%s: %s." % [String(p.get("name", item)), g6_gate]
+			if cmd.has("design_id"):
+				return SimWorld.Retrofit13.build_error(w, fid, item, int(cmd.design_id))   # G13 slice 7: the design, then recipe and packages together
 			return w.can_afford(fid, p.cost)
 		"cancel_unit":
 			var i := int(cmd.get("index", -1))
@@ -112,10 +114,15 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		"queue_unit":
 			var item := String(cmd.item)
 			var cost: Dictionary = Content.production(item).cost
+			var design: Dictionary = SimWorld.Retrofit13.build_design(w, fid, int(cmd.design_id)) if cmd.has("design_id") else {}   # G13 slice 7
+			if not design.is_empty():
+				cost = SimWorld.Retrofit13.build_cost(cost, String(design.base), design.packs)
 			if not w.spend(fid, cost, "queue:" + item):
 				return
 			var paid := {"credits": int(cost.get("credits", 0)), "salvage": int(cost.get("salvage", 0)), "ore": int(cost.get("ore", 0))}
 			b.queue.append({"item": item, "progress": 0.0, "paid": paid})
+			if not design.is_empty():
+				b.queue[-1].design = design
 			w.emit("ProductionQueued", {"building_id": int(b.id), "item": item, "owner": fid})
 		"cancel_unit":
 			var i := int(cmd.index)
@@ -180,7 +187,7 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 		item_pop += int(Content.unit(String(u)).get("pop", 1))
 	if int(f.pop) + item_pop > int(f.pop_cap):
 		return "SUPPLY_CAP"
-	var rate := SimWorld.DT / maxf(float(p.train_time), 0.001)
+	var rate := SimWorld.DT / maxf(float(p.train_time) + (SimWorld.Retrofit13.build_seconds(head.design) if head.has("design") else 0.0), 0.001)
 	# G7.1 I6: creep / harvest speed Machine production.
 	if String(f.get("faction_def", "")) == "machine":
 		var Hive71 = preload("res://sim/systems/hive71.gd")
@@ -189,11 +196,11 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 	head.progress = float(head.progress) + rate
 	if float(head.progress) >= 1.0 - 0.000001:
 		b.queue.remove_at(0)
-		_complete(w, b, String(head.item), p, item_pop)
+		_complete(w, b, String(head.item), p, item_pop, head.get("design", {}))
 	return ""
 
 
-static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, item_pop: int) -> void:
+static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, item_pop: int, design := {}) -> void:
 	var fid := int(b.owner)
 	var f: Dictionary = w.factions[fid]
 	var st: Dictionary = w.sys_state.get("production", {"next_squad": 1})
@@ -211,6 +218,8 @@ static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, i
 		var uid := w.spawn_unit(String(spawns[i]), fid, pos)
 		var u: Dictionary = w.entities[uid]
 		u.squad = squad
+		if not design.is_empty():
+			SimWorld.Retrofit13.fit_new(w, u, design)   # G13 slice 7
 		u.facing = (rally - pos).angle() if rally.distance_to(pos) > 0.01 else 0.0
 		var slot := rally + Vector2(float(i % 2) - 0.5, float(i / 2) - 0.5) * 1.1
 		if not bunker:

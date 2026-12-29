@@ -513,7 +513,7 @@ static func on_hold(v: Dictionary) -> bool:
 ## carries PARK_KEY, so retry_parks checks that spot again every tick once the vehicle is on that floor and stops it short if a hull stands there.
 ## s2-dbg42 (orch round24.hold): a vehicle on Hold is never moved by G13, by any path: this one writer leaves its Hold as it is.
 static func _park_order(floor_id: int, unit: Dictionary, target: Vector2, extra: Dictionary = {}) -> void:
-	if on_hold(unit):
+	if on_hold(unit) or unit.has("refit13"):   # slice 7: nor one that is being refitted
 		return
 	var order := {"type": "move", "floor_id": floor_id, "target": target, "path": [], "phase": "plan"}
 	order.merge(extra, true)
@@ -1791,7 +1791,7 @@ static func make_landing_way(w: SimWorld, entrance: Dictionary, floor: Dictionar
 			pts.append(Floor11._landing({"id": int(rider.id) + j}, "lift", floor))
 		var hulls := _hulls(floor, rider, w)
 		for v in hulls:
-			if not (v.get("uorder", {}) as Dictionary).is_empty() or is_carrier(v) \
+			if not (v.get("uorder", {}) as Dictionary).is_empty() or is_carrier(v) or v.has("refit13") \
 					or not pts.any(func(p): return _hull_room([p], [v], rider) < 0.0):
 				continue
 			var spot := _way_spot(entrance, floor, v, hulls, pts, rider, w)
@@ -5242,6 +5242,8 @@ static func _load_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		return "Park the vehicle on the carrier's floor."
 	if not Content13.CARRY_FITS.has(String(v.def)):
 		return "%s does not fit on the carrier." % _unit_name(v)
+	if not SimWorld.Design13.fits_carrier(v):
+		return "%s does not fit on the carrier with its packages." % _unit_name(v)   # slice 7
 	return ""
 
 

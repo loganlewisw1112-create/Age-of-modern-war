@@ -514,6 +514,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "Unknown order."
 	if order in ["move", "attack_move"] and dest.is_empty():
 		return "Choose a destination on an excavated floor."
+	if w.sys_state.has("retrofit13") and SimWorld.Retrofit13.held_error(w, entrance, cmd) != "":
+		return SimWorld.Retrofit13.held_error(w, entrance, cmd)   # G13 slice 7
 	var incoming := 0
 	for id in ids:
 		var unit := find_unit(entrance, int(id))
@@ -767,7 +769,7 @@ static func _tick_unit(w: SimWorld, entrance: Dictionary, unit: Dictionary) -> v
 				unit.ufacing = aim
 			if w.tick % FIRE_EVERY == int(unit.id) % FIRE_EVERY:
 				unit.ufire = w.tick
-		elif dist <= SIGHT and String(order.get("type", "")) != "hold" and not unit.has("understrike_march") \
+		elif dist <= SIGHT and String(order.get("type", "")) != "hold" and not unit.has("understrike_march") and not unit.has("refit13") \
 				and (order.is_empty() or int(order.get("floor_id", floor.id)) == int(floor.id)):
 			var to: Vector2 = (threat.pos as Vector2).move_toward(unit.ufp, ENGAGE)
 			if not careful or SimWorld.Network13.Trips13.pose_clear(w, floor, unit, (unit.ufp as Vector2).move_toward(to, speed), (to - unit.ufp).angle()):
