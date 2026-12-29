@@ -376,6 +376,8 @@ static func _tick_actor(w: SimWorld, T: Dictionary, x: Dictionary, calls: Dictio
 
 ## A vehicle that stands: on a tray, on the landing or on the terminal lift.
 static func _vehicle(w: SimWorld, T: Dictionary, x: Dictionary, calls: Dictionary, dark: String) -> void:
+	if _mag().MagModules13.errand(w, T, x, dark):                  # LOG-05e: storage or service point
+		return
 	var call: Array = calls.get(int(x.unit.id), [])
 	var wanted := not call.is_empty() and String(call[0]) == String(x.to_bay) and int(call[1]) == int(x.train)
 	if String(x.at).contains(":"):
@@ -410,6 +412,8 @@ static func _vehicle(w: SimWorld, T: Dictionary, x: Dictionary, calls: Dictionar
 			_set_goal(T, x, LANDING)
 		else:
 			x.wait = dark if dark != "" else "Waiting for the main lift."
+	elif _mag().MagModules13.take_in(w, T, x):
+		pass                                                       # LOG-05e: a cell of the storage module
 	elif not bool(T.lift.on) or int(T.lift.t) > 0 or int(T.lift.load) >= 0:
 		x.wait = "%s has no free vehicle bay: it waits for the terminal lift." % _name(w, T)
 	else:
@@ -532,9 +536,11 @@ static func _go_up(w: SimWorld, T: Dictionary, x: Dictionary) -> bool:
 
 
 ## Nobody stands at that floor's landing. One this hall has called there goes back to a bay first: it waits for the cabin, which could not set anybody down beside it.
+## So does one that stands there with no order at all: called for a train or into the hall while it drove off the landing, it would wait for the lift that waits for it.
 static func _landing_free(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> bool:
 	for unit in floor.get("vehicles", []):
-		if (unit.get("uorder", {}) as Dictionary).has(_trains().BOARD_KEY):
+		var order: Dictionary = unit.get("uorder", {})
+		if order.has(_trains().BOARD_KEY) or order.is_empty() and not _rail().point_clear({"id": floor.id, "vehicles": [unit]}, Floor11.lift_at(floor)):
 			Floor11._dequeue(entrance, int(unit.id))
 			unit.erase("uorder")
 			_trips().clear_landing(w, entrance, floor, unit)
@@ -585,7 +591,7 @@ static func _fetch(w: SimWorld, T: Dictionary, calls: Dictionary) -> void:
 		var train := int(calls[id][1])
 		if not Floor11.is_vehicle(entrance, unit):
 			var key := "%s %d" % [calls[id][0], Floor11.floor_index(entrance, U.infantry_floor(entrance, unit))]
-			if SQUADS_WALK and not unit.has("understrike_march") and not unit.has("ustair") and not _trips()._in_lift(entrance, int(id)) and (men.get(key, []) as Array).size() < SQUAD:
+			if SQUADS_WALK and _mag().Squads13.way_error(entrance, U.infantry_floor(entrance, unit), int(T.floor_id)) == "" and not unit.has("understrike_march") and not unit.has("ustair") and not _trips()._in_lift(entrance, int(id)) and (men.get(key, []) as Array).size() < SQUAD:
 				men[key] = men.get(key, []) + [unit]
 			continue
 		if int(unit.get(_trains().BOARD_KEY, -1)) != train or Floor11.in_cabin(entrance, int(id)):
@@ -661,7 +667,10 @@ static func _squad(w: SimWorld, T: Dictionary, x: Dictionary, calls: Dictionary)
 		var entrance: Dictionary = w.entities[int(T.bunker)]
 		if not entrance.has("understrike_infantry"):
 			entrance.understrike_infantry = []
+		var beds := U.infantry_floor(entrance, {})
 		for unit in x.units:
+			if _mag().Squads13.way_error(entrance, int(T.floor_id), beds) != "":
+				unit.understrike_floor_id = int(T.floor_id)            # no way up now: they stay on this floor
 			unit.pos = entrance.pos
 			entrance.understrike_infantry.append(unit)
 		U._track(w, entrance)
@@ -762,7 +771,7 @@ static func _tick_lift(w: SimWorld, T: Dictionary, dark: String) -> void:
 # ---------------------------------------------------------------- transfer tables
 ## A table is a piece of its track: while it moves nobody comes in, leaves or changes there (mag_trains13._clear_berth).
 static func track_shut(T: Dictionary, track: String) -> bool:
-	return ["T1", "T2"].any(func(t): return String(T.tables[t].st) != "idle" and String(P.table(t).track) == track)
+	return _mag().MagModules13.crossing(T, track) or ["T1", "T2"].any(func(t): return String(T.tables[t].st) != "idle" and String(P.table(t).track) == track)
 
 
 static func _start_table(w: SimWorld, T: Dictionary, table: String, car: int, to: String) -> void:

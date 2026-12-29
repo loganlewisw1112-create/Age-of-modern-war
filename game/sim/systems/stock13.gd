@@ -111,6 +111,8 @@ static func capacity(w: SimWorld, entrance: Dictionary, key: String) -> int:
 				cap += CAP_FULL
 		else:
 			cap += CAP_SMALL
+	if w.sys_state.has("maglev13"):                                # slice 9: the pallet racks of the storage module
+		cap += SimWorld.Network13.Maglev13.MagModules13.high_bay(w, int(entrance.id))
 	return cap + (SimWorld.Life13.tank(entrance, key) if CIVIL_KEYS.has(key) else 0)
 
 

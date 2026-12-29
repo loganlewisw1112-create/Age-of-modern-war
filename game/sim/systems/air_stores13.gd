@@ -142,7 +142,8 @@ static func lift_error(w: SimWorld, B: Dictionary, lift: Dictionary) -> String:
 static func _floor_error(w: SimWorld, B: Dictionary, floor_id: int) -> String:
 	var entrance: Dictionary = w.entities[int(B.bunker)]
 	var i := Floor11.floor_index(entrance, floor_id)
-	return AirTube13.gate_error(entrance, i) if i >= 0 else "There is no such floor."
+	var why := AirTube13.gate_error(entrance, i) if i >= 0 else "There is no such floor."
+	return why if why != "" or B.racks.get(floor_id, {}).get("type", "") != "maglev_terminal" else SimWorld.Network13.Maglev13.MagModules13.stop_error(w, int(B.bunker), floor_id)   # slice 9
 
 
 # ---------------------------------------------------------------- tick
@@ -227,7 +228,7 @@ static func _go(lift: Dictionary, state: String, ticks: int) -> void:
 ## Within the tick, from what the gates have just found: nothing stands in this lift's way. False: lift_error says what.
 static func _runs(w: SimWorld, B: Dictionary, lift: Dictionary) -> bool:
 	var found := AirTube13.found_now(w, int(B.bunker))
-	return not bool(lift.down) and bool(lift.on) and (found.has(int(B.deep)) or C5.stores("lifts")[lift.name].from != "deep") and (int(lift.to) < 0 or found.has(int(lift.to)))
+	return not bool(lift.down) and bool(lift.on) and (found.has(int(B.deep)) or C5.stores("lifts")[lift.name].from != "deep") and (int(lift.to) < 0 or found.has(int(lift.to)) and (B.racks.get(int(lift.to), {}).get("type", "") != "maglev_terminal" or _floor_error(w, B, int(lift.to)) == ""))
 
 
 static func _tick_lift(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictionary, power: bool) -> void:
@@ -300,7 +301,7 @@ static func _pick(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictio
 		var coming: int = on_way.get(id, 0)
 		var full := int(rack.ammo) + coming + F > cap
 		var empties := spent(rack) > 0
-		if full and not empties or not found.has(id) and _floor_error(w, B, id) != "":
+		if full and not empties or (not found.has(id) or rack.type == "maglev_terminal") and _floor_error(w, B, id) != "":
 			continue   # the floor last: finding it costs the most, and a full rack wants nothing
 		if empties:
 			fetch = id

@@ -217,8 +217,20 @@ static func _move_home(w: SimWorld, c: Dictionary, f: Dictionary) -> void:
 
 
 ## Entry point (slice 9, LOG-05e): a stowed aircraft goes to another floor by way of the maglev (state "car" while it is on its way). "" or why not. Body: job S4, on _move_home.
-static func move_craft(_w: SimWorld, _craft_id: int, _to_floor_id: int) -> String:
-	return SimWorld.Network13.NOT_BUILT
+static func move_craft(w: SimWorld, craft_id: int, to_floor_id: int) -> String:
+	var c := Craft13.craft(w, craft_id)
+	var why := move_error(w, c)
+	if why != "":
+		return why
+	c.merge({"state": "car", "t": 0, "go": false, "lock": false, "level": "stowed", "armed": false, "mission": {}, "again": {}, "why": "Waiting for its train."}, true)
+	c.car = {"dir": "out", "ph": "hangar", "t": 0, "to": to_floor_id, "from": int(c.floor), "train": -1, "go": false}   # MagModules13 moves it on
+	return ""
+
+
+static func move_error(w: SimWorld, c: Dictionary) -> String:
+	if c.is_empty() or not Craft13.below(c) or not _at_home(w, c) or c.state != "stowed" or c.has("repair") or int(c.get("hold", 0)) > 0:
+		return "This aircraft must stand in its hangar first."
+	return "" if (c.unit.get("cargo", []) as Array).is_empty() else "Let its troops get off first."
 
 
 ## Where an aircraft without any bunker waits: over the nearest building of its side.
@@ -399,6 +411,8 @@ static func _tick_ready(w: SimWorld, f: Dictionary) -> void:
 	var room := (f.deck as Array).size()
 	var alert := crafts_of(w, int(f.id)).any(func(c): return bool(c.lock) and c.level == "alert")
 	for c in crafts_of(w, int(f.id)):
+		if c.state == "car":
+			continue
 		if bool(c.lock):
 			room -= 1 if c.level != "stowed" else 0
 			continue
@@ -631,6 +645,8 @@ static func _at_home(w: SimWorld, c: Dictionary) -> bool:
 static func craft_error(w: SimWorld, c: Dictionary, cmd: Dictionary) -> String:
 	var T := Craft13.kind(c)
 	var below := Craft13.below(c)
+	if c.state == "car":                                           # slice 9
+		return "It is travelling by maglev."
 	if below and not Craft13.has_home(w, c):
 		return "Another side holds its bunker."
 	match String(cmd.type):
@@ -916,7 +932,7 @@ static func check(w: SimWorld) -> Array[String]:
 		if below != Craft13.BELOW.has(String(c.state)) and String(c.state) != "lift_up":
 			errors.append("aircraft %d: state %s does not fit where it is" % [id, c.state])
 		if not S.floors.has(int(c.floor)):
-			if below:
+			if below and c.state != "car":                         # slice 9: MagModules13.check
 				errors.append("aircraft %d stands on no floor" % id)
 			continue
 		var f: Dictionary = S.floors[int(c.floor)]
