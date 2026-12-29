@@ -584,12 +584,29 @@ func order(hud, kind: String) -> void:
 	fv._order(kind, Vector2.ZERO)
 
 
+## Do all who cannot go stand in this bunker and only have no way there?
+func _no_way(w: SimWorld, cmd: Dictionary, ids: Array, able: Array) -> bool:
+	var Floor11 = SimWorld.UnderstrikeFloor11
+	var e: Dictionary = w.entities.get(int(cmd.building_id), {})
+	var dest: Dictionary = SimWorld.Understrike11._floor(e, int(cmd.floor_id))
+	return ids.all(func(id):
+		var unit: Dictionary = Floor11.find_unit(e, int(id))
+		return able.has(id) or (not unit.is_empty() and Floor11.way_error(w, e, unit, dest) != ""))
+
+
 ## A floor-view order (right-click): preview it, then issue it or explain why not.
 func command(hud, cmd: Dictionary) -> void:
 	var w: SimWorld = hud._world()
 	if w == null:
 		return
 	var reason := w.preview_command(cmd)
+	var ids: Array = cmd.get("bunker_unit_ids", [])
+	if reason != "" and ids.size() > 1 and String(cmd.get("order", "")) in ["move", "attack_move"]:   # G13 review R2-7: who can go goes, the others say why
+		var able: Array = ids.filter(func(id): return w.preview_command(cmd.merged({"bunker_unit_ids": [id]}, true)) == "")
+		var part := cmd.merged({"bunker_unit_ids": able}, true)
+		if not able.is_empty() and able.size() < ids.size() and _no_way(w, cmd, ids, able) and w.preview_command(part) == "":
+			hud._issue(part)
+			reason = "%d of %d stay%s: %s" % [ids.size() - able.size(), ids.size(), "s" if ids.size() - able.size() == 1 else "", reason]
 	if reason == "":
 		hud._issue(cmd)
 	else:

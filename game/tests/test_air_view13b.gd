@@ -19,6 +19,7 @@ func test_each_type_has_its_picture() -> void:
 		check(Air.uses(f) and FFV.uses(f, "hall") and FFV.uses(f, "rooms"), "%s is drawn from its picture" % C5.ORDER[i])
 		check(AirArt13.shared().floor_views(C5.ORDER[i]).has(Air.view_of(f)), "one of its own: %s" % Air.view_of(f))
 		check(Air.bounds(f).size.x >= 1760.0, "the whole picture is shown")
+		check_eq([Air.bounds(f).position, Air.bounds(f).size.y], [Vector2(-880, -300), 920.0], "%s: the frame of the approved picture, also where rows were added above it" % f.room)
 	check(not Air.uses(e.understrike_floors[0]) and not FFV.uses(e.understrike_floors[0], "hall"), "a plain floor is as before")
 	var f2: Dictionary = e.understrike_floors[1]
 	f2.room.remaining_ticks = 50

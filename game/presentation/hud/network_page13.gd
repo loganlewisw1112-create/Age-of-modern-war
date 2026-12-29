@@ -471,6 +471,7 @@ static func _page_button(hud, title: String, key: String, to_page: int) -> void:
 # ------------------------------------------------------------------ the floor card (C14, R9)
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const CONNECT_PER_PAGE := 3
 const SEND_PER_PAGE := 4
 const SEND_KEYS := ["U", "I", "O", "Z"]   # P is the pause key (hud.gd), so the fourth Send is Z
@@ -526,7 +527,7 @@ static func icon(id: String) -> Texture2D:
 	if not ICON_FILES.has(id):
 		return null
 	if not _icons.has(id):
-		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_portal/icons/%s.png" % ICON_FILES[id]))
+		var img := ArtFile13.image("res://assets/art/g13_portal/icons/%s.png" % ICON_FILES[id])
 		_icons[id] = ImageTexture.create_from_image(img) if img != null else null
 	return _icons[id]
 

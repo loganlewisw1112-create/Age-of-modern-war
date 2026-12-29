@@ -49,6 +49,13 @@ func test_setup() -> void:
 				check(not Rect2(Foot13.rect(b)).has_point(r.pos), "%s stands on no pile" % b.def)
 			elif r.kind == "building" and int(r.id) != int(b.id):
 				check(not Rect2(Foot13.rect(b)).intersects(Rect2(Foot13.rect(r))), "%s apart from %s" % [b.def, r.def])
+	var field := _one(w, "a_airfield")
+	var lo: Dictionary = SimWorld.Airfield.layout(w, int(field.id))
+	var paved: Array = [lo.apron] + lo.runways.map(func(l): return Rect2(l[0], Vector2.ZERO).expand(l[1]).grow(0.9))
+	check(paved.size() >= 2 and paved.all(func(r): return r.has_area()), "an apron and a runway: %s" % str(paved))
+	for b in w.buildings_of(0):
+		for r in paved:
+			check(not (r as Rect2).intersects(Foot13.rectf(b)), "%s stands clear of the airfield's paving %s" % [b.def, r])
 	w.run_ticks(40)
 	check(int(w.factions[0].power_prod) >= int(w.factions[0].power_use), "power %d of %d" % [w.factions[0].power_use, w.factions[0].power_prod])
 	var bay: Dictionary = w.sys_state.ugv13.bays[int(p.bay)]

@@ -9,6 +9,7 @@ extends RefCounted
 const Life = preload("res://presentation/view/life_view13.gd")
 const Clinic13 = preload("res://presentation/view/clinic_view13.gd")
 const Glyphs13 = preload("res://presentation/view/glyphs13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
 const Finds13 = preload("res://sim/systems/finds13.gd")
 const C6 = preload("res://sim/systems/content13_s6.gd")
@@ -97,7 +98,7 @@ static func _start(job: Callable) -> int:
 
 ## Worker thread: the atlas, cut into pages of life_view13's size.
 static func _decode_sheet(path: String) -> void:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	var img := ArtFile13.image(path)
 	var out: Array = []
 	if img != null:
 		img.convert(Image.FORMAT_RGBA8)
@@ -108,11 +109,11 @@ static func _decode_sheet(path: String) -> void:
 
 ## Worker thread: the ground picture and the quads of every layer.
 static func _build(id: String, dir: String, rec: Dictionary, origin: Vector2) -> void:
-	var ground := Image.load_from_file(ProjectSettings.globalize_path(dir + String(rec.ground)))
+	var ground := ArtFile13.image(dir + String(rec.ground))
 	var layers := {}
 	if rec.has("quads"):
 		var sizes: Array = [null]      # life_view13 reads the pages' sizes off images; the pixels themselves are not needed here
-		var h := _png_height(dir + String(rec.atlas))
+		var h := ArtFile13.size(dir + String(rec.atlas)).y
 		for y in range(0, h, Life.PAGE_H):
 			sizes.append(Image.create_empty(Life.ATLAS_W, mini(Life.PAGE_H, h - y), false, Image.FORMAT_R8))
 		var raw: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(dir + String(rec.quads)).decompress(int(rec.bytes), FileAccess.COMPRESSION_ZSTD))
@@ -122,11 +123,6 @@ static func _build(id: String, dir: String, rec: Dictionary, origin: Vector2) ->
 				bands[int(b)] = (raw[name].bands[b] as Array).map(func(q): return Life._quads(q, origin, sizes))
 			layers[name] = {"frames": int(raw[name].frames), "hz": float(raw[name].hz), "bands": bands}
 	_put(id, {"images": [ground] if ground != null else [], "layers": layers})
-
-
-static func _png_height(path: String) -> int:
-	var b := FileAccess.get_file_as_bytes(path).slice(20, 24)
-	return b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]
 
 
 static func _put(key: String, d: Dictionary) -> void:
@@ -251,7 +247,7 @@ static func small(group: String, table: String, name: String) -> Array:
 	var key := group + "/" + table + "/" + name
 	if not _small.has(key):
 		var sub := "props/" if table == "props" else ""
-		var img := Image.load_from_file(ProjectSettings.globalize_path(ART + group + "/" + sub + String(rec.file)))
+		var img := ArtFile13.image(ART + group + "/" + sub + String(rec.file))
 		_small[key] = null if img == null else ImageTexture.create_from_image(img)
 	return [] if _small[key] == null else [_small[key], Vector2(float(rec.at[0]), float(rec.at[1]))]
 
@@ -784,7 +780,7 @@ static func _cell_sheet(path: String) -> Image:
 
 
 static func _decode_cells(path: String) -> void:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	var img := ArtFile13.image(path)
 	if img != null:
 		img.convert(Image.FORMAT_RGBA8)
 	_put(path, {"image": img})

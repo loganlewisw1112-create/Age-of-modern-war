@@ -79,7 +79,8 @@ static func now(floor: Dictionary, t: float, running: bool) -> Dictionary:
 
 static func bounds(floor: Dictionary) -> Rect2:
 	var v: Dictionary = AirArt13.shared().floor_view(view_of(floor))
-	return Rect2(-Vector2(v.origin[0], v.origin[1]), Vector2(v.size[0], v.size[1]))
+	var up := Vector2(0, float(v.get("up", 0)))   # rows added above the approved picture (a roof corner): they do not make the floor smaller or move it
+	return Rect2(up - Vector2(v.origin[0], v.origin[1]), Vector2(v.size[0], v.size[1]) - up)
 
 
 static func tint(state: String, mod: Color) -> Color:

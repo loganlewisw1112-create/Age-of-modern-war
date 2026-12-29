@@ -7,6 +7,7 @@ extends RefCounted
 
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const PortalView13 = preload("res://presentation/view/portal_view13.gd")
 const Lab13View = preload("res://presentation/view/lab_view13.gd")   # slice 6
@@ -229,7 +230,7 @@ static var _lock := Mutex.new()
 
 
 static func _decode(path: String) -> Image:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	var img := ArtFile13.image(path)
 	if img == null or img.is_empty():
 		return null
 	return img
@@ -479,7 +480,7 @@ static func carrier_layers() -> Texture2D:
 	if _layers == null:
 		var f: String = String(carrier_entry().get("sheets", {}).get("layers", {}).get("file", ""))
 		if f != "":
-			var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_carrier/" + f))
+			var img := ArtFile13.image("res://assets/art/g13_carrier/" + f)
 			if img != null and not img.is_empty():
 				_layers = ImageTexture.create_from_image(img)
 	return _layers
@@ -523,7 +524,7 @@ static func carrier_states() -> Image:
 	if _states == null:
 		var f: String = String(carrier_entry().get("sheets", {}).get("states", {}).get("file", ""))
 		if f != "":
-			var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_carrier/" + f))
+			var img := ArtFile13.image("res://assets/art/g13_carrier/" + f)
 			if img != null and not img.is_empty():
 				_states = img
 	return _states

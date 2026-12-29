@@ -9,6 +9,7 @@ extends RefCounted
 const Content13 = preload("res://sim/systems/content13.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const DIR := "res://assets/art/g13_portal/"
 const KEY := "network13"
 const PORTAL := "portal"
@@ -43,12 +44,8 @@ func load_art() -> void:
 
 
 static func _load_tex(path: String) -> Texture2D:
-	if FileAccess.file_exists(path):
-		var bytes := FileAccess.get_file_as_bytes(path)
-		var im := Image.new()
-		if not bytes.is_empty() and im.load_png_from_buffer(bytes) == OK:
-			return ImageTexture.create_from_image(im)
-	return null
+	var im := ArtFile13.image(path)
+	return ImageTexture.create_from_image(im) if im != null else null
 
 
 static func on(w) -> bool:

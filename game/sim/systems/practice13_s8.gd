@@ -85,16 +85,23 @@ static func _put(w: SimWorld, fid: int, def: String, cells: Array, p: Dictionary
 	var wh: Vector2i = Foot13.of_def(Content.building(def))
 	var all := wh + Vector2i(more, 0)
 	var used := []
+	var walls := []   # without the gap: paving may run past a building, not under it
 	for e in w.entities.values():
 		if e.kind == "building":
 			used.append(Rect2i(Foot13.rect(e)).grow(GAP))
+			used.append_array(_paving(String(e.def), Vector2i(e.cell)))
+			walls.append(Rect2i(Foot13.rect(e)).grow(1))
 		elif e.kind == "resource" or e.kind == "wreck":
 			used.append(Rect2i(Vector2i(Vector2(e.pos).floor()), Vector2i.ONE).grow(1))
+	if not _paving(def, Vector2i.ZERO).is_empty():
+		cells = _rear(w, cells)
 	for c in cells:
 		var o: Vector2i = c - all / 2
 		var r := Rect2i(o, all)
 		if used.any(func(x): return (x as Rect2i).intersects(r)) or not _open(w, r.grow(1)):
 			continue
+		if _paving(def, o).any(func(x): return not _open(w, x) or walls.any(func(y): return (y as Rect2i).intersects(x))):
+			continue   # the apron and the runway need clear ground too: they ran under the HQ (review F4)
 		if Construction.placement_error(w, fid, def, o) != "":
 			continue
 		var id := w.spawn_building(def, fid, o, true)
@@ -102,6 +109,26 @@ static func _put(w: SimWorld, fid: int, def: String, cells: Array, p: Dictionary
 			return id
 	p.missing.append(def)
 	return -1
+
+
+## The same cells, the map corner behind the HQ first: a runway in front of it takes the place of the drop facility.
+static func _rear(w: SimWorld, cells: Array) -> Array:
+	var size := Vector2i(int(w.map.w), int(w.map.h))
+	var hq: Vector2i = cells[0]
+	var corner := Vector2i(0 if hq.x * 2 < size.x else size.x - 1, 0 if hq.y * 2 < size.y else size.y - 1)
+	var out := cells.map(func(c): return [(c - corner).length_squared(), c.y, c.x])
+	out.sort()
+	return out.map(func(c): return Vector2i(c[2], c[1]))
+
+
+## The apron, the landing spot and the runway of an airfield at `cell`, in tiles; [] for every other building.
+static func _paving(def: String, cell: Vector2i) -> Array:
+	var lo: Dictionary = SimWorld.Airfield.layout_for(def, cell, 0)
+	var out := []
+	for r in [lo.get("apron", Rect2()), lo.get("spot", Rect2())] + lo.get("runways", []).map(func(l): return Rect2(l[0], Vector2.ZERO).expand(l[1]).grow(1.0)):
+		if r.size.x > 0.0 and r.size.y > 0.0:
+			out.append(Rect2i(Vector2i(r.position.floor()), Vector2i(r.end.ceil()) - Vector2i(r.position.floor())))
+	return out
 
 
 static func _open(w: SimWorld, r: Rect2i) -> bool:

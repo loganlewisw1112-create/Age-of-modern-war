@@ -89,6 +89,30 @@ func test_without_a_home_or_a_free_bay_it_stays() -> void:
 		check(X.near(s) and rests(s.b, s.unit), "%s: it stands where it stopped: %s" % [how, str(s.unit.ufp)])
 
 
+## Review R3-2: no bay was free at home when the work ended. It tries again, also after a save, until it is home or gets another order.
+func test_it_goes_home_as_soon_as_a_bay_is_free() -> void:
+	for order in [false, true]:
+		var s := _away()
+		var w: SimWorld = s.w
+		var others: Array = range(2).map(func(_i): return X.machine(w, s.b, s.home, "a_g13_cask"))
+		do_cmd(w, 0, X.stop(s))
+		S.run(w, 60)
+		check(X.near(s) and rests(s.b, s.unit), "it waits where it stopped")
+		if order:
+			do_cmd(w, 0, S.cmd(s.b, "understrike_order", {"floor_id": int(s.floor.id), "order": "stop", "bunker_unit_ids": [int(s.unit.id)]}))
+		w = S.reloaded(w)
+		var b: Dictionary = w.entities[int(s.b.id)]
+		var unit: Dictionary = Finds13.Floor11.find_unit(b, int(s.unit.id))
+		for floor in b.understrike_floors:
+			floor.vehicles = floor.get("vehicles", []).filter(func(v): return int(v.id) != int(others[0].id))
+		if order:
+			S.run(w, 600)
+			check(rests(b, unit) and on_floor(b, unit) == int(s.floor.id), "the player told it to stop: it stays")
+		else:
+			check(X.until(w, func(): return rests(b, unit) and on_floor(b, unit) == int(s.home.id), 2000) >= 0, "home: B%d %s" % [on_floor(b, unit), str(unit.get("uorder", {}))])
+			check(not unit.has("home_wait13"), "and it waits no more")
+
+
 ## A machine can stand on a floor without parking bays (a full Storage, a full lab): it leaves it for its work and for its home, but has no home there.
 func test_from_a_floor_without_parking_bays() -> void:
 	for type in ["storage", "lab"]:

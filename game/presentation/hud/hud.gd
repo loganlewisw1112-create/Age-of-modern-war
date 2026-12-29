@@ -1298,6 +1298,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if not bunker.selected_units().is_empty():   # G11.1: orders for the units selected on the floor map
 		for o in [["Attack Move", "attack_move", "A", "Walk there and fight whatever is met on the way."], ["Stop", "stop", "S", "Stop what the selected units are doing."],
 			["Hold", "hold", "H", "Stay put and fire only at what comes into range."]]:
+			if String(o[1]) == "attack_move" and not bunker.selected_units().any(SimWorld.UnderstrikeFloor11.armed):
+				continue   # a borer or a carrier has nothing to attack with
 			var ob := _card_button(String(o[0]), "", String(o[2]), "")
 			ob.pressed.connect(bunker.order.bind(self, String(o[1])))
 			_card_buttons.append({"btn": ob, "kind": "plain", "tip": String(o[3]), "hk": String(o[2])})

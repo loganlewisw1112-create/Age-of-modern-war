@@ -170,6 +170,12 @@ func refresh() -> void:
 	_render()
 
 
+## The bunker screen covers the map and hides the surface cards (bunker_hud.gd); this card refreshes itself, so it asks too.
+func _below() -> bool:
+	var v = hub.get("mv") if hub != null else null
+	return v != null and v.get("bunker_active") == true
+
+
 func _render() -> void:
 	if _box == null:
 		return
@@ -178,7 +184,7 @@ func _render() -> void:
 	_mode_btn.text = String(MODE_TEXT[m])
 	var deps: Array = Tracker.collect(w, int(hub.pf())) if w != null else []
 	var sig := str(lines.map(func(l): return String(l.key) + String(l.text))) + m + str(deps.map(func(d): return [d.team, d.phase, int(float(d.arm_frac) * 100), int(d.time_left_s), d.stalled, int(d.incoming.n)]))
-	visible = w != null and D.has_ops(w, int(hub.pf()))
+	visible = w != null and not _below() and D.has_ops(w, int(hub.pf()))
 	if sig == _sig:
 		return
 	_sig = sig

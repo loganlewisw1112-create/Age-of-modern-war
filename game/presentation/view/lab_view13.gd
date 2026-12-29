@@ -7,6 +7,7 @@ extends RefCounted
 
 const FV := preload("res://presentation/view/finds_view13.gd")
 const Life = preload("res://presentation/view/life_view13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const Lab13 = preload("res://sim/systems/lab13.gd")
 const C6 = preload("res://sim/systems/content13_s6.gd")
 const U = preload("res://sim/systems/understrike11.gd")
@@ -263,7 +264,7 @@ static func carts() -> Dictionary:
 	if _carts.is_empty():
 		var rec: Dictionary = FV.manifest(GROUP).get("carts", {})
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(FV.ART + GROUP + "/" + String(rec.get("list", ""))))
-		var img := Image.load_from_file(ProjectSettings.globalize_path(FV.ART + GROUP + "/" + String(rec.get("file", ""))))
+		var img := ArtFile13.image(FV.ART + GROUP + "/" + String(rec.get("file", "")))
 		_carts = {"bays": (parsed as Dictionary).bays, "tex": ImageTexture.create_from_image(img), "cols": int(rec.cols),
 			"cell": Vector2(float(rec.cell[0]), float(rec.cell[1])), "at": Vector2(float(rec.at[0]), float(rec.at[1]))}
 	return _carts
