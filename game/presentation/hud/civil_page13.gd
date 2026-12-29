@@ -17,6 +17,7 @@ const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 
 const PANEL := "CivilPanel13"
 const PAGE := "civil"
+const SPACE_W := 4.0          # px of one leading space of a panel line
 const TABS := [["residents", "Residents", "Q"], ["supplies", "Supplies", "W"], ["jobs", "Jobs", "E"], ["policies", "Policies", "R"],
 	["evac", "Evacuation", "T"], ["build", "Build", "Y"]]
 const ORDER_KEYS := ["A", "S", "D", "F", "G", "H", "J"]
@@ -713,7 +714,12 @@ static func _draw_block(hud, block: Dictionary, width: float) -> Control:
 			continue
 		if row.size() == 1:   # a sentence: its own line, wrapped to the block
 			grid = null
-			var l: Label = hud.HT.make_label(String(row[0]), color, TEXT_SIZE)
+			var words := String(row[0]).lstrip(" ")
+			var l: Label = hud.HT.make_label(words, color, TEXT_SIZE)
+			if words.length() < String(row[0]).length():   # an indented line keeps its indent where it wraps (review R3-3)
+				var deep := StyleBoxEmpty.new()
+				deep.content_margin_left = SPACE_W * (String(row[0]).length() - words.length())
+				l.add_theme_stylebox_override("normal", deep)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = width
 			out.add_child(l)

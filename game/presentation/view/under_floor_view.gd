@@ -492,13 +492,7 @@ static func _art_decode(files: Array, out: Array) -> void:
 
 ## The decode of _load_tex and PortalView13._load_tex: the file's PNG as an Image, or null. Touches nothing shared.
 static func _png(path: String) -> Image:
-	if not FileAccess.file_exists(path):
-		return null
-	var bytes := FileAccess.get_file_as_bytes(path)
-	var im := Image.new()
-	if not bytes.is_empty() and im.load_png_from_buffer(bytes) == OK:
-		return im
-	return null
+	return FFV.ArtFile13.image(path)
 
 
 ## The texture of the next file, as _load_tex makes it (an imported texture when there is no raw PNG and the loader may fall back). Main thread.
@@ -3161,8 +3155,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k := event as InputEventKey
 		match k.keycode:
 			KEY_A:
-				if selection.is_empty():
-					return
+				if not selected_units().any(Floor11.armed):
+					return   # nobody, or only machines without a weapon
 				attack_armed = true
 			KEY_S:
 				if selection.is_empty():

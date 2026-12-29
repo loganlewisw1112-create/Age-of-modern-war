@@ -930,6 +930,12 @@ static func nobody_comes(w: SimWorld, entrance: Dictionary, dest: Dictionary) ->
 	return why
 
 
+## Has this unit a weapon? The screens offer Attack Move to nobody else.
+static func armed(unit: Dictionary) -> bool:
+	var def := Content.unit(String(unit.def))
+	return String(def.get("weapon", "")) != "" or not (def.get("weapons", []) as Array).is_empty()
+
+
 ## Raiders have taken a floor of this bunker: orders and marches that can no longer be carried out end, told once a floor. Orders that G13 wrote itself
 ## and the reaction force's are looked after by their own systems, and what rides in the cabin stays there.
 static func on_floor_lost(w: SimWorld, entrance: Dictionary) -> void:

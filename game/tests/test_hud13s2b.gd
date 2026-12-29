@@ -76,6 +76,13 @@ func test_b230_a_full_floor_never_contradicts_itself() -> void:
 	o._free(hud)
 
 
+func _tips(o, hud: Object, titles: Array) -> void:
+	for title in titles:
+		var rec: Dictionary = o._starts(hud, title)
+		if check(not rec.is_empty(), "%s is on the card: %s" % [title, str(o._titles(hud))]):
+			check(String(rec.btn.tooltip_text).strip_edges() != "", "%s has a tooltip" % title)
+
+
 func test_b231_the_g12_floor_buttons_have_tooltips() -> void:
 	var o = Orders.new()
 	var s: Dictionary = o._scene()
@@ -83,8 +90,11 @@ func test_b231_the_g12_floor_buttons_have_tooltips() -> void:
 	var a: Dictionary = s.bunkers[0]
 	var tank: Dictionary = o._park(w, a, Freight13.CARRIER)
 	var hud: Object = o._hud(w, a, "floor", [tank])
-	for title in ["Dig Plans", "Surface", "Attack Move", "Stop", "Hold"]:
-		var rec: Dictionary = o._starts(hud, title)
-		if check(not rec.is_empty(), "%s is on the card: %s" % [title, str(o._titles(hud))]):
-			check(String(rec.btn.tooltip_text).strip_edges() != "", "%s has a tooltip" % title)
+	check(o._starts(hud, "Attack Move").is_empty(), "a carrier has no weapon: no Attack Move on its card")
+	_tips(o, hud, ["Dig Plans", "Surface", "Stop", "Hold"])
+	o._free(hud)
+	var armed: Dictionary = o._park(w, a, "a_old_tank")
+	check(SimWorld.UnderstrikeFloor11.armed(armed), "the second vehicle has a gun")
+	hud = o._hud(w, a, "floor", [armed])
+	_tips(o, hud, ["Dig Plans", "Surface", "Attack Move", "Stop", "Hold"])
 	o._free(hud)

@@ -184,6 +184,17 @@ static func _held_note(w: SimWorld, fid: int, source: int) -> String:
 	return "" if c.is_empty() else "the %s is on Hold. Take it off Hold." % String(Content.unit(String(c.unit.def)).get("name", c.unit.def))
 
 
+## Why no carrier comes: none is built, none finds a way here, or all are at work (it always said "build one").
+static func _none_note(w: SimWorld, fid: int) -> String:
+	var all := _parked(w, fid)
+	if all.any(func(c): return _free(w, c.unit)):
+		return "no open link leads here from where your free carriers stand."
+	var trips: Dictionary = _net(w).get("trips", {})
+	if not all.is_empty() or trips.values().any(func(t): return int(t.owner) == fid and String(t.get("unit", {}).get("def", "")) == CARRIER):
+		return "they are all at work. Wait for one to come back, or build another."
+	return "build one in the workshop."
+
+
 static func _less(a: Array, b: Array) -> bool:
 	for i in a.size():
 		if int(a[i]) != int(b[i]):
@@ -310,7 +321,7 @@ static func _ship_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		var held := _held_note(w, fid, int(entrance.id))
 		if held != "":
 			return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), held]
-		return "No free carrier in %s: build one in the workshop." % _name(w, int(entrance.id))
+		return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), _none_note(w, fid)]
 	if route_cost(w, int(entrance.id), to) < 0:
 		return "There is no open link to %s." % _name(w, to)
 	return ""

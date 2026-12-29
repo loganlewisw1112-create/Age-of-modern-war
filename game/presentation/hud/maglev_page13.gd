@@ -1248,7 +1248,7 @@ static func icon_of(id: String) -> Texture2D:
 		return ArtCatalog.icon(id)
 	var path := "res://assets/art/g13_grid/icons/%s.png" % id.trim_prefix("grid:")
 	if not _icons.has(path):   # the strips hold several pictures of 24 px: the first
-		var img := Image.load_from_file(path) if FileAccess.file_exists(path) else null
+		var img := ArtCatalog.ArtFile13.image(path)
 		_icons[path] = null if img == null else ImageTexture.create_from_image(img.get_region(Rect2i(0, 0, mini(24, img.get_width()), img.get_height())))
 	return _icons[path]
 static var _icons := {}

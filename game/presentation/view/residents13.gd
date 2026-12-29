@@ -18,6 +18,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const Life = preload("res://presentation/view/life_view13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const Clinic13 = preload("res://presentation/view/clinic_view13.gd")
 
 const DIR := "res://assets/art/g13_life/residents/"
@@ -122,7 +123,7 @@ static func sheet(look: String) -> Dictionary:
 
 
 static func _cut(look: String, e: Dictionary) -> void:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(DIR + String(e.file)))
+	var img := ArtFile13.image(DIR + String(e.file))
 	var fw := int(e.fw)
 	var fh := int(e.fh)
 	var piv := Vector2(e.pivot[0], e.pivot[1])
@@ -552,7 +553,7 @@ func _fine_ways(floor: Dictionary, ok: Dictionary) -> void:
 				_fine.fill_solid_region(Rect2i(cell * FINE + Vector2i(maxi(0, d.x), maxi(0, d.y)) * (FINE - 1), Vector2i(1 if d.x else FINE, 1 if d.y else FINE)), true)
 	var type := Life.type_of(floor)
 	if type != "" and Life.uses(floor) and int(floor.room.get("remaining_ticks", 0)) == 0:
-		var img := Image.load_from_file(ProjectSettings.globalize_path(DIR + "plan/%s.png" % type))
+		var img := ArtFile13.image(DIR + "plan/%s.png" % type)
 		if img != null:
 			var px := img.get_data()
 			for i in px.size():
@@ -1155,7 +1156,7 @@ func _material(type: String) -> void:
 			_view.material = null
 		return
 	if not _depth.has(type):
-		var img := Image.load_from_file(ProjectSettings.globalize_path(DIR + "depth/%s.png" % type))
+		var img := ArtFile13.image(DIR + "depth/%s.png" % type)
 		_depth[type] = ImageTexture.create_from_image(img) if img != null else null
 	if _depth[type] == null:
 		return
@@ -1219,7 +1220,7 @@ static func _figure(view, tex: Texture2D, at: Rect2, src: Rect2, col: Color) -> 
 
 static func _cot(view, at: Vector2, mod: Color) -> void:
 	if not _sheets.has("cot"):
-		_sheets["cot"] = {"tex": ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(DIR + "cot.png")))}
+		_sheets["cot"] = {"tex": ImageTexture.create_from_image(ArtFile13.image(DIR + "cot.png"))}
 	var piv: Array = manifest().cot.pivot
 	view.draw_texture(_sheets.cot.tex, view._on_grid(view.iso(at.x, at.y)) - Vector2(piv[0], piv[1]), mod)
 

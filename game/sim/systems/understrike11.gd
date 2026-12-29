@@ -1,6 +1,7 @@
 extends RefCounted
 ## Authoritative bunker topology and excavation. The entrance is a normal building.
 
+const WalkIn13 = preload("res://sim/systems/walkin13.gd")
 const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
@@ -136,7 +137,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
 			return "This sector is secure."
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) == int(floor.id)):
-			var closed := SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, floor)   # G13 slice 6 (review F-2)
+			if not WalkIn13.squad(w, entrance, floor).is_empty():
+				return ""   # end of G13: soldiers at the entrance go in
+			var closed := WalkIn13.advice(w, entrance, floor)
+			if closed == "":
+				closed = SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, floor)   # G13 slice 6 (review F-2)
 			return closed if closed != "" else "Station infantry on this floor first."
 		if bool(floor.get("secure_order", false)):
 			return "Infantry are already securing this sector."
@@ -542,6 +547,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
+		WalkIn13.enter(w, entrance, floor)   # end of G13
 		floor.secure_order = true
 		return
 	if cmd.type == "understrike_move_infantry":

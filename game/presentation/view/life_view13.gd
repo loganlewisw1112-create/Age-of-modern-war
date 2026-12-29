@@ -16,6 +16,7 @@ const Stock13 = preload("res://sim/systems/stock13.gd")
 const Food12 = preload("res://sim/systems/food12.gd")
 const Day13 = preload("res://sim/systems/day13.gd")
 const C3 = preload("res://sim/systems/content13_s3.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 
 const DIR := "res://assets/art/g13_life/%s/"
 const TYPES := ["water_plant", "medicine_lab", "hydroponics", "life_support", "commons", "residential"]
@@ -149,9 +150,9 @@ static func _want(key: String) -> void:
 
 ## Worker thread: decodes the two pictures, cuts the atlas into pages and turns the tile lists into triangle arrays.
 static func _build(key: String, type: String, l: Dictionary) -> void:
-	var dir := ProjectSettings.globalize_path(DIR % type)
-	var ground := Image.load_from_file(dir + String(l.ground))
-	var atlas := Image.load_from_file(dir + String(l.atlas))
+	var dir: String = DIR % type
+	var ground := ArtFile13.image(dir + String(l.ground))
+	var atlas := ArtFile13.image(dir + String(l.atlas))
 	atlas.convert(Image.FORMAT_RGBA8)
 	var images: Array = [ground]
 	for y in range(0, atlas.get_height(), PAGE_H):

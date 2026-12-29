@@ -750,7 +750,7 @@ static func _hd_raw_local(hs: Dictionary, is_mask: bool, out: Dictionary) -> Ima
 	var pre = hs.get("pimg_m" if is_mask else "pimg")
 	if pre is Image:
 		img = pre if (pre as Image).get_format() == Image.FORMAT_RGBA8 and not (pre as Image).is_compressed() else (pre as Image).duplicate()
-	elif FileAccess.file_exists(p):
+	elif ArtCatalog.ArtFile13.exists(p):
 		img = ArtCatalog._raw_image(p)
 	elif ResourceLoader.exists(p):
 		var tex = load(p)

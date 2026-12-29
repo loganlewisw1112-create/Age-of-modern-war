@@ -144,7 +144,8 @@ static func catalog_count() -> int:
 		if not (g9 is Dictionary) or String((g9 as Dictionary).get("blend", "")) != "hive9":
 			continue
 		var art_file := String((spec as Dictionary).get("file", ""))
-		if art_file.is_empty() or not FileAccess.file_exists("res://assets/art/g71_hive9/" + art_file):
+		var art := "res://assets/art/g71_hive9/" + art_file
+		if art_file.is_empty() or not (FileAccess.file_exists(art) or FileAccess.file_exists(art + ".import")):   # an exported game has no PNG
 			continue
 		count += 1
 	return count
