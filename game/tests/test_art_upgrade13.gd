@@ -343,6 +343,10 @@ func test_touch_keeps_a_picture() -> void:
 ## The single pictures (bunker floors, panels, aiming overlay): every unit in all headings, standing, moving, firing, in team colour.
 func test_single_pictures() -> void:
 	for id in _ids():
+		if Cut13.has(id):      # sheets another test of this run has read whole
+			var own: Dictionary = ArtCatalog.manifest().vehicles[id]
+			for f in [own.file, own.mask, own.hd.file, own.hd.mask]:
+				ArtCatalog._imgs.erase(String(f))
 		var still: Dictionary = ArtCatalog.entity_sprite({"kind": "unit", "def": id, "facing": 0.0}, TEAM, 0.0)
 		var red: Dictionary = ArtCatalog.entity_sprite({"kind": "unit", "def": id, "facing": 0.0}, Color.RED, 0.0)
 		check(still.texture.get_image().get_data() != red.texture.get_image().get_data(), "%s shows its team" % id)

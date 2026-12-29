@@ -85,11 +85,21 @@ func test_armband_masks_smaller_on_soldiers_only() -> void:
 	check(n >= 35, "soldier masks measured: %d (worst share %.3f)" % [n, worst])
 	# vehicles keep their full team colour
 	var veh: Dictionary = man.get("vehicles", {})
-	for def in ["mbt", "ifv"]:
+	# G13 slice 7: the approved redrawn tanks (owner 2026-12-11) carry it as a roof panel and a stripe along each side: 0.0243 and
+	# 0.0348 of the figure. Their masks must stay the approved ones (within a twentieth), with some colour in every heading.
+	var approved := {"mbt": 0.0243, "ifv": 0.0348}
+	for def in approved:
 		var vs = veh.get(def)
 		if check(vs is Dictionary, "vehicle %s in the manifest" % def):
 			var sh2 := _mask_share(String(vs.file), String(vs.get("mask", "")), int(vs.fw), int(vs.fh), 1)
-			check(sh2 > 0.04 and not (vs as Dictionary).has("armband7"), "%s keeps its full team-colour mask (%.3f, not armbanded)" % [def, sh2])
+			check(absf(sh2 - approved[def]) <= approved[def] * 0.05 and not (vs as Dictionary).has("armband7"), "%s keeps its full team-colour mask (%.4f, not armbanded)" % [def, sh2])
+			var team: Image = AC._image(String(vs.mask))
+			for row in 8:
+				var px := 0
+				for y in range(row * int(vs.fh), (row + 1) * int(vs.fh)):
+					for x in int(vs.fw):
+						px += 1 if team.get_pixel(x, y).a > 0.0 else 0
+				check(px >= 50, "%s heading %d shows its team colour (%d px)" % [def, row, px])
 	# the pure function: a figure fully masked before keeps only bands afterwards
 	var img := Image.create(24, 26 * 8, false, Image.FORMAT_RGBA8)
 	var mk := Image.create(24, 26 * 8, false, Image.FORMAT_RGBA8)

@@ -779,6 +779,58 @@ func test_no_push_is_kept_while_a_picture_is_missing() -> void:
 	o.el.free()
 
 
+## Hi-def kits have offsets of their own, half a pixel finer: wherever the two differ, each density uses its own.
+func test_each_density_has_its_own_offsets() -> void:
+	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(KITS + "/manifest.json")).packs13
+	var els := [_layer(false), _layer(true)]
+	var n := 0
+	for key in man:
+		var def: String = String(key).get_slice("|", 0)
+		var pid: String = String(key).get_slice("|", 1)
+		var e: Dictionary = man[key]
+		var found := 0
+		if not e.has("file") or not def in ["mbt", "ifv", "a_old_tank", "a_apc", "logistics_truck", "a_spaag"]:
+			continue
+		var part: Dictionary = Look.plan(def, pid).hull[0]
+		for fi in int(e.nf):
+			for row in 8:
+				var one := Vector2(e.off[row][fi][0], e.off[row][fi][1])
+				var two := Vector2(e.off2[row][fi][0], e.off2[row][fi][1]) * 0.5
+				if one == two or part.col[fi] < 0 or found >= 3:
+					continue
+				found += 1
+				for k in [1, 2]:
+					var bk := Look.book(els[k - 1].art, def, pid, k)
+					els[k - 1]._n = 0
+					Look.push(els[k - 1], bk, "hull", fi, row, Vector2(100, 100), 0, 5.0, Color.WHITE)
+					var c = Look.cell(part, fi, row, k)
+					check_eq(els[k - 1]._dst[0], Vector2(100, 100) + (c[1] as Vector2) + (one if k == 1 else two), "%s frame %d row %d density %d" % [key, fi, row, k])
+		n += found
+	check(n >= 6, "places where they differ: %d" % n)
+	for el in els:
+		el.free()
+
+
+## On a floor the turret of a split tank is laid over the hull's kits; the body under them is the one without a turret.
+func test_a_floor_picture_has_one_turret() -> void:
+	var was := ArtCatalog.hd_on
+	for hd in [false, true]:
+		ArtCatalog.hd_on = hd
+		for def in ["mbt", "ifv"]:
+			var o := _one(def, "plates")
+			var spec: Dictionary = ArtCatalog.manifest().vehicles[def]
+			var spr: Dictionary = ArtCatalog.entity_sprite(o.u, TEAM, 0.0)
+			var fi := maxi(0, ArtCatalog.unit_frame(o.u, spec, 0.0))
+			var row := ArtCatalog.facing_index(float(o.u.facing))
+			var bare: int = Look.columns(def, spec, fi, false, o.id, 1.0, 0.0).x
+			check(bare != fi, "%s: a frame without the turret" % def)
+			var got := _pic(spr.texture)
+			check_eq(_unlike(got, Look.body_image(spec, bare, row, TEAM, 2 if hd else 1)), 0, "%s: the hull alone" % def)
+			check(_unlike(got, Look.body_image(spec, fi, row, TEAM, 2 if hd else 1)) > 100, "%s: not the whole tank" % def)
+			o.el.free()
+	ArtCatalog.hd_on = was
+
+
 ## The cropped pictures of many sheets do not pile up: older ones are kept packed and come out as they went in.
 func test_old_sheets_are_kept_packed() -> void:
 	Look.clear()
@@ -852,3 +904,49 @@ func test_the_twelve_branches() -> void:
 	check_eq([man.size(), borers.size()], [12, 12], "twelve branches for twelve borers")
 	check(spins >= 10, "borers with a cutter picture: %d" % spins)
 	Look.clear()
+
+
+## While the pictures of its kits are being read, a parked vehicle is drawn as it is, whole, and not as an empty or a wrong frame.
+func test_a_floor_picture_before_its_kits_are_read() -> void:
+	for def in ["mbt", "a_old_tank"]:
+		var o := _one(def, "plates")
+		var plain: Dictionary = o.u.duplicate()
+		plain.erase("design13")
+		var want := _pic(ArtCatalog.entity_sprite(plain, TEAM, 0.0).texture)
+		Look.clear()
+		Look.async = true
+		var spr: Dictionary = ArtCatalog.entity_sprite(o.u, TEAM, 0.0)
+		check(not spr.has("kit"), "%s: no kit yet" % def)
+		check_eq(_unlike(_pic(spr.texture), want), 0, "%s: the vehicle itself" % def)
+		var t0 := Time.get_ticks_msec()
+		while not ArtCatalog.entity_sprite(o.u, TEAM, 0.0).has("kit") and Time.get_ticks_msec() - t0 < 20000:
+			OS.delay_msec(2)
+		check(ArtCatalog.entity_sprite(o.u, TEAM, 0.0).has("kit"), "%s: then with its kit" % def)
+		Look.async = false
+		o.el.free()
+
+
+## Frames that look alike share one floor picture: never those of two different sets of packages, wherever their pictures lie.
+func test_two_sets_of_packages_never_share_a_picture() -> void:
+	var by_def := {}
+	for key in (JSON.parse_string(FileAccess.get_file_as_string(KITS + "/manifest.json")) as Dictionary).packs13:
+		var def := String(key).get_slice("|", 0)
+		by_def[def] = by_def.get(def, []) + [String(key).get_slice("|", 1)]
+	var n := 0
+	var twins := 0
+	for def in by_def:
+		var seen := {}
+		var places := {}
+		for pid in by_def[def]:
+			if Look.plan(def, pid).hull.is_empty() and Look.plan(def, pid).late.is_empty():
+				continue
+			for row in 8:
+				var sig := Look._sig(def, pid, Vector2i(0, -1), row, 1)
+				check(not seen.has(sig), "%s: %s and %s" % [def, pid, seen.get(sig, "")])
+				seen[sig] = pid
+				var place := sig.replace("|%s|" % pid, "|")
+				twins += 1 if places.has(place) else 0
+				places[place] = true
+				n += 1
+	check(n >= 200, "pictures compared: %d" % n)
+	print("    package_art13: %d floor pictures, %d of them differ from another in the package alone" % [n, twins])

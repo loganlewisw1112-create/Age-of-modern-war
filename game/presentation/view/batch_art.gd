@@ -12,6 +12,7 @@ const G3View = preload("res://presentation/view/g3_view.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
 const Cut13 = preload("res://presentation/art/cut13.gd")   # G13 slice 8: very large sheets, read frame by frame
+const Turret13 = preload("res://presentation/view/turret13.gd")
 
 var atlas = BatchAtlas.new()
 var cut = Cut13.new()
@@ -320,11 +321,12 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 		return
 	if Cut13.has(def):
 		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
+		var tur: Dictionary = Turret13.of(def)
+		if not tur.is_empty() and tur.own:
+			cut.first(cut.set_of(tur.sheet, HD_K if hd else 1, team, ck))   # its turret is a sheet of its own (turret13.gd)
+		_sh_prefetch_wreck(def)
 		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
-	if Cut13.has(def):
-		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
-		return
 	var sh: Dictionary = G5Art.squad_sheet(s.spec, alive)
 	if hd and hd_async:
 		var hs := hd_spec(s) if String(sh.file) == String(s.file) else hd_alive_spec(s, sh)
@@ -647,6 +649,13 @@ func _sh_prefetch_unit(s: Dictionary, def: String, team: Color) -> void:
 	if v61 is Dictionary and (v61 as Dictionary).get("turret") is Dictionary:
 		var tt: Dictionary = v61.turret
 		_img(String(tt.get("file", "")), String(tt.get("mask", "")), team, false)
+	_sh_prefetch_wreck(def)
+
+
+## The wreck def leaves, so that it is there on the frame the vehicle is destroyed.
+func _sh_prefetch_wreck(def: String) -> void:
+	if not (norm_async and static_async):
+		return
 	var vw: Dictionary = ArtCatalog.manifest().get("vehicle_wrecks", {}).get(def, {})
 	if not vw.is_empty():
 		_img(String(vw.file), "", Color.WHITE, false)

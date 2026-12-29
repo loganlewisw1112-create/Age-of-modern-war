@@ -38,7 +38,7 @@ const MAX_JOBS := 3
 const LAND_BYTES := 1536 * 1024         # PROVISIONAL: finished pictures handed to the renderer in one frame (at least one)
 const GAP := 8                          # clear pixels round every cell (BatchArt.HD_GAP)
 const SPIN := "_spin"                   # name ending of a turning layer's sheet
-const FIRST := ["idle", "landed"]       # read as soon as such a unit is on the map
+const FIRST := ["idle", "landed", "turret"]       # read as soon as such a unit is on the map (turret: a turret's own sheet)
 
 static var _spins := {}                 # def -> index of its turning layer
 static var _files := {}                 # def -> index, or {} when the file is missing or older than its sheet

@@ -135,7 +135,8 @@ func test_turret_and_wreck_sheets_build_off_the_main_thread() -> void:
 	var ba = BatchArt.new()
 	ba.hd = false
 	ba.norm_async = true
-	ba.prefetch(def, 1, 0, TEAM, "t1")
+	# G13 slice 7: every vehicle with such a turret and a wreck is an upgraded one now, whose prefetch reads other pictures (the next test)
+	ba._sh_prefetch_unit(ba._unit_spec(def), def, TEAM)
 	check(ba._sh_jobs.has("%s|%s" % [String(tt.file), TEAM.to_html()]), "prefetch starts the turret sheet")
 	check(ba._sh_jobs.has(String(vw.file)), "prefetch starts the wreck sheet")
 	check_eq(ba.sh_waits, 0, "a prefetch makes nothing wait")
@@ -154,6 +155,32 @@ func test_turret_and_wreck_sheets_build_off_the_main_thread() -> void:
 		check(got == ref, "same tinted turret pixels as the in-line build")
 	var w := {"id": 73, "def": def, "owner": 1, "kind": "wreck", "facing": 0.0, "size": 2}
 	ba.resolve_static(w, Color.WHITE, "-")
+	check(ba.out_page >= 0 and ba.static_standins == 0, "the wreck is drawn from its sheet at once (prefetched)")
+
+
+## G13 slice 7: the upgraded units (Cut13) are read frame by frame, but their wrecks are sheets like any other, and the main battle
+## tank's turret has a file of its own: both are read as soon as the tank is on the map.
+func test_an_upgraded_tank_has_its_turret_and_wreck_read_ahead() -> void:
+	AC.load_all()
+	var vw: Dictionary = AC.manifest().vehicle_wrecks.mbt
+	check(Cut13.has("mbt") and Cut13.has("mbt_tur"), "the tank and its turret are read frame by frame")
+	_forget([String(vw.file)])
+	var ba = BatchArt.new()
+	ba.hd = false
+	ba.norm_async = true
+	ba.prefetch("mbt", 1, 0, TEAM, "t1")
+	check(ba._sh_jobs.has(String(vw.file)), "prefetch starts the wreck sheet")
+	check_eq(int(ba.steps.get("sh_inline", 0)), 0, "nothing built on the main thread")
+	var t0 := Time.get_ticks_msec()
+	while ba.busy() and Time.get_ticks_msec() - t0 < 20000:
+		ba.flush_frame()
+		OS.delay_msec(5)
+	check(not ba.busy(), "all landed")
+	var s: Dictionary = ba.cut.sets[ba.cut.set_of("mbt_tur", 1, TEAM, "t1")]
+	var col := (s.frames as Array).find("turret")
+	for r in 8:
+		check(s.recs[int(s.units[col * 8 + r])] != null, "the turret in heading %d is read" % r)
+	ba.resolve_static({"id": 75, "def": "mbt", "owner": 1, "kind": "wreck", "facing": 0.0, "size": 2}, Color.WHITE, "-")
 	check(ba.out_page >= 0 and ba.static_standins == 0, "the wreck is drawn from its sheet at once (prefetched)")
 
 
