@@ -469,6 +469,8 @@ static func player_command(w: SimWorld, cmd: Dictionary) -> void:
 		var v := Floor11.find_unit(entrance, vid)
 		if not v.is_empty():
 			end_park_wait(v)
+			if w.sys_state.has("reorg13") and not cmd.has("reorg13"):
+				SimWorld.Reorg13.ordered(w, [vid])   # slice 7: a company refit lets go of it
 			SimWorld.Network13.Rail13.Trains13.let_go(w, v)   # slice 4: nor does it wait for its train
 			if w.sys_state.has("finds13"):
 				SimWorld.Finds13.ordered(w, cmd, vid)   # slice 6: any order of the player ends its work at a find

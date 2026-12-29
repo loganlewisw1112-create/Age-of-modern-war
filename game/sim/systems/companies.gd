@@ -323,6 +323,9 @@ static func units_of(w: SimWorld, c: Dictionary) -> Array:
 		for u in el.units:
 			if w.entities.has(int(u)):
 				out.append(int(u))
+	for u in c.get("staff13", []):   # G13 slice 7: officers without a post
+		if w.entities.has(int(u)) and not out.has(int(u)):
+			out.append(int(u))
 	return out
 
 
@@ -1077,13 +1080,21 @@ static func _spawn_refill(w: SimWorld, st: Dictionary, b: Dictionary, r: Diction
 
 
 # ================================================================ losses / promotion
-static func _alive(w: SimWorld, uid: int, dying: int) -> bool:
+## seen: one dictionary for all questions of one pass (Reorg13.in_bunker).
+static func _alive(w: SimWorld, uid: int, dying: int, seen := {}) -> bool:
 	if uid < 0 or uid == dying:
 		return false
 	var e = w.entities.get(uid)
 	if e != null:
 		return e.kind == "unit"
-	return Transport.in_cargo(w, uid)
+	return Transport.in_cargo(w, uid) or SimWorld.Reorg13.in_bunker(w, uid, seen)   # G13 slice 7: also in a bunker, on its lift, in a link
+
+
+## G13 slice 7: units have changed company, platoon or rank outside training and losses (Reorg13): what is kept about them is looked up anew.
+static func moved(w: SimWorld) -> void:
+	w.cache.erase("companies_prune_key")
+	SimWorld.Morale.note_rank()
+	SimWorld.SquadAI.touch(w)
 
 
 ## Leader loss / promotion hook (G6Hooks.on_destroyed): runs the loss pass at once, e still present.
@@ -1100,13 +1111,14 @@ static func _prune(w: SimWorld, st: Dictionary, dying: int) -> void:
 	var cs: Dictionary = st.companies
 	var groups: Dictionary = w.sys_state.get("ops", {}).get("groups", {})
 	var gone := []
+	var seen := {}
 	for cid in _sorted(cs):
 		var c: Dictionary = cs[cid]
 		var keep := []
 		for el in c.elements:
 			var alive := []
 			for u in el.units:
-				if _alive(w, int(u), dying):
+				if _alive(w, int(u), dying, seen):
 					alive.append(int(u))
 			if alive.size() != (el.units as Array).size():
 				el.units = alive
@@ -1114,6 +1126,8 @@ static func _prune(w: SimWorld, st: Dictionary, dying: int) -> void:
 				keep.append(el)
 				continue
 			c.losses = int(c.losses) + 1
+			if SimWorld.Design13.plays(w, int(c.owner)):
+				SimWorld.Reorg13._count_lost(c, int(el.platoon), 1)   # G13 slice 7: a split takes the losses of its platoons along
 			w.emit("CompanyElementLost", {"company_id": int(cid), "owner": int(c.owner), "item": String(el.item)})
 			if bool(c.refill) and (st.refill as Array).size() < int(rules().get("refill_queue_max", 30)):
 				var rid := int(st.next_tid)
@@ -1128,7 +1142,11 @@ static func _prune(w: SimWorld, st: Dictionary, dying: int) -> void:
 				pls.append(int(gid))
 		if pls.size() != (c.platoons as Array).size():
 			c.platoons = pls
-		if int(c.captain) >= 0 and not _alive(w, int(c.captain), dying):
+		if c.has("staff13"):   # G13 slice 7
+			for u in (c.staff13 as Array).duplicate():
+				if not _alive(w, int(u), dying, seen):
+					SimWorld.Reorg13._drop_staff(c, int(u))
+		if int(c.captain) >= 0 and not _alive(w, int(c.captain), dying, seen):
 			_promote(w, st, c, dying)
 		if int(c.captain) < 0 and (c.elements as Array).is_empty() and (c.platoons as Array).is_empty():
 			gone.append(cid)
@@ -1139,7 +1157,7 @@ static func _prune(w: SimWorld, st: Dictionary, dying: int) -> void:
 	var armies: Dictionary = st.armies
 	for aid in _sorted(armies):
 		var a: Dictionary = armies[aid]
-		if not _alive(w, int(a.commander), dying):
+		if not _alive(w, int(a.commander), dying, seen):
 			_end_army(w, st, int(aid), "ArmySplit")
 			continue
 		var live := (a.companies as Array).filter(func(x) -> bool: return cs.has(int(x)))
@@ -1149,6 +1167,11 @@ static func _prune(w: SimWorld, st: Dictionary, dying: int) -> void:
 			_end_army(w, st, int(aid), "ArmyDisbanded")
 
 
+## May this one take a post now? off: also when he is not on the map.
+static func _heir(w: SimWorld, uid: int, dying: int, off: bool, seen: Dictionary) -> bool:
+	return uid != dying and (w.entities.has(uid) or (off and _alive(w, uid, dying, seen)))
+
+
 ## Captain lost: the senior lieutenant (first platoon with a live officer) becomes captain; his platoon
 ## goes to its next-senior squad leader, or is dropped when empty. Confusion + morale hit (D-8).
 static func _promote(w: SimWorld, st: Dictionary, c: Dictionary, dying: int) -> void:
@@ -1156,39 +1179,49 @@ static func _promote(w: SimWorld, st: Dictionary, c: Dictionary, dying: int) -> 
 	var old := int(c.captain)
 	var nc := -1
 	var from_gid := -1
-	for gid in c.platoons:
-		var g = groups.get(int(gid))
-		if g != null and int(g.officer) != dying and w.entities.has(int(g.officer)):
-			nc = int(g.officer)
-			from_gid = int(gid)
+	var seen := {}
+	var reach := [false, true] if SimWorld.Design13.plays(w, int(c.owner)) else [false]   # G13 slice 7: with nobody left on the map, one in a bunker or aboard a transport
+	for off in reach:
+		if nc >= 0:
 			break
-	if nc < 0:
-		for el in c.elements:
-			for u in el.units:
-				if int(u) != dying and w.entities.has(int(u)):
-					nc = int(u)
-					break
-			if nc >= 0:
+		for gid in c.platoons:
+			var g = groups.get(int(gid))
+			if g != null and _heir(w, int(g.officer), dying, off, seen):
+				nc = int(g.officer)
+				from_gid = int(gid)
 				break
+		if nc < 0:
+			for u in c.get("staff13", []):
+				if nc < 0 and _heir(w, int(u), dying, off, seen):
+					nc = int(u)
+		if nc < 0:
+			for el in c.elements:
+				for u in el.units:
+					if _heir(w, int(u), dying, off, seen):
+						nc = int(u)
+						break
+				if nc >= 0:
+					break
 	c.captain = nc
 	if nc < 0:
 		w.emit("CaptainKilled", {"company_id": int(c.id), "owner": int(c.owner), "old": old, "new": -1})
 		return
-	var e: Dictionary = w.entities[nc]
+	var e: Dictionary = SimWorld.Reorg13.unit_of(w, nc, seen)
+	SimWorld.Reorg13._drop_staff(c, nc)
 	e.rank_role = "captain"
 	SimWorld.Morale.note_rank()  # G6.1 perf: leader cache
 	e.erase("platoon")
 	if from_gid >= 0:
 		var g: Dictionary = groups[from_gid]
 		var nxt := -1
-		for m in g.members:
-			if int(m) != dying and w.entities.has(int(m)):
-				nxt = int(m)
-				break
+		for off in reach:
+			for m in g.members:
+				if nxt < 0 and _heir(w, int(m), dying, off, seen):
+					nxt = int(m)
 		if nxt >= 0:
 			g.officer = nxt
 			g.members = (g.members as Array).filter(func(x) -> bool: return int(x) != nxt)
-			w.entities[nxt].rank_role = "lieutenant"
+			SimWorld.Reorg13.unit_of(w, nxt, seen).rank_role = "lieutenant"
 			SimWorld.Morale.note_rank()  # G6.1 perf: leader cache
 		else:
 			groups.erase(from_gid)
