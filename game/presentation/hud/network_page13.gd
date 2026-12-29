@@ -773,6 +773,7 @@ static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int
 	if pages > 1:
 		_more(hud, "net13_send_page", "M", pages)
 	RailPage13.way_button(hud, w, e)   # slice 4
+	MaglevPage13.way_button(hud, w, e)   # slice 9
 
 
 ## The parked vehicles among the selected unit ids, in any bunker of side `fid`, by id: [{id, bunker, name, unit}] (B-025).

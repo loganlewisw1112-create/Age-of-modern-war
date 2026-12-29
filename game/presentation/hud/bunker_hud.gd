@@ -468,7 +468,7 @@ func reset_info(hud) -> void:
 
 ## The width and height the inspector's text has: the bottom panel's, less its frame, the icon row and the hp bar.
 static func info_room(hud) -> Vector2:
-	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0)
+	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0) - MaglevPage13.map_room(hud)
 	return Vector2(hud._insp_scroll.custom_minimum_size.x, high)
 
 

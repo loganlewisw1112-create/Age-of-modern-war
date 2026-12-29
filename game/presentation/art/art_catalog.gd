@@ -1273,7 +1273,8 @@ static func effect_frames(name: String) -> Array:
 	return arr
 
 
-const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png"}   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png",   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+	"us_maglev_terminal": "res://assets/art/g13_maglev/icons/a_g13_maglev_nose.png"}   # G13 slice 9: the nose of the approved train sheet
 static var icon13 := Callable()   # G13 slice 8: set by composite13.gd open(): definition id -> Image or null
 
 

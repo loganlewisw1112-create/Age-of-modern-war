@@ -2472,6 +2472,10 @@ func bunker_rail(what: Dictionary) -> void:   # G13 slice 4: a train, platform, 
 	RailPage13.picked(self, what)
 
 
+func bunker_maglev(what: Dictionary) -> void:   # G13 slice 9: a place of the maglev terminal clicked on the bunker screen
+	MaglevPage13.picked(self, what)
+
+
 func bunker_command(cmd: Dictionary) -> void:
 	bunker.command(self, cmd)
 
