@@ -72,11 +72,22 @@ static func lines(w: SimWorld, unit: Dictionary) -> Array:
 		for p in parts:
 			if p.state == state:
 				out.append("%s %s. %s" % [p.name, state, p.effect])
+	out.append_array(branch_lines(w, unit))
 	if String(s.get("repair", "")) != "":
 		out.append(String(s.repair))   # why a workshop leaves it alone now
 	if not parts.is_empty() and parts.all(func(p): return p.state in ["whole", "scratched"]):
 		out.append("All parts work")
 	return out
+
+
+## G13 slice 7: the borer's branch, the new value and the old one, and why it does not work now; [] without one.
+static func branch_lines(w: SimWorld, unit: Dictionary) -> Array:
+	if not SimWorld.Design13.on(w):
+		return []
+	var b: Dictionary = SimWorld.Design13.branch_card(w, unit)
+	if b.is_empty():
+		return []
+	return ["Branch  ·  " + String(b.words)] + ([] if String(b.why) == "" else ["Branch lost for now, the old value counts. " + String(b.why)])
 
 
 ## The card's one word of state: the worst part, else the way it bores.
@@ -141,6 +152,8 @@ static func inspect(hud, w: SimWorld) -> bool:
 	var c := card(w, _one(w, hud.bunker.selected_units()))
 	var parts: PackedStringArray = String(c.title).split("  ·  ")
 	hud._insp_name.text = parts[1] if parts.size() > 1 else "Borer"
+	var unit := _one(w, hud.bunker.selected_units())
+	hud._insp_icon.texture = load("res://presentation/art/art_catalog.gd").icon_of(unit) if not unit.is_empty() else null   # G13 slice 7: it kept the picture of the last thing selected
 	hud._insp_info.text = "\n".join(c.lines)
 	hud._insp_hp.visible = false
 	return true

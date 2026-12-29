@@ -387,7 +387,7 @@ static func add_floor_buttons(hud, e: Dictionary) -> void:
 static func loadable(e: Dictionary, floor: Dictionary, carrier: Dictionary) -> Array:
 	var out: Array = []
 	for u in floor.get("vehicles", []):
-		if int(u.id) != int(carrier.id) and Floor11.is_vehicle(e, u) and Content13.fits_carrier(String(u.def)):
+		if int(u.id) != int(carrier.id) and Floor11.is_vehicle(e, u) and SimWorld.Design13.fits_carrier(u):   # G13 slice 7: with its packages
 			out.append(u)
 	out.sort_custom(func(a, b): return int(a.id) < int(b.id))
 	return out

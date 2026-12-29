@@ -20,6 +20,7 @@ const Strike13Hud = preload("res://presentation/hud/strike13_hud.gd")  # G13 sli
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")  # G13 slice 3: the civilian bunker's screens and alerts
 const FindsPage13 = preload("res://presentation/hud/finds_page13.gd")  # G13 slice 6: finds, machines, refinery, alerts
 const LabPage13 = preload("res://presentation/hud/lab_page13.gd")  # G13 slice 6
+const S7Hud = preload("res://presentation/hud/s7_hud13.gd")  # G13 slice 7: designs, refits, blueprints, templates, company changes
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -609,6 +610,8 @@ func _fit_card() -> void:
 				b.icon = null
 			elif icons and b.icon == null and b.has_meta("ui5_icon"):
 				b.icon = b.get_meta("ui5_icon")
+			if not one_line.has(b):
+				_shrink_to_height(b, bw, bh, fs)
 
 
 ## G13 slice 4: the bunker card is built with every order and the ones that do not apply are hidden afterwards, so the first fit made all buttons as low as the
@@ -633,6 +636,29 @@ func _shrink_to_one_line(b: Button, bw: float, fs: int) -> void:
 		b.add_theme_font_size_override("font_size", size)
 		if f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= room:
 			return
+
+
+## G13 slice 7: three words of a name and three costs need more lines than the button is high, and the row below it left the screen. A smaller font first
+## (to 11), then without its icon.
+func _shrink_to_height(b: Button, bw: float, bh: float, fs: int) -> void:
+	var th: Theme = layer.root.theme if layer != null and layer.root != null and layer.root.theme != null else null
+	var f: Font = th.get_font("font", "Button") if th != null else b.get_theme_font("font")
+	if f == null:
+		f = UiKit.font(false)
+	var pad := (th.get_stylebox("normal", "Button") if th != null else b.get_theme_stylebox("normal")).get_minimum_size()
+	for with_icon in ([true, false] if b.icon != null else [false]):
+		var room := bw - pad.x - (float(b.get_theme_constant("icon_max_width") + b.get_theme_constant("h_separation")) if with_icon else 0.0)
+		for size in range(fs, 10, -1):
+			if f.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, room, size).y + pad.y <= bh:
+				b.add_theme_font_size_override("font_size", size)
+				if b.icon != null and not with_icon:
+					b.set_meta("ui5_icon", b.icon)
+					b.icon = null
+				return
+	b.add_theme_font_size_override("font_size", 11)
+	if b.icon != null:
+		b.set_meta("ui5_icon", b.icon)
+		b.icon = null
 
 
 ## Height a card button needs for 3 text lines (wrapped name + cost) at font size fs (conservative).
@@ -724,6 +750,7 @@ func _process(delta: float) -> void:
 		_push_alert(String(a.text), HT.YELLOW, null, String(a.key))
 	drop_ended_trip_alerts(w, _pf())
 	_update_alerts()
+	S7Hud.frame(self)   # G13 slice 7
 	if _acc >= REFRESH_SECS:
 		_acc = 0.0
 		_refresh()
@@ -801,6 +828,7 @@ func _refresh() -> void:
 		_btn_bunker.text = "Surface" if bunker.active else "Bunker"
 	if bunker.active:
 		bunker.enforce(self)
+	S7Hud.sync(self)   # G13 slice 7: the panels of its pages
 
 
 func _refresh_objectives() -> void:
@@ -824,7 +852,7 @@ func _refresh_hover() -> void:
 		if typeof(h) == TYPE_STRING:
 			_hover_lbl.text = h
 		elif typeof(h) == TYPE_DICTIONARY:
-			_hover_lbl.text = String(h.get("text", ""))
+			_hover_lbl.text = String(h.get("text", S7Hud.RefitPage13.hover_words(_world(), h.get("entity"), _pf())))   # G13 slice 7: the packages one sees on an enemy vehicle
 
 
 # ------------------------------------------------------------------ selection
@@ -921,6 +949,7 @@ func _refresh_selection(w: SimWorld) -> void:
 				if bl != "":
 					info += "\n" + bl
 				info += BorerPage13.insp_words(w, e, pf)   # G13 slice 4
+			info += S7Hud.RefitPage13.insp_words(w, e, pf)   # G13 slice 7: its packages, or those one sees on an enemy
 			if String(e.carry.get("res", "")) != "" and int(e.carry.get("amt", 0)) > 0:
 				info += "\nCarrying %d %s" % [int(e.carry.amt), e.carry.res]
 		elif e.kind == "building":
@@ -1083,6 +1112,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 		else:
 			sig += FreightPage13.floor_sig(w, ents[0], ents[0].understrike_floors[_us_index(ents[0].understrike_floors)] if not ents[0].get("understrike_floors", []).is_empty() else {})
 	sig += AirPage13.sig(self, w)   # G13 slice 5
+	sig += S7Hud.sig(self, mode, ents, w)   # G13 slice 7
 	var qsig := ""
 	if mode == "units":
 		sig += BorerPage13.surface_sig(w, ents)   # G13 slice 4
@@ -1090,7 +1120,7 @@ func _set_card(mode: String, ents: Array, w: SimWorld) -> void:
 		sig += CommandPage13.floor_sig(w, int(ents[0].id))   # G13 slice 4
 		var items: Array = []
 		for q in ents[0].queue:
-			items.append(String(q.item))
+			items.append(String(q.item) + String(q.get("design", {}).get("name", "")))   # G13 slice 7: the design's name stands in the queue
 		qsig = ",".join(items)
 	if sig != _card_sig:
 		_card_sig = sig
@@ -1112,6 +1142,7 @@ func _clear_card() -> void:
 	_card_pager = null
 	_card_page = 0
 	g4b_cmd.reset()
+	g2_cmd._recs.clear()   # G13 slice 7: a page of its own can take the unit card, these buttons are gone then
 	_hotkeys.clear()
 	hotkey_clashes.clear()
 	_hover_btn = null
@@ -1126,7 +1157,9 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 	var ids: Array = []
 	for e in ents:
 		ids.append(int(e.id))
-	if mode == "engineer":
+	if S7Hud.build_units(self, mode, ids) or (mode == "building" and S7Hud.build_building(self, ents[0])):   # G13 slice 7: one of its pages takes the card
+		pass
+	elif mode == "engineer":
 		_card_title.text = "BUILD   (click a structure, then click the map to place it; hotkeys in brackets)"
 		# G3a: the player's faction's buildable defs; hotkeys from data (G3.build_hotkey remaps a
 		# key that collides with an order button, e.g. F = Formation, R = Repair)
@@ -1176,6 +1209,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			btn.pressed.connect(_on_train_pressed.bind(bid, String(item)))
 			_card_buttons.append({"btn": btn, "kind": "train", "item": String(item), "building": bid, "hk": String(p.get("hotkey", ""))})
 			_register_hotkey(String(p.get("hotkey", "")), btn)
+			S7Hud.add_designs(self, bid, String(item))   # G13 slice 7: its saved designs
+		S7Hud.add_more(self, bid, produces)
 		if bool(d.get("research", false)):
 			_add_research_buttons(bid)
 		_add_g6_building_buttons(b, d)
@@ -1183,6 +1218,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		AirPage13.building_card(self, b)   # G13 slice 5: launch portal, pad
 		Ugv13Hud.add_card(self, b)   # G13 slice 8
 		Strike13Hud.add_card(self, b)
+		S7Hud.add_building(self, b)   # G13 slice 7
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1234,6 +1270,8 @@ func _build_bunker_card(e: Dictionary) -> void:
 	if bunker.page == LabPage13.PAGE and FindsPage13.on(_world(), _pf()):
 		LabPage13.build(self, e)
 		return
+	if S7Hud.build_bunker(self, e):   # G13 slice 7
+		return
 	if FindsPage13.build_picked(self, e) or LabPage13.build_picked(self, e):   # a clicked find, refinery or add-on lab
 		return
 	if CivilPage13.build_clinic(self, e):   # G13 B-356: a picked clinic's own orders
@@ -1254,7 +1292,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 	_add_understrike_action(bid, "understrike_blockage", "Reopen Stairs", {"choice": "reopen"}, "us_stairs")
 	_add_understrike_action(bid, "understrike_blockage", "Dig Bypass", {"choice": "bypass"}, "us_dig")
 	# G12: the twelve borers have a page of their own (BOR-03)
-	var borers := _card_button("Borers", "build a tunnel borer", "N", "us_dig")
+	var borers := _card_button("Borers", "tunnel borers", "N", "us_dig")
 	borers.pressed.connect(bunker.set_page.bind(self, "borers"))
 	_register_hotkey("N", borers)
 	_card_buttons.append({"btn": borers, "kind": "understrike_borers"})
@@ -1271,6 +1309,7 @@ func _build_bunker_card(e: Dictionary) -> void:
 		BorerPage13.add_floor_button(self)
 		CivilPage13.add_floor_buttons(self, e)   # G13 civil13: Residents, Civil Floors
 		FindsPage13.add_floor_buttons(self, e)   # G13 slice 6: Finds, Lab, a selected machine's orders
+		S7Hud.add_floor_buttons(self, e)   # G13 slice 7: Designs, Blueprints, Refit
 	_add_understrike_action(bid, "queue_unit", "Train Breach Team", {"item": "a_tunnel_breach"}, "a_tunnel_breach")
 	_add_understrike_action(bid, "queue_unit", "Train Officer", {"item": "officer"}, "officer")
 	_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
@@ -1318,9 +1357,12 @@ func _build_borers_card(e: Dictionary) -> void:
 	for recipe in Content.building(String(e.def)).get("produces", []):
 		if SimWorld.Understrike11.is_borer_recipe(String(recipe)):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(recipe))
+			S7Hud.add_designs(self, bid, String(recipe))   # G13 slice 7
 	for recipe in Content13.unlocks(_world(), String(e.def)):   # G13 slice 2: the Dray carrier is built where the borers are; slice 6: the three machines too
 		if (Content13.is_carrier_recipe(String(recipe)) or (FindsPage13.on(_world(), _pf()) and FindsPage13.C6.is_bay_recipe(String(recipe)))) and SimWorld.Network13.plays(_world(), _pf()):
 			_add_understrike_action(bid, "queue_unit", String(Content.production(recipe).name), {"item": recipe}, String(Content.production(recipe).spawns[0]))
+			S7Hud.add_designs(self, bid, String(recipe))
+	S7Hud.add_more(self, bid, Content.building(String(e.def)).get("produces", []) + Content13.unlocks(_world(), String(e.def)))
 	var back := _card_button("Back", "floor controls", "N", "")
 	back.pressed.connect(bunker.set_page.bind(self, "floor"))
 	_register_hotkey("N", back)
@@ -1342,7 +1384,7 @@ func _pick_exit_site(bid: int) -> void:
 	var sw = _bunker_switch()
 	if sw != null and bunker.active:
 		sw.leave()
-	_hint.text = "Click the ground where the exit should open (within %d tiles of the bunker). Right-click cancels." % SimWorld.Understrike11.CHOSEN_EXIT_RANGE
+	_hint.text = "Click the ground where the exit should open (within %d tiles of the bunker). Right-click cancels." % SimWorld.Understrike11.exit_range(SimWorld.Understrike11._site_borer(w, floors[_us_index(floors)], site_borer, 1.0e9))   # G13 slice 7: of the borer that will do it
 	_hint.show()
 	mv.begin_point_pick(func(p):
 		var order := {"type": "understrike_bore_exit", "building_id": bid, "issuer": _pf(), "floor_id": floor_id,
@@ -1674,6 +1716,7 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	BorerPage13.add_surface_buttons(self, ids)   # G13 slice 4
 	Ugv13Hud.add_units(self, ids)   # G13 slice 8 drones
 	Strike13Hud.add_units(self, ids)
+	S7Hud.add_units(self, ids)   # G13 slice 7: Templates, Reorganize, Refit
 
 
 func _card_button(title: String, cost: String, hotkey: String, icon_id: String) -> Button:
@@ -1911,7 +1954,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 							if String(order.get("choice", "")) == "approve":
 								btn.visible = not fault.is_empty()
 								btn.text = "Approve Shoring
-%s" % HT.cost_text(SimWorld.UnderstrikeWorks11.SHORING_COST)
+%s" % HT.cost_text(SimWorld.UnderstrikeWorks11.shoring_cost(floor))   # with a borer's discount on this floor
 								tip = "Crews found a fault. Shore it and carry on with this plan. Other works on the floor are not affected."
 							else:
 								btn.visible = not fault.is_empty() or (bunker.page == "dig" and not SimWorld.UnderstrikeWorks11.unfinished(floor).is_empty())
@@ -2094,7 +2137,7 @@ func _rebuild_queue(b: Dictionary) -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(84, 24)
 		var p: Dictionary = Content.production(String(q[i].item))
-		var qn := String(p.get("name", q[i].item)).get_slice(" (", 0)
+		var qn := String(q[i].get("design", p).get("name", q[i].item)).get_slice(" (", 0)   # G13 slice 7: a design by its own name
 		btn.text = "%s %s" % [">" if i == 0 else "#%d" % (i + 1), qn if qn.length() <= 11 else qn.substr(0, 10) + "."]
 		btn.add_theme_font_size_override("font_size", 12)
 		btn.tooltip_text = "%s
@@ -2149,6 +2192,9 @@ func _fire_card_key(key: String) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if S7Hud.input(self, event):   # G13 slice 7: a template under the mouse, Escape on one of its pages
+		_handled()
+		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var k: InputEventKey = event
@@ -2323,6 +2369,8 @@ func _on_events(events: Array) -> void:
 			CivilPage13.on_event(self, w, ev)
 			continue
 		if FindsPage13.on_event(self, w, ev):   # G13 slice 6
+			continue
+		if S7Hud.on_event(self, w, ev):   # G13 slice 7
 			continue
 		match String(ev.get("type", "")):
 			"UnderstrikeRaidDetected":   # G11.1: bunker alerts (Space jumps to the floor)

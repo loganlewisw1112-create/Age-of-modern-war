@@ -83,11 +83,19 @@ static func model(w: SimWorld, c: Dictionary) -> Dictionary:
 	parts.append("%d units" % ids.size())
 	if int(c.get("losses", 0)) > 0:
 		parts.append("losses %d" % int(c.losses))
+	var refit13 := ""
+	if SimWorld.Design13.plays(w, int(c.owner)):   # G13 slice 7: those in a bunker, a lift or a transport are not on the map; the refit in one line
+		var away: int = SimWorld.Reorg13.people(w, c).size() - ids.size()
+		if away > 0:
+			parts.append("%d in a bunker or aboard" % away)
+		refit13 = String(SimWorld.Reorg13.refit_of(w, int(c.id)).get("text", ""))
 	parts.append("cohesion %d%%" % int(round(100.0 * float(inco) / float(maxi(1, ids.size())))))
 	parts.append("refill on" if bool(c.get("refill", false)) else "refill off")
 	var sl := ai_slot(w, ids)
 	if sl >= 0:
 		parts.append("AI commander C%d" % (sl + 1))
+	if refit13 != "":
+		parts.append(refit13)
 	return {"id": int(c.id), "title": title, "status": "  |  ".join(PackedStringArray(parts)), "units": units,
 		"hp": hp, "max_hp": mhp, "count": ids.size(), "losses": int(c.get("losses", 0)),
 		"refill": bool(c.get("refill", false)), "army": int(c.get("army", -1)), "ai_slot": sl,
@@ -191,4 +199,4 @@ static func card(cm: Dictionary, with_pick: bool) -> Dictionary:
 	var refill := U.small_button(br, "Refill: %s" % ("ON" if bool(cm.refill) else "OFF"),
 		"Refill: every lost element is re-queued at the Company HQ (normal cost)", 110)
 	refill.name = "Refill"
-	return {"box": box, "refill": refill, "select": sel, "pick": pick}
+	return {"box": box, "refill": refill, "select": sel, "pick": pick, "buttons": br}

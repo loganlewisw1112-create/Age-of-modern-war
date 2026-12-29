@@ -32,6 +32,7 @@ func build(h, r: Control) -> void:
 		p.on_close = close
 		(p.panel as Control).visible = false
 	panels.forces.on_select = _select
+	panels.forces.on_card = func(card, model): preload("res://presentation/hud/s7_hud13.gd").add_company_card(hud, card, model)   # G13 slice 7: Reorganize
 	panels.commanders.on_pick = _begin_pick
 	panels.commanders.get_selection = _selection
 	root.resized.connect(_fit_open)

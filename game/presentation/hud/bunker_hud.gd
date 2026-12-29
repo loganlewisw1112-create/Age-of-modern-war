@@ -24,6 +24,7 @@ const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
 const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")
 const FindsPage13 = preload("res://presentation/hud/finds_page13.gd")
 const LabPage13 = preload("res://presentation/hud/lab_page13.gd")
+const S7Hud = preload("res://presentation/hud/s7_hud13.gd")
 const UiKit = preload("res://presentation/ui5/kit/ui_kit.gd")
 
 const ALERT_TOP := 104.0   # under the floor title and its subtitle
@@ -283,6 +284,8 @@ func inspect(hud, w: SimWorld) -> void:
 		return
 	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w) or BorerPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
 		return
+	if S7Hud.inspect(hud, w):   # G13 slice 7: Designs, Refits, Blueprints
+		return
 	if e.is_empty() or floor.is_empty():
 		hud._insp_name.text = "Bunker"
 		hud._insp_info.text = ""
@@ -328,6 +331,7 @@ Repairing" + ("  (priority)" if int(room.get("priority_vehicle", -1)) == int(u.i
 				info += "
 " + (repair_why if repair_why != "" else "Damaged: park it on a Workshop floor for repairs")   # B-305: why the sim does not repair it
 		info += BorerPage13.insp_words(w, u, int(e.owner))   # G13 slice 4
+		info += S7Hud.RefitPage13.insp_words(w, u, int(e.owner))   # G13 slice 7: packages by name, its refit
 		var s6_line := FindsPage13.unit_line(w, e, u)   # G13 slice 6: what a splitter, cask carrier or ejector truck does and carries
 		if s6_line != "":
 			info += "\n" + s6_line
