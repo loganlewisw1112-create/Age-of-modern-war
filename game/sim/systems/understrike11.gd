@@ -5,6 +5,7 @@ const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
 const OPERATIONS := "understrike11_operations"
+const RAIDER_BLOCK := 8.0
 const SECTORS := "understrike11_sectors"
 const HATCH_TICKS := 23
 const TRANSFER_TICKS := 23
@@ -780,25 +781,28 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 	# Encounter pacing uses the existing surface visibility rules and faction AI.
 	if not approaches.any(func(site): return _raid_can_start(w, site.floor)):
 		return
-	for unit in SimWorld.SimIndex.of(w, "unit"):
-		var fid := int(unit.owner)
-		if not w.ai_state.has(fid) or w.is_ally(fid, int(entrance.owner)):
+	var sides := _raiders(w)
+	for fid in sides:
+		if w.is_ally(fid, int(entrance.owner)):
 			continue
-		if w.factions[fid].faction_def not in ["human_b", "machine"]:
-			continue
-		var def := Content.unit(unit.def)
-		if def.get("move_class") == "air" or unit.has("garrisoned_in"):
-			continue
-		var closest: Dictionary = {}
-		var distance := 36.0
-		for site in approaches:
-			var range_squared := Vector2(unit.pos).distance_squared_to(site.pos)
-			if range_squared <= distance and w.is_visible(fid, site.pos):
-				closest = site
-				distance = range_squared
-		if not closest.is_empty():
-			var attackers: Dictionary = closest.attackers
-			attackers[fid] = int(attackers.get(fid, 0)) + 1
+		var blocks := {}   # those of RAIDER_BLOCK tiles that lie within 6 tiles of an approach this side sees
+		var seen: Array = approaches.filter(func(site): return w.is_visible(fid, site.pos))
+		for site in seen:
+			for y in range(floori((site.pos.y - 6.0) / RAIDER_BLOCK), floori((site.pos.y + 6.0) / RAIDER_BLOCK) + 1):
+				for x in range(floori((site.pos.x - 6.0) / RAIDER_BLOCK), floori((site.pos.x + 6.0) / RAIDER_BLOCK) + 1):
+					blocks[Vector2i(x, y)] = true
+		for block in blocks:
+			for at in sides[fid].get(block, []):
+				var closest: Dictionary = {}
+				var distance := 36.0
+				for site in seen:
+					var range_squared := Vector2(at).distance_squared_to(site.pos)
+					if range_squared <= distance:
+						closest = site
+						distance = range_squared
+				if not closest.is_empty():
+					var attackers: Dictionary = closest.attackers
+					attackers[fid] = int(attackers.get(fid, 0)) + 1
 	for site in approaches:
 		var floor: Dictionary = site.floor
 		if not _raid_can_start(w, floor):
@@ -815,6 +819,32 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
 			break
+
+
+## Where the units that may raid stand: {side: {block of RAIDER_BLOCK tiles: [positions]}}, sides that no human leads, of Human B or the Machine, on the ground and in no building.
+## One list for every bunker of this tick (G13 slice 9 NET-06: each used to go through all units of the match).
+static func _raiders(w: SimWorld) -> Dictionary:
+	var key := [w.tick, int(w.next_id), w.entities.size()]
+	var known: Dictionary = w.cache.get("u11_raiders", {})
+	if known.get("key", []) == key:
+		return known.sides
+	var sides := {}
+	var by_owner: Dictionary = SimWorld.SimIndex.units_by_owner(w)
+	for fid in by_owner:
+		if not w.ai_state.has(fid) or w.factions[fid].faction_def not in ["human_b", "machine"]:
+			continue
+		var blocks := {}
+		for unit in by_owner[fid]:
+			if Content.unit(unit.def).get("move_class") == "air" or unit.has("garrisoned_in"):
+				continue
+			var at := Vector2(unit.pos)
+			var block := Vector2i(floori(at.x / RAIDER_BLOCK), floori(at.y / RAIDER_BLOCK))
+			if not blocks.has(block):
+				blocks[block] = PackedVector2Array()
+			blocks[block].append(at)
+		sides[int(fid)] = blocks
+	w.cache["u11_raiders"] = {"key": key, "sides": sides}
+	return sides
 
 
 static func _raid_can_start(w: SimWorld, floor: Dictionary) -> bool:

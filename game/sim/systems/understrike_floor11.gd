@@ -426,7 +426,10 @@ static func _weight(unit: Dictionary) -> int:
 
 
 static func _ensure_positions(entrance: Dictionary, net13 := false) -> void:   # net13: G13 on (B-251, _home)
+	var nobody: bool = U.bunked_infantry(entrance).is_empty()
 	for floor in entrance.get("understrike_floors", []):
+		if nobody and (floor.get("vehicles", []) as Array).is_empty():
+			continue
 		var fid := int(floor.id)
 		var i := 0
 		for unit in floor.get("vehicles", []):
@@ -618,26 +621,33 @@ static func tick(w: SimWorld) -> void:
 		var entrance: Dictionary = w.entities.get(id, {})
 		if entrance.get("def") != U.ENTRANCE or entrance.get("understrike_floors", []).is_empty():
 			continue
-		_ensure_positions(entrance, w.sys_state.has("network13"))
+		var net13 := w.sys_state.has("network13")
+		_ensure_positions(entrance, net13)
+		var parked := false   # any vehicle on any floor
 		var powered := U.bunker_has_power(w, entrance)
 		for floor in entrance.understrike_floors:
 			if floor.has("rear_stair") and powered and int(floor.rear_stair.remaining_ticks) > 0:
 				floor.rear_stair.remaining_ticks = int(floor.rear_stair.remaining_ticks) - 1
 				if int(floor.rear_stair.remaining_ticks) == 0:
 					w.emit("UnderstrikeStairwayOpened", {"building_id": entrance.id, "floor_id": floor.id})
-			Works.tick_floor(w, entrance, floor, powered)
-			_tick_wings(w, entrance, floor, powered)
-			_tick_lockdown(w, entrance, floor, powered)
-			_tick_raiders(w, floor)
+			# Most floors have no works, no raid and no blocked stairs: what would find nothing to do is not called (G13 slice 9 NET-06, 15 floors in each of ten bunkers)
+			if floor.has("works") or floor.has("blockage"):
+				Works.tick_floor(w, entrance, floor, powered)
+				_tick_wings(w, entrance, floor, powered)
+			if floor.has("raid") or floor.has("occupied_by") or floor.has("lock_seen"):
+				_tick_lockdown(w, entrance, floor, powered)
+			if floor.has("raid") or floor.has("occupied_by") or floor.has("raiders"):
+				_tick_raiders(w, floor)
+			parked = parked or not (floor.get("vehicles", []) as Array).is_empty()
 		var levels: Array = entrance.understrike_floors
 		for i in levels.size():   # a rear stairway comes up through the floor below it
 			if i > 0 and levels[i - 1].has("rear_stair"):
 				levels[i].rear_up = int(levels[i - 1].rear_stair.get("remaining_ticks", 0))
-			else:
+			elif levels[i].has("rear_up"):
 				levels[i].erase("rear_up")
 		if bool(entrance.get("auto_reinforce", false)) and w.tick % 20 == int(entrance.id) % 20:
 			_auto_reinforce(w, entrance)
-		if w.sys_state.has("network13"):   # B-285 (G13 only): an overlapped carrier keeps a not-deeper floor only for a hull overlapping it now
+		if net13 and parked:   # B-285 (G13 only): an overlapped carrier keeps a not-deeper floor only for a hull overlapping it now
 			SimWorld.Network13.Trips13.prune_overlaps(w, entrance)
 			SimWorld.Network13.Trips13.retry_parks(w, entrance)   # dbg35 (B-288.tests): a vehicle waiting for a clear spot tries again
 		_tick_transfer(w, entrance)

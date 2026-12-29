@@ -96,8 +96,13 @@ static func step(w: SimWorld, live: Array) -> void:
 			open.erase(id)
 		else:
 			open[id] = mine
+	var maglev: bool = SimWorld.Network13.Maglev13.on(w)
+	if maglev:
+		SimWorld.Network13.Maglev13.MagTrains13.hold_ways(w)   # slice 9 NET-06: each load asks every bunker, and each of those asks which lines run
 	for id in live:
 		_ship(w, id, live)
+	if maglev:
+		SimWorld.Network13.Maglev13.MagTrains13.let_ways(w)
 
 
 static func line(cause: String, supplies: Array) -> Dictionary:
@@ -157,7 +162,7 @@ static func _ship(w: SimWorld, to: int, live: Array) -> void:
 		var want: int = low * 2 - here
 		for from in live:
 			var src: Dictionary = w.entities[from]
-			if from == to or int(src.owner) != fid or Gov13.value(w, from, "supply") == "hold":
+			if from == to or int(src.owner) != fid or Network13.Stock13.stock_of(w, src, key) < Network13.Freight13.pallet_size() or Gov13.value(w, from, "supply") == "hold":
 				continue
 			var spare: int = Network13.Stock13.stock_of(w, src, key) - maxi(reserve_level(w, src, key) * 2,
 				Network13.Freight13.keep_level(w, from, key))

@@ -21,6 +21,7 @@ const RANGE_SQ := 36.0        # today's rule: _detect_raids' `distance := 36.0` 
 const RAIDERS := 3            # _detect_raids starts a floor raid at 3 attackers of one side
 const LOOT_CELLS := 2
 const DAMAGE_PER_RAIDER := 50
+const EARSHOT := 15.0         # tiles round a link beyond which no raider hears or hits it: more than the loudest borer's reach (Signature13: 9 tiles at 150 percent) and RANGE_SQ
 const LOOTED := "network13_cargo_looted"
 
 
@@ -46,7 +47,7 @@ static func tick(w: SimWorld) -> void:
 		if w.tick % RAID_SCAN_TICKS == int(lid) % RAID_SCAN_TICKS:
 			scan.append(lid)
 	if not scan.is_empty():
-		var sides := _candidates(w)
+		var sides := _near(w, scan.map(func(lid): return _reach_box(net.links[lid].get("route", []))))
 		for lid in scan:
 			if net.links.has(lid):
 				_scan(w, net.links[lid], sides)
@@ -88,6 +89,41 @@ static func _candidates(w: SimWorld) -> Dictionary:
 			if not sides.has(fid):
 				sides[fid] = []
 			sides[fid].append(unit)
+	return sides
+
+
+## Everything within EARSHOT of a route.
+static func _reach_box(route: Array) -> Rect2:
+	if route.is_empty():
+		return Rect2()
+	var lo := Vector2(route[0])
+	var hi := lo
+	for c in route:
+		lo = lo.min(Vector2(c))
+		hi = hi.max(Vector2(c))
+	return Rect2(lo, hi - lo + Vector2.ONE).grow(EARSHOT)
+
+
+## _candidates, but only the units that stand in one of the boxes (slice 9 NET-06: at ten bunkers each scan went through a thousand units that no link could hear).
+static func _near(w: SimWorld, boxes: Array) -> Dictionary:
+	var sides := {}
+	var all := Rect2()
+	for box in boxes:
+		if box.has_area():
+			all = all.merge(box) if all.has_area() else box
+	if not all.has_area():
+		return sides
+	var by_owner: Dictionary = SimWorld.SimIndex.units_by_owner(w)
+	for fid in by_owner:
+		if not w.ai_state.has(fid) or not w.factions.has(fid) or not String(w.factions[fid].faction_def) in ["human_b", "machine"]:
+			continue
+		var list: Array = []
+		for unit in by_owner[fid]:
+			var p: Vector2 = unit.pos
+			if all.has_point(p) and boxes.any(func(box): return box.has_point(p)) and _candidate(w, unit):
+				list.append(unit)
+		if not list.is_empty():
+			sides[int(fid)] = list
 	return sides
 
 
@@ -168,10 +204,12 @@ static func _signature_cells(w: SimWorld, link: Dictionary) -> Array:
 ## Some raider of the side within 6 tiles of a signature cell that its side sees (today's rule).
 static func _hears(w: SimWorld, fid: int, units: Array, link: Dictionary, cells: Array) -> bool:
 	var reach: Array = SimWorld.Network13.Signature13.reaches(w, link, cells)   # slice 4 DEF-06: a borer's own; RANGE_SQ for all else
-	for unit in units:
-		for k in cells.size():
-			var at := _center(link, int(cells[k]))
-			if Vector2(unit.pos).distance_squared_to(at) <= float(reach[k]) and w.is_visible(fid, at):
+	for k in cells.size():
+		var at := _center(link, int(cells[k]))
+		if not w.is_visible(fid, at):
+			continue
+		for unit in units:
+			if Vector2(unit.pos).distance_squared_to(at) <= float(reach[k]):
 				return true
 	return false
 
@@ -197,24 +235,30 @@ static func _forces(w: SimWorld, link: Dictionary, owner: int, sides: Dictionary
 		lo = Vector2(minf(lo.x, c.x), minf(lo.y, c.y))
 		hi = Vector2(maxf(hi.x, c.x), maxf(hi.y, c.y))
 	var box := Rect2(lo - Vector2(6.5, 6.5), hi - lo + Vector2(14.0, 14.0))
+	var at := PackedVector2Array()
+	for i in route.size():
+		at.append(_center(link, i))
 	var out := {}
 	for fid in _sorted(sides):
 		if int(fid) == owner or w.is_ally(int(fid), owner) or not seen(w, int(fid), int(link.id)):
 			continue
 		var per := {}
 		var n := 0
+		var sees := {}   # route index -> the side sees that cell; asked at most once a scan
 		for unit in sides[fid]:
 			var p := Vector2(unit.pos)
 			if not box.has_point(p):
 				continue
 			var best := -1
 			var dist := RANGE_SQ
-			for i in route.size():
-				var at := _center(link, i)
-				var d := p.distance_squared_to(at)
-				if d <= dist and (best < 0 or d < dist) and w.is_visible(int(fid), at):
-					best = i
-					dist = d
+			for i in at.size():
+				var d := p.distance_squared_to(at[i])
+				if d <= dist and (best < 0 or d < dist):
+					if not sees.has(i):
+						sees[i] = w.is_visible(int(fid), at[i])
+					if sees[i]:
+						best = i
+						dist = d
 			if best >= 0:
 				per[best] = int(per.get(best, 0)) + 1
 				n += 1

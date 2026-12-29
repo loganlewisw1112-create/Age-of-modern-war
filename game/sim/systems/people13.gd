@@ -63,15 +63,34 @@ static func tick(w: SimWorld) -> void:
 		SimWorld.Network13.Maglev13.Squads13.people_step(w)   # slice 9: who sits in a train eats and breathes there
 	if w.tick % C3.PEOPLE_TICKS != 0 or live.is_empty():
 		return
-	for id in (SimWorld.Network13.Far13.due(w, live) if w.sys_state.has("far13") else live):   # slice 9: a distant bunker is summed up later
+	if w.sys_state.has("far13"):
+		SimWorld.Network13.Far13.before_people(w, live)   # slice 9: which of them are far now
+	for id in live:
 		_step(w, w.entities[id], people[id])
 	for id in live:
 		_refugees(w, id, live)
 	for id in live:
-		var rec: Dictionary = people[id]
-		assign(w, w.entities[id], rec)
-		_house(w.entities[id], rec)
+		_settle(w, w.entities[id], people[id])
 	Supply13.step(w, live)   # LIFE-01c: alerts, and water / medicine between bunkers
+
+
+## Jobs and homes. Both change nothing when they have just been done, so a bunker in which nobody came, went, grew up or changed work, and no floor changed, is left as it is
+## (slice 9 NET-06: homes were half of the time of this step). What it looked like then is kept in w.cache only: after a load it is done once more, to the same result.
+static func _settle(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
+	if not w.cache.has("people13_settled"):
+		w.cache["people13_settled"] = {}
+	var known: Dictionary = w.cache["people13_settled"]
+	var manual: Dictionary = Life13.of(w, entrance).manual
+	if known.get(int(entrance.id), []) == _looks(entrance, rec, manual):
+		return
+	assign(w, entrance, rec)
+	_house(entrance, rec)
+	known[int(entrance.id)] = _looks(entrance, rec, manual)
+
+
+## All that assign and _house read: who does what, the work there is, the homes, the player's choices, the floors.
+static func _looks(entrance: Dictionary, rec: Dictionary, manual: Dictionary) -> Array:
+	return [rec.cohorts.hash(), rec.jobs.hash(), rec.home.hash(), manual.hash(), entrance.get("understrike_floors", []).hash()]
 
 
 ## Automation places the adults, life-critical jobs first when there are too few; the player's choices stay (civil13_job).
@@ -163,7 +182,7 @@ static func _step(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
 	rec.air = life.air
 	var was := int(rec.pressure)
 	Xeno.place_step(rec, C3.POP_RULES, life.merged({"fed": rec.fed, "room": maxi(0, capacity(entrance) - total)}))
-	rec.jobs = jobs_for(entrance)
+	rec.jobs = SimWorld.Network13.Far13.jobs(w, entrance) if w.sys_state.has("far13") else jobs_for(entrance)
 	var line := int(C3.POP_RULES.pressure_at)
 	if was < line and int(rec.pressure) >= line:
 		w.emit("People13Refugees", {"building_id": int(entrance.id), "owner": fid, "people": Xeno.place_total(rec),

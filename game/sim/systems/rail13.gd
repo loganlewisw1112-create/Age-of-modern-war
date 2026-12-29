@@ -378,6 +378,8 @@ static func standing(w: SimWorld, bunker: int) -> int:
 static func send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary, road: String) -> String:
 	if not on(w) or String(cmd.type) != "network13_send_vehicle" or str(cmd.get("by", "")) == "road":
 		return road
+	if typeof(cmd.get("by", "")) != TYPE_STRING:
+		return NOT_VALID
 	var by_rail := str(cmd.get("by", "")) == "rail"
 	if SimWorld.Network13.Maglev13.on(w) and not by_rail:   # slice 9: asked for, or the quickest way
 		var mag: String = SimWorld.Network13.Maglev13.MagTrains13.send_error(w, cmd, entrance)

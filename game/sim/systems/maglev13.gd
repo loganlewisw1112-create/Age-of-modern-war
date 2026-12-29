@@ -123,6 +123,11 @@ static func shut(w: SimWorld, T: Dictionary) -> String:
 	return MagAttacks13.shut(w, T)
 
 
+## "" or why nothing in this terminal obeys its owner: raiders hold its floor. (Its trains outside and its lines still do.)
+static func held(w: SimWorld, T: Dictionary) -> String:
+	return shut(w, T) if floor_of(w, T).has("occupied_by") else ""
+
+
 static func open(w: SimWorld, bunker: int) -> bool:
 	return shut(w, terminal(w, bunker)) == ""
 

@@ -5,9 +5,11 @@ extends SceneTree
 ## Scenes. All have the 2000-unit fight of tools/scale_bench.gd (river_crossing_s, human_a against human_b), 600 ticks:
 ##   2k         nothing else: the scene that G6 and G12 have too
 ##   civil<N>   N civil bunkers in a ring round the HQ, linked, full of residents; the first has 15 floors
+##   quiet<N>   the same after 660 ticks in which nothing happened, and far<N>: that with far13 on; the two must play the same match
 ##   maglev<N>  N terminals on a ring of maglev links, a train each, sent on every 200 ticks
 ##   grid<N>    the same with a shared grid: every second bunker is short of power; the ring and one chord make two loops
-##   all<N>     every rule the tree has, on the bunkers of civil, maglev and grid together
+##   all<N>     every rule the tree has but far13 (off in every match, see sim/systems/far13.gd), on the bunkers of civil, maglev and grid together; beside them the air wing of slice 5 in one bunker (its aircraft fly patrols), and
+##              the surface strike group of slice 8 (the Anvil yard, the Juggernaut hangar, a crewed Juggernaut, the UGV bay with its fleet)
 ## A scene whose rules the tree does not have says SKIPPED with their names and gives no number. The maglev and grid scenes are built with the game's own orders in a quiet
 ## match before the fight begins; an order that is refused, or a scene in which nothing runs, FAILS and gives no number either.
 ## The split per system comes from a copy of SimWorld.step that is made from the tree's own source when the bench starts: after every call of a system a clock is read
@@ -21,6 +23,7 @@ const FIGHT_GAP := 26.0
 const ROLES := ["infantry", "infantry", "infantry", "antitank", "infantry", "heavy", "recon", "antitank", "infantry", "artillery"]
 const SPACING := 6              # Manhattan tiles between two entrances, as bench13.gd
 const SEND_EVERY := 200
+const REST := 660               # ticks in which nothing happens: more than Far13.FAR_AFTER
 const RULE_STATE := {"network13": "network13", "civil13": "power13", "rail13": "rail13", "airwing13": "air_wing13", "strike13": "strike13", "maglev13": "maglev13", "grid13": "grid13",
 	"far13": "far13"}           # rule in the match config -> the state key it makes
 const EXERCISED := ["network13", "civil13", "rail13", "maglev13", "grid13", "far13"]      # by the scenes; other rules are only on
@@ -91,11 +94,12 @@ static func run(name: String, units: int, ticks: int, split := true, check_every
 		return {"scene": name, "skipped": lack}
 	if sp.has("every"):
 		for r in rules_of(src):
-			if not sp.rules.has(r):
+			if not sp.rules.has(r) and r != "far13":
 				sp.rules.append(r)
 	var st := build(sp, units)
 	if st.has("why"):
 		return {"scene": name, "failed": st.why}
+	var again := _kept(st) if split else {}      # building ten full bunkers takes longer than playing them: the timed copy starts from this very match, saved and loaded
 	var w: SimWorld = st.w
 	var out := {"scene": name, "ticks": ticks, "units": st.placed, "rules": sp.rules, "only_on": sp.rules.filter(func(r): return not EXERCISED.has(r)), "built": st.built}
 	var times := PackedFloat64Array()
@@ -121,7 +125,7 @@ static func run(name: String, units: int, ticks: int, split := true, check_every
 	var made := timed_copy("res://sim/world.gd", "func step() -> void:", "self", drop)
 	if made.why != "":
 		return {"scene": name, "failed": "NO SPLIT: " + made.why}
-	var cut := follow(sp, units, ticks, made, marks)
+	var cut := follow(sp, units, ticks, made, marks, _loaded(again))
 	if cut.why != "":
 		return {"scene": name, "failed": "NO SPLIT: " + cut.why}
 	out.split = cut.split
@@ -140,9 +144,25 @@ static func numbers(times: PackedFloat64Array) -> Dictionary:
 	return {"mean": sum / n, "p50": s[n / 2], "p95": s[mini(n - 1, int(n * 0.95))], "max": s[n - 1]}
 
 
-## Plays the scene again with the timed copy; at every mark its state must be that of the real step.
-static func follow(sp: Dictionary, units: int, ticks: int, made: Dictionary, marks: Dictionary) -> Dictionary:
-	var st := build(sp, units)
+## A scene before its first tick, to begin it once more: the match as a save and the rest by id.
+static func _kept(st: Dictionary) -> Dictionary:
+	var k := st.duplicate()
+	k.built = st.built.duplicate()
+	k.bunkers = st.bunkers.map(func(b): return int(b.id))
+	k.w = var_to_bytes(st.w.to_dict())
+	return k
+
+
+static func _loaded(k: Dictionary) -> Dictionary:
+	k.w = SimWorld.from_dict(bytes_to_var(k.w))
+	k.bunkers = k.bunkers.map(func(id): return k.w.entities[id])
+	return k
+
+
+## Plays the scene again with the timed copy; at every mark its state must be that of the real step. st: the scene before its first tick, else it is built anew.
+static func follow(sp: Dictionary, units: int, ticks: int, made: Dictionary, marks: Dictionary, st := {}) -> Dictionary:
+	if st.is_empty():
+		st = build(sp, units)
 	if st.has("why"):
 		return {"why": st.why}
 	st.w = _in_copy(st.w, made.script)
@@ -321,14 +341,16 @@ static func missing_calls(body: Array, copy: Array, arg: String) -> Array:
 static func spec(name: String) -> Dictionary:
 	if name == "2k":
 		return {"n": 0, "rules": [], "parts": []}
-	for k in ["civil", "maglev", "grid", "all"]:
+	for k in ["civil", "maglev", "grid", "all", "quiet", "far"]:
 		var n := name.trim_prefix(k)
 		if name.begins_with(k) and n.is_valid_int() and int(n) >= 2 and int(n) <= 10:
 			match k:
 				"civil": return {"n": int(n), "rules": ["network13", "civil13"], "parts": ["civil"], "chords": int(n) / 5}
+				"quiet": return {"n": int(n), "rules": ["network13", "civil13"], "parts": ["civil", "rest"], "chords": int(n) / 5}
+				"far": return {"n": int(n), "rules": ["network13", "civil13", "far13"], "parts": ["civil", "rest"], "chords": int(n) / 5}
 				"maglev": return {"n": int(n), "rules": ["network13", "rail13", "maglev13"], "parts": ["maglev"], "chords": 0}
 				"grid": return {"n": int(n), "rules": ["network13", "civil13", "rail13", "maglev13", "grid13"], "parts": ["maglev", "grid"], "chords": 1}
-				"all": return {"n": int(n), "rules": RULE_STATE.keys(), "parts": ["civil", "maglev", "grid"], "chords": 1, "every": true}
+				"all": return {"n": int(n), "rules": RULE_STATE.keys().filter(func(r): return r != "far13"), "parts": ["civil", "maglev", "grid", "air", "strike"], "chords": 1, "every": true}
 	return {}
 
 
@@ -392,6 +414,8 @@ static func build(sp: Dictionary, units: int) -> Dictionary:
 		if st.why != "":
 			return {"why": st.why}
 		st.erase("why")
+		if sp.parts.has("rest"):
+			w.run_ticks(REST)
 	st.placed = fight(w, units)
 	return st
 
@@ -481,23 +505,48 @@ static func _bunkers(st: Dictionary, sp: Dictionary) -> String:
 	var civil: bool = sp.parts.has("civil")
 	var floors := 0
 	var people := 0
+	var wing := -1                         # the bunker with the air wing: the small one furthest east that has ground for the tunnel portal, which comes up west of it
+	if sp.parts.has("air"):
+		var Tube = _sim("air_tube13")
+		for i in range(1, bs.size()):
+			if (wing < 0 or bs[i].cell.x > bs[wing].cell.x) and Tube._site(w, bs[i], Tube.C5.PORTAL, null) != Vector2i.MAX:
+				wing = i
+		if wing < 0:
+			return "NOT BUILT: no room for the air wing's portal"
 	for i in bs.size():
 		var b: Dictionary = bs[i]
 		var rooms: Array = ["workshop", "barracks", "storage", "" if sp.parts.has("grid") and i % 2 == 1 else "power"]
 		if civil:
 			rooms = ["workshop"] + (DEEP_ROOMS.slice(0, 14) if i == 0 else SMALL_ROOMS)
+			if sp.parts.has("maglev"):   # a terminal and its modules draw much: a grid scene takes the rooms of every second bunker away again (_grid)
+				rooms = ["storage", "power", "power"] + rooms.slice(1)
 		if sp.parts.has("maglev"):      # the terminal must be the deepest floor: it takes the last one, which stays empty here
 			rooms = rooms.slice(0, U.MAX_FLOORS - 1) + [""]
-		while b.understrike_floors.size() < rooms.size():
-			var depth: int = b.understrike_floors.size() + 1
-			b.understrike_floors.append(U._new_floor(w, b, depth, U.rock_at(w, b.cell, depth)))
+		var air: bool = i == wing
+		if air:
+			rooms = ["storage", "power", "power", "residential", "life_support", "water_plant"]      # then the seven air floors, their Power room and the terminal: 15
+		_dig(w, U, b, rooms.size())
 		for k in rooms.size():
 			if rooms[k] != "":
 				b.understrike_floors[k].room = {"id": w._new_id(), "type": rooms[k], "remaining_ticks": 0}
+		if air:
+			_sim("air_practice13").setup(w, 0, b)
+			st.crafts = _sim("air_wing13").list(w, 0).filter(func(c): return String(c.type) in ["wyvern", "gryphon"]).map(func(c): return int(c.id))
+			if st.crafts.is_empty():
+				return "NOT BUILT: no aircraft in the air wing"
+			st.wing = i
+			st.built.aircraft = _sim("air_wing13").list(w, 0).size()
+			_dig(w, U, b, b.understrike_floors.size() + 1)
+			if b.understrike_floors.size() > U.MAX_FLOORS:
+				return "NOT BUILT: the air bunker has %d floors" % b.understrike_floors.size()
 		U._track(w, b)
-		floors += rooms.size()
+		floors += b.understrike_floors.size()
 		if civil:
 			people += _settle(w, b)
+	if sp.parts.has("strike"):          # last: its buildings take what ground is left
+		var why := _strike(st)
+		if why != "":
+			return why
 	st.built.bunkers = bs.size()
 	st.built.floors = floors
 	st.built.deepest = bs.map(func(b): return b.understrike_floors.size()).max()
@@ -515,6 +564,54 @@ static func _bunkers(st: Dictionary, sp: Dictionary) -> String:
 		st.links.append(id)
 	st.built.links = st.links.size()
 	return ""
+
+
+static func _dig(w: SimWorld, U, b: Dictionary, n: int) -> void:
+	while b.understrike_floors.size() < n:
+		var depth: int = b.understrike_floors.size() + 1
+		b.understrike_floors.append(U._new_floor(w, b, depth, U.rock_at(w, b.cell, depth)))
+
+
+## The strike group of practice13_s8.gd (the Anvil yard with its two ships, the hangar with a Juggernaut on the line, the UGV works and bay with its fleet) and a Juggernaut
+## with a crew that walks. That file keeps three free tiles round everything and finds no room on this map; here the buildings stand closer.
+static func _strike(st: Dictionary) -> String:
+	var w: SimWorld = st.w
+	var P8 = _sim("practice13_s8")
+	var hq: Dictionary = w.buildings_of(0, "hq")[0]
+	w.factions[0].stage = 10
+	w.factions[0].pop_cap_floor = 400
+	var cells: Array = P8._cells(w, hq.cell)
+	var got := {}
+	for def in ["a_anvil_drop_facility", "a_juggernaut_hangar", "a_ugv_works"]:
+		got[def] = _stand(w, P8, def, cells, P8.Foot13.of_def(Content.building("a_ugv_bay")).x if def == "a_ugv_works" else 0)
+		if got[def] < 0:
+			return "NOT BUILT: no room for %s" % def
+	var works: Dictionary = w.entities[got.a_ugv_works]
+	var bay := w.spawn_building("a_ugv_bay", 0, Vector2i(works.cell) + Vector2i(P8.Foot13.of(works).x, 0), true)
+	for i in 12:
+		if _stand(w, P8, Content.role("human_a", "power"), cells) < 0:
+			return "NOT BUILT: no room for the generators"
+	w.sys_state.strike13.prac = {"ew": [], "missing": [], "hangar": got.a_juggernaut_hangar, "bay": bay}
+	var at: Vector2 = Vector2(SimWorld.Movement.nearest_free_cell(w, w.cell_of(w.entities[got.a_anvil_drop_facility].pos + Vector2(0, 8)), "foot")) + Vector2(0.5, 0.5)
+	st.jugg = w.spawn_unit("a_juggernaut", 0, at)
+	st.built["juggernaut crew"] = 0
+	for i in 4:
+		if load("res://sim/systems/transport.gd").load_now(w, w.entities[st.jugg], w.entities[w.spawn_unit("rifleman", 0, at + Vector2(1.5, 0))]):
+			st.built["juggernaut crew"] += 1
+	return ""
+
+
+static func _stand(w: SimWorld, P8, def: String, cells: Array, more := 0) -> int:
+	var size: Vector2i = P8.Foot13.of_def(Content.building(def)) + Vector2i(more, 0)
+	var used := []
+	for e in w.entities.values():
+		if e.kind == "building":
+			used.append(Rect2i(P8.Foot13.rect(e)).grow(1))
+	for c in cells:
+		var r := Rect2i(c - size / 2, size)
+		if not used.any(func(x): return x.intersects(r)) and P8._open(w, r):
+			return w.spawn_building(def, 0, r.position, true)
+	return -1
 
 
 ## Residents up to nine tenths of the bunks, as Life13.setup_practice moves them in.
@@ -593,14 +690,22 @@ static func _maglev(st: Dictionary) -> String:
 		if not _until(st, row[0], row[1], row[3]):
 			return "NOT BUILT: %d times %s did not come in %d ticks" % [row[1], row[0], row[3]]
 	st.built.trains = n
-	for b in st.bunkers:   # something to send
+	for b in st.bunkers:   # something to send, and room for what the neighbour sends
 		if _sim("stock13").capacity(w, b, "ore") <= 0:
 			b.understrike_floors[0].room = {"id": w._new_id(), "type": "storage", "remaining_ticks": 0}
-		_sim("stock13").put(w, b, "ore", 400)
+		_sim("stock13").put(w, b, "ore", 200)
 	return ""
 
 
 static func _grid(st: Dictionary) -> String:
+	if st.parts.has("civil"):           # these lose Power rooms and live on their neighbours. With twelve generators above too, one Power room left is enough to need nobody, and more
+		var few: bool = st.parts.has("strike")      # than one or two bunkers without any stop the trains: the others have too little to give
+		for i in range(1, st.bunkers.size(), 5 if few else 2):
+			if i == int(st.get("wing", -1)):
+				continue
+			var power: Array = st.bunkers[i].understrike_floors.filter(func(f): return f.get("room", {}).get("type", "") == "power")
+			for f in power.slice(0 if few else 1):
+				f.room = {"id": st.w._new_id(), "type": "storage", "remaining_ticks": 0}
 	for b in st.bunkers:
 		var why := _order(st.w, {"type": "grid13_set", "building_id": int(b.id), "share": true, "reserve": 50})
 		if why != "":
@@ -610,12 +715,25 @@ static func _grid(st: Dictionary) -> String:
 
 ## Before every tick: the trains that stand are sent to the next bunker of the ring. A refused order is counted, not hidden.
 static func pre_tick(st: Dictionary, i: int) -> void:
-	if not st.parts.has("maglev") or i % SEND_EVERY != 0:
+	if i % SEND_EVERY != 0:
+		return
+	if st.has("crafts"):
+		var from := Vector2(st.bunkers[st.wing].pos)
+		var at := from + (Vector2(st.w.map.w, st.w.map.h) / 2.0 - from).normalized() * 12.0
+		for id in st.crafts:
+			_count(st, "patrols", _order(st.w, {"type": "air_mission", "craft_ids": [id], "kind": "patrol", "target": at}))
+	if st.has("jugg") and st.w.entities.has(st.jugg):
+		_count(st, "marches", _order(st.w, {"type": "move", "unit_ids": [st.jugg], "target": st.w.entities[st.jugg].pos + Vector2(0, 6 if i % (2 * SEND_EVERY) == 0 else -6)}))
+	if not st.parts.has("maglev"):
 		return
 	for k in st.bunkers.size():
 		var why := _order(st.w, {"type": "maglev13_send", "building_id": int(st.bunkers[k].id), "to": int(st.bunkers[(k + 1) % st.bunkers.size()].id), "load": {"goods": {"ore": 100}}})
-		var key := "sent" if why == "" else "not sent: " + why
-		st.built[key] = int(st.built.get(key, 0)) + 1
+		_count(st, "sent", why)
+
+
+static func _count(st: Dictionary, what: String, why: String) -> void:
+	var key := what if why == "" else "not %s: %s" % [what, why]
+	st.built[key] = int(st.built.get(key, 0)) + 1
 
 
 ## What really happens in the scene: events of G13, and trains on the move.
@@ -626,6 +744,12 @@ static func watch(st: Dictionary, seen: Dictionary) -> void:
 	for t in st.w.sys_state.get("rail13", {}).get("trains", {}).values():
 		if t.get("kind", "") == "maglev" and int(t.get("mag", {}).get("v", 0)) > 0:
 			seen["trains moving, ticks"] = int(seen.get("trains moving, ticks", 0)) + 1
+	for c in st.w.sys_state.get("air_wing13", {}).get("crafts", {}).values():
+		if String(c.get("state", "")) == "out":
+			seen["aircraft out, ticks"] = int(seen.get("aircraft out, ticks", 0)) + 1
+	for b in st.w.sys_state.get("far13", {}).get("bunkers", {}).values():
+		if bool(b.far):
+			seen["far bunkers, ticks"] = int(seen.get("far bunkers, ticks", 0)) + 1
 	for b in st.w.sys_state.get("grid13", {}).get("bunkers", {}).values():
 		if int(b.get("in", 0)) > 0:
 			seen["bunkers importing, ticks"] = int(seen.get("bunkers importing, ticks", 0)) + 1
@@ -635,6 +759,8 @@ static func watch(st: Dictionary, seen: Dictionary) -> void:
 static func idle_why(sp: Dictionary, seen: Dictionary, ticks: int) -> String:
 	if sp.parts.has("maglev") and int(seen.get("trains moving, ticks", 0)) * 4 < int(sp.n) * ticks:
 		return "NOT BUSY: less than a quarter of the trains moved"
+	if sp.parts.has("rest") and sp.rules.has("far13") and int(seen.get("far bunkers, ticks", 0)) * 2 < int(sp.n) * ticks:
+		return "NOT BUSY: less than half of the bunkers were far"
 	if sp.parts.has("grid") and int(seen.get("bunkers importing, ticks", 0)) * 4 < ticks:
 		return "NOT BUSY: hardly a bunker got power from the grid"
 	return ""

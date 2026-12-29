@@ -149,6 +149,8 @@ static func command_error(w: SimWorld, cmd: Dictionary, T: Dictionary) -> String
 		return NOT_VALID
 	if not _ours(w, T):
 		return NOT_YOURS
+	if _mag().held(w, T) != "":
+		return _mag().held(w, T)
 	match String(cmd.type):
 		"maglev13_service":
 			return service_error(w, T, int(cmd.unit_id))

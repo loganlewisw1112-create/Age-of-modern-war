@@ -64,7 +64,11 @@ static func _name(w: SimWorld, T: Dictionary) -> String:
 # ---------------------------------------------------------------- orders
 ## maglev13_bay / maglev13_table on this terminal; everything common is checked already.
 static func command_error(w: SimWorld, cmd: Dictionary, T: Dictionary) -> String:
+	if not _mag().MagModules13._ours(w, T):
+		return _mag().MagModules13.NOT_YOURS
 	if String(cmd.type) == "maglev13_bay":
+		if _mag().held(w, T) != "":
+			return _mag().held(w, T)
 		return "" if T.bays.has(String(cmd.bay)) else "Choose a bay of this terminal."
 	return table_error(w, T, String(cmd.table), cmd.car, String(cmd.to))
 
@@ -142,6 +146,11 @@ static func _car_empty(car: Dictionary) -> bool:
 # ---------------------------------------------------------------- tick
 ## Maglev13.tick, each terminal in bunker order.
 static func step(w: SimWorld, T: Dictionary) -> void:
+	if not _still(w, T):
+		_move(w, T)
+
+
+static func _move(w: SimWorld, T: Dictionary) -> void:
 	var shut: String = _mag().shut(w, T)
 	var dark: String = shut if shut != "" else _mag().power_error(w, T)
 	_tick_bays(w, T, dark)
@@ -167,6 +176,23 @@ static func step(w: SimWorld, T: Dictionary) -> void:
 		_fetch(w, T, calls)
 	_hold_bays(w, T)
 	_tick_lift(w, T, dark)
+
+
+## Nothing moves or waits in this hall, and no train loads here: none of the steps below would change anything (slice 9 NET-06: most halls, most of the time).
+static func _still(w: SimWorld, T: Dictionary) -> bool:
+	if not T.actors.is_empty() or not T.lanes.is_empty() or int(T.lift.load) != -1 or int(T.lift.t) > 0:
+		return false
+	for b in T.bays:
+		var bay: Dictionary = T.bays[b]
+		if not bay.job.is_empty() or int(bay.get("arm", 0)) != 0 or bay.has("shut"):
+			return false
+	for t in T.tables:
+		if String(T.tables[t].st) != "idle":
+			return false
+	for track in BERTHS:
+		if String(w.sys_state.rail13.trains.get(int(T.berths[track]), {}).get("state", "")) == "loading":
+			return false
+	return true
 
 
 ## Bays: a shut order that waited for its car, the arm or doors, and the cranes of a bunker where nobody lives any more.

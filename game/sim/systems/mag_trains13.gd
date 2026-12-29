@@ -108,7 +108,7 @@ static func _text(v: Variant) -> bool:                             # load.goods 
 ## Trips13.find_route for this kind of track, kept until a link, a track or a terminal changes (a waiting train asks again and again).
 static func route(w: SimWorld, from: int, to: int, ways: Array = []) -> Array:   # ways: _ways_now of this very moment, for who asks often
 	var memo: Dictionary = w.cache.get("mag13_routes", {})
-	var sig := _ways_now(w) if ways.is_empty() else ways
+	var sig := _ways_of_pass(w) if ways.is_empty() else ways
 	if memo.get("sig", []) != sig:
 		memo = {"sig": sig, "ways": {}}
 		w.cache["mag13_routes"] = memo
@@ -116,6 +116,23 @@ static func route(w: SimWorld, from: int, to: int, ways: Array = []) -> Array:  
 	if not memo.ways.has(key):
 		memo.ways[key] = SimWorld.Network13.Trips13.find_route(w, from, to, "maglev").map(func(l): return int(l))
 	return memo.ways[key].duplicate()
+
+
+## Between these two the lines that run are read once and not for every question: for a pass that lays, cuts and shuts nothing (slice 9 NET-06). The queue of tick(), Supply13's loads.
+static func hold_ways(w: SimWorld) -> void:
+	w.cache["mag13_pass"] = []
+
+
+static func let_ways(w: SimWorld) -> void:
+	w.cache.erase("mag13_pass")
+
+
+static func _ways_of_pass(w: SimWorld) -> Array:
+	if not w.cache.has("mag13_pass"):
+		return _ways_now(w)
+	if (w.cache.mag13_pass as Array).is_empty():
+		w.cache.mag13_pass = _ways_now(w)
+	return w.cache.mag13_pass
 
 
 static func _ways_now(w: SimWorld) -> Array:
@@ -904,6 +921,7 @@ static func tick(w: SimWorld) -> void:
 		if String(_train(w, id).state) == "wait":
 			rows.append({"id": int(id), "rank": MagPlan13.RANKS[int(_train(w, id).mag.prio)]})
 	var claims := {"links": {}, "berths": {}, "wanted": {}}
+	hold_ways(w)
 	for id in MagPlan13.queue(rows):
 		var train := _train(w, int(id))
 		if not train.is_empty() and String(train.state) == "wait":
@@ -913,6 +931,7 @@ static func tick(w: SimWorld) -> void:
 				var ship: Dictionary = _tr()._ship(w, train)
 				if not ship.is_empty():
 					ship.reason = why
+	let_ways(w)
 	for id in ids(w):                                              # who stepped aside for another goes back to a platform when nobody needs it
 		var train := _train(w, int(id))
 		if String(train.state) == "idle" and String(train.berth) == "BY" and _docked(train) and not claims.wanted.has(int(train.at)) and _mag().open(w, int(train.at)):

@@ -101,6 +101,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return line_error(w, fid, int(cmd.link_id))
 	if not _has_terminal(w, bunker, fid):
 		return _mag().BUILD_FIRST
+	if String(cmd.type) == "grid13_set" and _mag().held(w, _mag().terminal(w, bunker)) != "":
+		return _mag().held(w, _mag().terminal(w, bunker))
 	return set_error(cmd) if String(cmd.type) == "grid13_set" else repair_error(w, bunker)
 
 

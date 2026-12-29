@@ -26,7 +26,7 @@ func test_civil_scene_and_split() -> void:
 		return
 	check_eq([r.built.bunkers, r.built.deepest, r.built.links, r.ticks, r.units], [2, 15, 1, 205, 40], "two bunkers, one with 15 floors, a link")
 	check(int(r.built.residents) > 500, "full of residents: %d" % r.built.residents)
-	for k in ["Power13/_step", "People13/_step", "People13/_house", "Network13/Raids13", "Network13/Links13", "Stock13.reconcile", "movement", "combat", "step.rest"]:
+	for k in ["Power13/_step", "People13/_step", "People13/_settle", "Network13/Raids13", "Network13/Links13", "Stock13.reconcile", "movement", "combat", "step.rest"]:
 		check(r.split.has(k), "the split has " + k)
 	var sum := 0.0
 	for k in r.split:
@@ -52,7 +52,7 @@ func test_missing_rules_are_named_and_give_no_number() -> void:
 		check_eq(B.say(r), "%s: SKIPPED, this tree has no rule %s" % [s, ", ".join(lack)], s + ": says so")
 	check(B.spec("maglev10").rules.has("maglev13") and B.spec("grid10").rules.has("grid13") and int(B.spec("grid10").chords) == 1, "what the scenes need; ring and chord: two loops")
 	for k in B.RULE_STATE:
-		check(B.spec("all10").rules.has(k), "all10 has " + k)
+		check(B.spec("all10").rules.has(k) == (k != "far13"), "all10 has every rule but the one that is off everywhere: " + k)
 	for s in ["maglev1", "maglev11", "tram2", ""]:
 		check(B.run(s, 10, 1).has("failed"), "no such scene: " + s)
 

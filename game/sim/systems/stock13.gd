@@ -243,11 +243,35 @@ static func reconcile(w: SimWorld) -> void:
 			by_side[int(rec.owner)] = by_side.get(int(rec.owner), []) + [id]
 		if rec.has("held"):
 			by_side[int(rec.held_by)] = by_side.get(int(rec.held_by), []) + [id]
+	if by_side.is_empty():
+		return
+	var sums := _all_located(net)
 	for fid in _sorted(by_side):
 		for key in KEYS:
-			var short := located(w, int(fid), key) - ledger(w, int(fid), key)
+			var there := int(sums.get(int(fid), {}).get(key, 0))
+			var short := there - ledger(w, int(fid), key) if there > 0 else 0   # nothing located: nothing to draw from
 			if short > 0:
 				_draw(w, net, int(fid), key, short, by_side[fid])
+
+
+## located() of every side and good in one pass: {fid: {key: n}} (slice 9 NET-06: reconcile runs twice a tick).
+static func _all_located(net: Dictionary) -> Dictionary:
+	var sums := {}
+	var add := func(fid: int, goods: Dictionary) -> void:
+		if goods.is_empty():
+			return
+		if not sums.has(fid):
+			sums[fid] = {}
+		var mine: Dictionary = sums[fid]
+		for key in goods:
+			mine[key] = int(mine.get(key, 0)) + int(goods[key])
+	for rec in net.bunkers.values():
+		add.call(int(rec.owner), rec.get("stock", {}))
+		if rec.has("held"):
+			add.call(int(rec.get("held_by", -1)), rec.held)
+	for ship in net.get("shipments", {}).values():
+		add.call(int(ship.get("owner", -1)), ship.get("goods", {}))
+	return sums
 
 
 static func _draw(w: SimWorld, net: Dictionary, fid: int, key: String, short: int, ids: Array) -> void:
