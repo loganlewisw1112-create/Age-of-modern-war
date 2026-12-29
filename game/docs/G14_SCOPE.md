@@ -5,7 +5,7 @@
 - **Machine units:** the owner asked for the Machine unit handoff to be folded into the G14 plan on 2026-12-10 ("fold the g14 machin units (all plans) into g14 scope/plan seamlessly"). Their art is finished and approved ("they are all approved", 2026-12-10 12:01 PT, `g14/machine/RUN_STATUS.md:43-44`). No unit definitions, stats, costs or game code exist.
 - **Human A air wing:** folded in on 2026-12-11. The owner asked whether it belonged in G13; I recommended G14, and the owner said "Yes, fold into G14". The owner approved a concept for all 20 aircraft and the Skyforge before any sprites were made, the last being Zenith v3 (`g14/airwing/HANDOFF.md`, final checks row 2). Every sprite set passed its own checker (32 sprite keys, 0 failures). A draft data file with paper-balance numbers exists in the package; no game code exists.
 - **Three Human A vehicles:** added on 2026-12-22 ("Add all three"), with the jobs and fixes the owner was shown that day. The owner approved the Heavy VTOL V4 in chat on 2026-12-22; the packages of the other two record their designs as owner-approved. None has a definition, stats, costs or game code.
-- **Blackline:** added on 2026-12-24 as slices B1 to B5, built first in G14. The owner approved the look of all its units and answered where it fits ([design page](g14/blackline/DESIGN.md)). Its models, clips, sprite sheets and pictures are in the repo. No definition, stats, costs or game code exist.
+- **Blackline:** added on 2026-12-24 as slices B1 to B5, built first in G14. The owner approved the look of all its units and answered where it fits ([design page](g14/blackline/DESIGN.md)). Its models, clips, sprite sheets and pictures are in the repo. The [building](g14/blackline/BUILDING.md) was designed and approved the same day, with its ore supply and limits; its stills are in the repo, its models not yet. No definition, stats, costs or game code exist.
 - **Mastodon:** added on 2026-12-22, replaced on 2026-12-24 by the longer Blackline Mastodon (slice B3). The owner approved all 25 preview clips and the name ("All approved, Mastodon"). No definition, stats, costs, sprites or game code exist (decisions 18-20 answered the same day).
 - **Rocket Buggy:** added on 2026-12-22 ("addd to g14 like the others"). The owner approved its look, size and preview clips and says they hold the rights. No definition, stats, costs, sprite sheets or game code exist.
 - **War frigate:** added on 2026-12-25 ("Write it in") as slices F1 to F5, built last in G14. The owner approved the design and the whole game plan with its numbers ([plan](g14/war_frigate/PLAN.md)). Boarding follows after G16 and space in G19. No sprites, definitions or game code exist.
@@ -37,7 +37,7 @@
 | 14 Machine units (owner, 2026-12-10) | Two top-tier ground units, four underground units, a mobile signal node, an area hacker, two swarms, a gunship, a fly-and-land sniper and two shield escorts | `g14/machine/HANDOFF.md`; this document |
 | Human A air wing (owner, 2026-12-11) | 20 aircraft in five jobs (air superiority, ground strike, hunt the hidden, support, a capstone) plus three DLC aircraft, all built at one new surface complex, the Skyforge | `g14/airwing/HANDOFF.md`; this document |
 | Three Human A vehicles (owner, 2026-12-22) | An orbiting assault drone, the upgraded VTOL Dropship and an unarmed troop van | `g14/vehicles/`; this document |
-| Blackline (owner, 2026-12-24) | An elite robot squad, a heavy and spotter pair, four vehicles, a dropship and the building that makes them | `g14/blackline/DESIGN.md`; this document |
+| Blackline (owner, 2026-12-24) | An elite robot squad, a heavy and spotter pair, four vehicles, a dropship and the building that makes them | `g14/blackline/DESIGN.md`, `g14/blackline/BUILDING.md`; this document |
 | Rocket Buggy (owner, 2026-12-22) | An ATV-sized armoured buggy for Human A with 20 rockets in two roof pods | `g14/vehicles/rocket_buggy/DESIGN.md`; this document |
 | War frigate, ground version (owner, 2026-12-25) | One huge flagship per player for the last age: launches 336 robots, drops vehicles, lands as a forward base | `g14/war_frigate/PLAN.md` |
 
@@ -133,10 +133,16 @@ An elite, quiet robot force for Human A, above Special Forces (stage 9) and besi
 | **Mastodon** | Drives a team in under fire and covers it | 30 mm turret, four missiles, two door guns, ramp and side doors |
 | **Truck** | Hides 26 robots in what looks like a cargo truck | Disguise, roof gun, docks that recharge, rearm and repair |
 | **Dropship** | Delivers 24 anywhere, three ways | Landing and ramp, jetpack drop, six drop pods, its own guns and missiles |
+| **The building** | Makes, repairs, recharges and stores all of them | Roof lift for the dropship, a door for every vehicle, roof guns and guards, weapons made from delivered ore, a rack tower to buy |
+| **Ore truck, Atlas ore trailer, ore bin** | Bring the ore for the weapons | Mining and hauling, belt loading beside the trailer, loading under the bin |
 
-**Balance (owner, 2026-12-24):** no cap on numbers. They cost a lot and need upkeep, and a player who can pay for both has a better chance to win a long match. Housing (`pop`) still limits them as it does every unit.
+**Balance (owner, 2026-12-24):** no cap on the number of robots. They cost a lot and need upkeep, and a player who can pay for both has a better chance to win a long match. Housing (`pop`) still limits them as it does every unit.
 
-**What the art still needs.** There is no building design. The robots have 113 sprite sheets at 3x, but the game cannot load many of them as they are: the 92 single-robot sheets would take about 8.2 GB of graphics memory unpacked, and many are wider than the 16,384 pixels a graphics card usually accepts as one picture. The pair, the vehicles, the truck and the dropship have models and videos but no game sprites, and most of their clips were approved from a few directions, not all eight. The 21 group sheets show how a team moves; in the game each robot plays its own part.
+**Limits for each building (owner, 2026-12-24):** 2 trucks with trailers; 2 Mastodons, 4 Nightlines or a mix; 1 Lifeline and 1 dropship, each replaced only if it is destroyed. Proposal for the mix: a Mastodon takes the room of two Nightlines.
+
+**The building (owner, 2026-12-24).** A black fortress, 68 x 48 m, about 103 m deep with its apron, weapons works and smelter. Robots are built with empty hands and get their weapon from an arm at the end of the line. The weapons are made in the weapons works, which comes with the building and needs ore delivered to it: by a Work Crew (10), the new ore truck (40) or the new Atlas ore trailer (120), from the field or from stored ore. With no ore, robots take the spare weapons first, then wait unarmed until the waiting area (36) is full. The [building page](g14/blackline/BUILDING.md) has every answer, size and still.
+
+**What the art still needs.** The building has approved stills and videos but no game sprites, and most of it was shown from one side only. The robots have 113 sprite sheets at 3x, but the game cannot load many of them as they are: the 92 single-robot sheets would take about 8.2 GB of graphics memory unpacked, and many are wider than the 16,384 pixels a graphics card usually accepts as one picture. The pair, the vehicles, the truck and the dropship have models and videos but no game sprites, and most of their clips were approved from a few directions, not all eight. The 21 group sheets show how a team moves; in the game each robot plays its own part.
 
 **The space frigate** has had its own plan since 2026-12-25: [the war frigate](g14/war_frigate/PLAN.md), slices F1 to F5 at the end of G14. An older copy of its study is saved with Blackline (`g14/blackline/studies/war_frigate_study/`).
 
@@ -161,7 +167,7 @@ These are the owner's standing rules as G13 records them (`G13_SCOPE.md`, "Rules
 7. **Measure before any speed claim.** Per-system tick time before and after, on the shared bench G13 builds (PERF-01).
 8. **Only Human A flies the air wing.** No other side can build, capture or run the Skyforge, its modules or the 20 aircraft. Rule 5 applies to the air wing too, with its own checker (`aw_sprite_verify.gd`) run beside `anim12_check.gd --motion`. Rule 6 covers every one of its abilities and modes.
 9. **The three vehicles are Human A only.** Rules 5 and 6 apply to them. Their approved shapes stay: every art change in HAV-02 is shown to the owner at game size before it replaces anything.
-10. **Blackline is Human A only,** for the player and for computer players. Rules 5 and 6 apply to every unit in it. Only Blackline robots ride in its vehicles. The owner sees every new or changed clip and the building's stills before they go in. Ramps, doors, pods, sentries and mechanics appear only while the game is really using them, never in base art. The rules on the [design page](g14/blackline/DESIGN.md) apply to all of it.
+10. **Blackline is Human A only,** for the player and for computer players. Rules 5 and 6 apply to every unit in it. Only Blackline robots ride in its vehicles. The owner sees every new or changed clip or still before it goes in. Ramps, doors, pods, sentries and mechanics appear only while the game is really using them, never in base art. The rules on the [design page](g14/blackline/DESIGN.md) apply to all of it.
 11. **The Rocket Buggy is Human A only.** Rules 5 and 6 apply to it. Its shape and size stay as approved; the owner sees every new or changed clip before it goes in. The reload soldiers, spare pods and repair welders appear only while the game is really reloading or repairing it, never in its base art.
 12. **Only a player owns the war frigate,** on Human A, one at a time. Computer players never build one; they can only capture one by boarding, once that exists. Rules 5 and 6 apply to it. It carries no name and no team colours. The rules on the [plan page](g14/war_frigate/PLAN.md) apply to all of it.
 
@@ -175,9 +181,10 @@ Twenty slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), f
 |---|---|---|---|
 | BLK-00 | **Set up the sources.** Everything is in `g14/blackline/studies/`. Move the models, motion files and renderers the build needs to `tools/art/`, point them at this repo, and rebuild two robot clips and one vehicle clip to prove they run and match. 21 clips (17 of the truck, `crushed`, `mast_unload`, `night_unload`, `recharge`) come out slightly different on every run; find out why before their sprites are made. | Small | — |
 | BLK-01 | **Sprites the game can load.** Set a graphics memory limit first. Choose which clips become game animations (decision 29), then trim and pack them into sheets that fit it. Add 3x sheets to the hi-def path, which today stops at `@2x`. Team masks, shadows and a separate effects layer. A squad of six at normal and closest zoom, on light, dark and night ground, is shown to the owner. | One slice to multi-slice | BLK-00 |
-| BLK-02 | **Design the Blackline building.** Reference research, then stills for the owner to approve, then construction, idle, producing, damaged and destroyed states. It must be big enough for a 30 m dropship and a 23.6 m truck to come out of, with its own landing pad. | One slice | — |
+| BLK-02 | **Design the Blackline building. DONE 2026-12-24.** 49 stills and 25 clips approved by the owner: closed, open, every room, three building stages, two damage steps, burning and burnt out ([building page](g14/blackline/BUILDING.md)). Instead of a landing pad, the dropship comes up through the roof on a lift. | Done | — |
 | BLK-03 | **Numbers for all of it.** Prices, build times, health, weapons, `pop` and upkeep for the building and every unit, anchored to Special Forces (400/120/0, stage 9, pop 4 for four, `content/g5/units_g5.json`), the Exo-Suit Trooper (450/150/150, stage 10, pop 3, `content/g6/defs_units_g6.json`) and the Overlord (1900/620/420, stage 10, `content/g12/defs_g12_catalog.json`). The proposal goes to the owner before any data is written (decisions 25-28). | About half a slice | — |
-| BLK-04 | **The building in the game.** Stage 10. Built by the Work Crew, makes the squad, and later each unit below as its slice lands. The medical helicopter gets its new name; its id `a_lifeline` stays, so old saves load. | About half a slice | BLK-02 approved, BLK-03 |
+| BLK-04 | **The building in the game.** Stage 10. Built by the Work Crew, makes the squad, and later each unit below as its slice lands. It keeps the limits above for its vehicles and dropship. Four roof guns that rise when needed, small guns at the doors, up to 10 Blackline guards, missile and drone defence. Robots leave by the blast door, the pair by its floor lift, each vehicle by its own door. The medical helicopter gets its new name; its id `a_lifeline` stays, so old saves load. | One slice | BLK-03, BLK-18 |
+| BLK-18 | **Building sprites the game can use.** Bring the models and scripts in from the owner's PC (`blackline_building_study`). Then the three building stages, idle, producing, roof doors and dropship lift, every door, roof guns, two damage steps, burning and burnt out, and the weapons works, within the memory limit from BLK-01. It is far bigger than any one robot sheet, so the moving parts are separate from the still ones. Shown to the owner at game size. | One slice to multi-slice | BLK-01, BLK-02 |
 
 ### Slice B2: the squad
 
@@ -186,6 +193,8 @@ Twenty slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), f
 | BLK-05 | **The squad.** One order makes six robots that are hit, crippled and lost one by one. Aimed fire only: 30 rounds, switch to the second magazine, full reload after 60, pistol when the rifle is empty and an enemy is close, knife up close. They creep, and are harder to notice while creeping. Stack on doors, cover each other when moving. | One slice to multi-slice | BLK-01, BLK-04 |
 | BLK-06 | **Charges and the seeker.** Up to three charges a robot in any mix: frag, breach, EMP, smoke, seeker, thermite. Each has a button; the seeker rolls, unfolds, climbs and latches. | One slice | BLK-05 |
 | BLK-07 | **Upkeep.** Each robot uses up power and ammunition and refills at the building, a Nightline, a Mastodon or the parked truck. The squad card shows both. What a robot does when it runs out is decision 27. | One slice | BLK-05 |
+| BLK-19 | **Ore and weapons.** The weapons works holds ore and turns it into weapons. A Work Crew (10) or the new ore truck (40) can be stationed to mine and deliver to it, or haul stored ore from the Headquarters or a depot. With no ore, robots take spare weapons first, then wait unarmed until 36 are waiting. The building's card shows ore, weapons and waiting robots. The ore truck's sprites are part of this. | One slice to multi-slice | BLK-04, BLK-05 |
+| BLK-20 | **Rack tower.** Bought and attached to a finished building, which keeps working while it goes up. Stores and charges up to 192 robots. | About half a slice | BLK-04, BLK-07 |
 | BLK-P1 | **Practice match.** Two squads with charges against a Machine base, day and night, long enough that upkeep matters. | Small | BLK-07 |
 
 ### Slice B3: the pair, the Nightline, the Lifeline and the Mastodon
@@ -204,19 +213,20 @@ Twenty slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), f
 | ID | Build item | Size | Depends on |
 |---|---|---|---|
 | BLK-13 | **Game sprites for the truck and the dropship.** As BLK-08. At 23.6 m and 30 m they are among the largest things in the game, so they count against the memory limit from BLK-01. | One slice to multi-slice | BLK-01 |
-| BLK-14 | **The truck.** A computer enemy treats it as a cargo truck, and a player sees one, until a scout or anyone close spots it or a door, ramp or hatch opens. Parked, its docks recharge, rearm and repair. One of the 24 works the roof gun, so its squad is one short. The tractor can unhitch and leave. Only this truck is in B4; the other Atlas trucks, trailers and containers are not in G14. | One slice to multi-slice | BLK-13, BLK-07 |
+| BLK-14 | **The truck.** A computer enemy treats it as a cargo truck, and a player sees one, until a scout or anyone close spots it or a door, ramp or hatch opens. Parked, its docks recharge, rearm and repair. One of the 24 works the roof gun, so its squad is one short. The tractor can unhitch and leave. Only this truck and the ore trailer (BLK-21) are in B4; the other Atlas trucks, trailers and containers are not in G14. | One slice to multi-slice | BLK-13, BLK-07 |
 | BLK-15 | **The dropship.** Three buttons: land and storm out, hover and drop by jetpack, fire the six pods at a spot. It loads by ramp and lowers its pods to load them. It has its own guns, missiles and flares and can cover a team. A robot is counted once at every moment, also in the air and in a pod. | One slice to multi-slice | BLK-13, BLK-04, BLK-05 |
+| BLK-21 | **Atlas ore trailer and ore bin.** The trailer hauls 120 ore and does not mine. The ore truck fills it in the field with its fold-out belt while digging, or it is filled under an ore bin at the Headquarters or a depot. It empties at the weapons works. Sprites for both are part of this. | One slice | BLK-13, BLK-19 |
 | BLK-P3 | **Practice match.** A truck ambush and a dropship raid on the same base, by night. | Small | BLK-15 |
 
 ### Slice B5: computer players and close-out
 
 | ID | Build item | Size | Depends on |
 |---|---|---|---|
-| BLK-16 | **Computer Human A uses all of it.** It saves up for the building, keeps its robots supplied, sends the Lifeline, and picks a way in that suits the target. It never cheats on price or upkeep. | One slice | B2-B4 |
-| BLK-17 | **Checks and close-out.** Human A only. Saves made mid-drop, mid-pod, mid-recovery, mid-unload and with a lone Sightline resume with an identical hash. Old saves with the medical helicopter load. The G14-off hash is unchanged. Tick time and graphics memory before and after, with 100 Blacklines on the map, since there is no cap. | Small | all |
+| BLK-16 | **Computer Human A uses all of it.** It saves up for the building, keeps ore coming to its weapons works and its robots supplied, sends the Lifeline, and picks a way in that suits the target. It never cheats on price or upkeep. | One slice | B2-B4 |
+| BLK-17 | **Checks and close-out.** Human A only. Saves made mid-drop, mid-pod, mid-recovery, mid-unload, mid-delivery of ore and with a lone Sightline resume with an identical hash. Old saves with the medical helicopter load. The G14-off hash is unchanged. Tick time and graphics memory before and after, with 100 Blacklines on the map, since there is no cap. | Small | all |
 | BLK-P4 | **Practice match.** The full force on each side of a Human A mirror match, to the end. | Small | all |
 
-**Size:** about 20.5 one-slice units by the same counting: B1 about 3.75, B2 about 3.75, B3 about 6.75, B4 about 4.75, B5 about 1.5. This is my estimate, not reviewed.
+**Size:** about 24.5 one-slice units by the same counting: B1 about 4.75, B2 about 5.75, B3 about 6.75, B4 about 5.75, B5 about 1.5. The building added about 4. This is my estimate, not reviewed.
 
 ### Slice M1: the roster in the game
 
@@ -296,7 +306,7 @@ Twenty slices: five for Blackline (B1-B5), four for the Machine units (M1-M4), f
 | AWG-13 | **Checks and close-out.** Faction check (rule 8). Saves made mid mode switch, mid drop-pod, mid drone launch and mid loadout swap resume with an identical hash. The G14-off hash is unchanged. Tick time is measured before and after. | Small | all |
 | AWG-P2 | **Practice match.** The full air wing against the Machine with its 14 new units, including burrowed Drillfangs and Borers for Spindle to find and a Jammer for Faraday. | Small | all, MCH-P2 |
 
-**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1 and H3 below and Blackline (B1-B5), the planned part of G14 is about 61.25.
+**Size:** about 14.5 one-slice units by the same counting: A1 about 4.5, A2 about 2.5, A3 about 4.5, A4 about 3. This is my estimate, not reviewed. With the Machine units, that is about 30.25; with slices H1 and H3 below and Blackline (B1-B5), the planned part of G14 is about 65.25.
 
 ### Slice H1: three Human A vehicles
 
@@ -415,11 +425,13 @@ The final independent review (`g14/airwing/FINAL_REVIEW_M5.md`) passed every art
 | 22 | RKB-03 | The Rocket Buggy: Human A? What is its final name, what does it cost, which stage unlocks it, where is it built, can it fire on the move, and is the proposed job right? | Human A, like the other new vehicles. No default for the rest; a proposal goes to the owner first. Firing on the move is **ANSWERED by the owner, 2026-12-22:** "yes it can fire while moving". |
 | 23 | RKB-01 | The approved reload clip has two soldiers swapping the pods. Do they really come out in a match, or does it reload another way? | They come out, only while it is reloading and standing still. |
 | 24 | Order | When does slice H3 run? | After H1. |
-| 25 | BLK-04 | Names for the building, the truck, the dropship and the medical helicopter? | None set. Suggested: Blacksite (building), Coldline (truck, for its false fridge unit), Skyline (dropship), Guardian Angel (helicopter). |
+| 25 | BLK-04 | Names for the building, the truck, the dropship, the medical helicopter, the ore truck, the ore trailer, the ore bin and the rack tower? | None set. Suggested: Blacksite (building), Coldline (truck, for its false fridge unit), Skyline (dropship), Guardian Angel (helicopter). |
 | 26 | BLK-03 | What does each Blackline unit cost, and how long does it take to build? | None. A proposal goes to the owner first. The owner chose "very expensive" and no cap. |
 | 27 | BLK-07 | What happens to a robot that runs out of power or ammunition? | It never dies from it: it slows down and stops sprinting, and fights with pistol and knife. |
 | 28 | BLK-03 | What do an EMP and hacking do to Blackline? | The same as to other Human A robots, with nothing extra; the owner was offered a special weakness and did not pick it. |
 | 29 | BLK-01 | Which of the 92 single-robot clips become game animations? | Everything a robot does in a normal match. Rare ones, such as window crashes and wire crawls, come in where the map has a use for them. |
+| 30 | BLK-19 | How much ore does each weapon take, and what do the ore truck, the ore trailer, the ore bin and the rack tower cost? | None. A proposal goes to the owner with BLK-03. The loads (10, 40, 120) are set by the owner. |
+| 31 | BLK-04 | May a player own more than one Blackline building, and so double its vehicle limits? | Yes. The owner set the limits "per building". |
 
 ## Not in this document yet
 
