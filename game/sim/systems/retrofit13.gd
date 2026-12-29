@@ -299,6 +299,7 @@ static func _end(w: SimWorld, job: Dictionary) -> void:
 	var uid := int(job.id)
 	_jobs(w).erase(uid)
 	SimWorld.Design13.find_unit(w, uid).erase(FLAG)
+	SimWorld.Reorg13.unit_of(w, uid).erase(FLAG)   # aboard a carrier or an aircraft: a mark left behind would keep it from every repair
 	for floor in w.entities.get(int(job.bunker), {}).get("understrike_floors", []):   # out of the full Workshop's line, unless it waits there for repairs too
 		var q: Array = floor.get("room", {}).get("queue13", [])
 		var unit := Floor11.find_unit(w.entities[int(job.bunker)], uid)

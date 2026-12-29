@@ -100,6 +100,8 @@ static func _look_at(hud, tile: Vector2i) -> void:
 
 
 static func next_site(hud) -> void:
+	if view_of(hud) == "":   # pressed in the moment the page closed itself
+		return
 	var st := st_of(hud)
 	var sites: Array = st.sites
 	var i := int(st.site) + 1
@@ -115,6 +117,8 @@ static func next_site(hud) -> void:
 
 
 static func toggle(hud, ns: Array) -> void:
+	if view_of(hud) == "":
+		return
 	var skip: Array = (st_of(hud).skip as Array).duplicate()
 	var out: bool = ns.any(func(n): return not skip.has(n))
 	for n in ns:
@@ -367,7 +371,7 @@ static func _build_place(hud, mine: Array) -> void:
 	hud._card_title.text = "%s  ·  %s" % [title_of(String(st.tpl)).to_upper(), "follows the mouse: click to put it down" if bool(st.held) else "click a building to leave it out"]
 	var cmd := {"type": "template13_place", "template": String(st.tpl), "origin": origin_of(st), "rot": int(st.rot), "unit_ids": mine, "skip": (st.skip as Array).duplicate()}
 	Edge13.order_btn(hud, "Confirm", "C", "The crews build it, one building after the other. Each is paid for when it is begun.", cmd, String(seen.why), HT.cost_text(seen.cost))
-	_btn(hud, "Turn", "R", "A quarter to the right.", func(): _put(hud, {"rot": (int(st_of(hud).rot) + 1) % 4}), {}, "", "side %d of 4" % (int(st.rot) + 1))
+	_btn(hud, "Turn", "R", "A quarter to the right.", func(): _put(hud, {"rot": (int(st_of(hud).get("rot", 0)) + 1) % 4}), {}, "", "side %d of 4" % (int(st.rot) + 1))
 	if bool(st.held):
 		_btn(hud, "Put Down", "F", "It stays here. A click on the map does the same.", func(): _put(hud, {"held": false}))
 	else:

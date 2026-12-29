@@ -672,6 +672,9 @@ static func craft_error(w: SimWorld, c: Dictionary, cmd: Dictionary) -> String:
 				return "It carries nobody."
 			if not _at_home(w, c):
 				return "Outside, troops board on the ground with its ramp down."
+			var held := SimWorld.Retrofit13.held_error(w, w.entities[int(c.bunker)], cmd) if cmd.has("vehicle_id") else ""   # slice 7: not one that is being refitted
+			if held != "":
+				return held
 			return "" if not _boarding(w, c, cmd).is_empty() else "None of these can board it."
 		"air_unload":
 			if not T.has("caps") or Craft13.unit_of(w, c).get("cargo", []).is_empty():
@@ -784,7 +787,7 @@ static func _boarding(w: SimWorld, c: Dictionary, cmd: Dictionary) -> Array:
 			out.append([u, {}])
 	for floor in entrance.understrike_floors:
 		for u in floor.get("vehicles", []):
-			if cmd.has("vehicle_id") and int(u.id) == int(cmd.vehicle_id) and not u.has("force13") and vehicles < int(cap.vehicle) \
+			if cmd.has("vehicle_id") and int(u.id) == int(cmd.vehicle_id) and not u.has("force13") and not u.has("refit13") and vehicles < int(cap.vehicle) \
 					and Lift13.light(String(u.def)) and way_error(entrance, int(floor.id), int(c.floor)) == "":
 				vehicles += 1
 				out.append([u, floor])

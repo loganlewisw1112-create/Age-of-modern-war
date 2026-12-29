@@ -212,6 +212,8 @@ static func build_units(hud, ids: Array) -> bool:
 
 
 static func _back(hud) -> void:
+	if int(st_of(hud).cid) < 0:   # pressed in the moment the page closed itself
+		return
 	if String(st_of(hud).view) == "main":
 		close(hud)
 		FreightPage13._refresh(hud)
@@ -330,6 +332,8 @@ static func _main_data(hud, w: SimWorld, st: Dictionary, p: Dictionary, d: Dicti
 
 
 static func tick(hud, id: int) -> void:
+	if int(st_of(hud).cid) < 0:
+		return
 	var ticks: Array = (st_of(hud).ticks as Array).duplicate()
 	if ticks.has(id):
 		ticks.erase(id)

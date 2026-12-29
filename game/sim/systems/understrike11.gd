@@ -753,7 +753,7 @@ static func _board_carrier(w: SimWorld, entrance: Dictionary, floor: Dictionary,
 	var riders: Array = infantry_on_floor(entrance, int(floor.id))
 	riders.append_array((floor.get("vehicles", []) as Array).duplicate())
 	for unit in riders:
-		if Transport.can_carry(carrier, unit) != "" or not Transport.fits(carrier, unit, w):
+		if unit.has("refit13") or Transport.can_carry(carrier, unit) != "" or not Transport.fits(carrier, unit, w):   # G13 slice 7: nor one that is being refitted
 			continue
 		reserve.erase(unit)
 		(floor.get("vehicles", []) as Array).erase(unit)

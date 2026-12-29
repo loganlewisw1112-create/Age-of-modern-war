@@ -677,11 +677,19 @@ static func tick(w: SimWorld) -> void:
 	_tick_training(w, st)
 	_tick_refill(w, st)
 	# the loss pass is idempotent: skip it while no entity spawned, died or entered cargo (runtime key)
-	var key := [int(w.next_id), w.entities.size(), (st.companies as Dictionary).size(), (st.armies as Dictionary).size()]
+	var key := _prune_key(w, st)
 	if w.cache.get("companies_prune_key") == key:
 		return
 	_prune(w, st, -1)
-	w.cache["companies_prune_key"] = [int(w.next_id), w.entities.size(), (st.companies as Dictionary).size(), (st.armies as Dictionary).size()]
+	w.cache["companies_prune_key"] = _prune_key(w, st)
+
+
+## The losses are in it for a death on a bunker floor (G13 slice 7): it changes none of the others.
+static func _prune_key(w: SimWorld, st: Dictionary) -> Array:
+	var lost := 0
+	for f in w.factions.values():
+		lost += int(f.stats.get("lost", 0))
+	return [int(w.next_id), w.entities.size(), (st.companies as Dictionary).size(), (st.armies as Dictionary).size(), lost]
 
 
 static func _blocked(w: SimWorld, b: Dictionary, pop: int) -> String:

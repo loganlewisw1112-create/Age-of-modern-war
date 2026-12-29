@@ -888,3 +888,14 @@ func test_the_pages_never_write_sim_state() -> void:
 		_again(hud, w)
 	_end(hud)
 	check(var_to_str([w.sys_state, w.entities, w.factions]) == before, "nothing in the match changed")
+
+
+## A press in the moment the page closed itself (its crew or company is gone, the card not built again yet) does nothing and is no error.
+func test_a_press_on_a_page_that_just_closed() -> void:
+	var hud := Node.new()
+	preload("res://presentation/hud/template_page13.gd").next_site(hud)
+	preload("res://presentation/hud/template_page13.gd").toggle(hud, [0])
+	preload("res://presentation/hud/reorg_page13.gd").tick(hud, 5)
+	preload("res://presentation/hud/reorg_page13.gd")._back(hud)
+	check_eq([preload("res://presentation/hud/template_page13.gd").view_of(hud), int(preload("res://presentation/hud/reorg_page13.gd").st_of(hud).cid)], ["", -1], "both stay closed")
+	hud.free()
