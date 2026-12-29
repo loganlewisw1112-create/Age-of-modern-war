@@ -72,6 +72,8 @@ static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> Stri
 			return ""
 		"network13_clear_module":
 			var why: String = SimWorld.Network13.Rail13.hub_busy(w, entrance, floor)   # slice 4
+			if why == "" and SimWorld.Network13.Maglev13.on(w):
+				why = SimWorld.Network13.Maglev13.clear_error(w, entrance, floor)   # slice 9
 			if why == "":
 				why = _clear_error(entrance, floor)
 			return why if why != "" or not w.sys_state.has("lab13") else SimWorld.Lab13.clear_error(w, entrance, floor)   # slice 6

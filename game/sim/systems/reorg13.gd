@@ -600,6 +600,11 @@ static func job_of(w: SimWorld, cid: int) -> Dictionary:
 	return {}
 
 
+## True while a company refit has this vehicle: on its way there, in line, at work or on its way out again.
+static func in_refit(w: SimWorld, uid: int) -> bool:
+	return _jobs(w).values().any(func(job): return LIVE.has(String(job.members.get(uid, ""))))
+
+
 static func _name(unit: Dictionary) -> String:
 	return String(Content.unit(String(unit.def)).get("name", unit.def))
 

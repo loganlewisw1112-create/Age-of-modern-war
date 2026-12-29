@@ -149,24 +149,36 @@ static func whole(track: Dictionary) -> bool:
 	return int(track.done) >= int(track.length) and (track.cut as Array).is_empty()
 
 
+## Slice 9, with the maglev on: a link of another side that this one has neither found nor holds an end of. No refusal may tell that it is there.
+static func mag_secret(w: SimWorld, fid: int, link: Dictionary) -> bool:
+	if int(link.get("owner", fid)) == fid or not SimWorld.Network13.Maglev13.on(w):
+		return false
+	return not SimWorld.Network13.Raids13.seen(w, fid, int(link.id)) and not _ends(w, link).any(func(b): return int(b) >= 0 and holder(w, int(b)) == fid)
+
+
 static func lay_error(w: SimWorld, fid: int, link_id: int, bunker: int, kind := "rail") -> String:
 	var link: Dictionary = w.sys_state.network13.links.get(link_id, {})
 	if link.is_empty():
 		return "Choose an open link."
+	if mag_secret(w, fid, link):
+		return "Choose an open link."   # slice 9: as for a link that is not there
 	if int(link.get("owner", fid)) != fid:
 		return SimWorld.Network13.Links13.NOT_BORED_BY_YOU
 	if not _ends(w, link).has(bunker):
 		return "This link does not end at this bunker."
 	var k := C4.kind(kind)
-	if k.is_empty():
+	var mag: bool = kind == "maglev"
+	if k.is_empty() or mag and not SimWorld.Network13.Maglev13.on(w):
 		return "Choose a kind of track."
 	var err := _stage_error(w, fid, int(k.stage))
+	if mag and err != "":
+		return C4.C9.NEEDS_STAGE   # slice 9
 	if err != "":
 		return err
 	var track: Dictionary = state(w).tracks.get(link_id, {})
 	if not track.is_empty():
 		if String(track.kind) != kind:
-			return "This link already carries %s: beside its road a link takes one kind of track." % C4.kind(String(track.kind)).get("line", track.kind)
+			return "This link already carries %s: beside its road a link takes one kind of track. Take up the %s first." % [C4.kind(String(track.kind)).get("line", track.kind), track.kind]
 		if bool(track.laying):
 			return "Crews are already laying track in this link."
 		if whole(track):
@@ -175,6 +187,10 @@ static func lay_error(w: SimWorld, fid: int, link_id: int, bunker: int, kind := 
 		return "Reopen the link first: it is %s." % String(link.state) if String(link.state) != "open" else "Secure both ends of the link first."
 	if bool(k.needs_lined) and not bool(link.get("lined", false)):
 		return "Line this link first: %s needs a lined tunnel." % k.name
+	if mag:   # slice 9: a terminal at each end
+		err = SimWorld.Network13.Maglev13.lay_error(w, fid, link)
+		if err != "":
+			return err
 	if not U.bunker_has_power(w, entrance_of(w, bunker)):
 		return "Restore bunker power."
 	if SimWorld.Network13.Stock13.can_spend_at(w, entrance_of(w, bunker), {"ore": int(k.ore)}) != "":
@@ -191,6 +207,8 @@ static func _lay(w: SimWorld, link_id: int, bunker: int, kind: String) -> void:
 	if not tracks.has(link_id):
 		tracks[link_id] = {"link": link_id, "kind": kind, "owner": int(link.owner) if link.has("owner") else holder(w, bunker), "a": ends[0], "b": ends[1],
 			"length": int(link.length), "done": 0, "ticks": 0, "from": bunker, "start": bunker, "laying": false, "pause": "", "cut": [], "hp": [], "lock": -1}
+		if kind == "maglev":
+			SimWorld.Network13.Maglev13.on_lay(w, tracks[link_id])   # slice 9: its throats and its power line
 	var track: Dictionary = tracks[link_id]
 	track.laying = true
 	track.from = bunker
@@ -210,7 +228,10 @@ static func _tick_track(w: SimWorld, track: Dictionary) -> void:
 		why = ""
 		if _missing(track) == 0:
 			track.laying = false
-			w.emit("Rail13TrackLaid", {"owners": [int(track.owner)], "link_id": int(track.link), "kind": String(track.kind)})
+			if String(track.kind) == "maglev":
+				SimWorld.Network13.Maglev13.track_done(w, track)   # slice 9: its own event
+			else:
+				w.emit("Rail13TrackLaid", {"owners": [int(track.owner)], "link_id": int(track.link), "kind": String(track.kind)})
 	if String(track.pause) != why:
 		track.pause = why
 		if why != "":
@@ -222,10 +243,13 @@ static func _lay_step(w: SimWorld, track: Dictionary) -> String:
 	var link: Dictionary = w.sys_state.network13.links.get(int(track.link), {})
 	if holder(w, int(track.from)) != int(track.owner):
 		return "Paused: %s is not yours. Order the track from the other end." % name_of(w, int(track.from))
-	if not SimWorld.Network13.Links13.usable(w, link):
+	var rescue: bool = String(track.kind) == "maglev" and SimWorld.Network13.Maglev13.MagAttacks13.rescue_end(w, track) == int(track.from)   # slice 9: a train waits in it for the way home
+	if not rescue and not SimWorld.Network13.Links13.usable(w, link):
 		return "Paused: the link is %s." % String(link.get("state", "gone")) if String(link.get("state", "")) != "open" else "Paused: an end of the link is not secure."
 	if not U.bunker_has_power(w, entrance_of(w, int(track.from))):
 		return "Paused: no power in %s." % name_of(w, int(track.from))
+	if String(track.kind) == "maglev" and SimWorld.Network13.Maglev13.MagAttacks13.gang_error(w, track) != "":   # slice 9: crews go back by themselves, not among raiders
+		return SimWorld.Network13.Maglev13.MagAttacks13.gang_error(w, track)
 	var k := C4.kind(String(track.kind))
 	if int(track.ticks) <= 0:
 		if not SimWorld.Network13.Stock13.spend_at(w, entrance_of(w, int(track.from)), {"ore": int(k.ore)}, "rail13_track"):
@@ -234,10 +258,14 @@ static func _lay_step(w: SimWorld, track: Dictionary) -> String:
 	track.ticks = int(track.ticks) - 1
 	if int(track.ticks) > 0:
 		return ""
+	var tile := int(track.done)
 	if not (track.cut as Array).is_empty():
+		tile = int(track.cut[0])
 		track.cut.remove_at(0)
 	else:
 		track.done = int(track.done) + 1
+	if String(track.kind) == "maglev":
+		SimWorld.Network13.Maglev13.on_tile(track, tile)   # slice 9: the power line goes with it
 	return "tile"
 
 
@@ -257,7 +285,11 @@ static func cut_track(w: SimWorld, link_id: int, tiles: Array, cause: String, by
 	if hit < 0:
 		return false
 	track.cut.sort()
-	w.emit("Rail13TrackCut", {"owners": [int(track.owner)], "link_id": link_id, "tile": hit, "cause": cause, "by": by})
+	var ev := {"owners": [int(track.owner)], "link_id": link_id, "tile": hit, "cause": cause, "by": by}
+	if String(track.kind) == "maglev":   # slice 9
+		SimWorld.Network13.Maglev13.MagAttacks13.on_cut(w, track, tiles, by)
+		ev.merge({"kind": "maglev", "quiet": SimWorld.Network13.Maglev13.MagAttacks13.grid_tells(w, [link_id])})
+	w.emit("Rail13TrackCut", ev)
 	return true
 
 
@@ -294,6 +326,8 @@ static func passes(w: SimWorld, link: Dictionary, a: int, b: int, from: int, to:
 	var track: Dictionary = state(w).tracks.get(int(link.id), {})
 	if track.is_empty() or String(track.kind) != kind or not whole(track):
 		return false
+	if kind == "maglev":
+		return SimWorld.Network13.Maglev13.MagAttacks13.line_error(w, track) == "" and SimWorld.Network13.Maglev13.passes(w, a, b)   # slice 9: terminals instead of stations and hubs
 	if a == from and not serves(w, a, link) and not hub_open(w, a):   # a stop between was asked for its hub on the way in
 		return false
 	return serves(w, b, link) if b == to else hub_open(w, b)
@@ -301,6 +335,8 @@ static func passes(w: SimWorld, link: Dictionary, a: int, b: int, from: int, to:
 
 ## The bunker's station is open and the link comes in on its floor, or on any floor when a hub joins them.
 static func serves(w: SimWorld, bunker: int, link: Dictionary) -> bool:
+	if String(state(w).tracks.get(int(link.get("id", -1)), {}).get("kind", "")) == "maglev":
+		return SimWorld.Network13.Maglev13.open(w, bunker)   # slice 9
 	var st: Dictionary = state(w).stations.get(bunker, {})
 	if st.is_empty() or station_shut(w, st) != "":
 		return false
@@ -343,7 +379,13 @@ static func standing(w: SimWorld, bunker: int) -> int:
 static func send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary, road: String) -> String:
 	if not on(w) or String(cmd.type) != "network13_send_vehicle" or str(cmd.get("by", "")) == "road":
 		return road
+	if typeof(cmd.get("by", "")) != TYPE_STRING:
+		return NOT_VALID
 	var by_rail := str(cmd.get("by", "")) == "rail"
+	if SimWorld.Network13.Maglev13.on(w) and not by_rail:   # slice 9: asked for, or the quickest way
+		var mag: String = SimWorld.Network13.Maglev13.MagTrains13.send_error(w, cmd, entrance)
+		if str(cmd.get("by", "")) == "maglev" or mag == "":
+			return mag
 	if road == "" and not by_rail:
 		return ""
 	var fid := int(cmd.issuer)
@@ -363,6 +405,9 @@ static func send_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary, road:
 static func send(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> bool:
 	if not on(w) or String(cmd.type) != "network13_send_vehicle" or str(cmd.get("by", "")) == "road":
 		return false
+	var forced: bool = str(cmd.get("by", "")) == "maglev"
+	if SimWorld.Network13.Maglev13.on(w) and str(cmd.get("by", "")) != "rail" and (SimWorld.Network13.Maglev13.MagTrains13.send(w, cmd, entrance, forced) or forced):
+		return true   # slice 9
 	var unit := Floor11.find_unit(entrance, int(cmd.vehicle_id))
 	var road := "rail only" if str(cmd.get("by", "")) == "rail" else String(SimWorld.Network13.Trips13.validate(w, cmd, entrance))
 	SimWorld.Network13.Trips13.player_command(w, cmd)
@@ -385,7 +430,7 @@ static func hub_busy(w: SimWorld, entrance: Dictionary, floor: Dictionary) -> St
 	if standing(w, int(entrance.id)) > 0:
 		return "A train stands in this hub."
 	for id in sorted(state(w).trains):
-		if Trains13.needs_hub(w, state(w).trains[id], int(entrance.id)):
+		if String(state(w).trains[id].get("kind", "")) != "maglev" and Trains13.needs_hub(w, state(w).trains[id], int(entrance.id)):
 			return "%s is on its way to this hub: wait until it is through." % state(w).trains[id].name
 	return ""
 
@@ -651,12 +696,17 @@ static func riders(w: SimWorld) -> Array:
 	if not on(w):
 		return out
 	for id in sorted(state(w).trains):
+		if String(state(w).trains[id].get("kind", "")) == "maglev":   # slice 9: vehicles and soldiers
+			for unit in Trains13.vehicles_of(state(w).trains[id]):
+				out.append({"unit": unit, "at": "train:%d" % int(id)})
+			continue
 		for c in state(w).trains[id].cars:
 			if not (c.vehicle as Dictionary).is_empty():
 				out.append({"unit": c.vehicle, "at": "train:%d" % int(id)})
 	for id in sorted(state(w).lifts):
 		for unit in state(w).lifts[id].units:
 			out.append({"unit": unit, "at": "freight lift:%d" % int(id)})
+	out.append_array(SimWorld.Network13.Maglev13.riders(w))   # slice 9: in the terminals
 	return out
 
 
@@ -684,6 +734,7 @@ static func add_holds(w: SimWorld, by_floor: Dictionary) -> void:
 			var hold: Dictionary = state(w)[part][id].get("reserve", {})
 			if not hold.is_empty():
 				by_floor[int(hold.floor_id)] = int(by_floor.get(int(hold.floor_id), 0)) + int(hold.bays)
+	SimWorld.Network13.Maglev13.Yard13.add_holds(w, by_floor)   # slice 9: for vehicles that drive through a hall
 
 
 ## Bays held on a floor for a train or lift (`key`: an id of its own, never a trip's).
@@ -792,7 +843,7 @@ static func page(w: SimWorld, fid: int) -> Dictionary:
 		if int(st.hubs[id].owner) == fid:
 			out.hubs.append({"bunker": int(id), "name": name_of(w, int(id)), "floor_id": int(st.hubs[id].floor_id), "open": hub_open(w, int(id)), "standing": standing(w, int(id))})
 	for id in sorted(st.trains):
-		if int(st.trains[id].owner) == fid:
+		if int(st.trains[id].owner) == fid and String(st.trains[id].get("kind", "")) != "maglev":   # those are Maglev13.page's
 			out.trains.append(Trains13.row(w, st.trains[id]))
 	for id in sorted(st.lifts):
 		if int(st.lifts[id].owner) == fid:
@@ -817,6 +868,8 @@ static func assets(w: SimWorld, fid: int) -> Array:
 		var t: Dictionary = st.trains[id]
 		if int(t.owner) == fid:
 			out.append({"what": "train", "id": int(id), "link_id": int(t.lk), "bunker": int(t.at), "cells": [Trains13.cell_of(w, t)]})
+	if SimWorld.Network13.Maglev13.on(w):
+		out.append_array(SimWorld.Network13.Maglev13.MagAttacks13.assets(w, fid))   # slice 9: throats, power line, substation, terminal
 	return out
 
 
@@ -834,7 +887,7 @@ static func check(w: SimWorld) -> Array[String]:
 			errors.append("Train %d is in link %d and at bunker %d." % [int(id), int(t.lk), int(t.at)])
 		if int(t.lk) >= 0 and int(st.tracks.get(int(t.lk), {}).get("lock", -1)) != int(id):
 			errors.append("Train %d is in link %d without its lock." % [int(id), int(t.lk)])
-		if int(t.home) >= 0:
+		if int(t.home) >= 0 and String(t.get("kind", "")) != "maglev":   # a terminal keeps more than one train: MagTrains13.check
 			if at_home.has(int(t.home)):
 				errors.append("Two trains call station %d home." % int(t.home))
 			at_home[int(t.home)] = int(id)

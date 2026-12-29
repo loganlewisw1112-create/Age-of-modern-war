@@ -1,7 +1,10 @@
 extends RefCounted
 ## G13 slice 4 numbers (LOG-03 rail, LOG-04 hub, station, freight lift). Pure data, no class_name: preload by const.
 ## Every number is a first pass, PROVISIONAL; the existing Human A item it was set against stands behind it.
-## A new kind of train (slice 9's maglev, LOG-05b/c/g) is one more row in KINDS and its car types in CARS: no code of its own.
+## Slice 9's maglev is a second kind: its rows are in content13_s9 and come through kind() and car(); KINDS and CARS below stay rail's own, so that nothing that
+## goes through them (rail or road, a train to be made up) takes a maglev for a railway. Its trains and terminals have code of their own (maglev13, mag_trains13).
+
+const C9 = preload("res://sim/systems/content13_s9.gd")
 
 const STAGE := 8   # rail, hub and station open with the full floors (FloorTypes13 unlock_stage 8)
 
@@ -85,11 +88,11 @@ const LOOT_CAP := 40            # G12 raid loot per key
 
 
 static func kind(id: String) -> Dictionary:
-	return KINDS.get(id, {})
+	return KINDS.get(id, C9.KINDS.get(id, {}))
 
 
 static func car(id: String) -> Dictionary:
-	return CARS.get(id, {})
+	return CARS.get(id, C9.CARS.get(id, {}))
 
 
 ## "" when a vehicle of this definition fits the rail gauge, else why not, naming the measure. `sizes`: Content13.CARRY_MEASURED (length, width, height).

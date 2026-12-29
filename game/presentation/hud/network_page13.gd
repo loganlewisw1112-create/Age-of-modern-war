@@ -8,6 +8,8 @@ const Switcher13 = preload("res://presentation/hud/bunker_switcher13.gd")
 const Content13 = preload("res://sim/systems/content13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
+const MaglevPage13 = preload("res://presentation/hud/maglev_page13.gd")   # G13 slice 9
+const GridPage13 = preload("res://presentation/hud/grid_page13.gd")   # G13 slice 9
 const FreightPage13 = preload("res://presentation/hud/freight_page13.gd")
 const Freight13 = preload("res://sim/systems/freight13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
@@ -385,6 +387,8 @@ static func build(hud, e: Dictionary) -> void:
 		_page_button(hud, "<", ",", int(paged.page) - 1)
 		_page_button(hud, ">", ".", int(paged.page) + 1)
 	RailPage13.tab_button(hud)   # G13 slice 4: the Rail tab
+	MaglevPage13.tab_button(hud)   # G13 slice 9: the Maglev tab
+	GridPage13.tab_button(hud)   # G13 slice 9: the Grid tab
 	var back = hud._card_button("Back", "floor controls", "J", "")
 	back.pressed.connect(hud.bunker.set_page.bind(hud, "floor"))
 	hud._register_hotkey("J", back)
@@ -471,6 +475,7 @@ static func _page_button(hud, title: String, key: String, to_page: int) -> void:
 # ------------------------------------------------------------------ the floor card (C14, R9)
 const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Links13 = preload("res://sim/systems/links13.gd")
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 const CONNECT_PER_PAGE := 3
 const SEND_PER_PAGE := 4
 const SEND_KEYS := ["U", "I", "O", "Z"]   # P is the pause key (hud.gd), so the fourth Send is Z
@@ -526,7 +531,7 @@ static func icon(id: String) -> Texture2D:
 	if not ICON_FILES.has(id):
 		return null
 	if not _icons.has(id):
-		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/art/g13_portal/icons/%s.png" % ICON_FILES[id]))
+		var img := ArtFile13.image("res://assets/art/g13_portal/icons/%s.png" % ICON_FILES[id])
 		_icons[id] = ImageTexture.create_from_image(img) if img != null else null
 	return _icons[id]
 
@@ -764,12 +769,13 @@ static func _send_buttons(hud, w: SimWorld, e: Dictionary, fid: int, picked: int
 		var sent := Floor11.find_unit(e, picked)
 		if Trips13.is_carrier(sent):
 			tip += " The carrier takes its load with it."   # slice 2: a carrier sent by the player keeps its cargo
-		var cmd := {"type": "network13_send_vehicle", "building_id": int(e.id), "vehicle_id": picked, "to_bunker": int(b.id)}.merged(RailPage13.by(hud))   # slice 4: by rail or road
-		tip += RailPage13.send_words(w, fid, int(e.id), int(b.id), sent)
+		var cmd := {"type": "network13_send_vehicle", "building_id": int(e.id), "vehicle_id": picked, "to_bunker": int(b.id)}.merged(RailPage13.by(hud)).merged(MaglevPage13.by(hud), true)   # slice 4: by rail or road; slice 9: by maglev
+		tip += RailPage13.send_words(w, fid, int(e.id), int(b.id), sent) + MaglevPage13.send_words(w, fid, int(e.id), int(b.id), sent)
 		_cmd_button(hud, "Send to %s" % b.name, "", SEND_KEYS[i], "us_send_vehicle", cmd, tip)
 	if pages > 1:
 		_more(hud, "net13_send_page", "M", pages)
 	RailPage13.way_button(hud, w, e)   # slice 4
+	MaglevPage13.way_button(hud, w, e)   # slice 9
 
 
 ## The parked vehicles among the selected unit ids, in any bunker of side `fid`, by id: [{id, bunker, name, unit}] (B-025).

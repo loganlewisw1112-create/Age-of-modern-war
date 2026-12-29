@@ -95,8 +95,9 @@ static func controlled(w: SimWorld, g: Dictionary) -> Array:
 			continue
 		if String(e.order.get("type", "")) == "retreat":
 			continue
-		if e.has("ugv13") and e.ugv13.has("bay") or e.has("jugg13") and e.jugg13.has("rp"):
-			continue   # G13 slice 8: on its way into the UGV Bay or the Hangar
+		if e.has("ugv13") and e.ugv13.has("bay") or e.has("jugg13") and e.jugg13.has("rp") \
+				or e.order.has("hvy13") or e.has("anvil13") and e.anvil13.has("hv"):
+			continue   # G13 slice 8: on its way into the UGV Bay or the Hangar; slice 9: into a heavy strip
 		out.append(e)
 	return out
 

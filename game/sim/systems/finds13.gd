@@ -24,6 +24,7 @@ const Forge = preload("res://sim/forge12.gd")
 const C6 = preload("res://sim/systems/content13_s6.gd")
 
 const KEY := "finds13"
+const HOME_WAIT := "home_wait13"   # on a machine whose work is over and whose home has no free bay
 const COMMANDS := ["find13_survey", "find13_sample", "find13_open", "find13_work", "find13_stop", "find13_decide"]
 const NOWHERE := Vector2i(99, 99)
 const UNKNOWN := "Nothing is known there."
@@ -594,6 +595,12 @@ static func _tidy(w: SimWorld) -> void:
 			st.finds.erase(id)
 		elif not find.ask.is_empty() and not _ask_stands(w, find):
 			find.ask = {}
+	for id in _sorted(w.sys_state.network13.bunkers):
+		var entrance: Dictionary = w.entities.get(int(id), {})
+		for floor in entrance.get("understrike_floors", []):
+			for unit in floor.get("vehicles", []):
+				if unit.has(HOME_WAIT) and (home_floor(entrance, unit) < 0 or go_home(w, entrance, unit)):
+					unit.erase(HOME_WAIT)
 
 
 static func _ask_stands(w: SimWorld, find: Dictionary) -> bool:
@@ -689,6 +696,7 @@ static func works(w: SimWorld, unit_id: int) -> bool:
 static func ordered(w: SimWorld, cmd: Dictionary, unit_id: int) -> void:
 	if String(cmd.type) in ["understrike_prioritize_lift", "network13_set_home"]:
 		return
+	Floor11.find_unit(w.entities.get(int(cmd.get("building_id", -1)), {}), unit_id).erase(HOME_WAIT)
 	var finds: Dictionary = w.sys_state[KEY].finds
 	for id in finds:
 		if int(finds[id].job.get("unit", -1)) == unit_id:
@@ -835,6 +843,8 @@ static func _halt(w: SimWorld, find: Dictionary) -> void:
 		unit.erase("uorder")
 	if go_home(w, entrance, unit):
 		return
+	if home_floor(entrance, unit) >= 0:
+		unit[HOME_WAIT] = true   # review R3-2: no bay is free there now, _tidy tries again
 	if String(find.where) == "link" and not Floor11.in_cabin(entrance, id) and not unit.has("uorder"):
 		var Trips13 = SimWorld.Network13.Trips13
 		Trips13._park_order(int(floor.id), unit, Trips13._park_spot(entrance, floor, unit, w))

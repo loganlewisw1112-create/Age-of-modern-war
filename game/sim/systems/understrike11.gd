@@ -1,10 +1,12 @@
 extends RefCounted
 ## Authoritative bunker topology and excavation. The entrance is a normal building.
 
+const WalkIn13 = preload("res://sim/systems/walkin13.gd")
 const ENTRANCE := "a_understrike_entrance"
 const MAX_FLOORS := 15
 const JOBS := "understrike11_excavations"
 const OPERATIONS := "understrike11_operations"
+const RAIDER_BLOCK := 8.0
 const SECTORS := "understrike11_sectors"
 const HATCH_TICKS := 23
 const TRANSFER_TICKS := 23
@@ -119,6 +121,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if not hostile:
 			if int(floor.origin.y) != -floors.size() or floors.size() >= MAX_FLOORS:
 				return "Select the deepest floor to survey the next stratum."
+			if SimWorld.Network13.Maglev13.dig_error(entrance) != "":   # G13 slice 9
+				return SimWorld.Network13.Maglev13.dig_error(entrance)
 			if floor.has("next_stratum"):
 				return "The next stratum has already been surveyed."
 		elif int(floor.get("survey_until", 0)) > w.tick:
@@ -133,7 +137,11 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		if floor.is_empty() or (not floor.has("raid") and not floor.has("occupied_by")):
 			return "This sector is secure."
 		if not bunked_infantry(entrance).any(func(unit): return infantry_floor(entrance, unit) == int(floor.id)):
-			var closed := SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, floor)   # G13 slice 6 (review F-2)
+			if not WalkIn13.squad(w, entrance, floor).is_empty():
+				return ""   # end of G13: soldiers at the entrance go in
+			var closed := WalkIn13.advice(w, entrance, floor)
+			if closed == "":
+				closed = SimWorld.UnderstrikeFloor11.nobody_comes(w, entrance, floor)   # G13 slice 6 (review F-2)
 			return closed if closed != "" else "Station infantry on this floor first."
 		if bool(floor.get("secure_order", false)):
 			return "Infantry are already securing this sector."
@@ -220,6 +228,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return ""
 	if floors.size() >= MAX_FLOORS:
 		return "This bunker has reached its floor limit."
+	if SimWorld.Network13.Maglev13.dig_error(entrance) != "":   # G13 slice 9
+		return SimWorld.Network13.Maglev13.dig_error(entrance)
 	if w.sys_state.get(JOBS, {}).has(id):
 		return excavation_status(w, id)
 	var depth := floors.size() + 1
@@ -288,7 +298,7 @@ static func _shut13(room: Dictionary) -> bool:
 
 ## A room type's name, cost and function: G12's rooms, then slice 3's civil floors, then slice 4's hub.
 static func room_def(type: String) -> Dictionary:
-	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, SimWorld.Lab13.C6.FLOORS.get(type, {})))))
+	return ROOMS.get(type, SimWorld.Life13.C3.FLOORS.get(type, SimWorld.Network13.Rail13.C4.FLOORS.get(type, SimWorld.Network13.AirTube13.C5.FLOORS.get(type, SimWorld.Lab13.C6.FLOORS.get(type, SimWorld.Network13.Maglev13.C9.FLOORS.get(type, {}))))))
 
 
 static func room_online(entrance: Dictionary, type: String) -> bool:
@@ -537,6 +547,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		return
 	if cmd.type == "understrike_secure_sector":
 		var floor := _floor(entrance, int(cmd.floor_id))
+		WalkIn13.enter(w, entrance, floor)   # end of G13
 		floor.secure_order = true
 		return
 	if cmd.type == "understrike_move_infantry":
@@ -805,25 +816,28 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 	# Encounter pacing uses the existing surface visibility rules and faction AI.
 	if not approaches.any(func(site): return _raid_can_start(w, site.floor)):
 		return
-	for unit in SimWorld.SimIndex.of(w, "unit"):
-		var fid := int(unit.owner)
-		if not w.ai_state.has(fid) or w.is_ally(fid, int(entrance.owner)):
+	var sides := _raiders(w)
+	for fid in sides:
+		if w.is_ally(fid, int(entrance.owner)):
 			continue
-		if w.factions[fid].faction_def not in ["human_b", "machine"]:
-			continue
-		var def := Content.unit(unit.def)
-		if def.get("move_class") == "air" or unit.has("garrisoned_in"):
-			continue
-		var closest: Dictionary = {}
-		var distance := 36.0
-		for site in approaches:
-			var range_squared := Vector2(unit.pos).distance_squared_to(site.pos)
-			if range_squared <= distance and w.is_visible(fid, site.pos):
-				closest = site
-				distance = range_squared
-		if not closest.is_empty():
-			var attackers: Dictionary = closest.attackers
-			attackers[fid] = int(attackers.get(fid, 0)) + 1
+		var blocks := {}   # those of RAIDER_BLOCK tiles that lie within 6 tiles of an approach this side sees
+		var seen: Array = approaches.filter(func(site): return w.is_visible(fid, site.pos))
+		for site in seen:
+			for y in range(floori((site.pos.y - 6.0) / RAIDER_BLOCK), floori((site.pos.y + 6.0) / RAIDER_BLOCK) + 1):
+				for x in range(floori((site.pos.x - 6.0) / RAIDER_BLOCK), floori((site.pos.x + 6.0) / RAIDER_BLOCK) + 1):
+					blocks[Vector2i(x, y)] = true
+		for block in blocks:
+			for at in sides[fid].get(block, []):
+				var closest: Dictionary = {}
+				var distance := 36.0
+				for site in seen:
+					var range_squared := Vector2(at).distance_squared_to(site.pos)
+					if range_squared <= distance:
+						closest = site
+						distance = range_squared
+				if not closest.is_empty():
+					var attackers: Dictionary = closest.attackers
+					attackers[fid] = int(attackers.get(fid, 0)) + 1
 	for site in approaches:
 		var floor: Dictionary = site.floor
 		if not _raid_can_start(w, floor):
@@ -840,6 +854,32 @@ static func _detect_raids(w: SimWorld, entrance: Dictionary, approaches: Array) 
 			w.emit("UnderstrikeRaidDetected", {"building_id": entrance.id, "floor_id": floor.id,
 				"attacker": fid, "approach": floor.raid.approach})
 			break
+
+
+## Where the units that may raid stand: {side: {block of RAIDER_BLOCK tiles: [positions]}}, sides that no human leads, of Human B or the Machine, on the ground and in no building.
+## One list for every bunker of this tick (G13 slice 9 NET-06: each used to go through all units of the match).
+static func _raiders(w: SimWorld) -> Dictionary:
+	var key := [w.tick, int(w.next_id), w.entities.size()]
+	var known: Dictionary = w.cache.get("u11_raiders", {})
+	if known.get("key", []) == key:
+		return known.sides
+	var sides := {}
+	var by_owner: Dictionary = SimWorld.SimIndex.units_by_owner(w)
+	for fid in by_owner:
+		if not w.ai_state.has(fid) or w.factions[fid].faction_def not in ["human_b", "machine"]:
+			continue
+		var blocks := {}
+		for unit in by_owner[fid]:
+			if Content.unit(unit.def).get("move_class") == "air" or unit.has("garrisoned_in"):
+				continue
+			var at := Vector2(unit.pos)
+			var block := Vector2i(floori(at.x / RAIDER_BLOCK), floori(at.y / RAIDER_BLOCK))
+			if not blocks.has(block):
+				blocks[block] = PackedVector2Array()
+			blocks[block].append(at)
+		sides[int(fid)] = blocks
+	w.cache["u11_raiders"] = {"key": key, "sides": sides}
+	return sides
 
 
 static func _raid_can_start(w: SimWorld, floor: Dictionary) -> bool:

@@ -278,6 +278,8 @@ func _draw_row_compact(row: Rect2, index: int, name: String, vehicles: int, troo
 	var info := bays_text(floor, true, sim) + (" %dt" % troops if troops > 0 else "")
 	if String(floor.get("room", {}).get("type", "")) == "lab":
 		info = lab_line(floor, troops)
+	if String(floor.get("room", {}).get("type", "")) == "maglev_terminal":
+		info = mag_line(floor, troops)
 	if hostile:
 		info = "RAID" if floor.has("raid") else "OCCUPIED"
 	var iw := _font().get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
@@ -367,6 +369,8 @@ static func floor_line(floor: Dictionary, troops: int, w: SimWorld, font: Font, 
 		return "RAID" if floor.has("raid") else "OCCUPIED"
 	if String(floor.get("room", {}).get("type", "")) == "lab":   # G13 slice 6: a lab floor has no vehicle bays
 		return lab_line(floor, troops)
+	if String(floor.get("room", {}).get("type", "")) == "maglev_terminal":   # G13 slice 9: its bays are the trains'
+		return mag_line(floor, troops)
 	var line := bays_text(floor, false, w) + (" · %d troops" % troops if troops > 0 else "")
 	if floor.has("blockage") and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > room:
 		line = bays_text(floor, true, w) + (" · %dt" % troops if troops > 0 else "")
@@ -374,6 +378,11 @@ static func floor_line(floor: Dictionary, troops: int, w: SimWorld, font: Font, 
 
 
 ## G13 slice 6: how far a lab floor in the works is; then only its troops.
+static func mag_line(floor: Dictionary, troops: int) -> String:   # G13 slice 9
+	var left := int(floor.room.get("remaining_ticks", 0))
+	return "ready in %d s" % ceili(left * SimWorld.DT) if left > 0 else "%d troops" % troops if troops > 0 else "trains"
+
+
 static func lab_line(floor: Dictionary, troops: int) -> String:
 	if floor.room.has("up13"):
 		return "being built, %d %%" % SimWorld.FullFloor13.progress(floor)

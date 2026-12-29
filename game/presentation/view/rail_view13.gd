@@ -174,6 +174,8 @@ static func look(w, e: Dictionary, index: int) -> Dictionary:
 		return out
 	for id in Rail13.sorted(rail.trains):
 		var tr: Dictionary = rail.trains[id]
+		if String(tr.get("kind", "")) == "maglev":   # slice 9: maglev_link13 and maglev_floor13 draw those
+			continue
 		var rec := _train(w, tr)
 		if int(tr.lk) < 0:
 			if int(tr.at) != b:

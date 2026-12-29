@@ -66,7 +66,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "Choose another bunker to move to."
 	if _route(w, from, to) < 0:
 		return "There is no open link to %s." % _name(w, to)
-	return ""
+	return SimWorld.Network13.Maglev13.Squads13.evac_error(w, cmd) if SimWorld.Network13.Maglev13.on(w) else ""   # slice 9: `by`, "maglev" or none
 
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
@@ -83,13 +83,18 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	if not w.sys_state.has(KEY):
 		w.sys_state[KEY] = {}
 	w.sys_state[KEY][from] = {"from": from, "to": to, "left": n, "moved": 0, "next": w.tick + C3.EVAC_TICKS, "reason": "", "owner": owner}
+	if cmd.has("by") and SimWorld.Network13.Maglev13.on(w):
+		w.sys_state[KEY][from].by = String(cmd.by)   # slice 9
 	w.emit("Evac13", {"owner": owner, "building_id": from, "to_bunker": to, "moved": 0, "state": "started"})
 
 
 static func _end(w: SimWorld, from: int) -> void:
+	var job := running(w, from)
 	w.sys_state[KEY].erase(from)
 	if (w.sys_state[KEY] as Dictionary).is_empty():
 		w.sys_state.erase(KEY)
+	if SimWorld.Network13.Maglev13.on(w):
+		SimWorld.Network13.Maglev13.Squads13.evac_over(w, job)   # slice 9
 
 
 # ---------------------------------------------------------------- tick (People13.tick)
@@ -109,24 +114,39 @@ static func tick(w: SimWorld) -> void:
 			_end(w, from)   # one of the two is lost: whoever has not left stays
 			w.emit("Evac13", {"owner": owner, "building_id": from, "to_bunker": to, "moved": int(job.moved), "state": "lost"})
 			continue
+		if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.last_riders(w, job):
+			continue   # slice 9: nobody is left to go, the last ones are on their way
 		var cost := _route(w, from, to)
 		job.next = w.tick + maxi(C3.EVAC_TICKS, cost * C3.EVAC_TICKS_PER_CELL)
 		if cost < 0:
 			job.reason = _cut_text(w, from, to)
 			continue
 		job.reason = ""
+		if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.evac_step(w, job):
+			continue   # slice 9: a train carries this group
 		var a := People13.record(w, from)
 		var b := People13.record(w, to)
-		var moved := move_group(a, b, mini(int(job.left), C3.EVAC_GROUP))
+		var kept: int = SimWorld.Network13.Maglev13.Squads13.promised(w, job) if SimWorld.Network13.Maglev13.on(w) else 0   # slice 9: a train comes for these
+		var moved := move_group(a, b, mini(int(job.left) - kept, C3.EVAC_GROUP))
 		job.moved = int(job.moved) + moved
 		job.left = int(job.left) - moved
-		for pair in [[src, a], [dst, b]]:
-			pair[1].jobs = People13.jobs_for(pair[0])
-			People13.assign(w, pair[0], pair[1])
-			People13._house(pair[0], pair[1])
-		if int(job.left) <= 0 or Xeno.place_total(a) == 0:
-			_end(w, from)
-			w.emit("Evac13", {"owner": owner, "building_id": from, "to_bunker": to, "moved": int(job.moved), "state": "done"})
+		settle(w, src, a)
+		settle(w, dst, b)
+		if (int(job.left) <= 0 or Xeno.place_total(a) == 0) and not (SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.rides(w, job)):
+			finish(w, job)
+
+
+## Everybody is there (or nobody is left to move).
+static func finish(w: SimWorld, job: Dictionary) -> void:
+	_end(w, int(job.from))
+	w.emit("Evac13", {"owner": int(job.owner), "building_id": int(job.from), "to_bunker": int(job.to), "moved": int(job.moved), "state": "done"})
+
+
+## Residents came or went: work and beds anew.
+static func settle(w: SimWorld, entrance: Dictionary, rec: Dictionary) -> void:
+	rec.jobs = People13.jobs_for(entrance)
+	People13.assign(w, entrance, rec)
+	People13._house(entrance, rec)
 
 
 ## Moves up to n residents from place a to place b: each band in its share of those still here, the longest idle first.
@@ -175,6 +195,10 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 	if job.is_empty():
 		return {}
 	var to := int(job.to)
-	var over: int = maxi(0, Xeno.place_total(People13.record(w, to)) + int(job.left) - People13.capacity(w.entities[to]))
-	return {"from": entrance_id, "to": to, "to_name": _name(w, to), "left": int(job.left), "moved": int(job.moved),
+	var aboard: int = SimWorld.Network13.Maglev13.Squads13.coming(w, to) if SimWorld.Network13.Maglev13.on(w) else 0   # slice 9
+	var over: int = maxi(0, aboard + Xeno.place_total(People13.record(w, to)) + int(job.left) - People13.capacity(w.entities[to]))
+	var out := {"from": entrance_id, "to": to, "to_name": _name(w, to), "left": int(job.left), "moved": int(job.moved),
 		"reason": String(job.reason), "over": over, "effect": "" if over == 0 else C3.CROWD_TEXT % [_name(w, to), over]}
+	if SimWorld.Network13.Maglev13.on(w):
+		SimWorld.Network13.Maglev13.Squads13.evac_page(w, job, out)   # slice 9
+	return out

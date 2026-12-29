@@ -18,6 +18,8 @@ const FloorCard13 = preload("res://presentation/hud/floor_card13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const Trips13 = preload("res://sim/systems/trips13.gd")
 const AirPage13 = preload("res://presentation/hud/air_page13.gd")
+const MaglevPage13 = preload("res://presentation/hud/maglev_page13.gd")   # G13 slice 9
+const GridPage13 = preload("res://presentation/hud/grid_page13.gd")   # G13 slice 9
 const RailPage13 = preload("res://presentation/hud/rail_page13.gd")
 const CommandPage13 = preload("res://presentation/hud/command_page13.gd")
 const BorerPage13 = preload("res://presentation/hud/borer_page13.gd")
@@ -282,6 +284,8 @@ func inspect(hud, w: SimWorld) -> void:
 	hud._insp_wound.set_unit({})
 	if AirPage13.inspect(hud, w):   # G13 slice 5: the open air wing card's lines
 		return
+	if MaglevPage13.inspect(hud, w) or GridPage13.inspect(hud, w):   # G13 slice 9: the open maglev or grid card's lines
+		return
 	if RailPage13.inspect(hud, w) or CommandPage13.inspect(hud, w) or BorerPage13.inspect(hud, w):   # G13 slice 4: the open rail or command card's lines
 		return
 	if S7Hud.inspect(hud, w):   # G13 slice 7: Designs, Refits, Blueprints
@@ -468,7 +472,7 @@ func reset_info(hud) -> void:
 
 ## The width and height the inspector's text has: the bottom panel's, less its frame, the icon row and the hp bar.
 static func info_room(hud) -> Vector2:
-	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0)
+	var high: float = float(hud.BOTTOM_H) - UiKit.box("frame").get_minimum_size().y - 44.0 - (18.0 if hud._insp_hp.visible else 0.0) - (32.0 if hud._insp_counts.visible else 0.0) - MaglevPage13.map_room(hud)
 	return Vector2(hud._insp_scroll.custom_minimum_size.x, high)
 
 
@@ -588,12 +592,29 @@ func order(hud, kind: String) -> void:
 	fv._order(kind, Vector2.ZERO)
 
 
+## Do all who cannot go stand in this bunker and only have no way there?
+func _no_way(w: SimWorld, cmd: Dictionary, ids: Array, able: Array) -> bool:
+	var Floor11 = SimWorld.UnderstrikeFloor11
+	var e: Dictionary = w.entities.get(int(cmd.building_id), {})
+	var dest: Dictionary = SimWorld.Understrike11._floor(e, int(cmd.floor_id))
+	return ids.all(func(id):
+		var unit: Dictionary = Floor11.find_unit(e, int(id))
+		return able.has(id) or (not unit.is_empty() and Floor11.way_error(w, e, unit, dest) != ""))
+
+
 ## A floor-view order (right-click): preview it, then issue it or explain why not.
 func command(hud, cmd: Dictionary) -> void:
 	var w: SimWorld = hud._world()
 	if w == null:
 		return
 	var reason := w.preview_command(cmd)
+	var ids: Array = cmd.get("bunker_unit_ids", [])
+	if reason != "" and ids.size() > 1 and String(cmd.get("order", "")) in ["move", "attack_move"]:   # G13 review R2-7: who can go goes, the others say why
+		var able: Array = ids.filter(func(id): return w.preview_command(cmd.merged({"bunker_unit_ids": [id]}, true)) == "")
+		var part := cmd.merged({"bunker_unit_ids": able}, true)
+		if not able.is_empty() and able.size() < ids.size() and _no_way(w, cmd, ids, able) and w.preview_command(part) == "":
+			hud._issue(part)
+			reason = "%d of %d stay%s: %s" % [ids.size() - able.size(), ids.size(), "s" if ids.size() - able.size() == 1 else "", reason]
 	if reason == "":
 		hud._issue(cmd)
 	else:

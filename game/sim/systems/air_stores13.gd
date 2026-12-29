@@ -52,7 +52,7 @@ static func _sync(w: SimWorld) -> void:
 			var type := String(floor.get("room", {}).get("full13", ""))
 			if type == "air_stores":
 				deep = int(floor.id)
-			elif C5.stores("racks").has(type):
+			elif C5.stores("racks").has(type) and (type != "maglev_terminal" or SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.MagModules13.weapons_stop(w, bunker)):   # slice 9: with its weapons lift room
 				there[int(floor.id)] = type
 		if not all.has(bunker):
 			if deep < 0 and not there.values().has("air_basilisk"):
@@ -142,7 +142,8 @@ static func lift_error(w: SimWorld, B: Dictionary, lift: Dictionary) -> String:
 static func _floor_error(w: SimWorld, B: Dictionary, floor_id: int) -> String:
 	var entrance: Dictionary = w.entities[int(B.bunker)]
 	var i := Floor11.floor_index(entrance, floor_id)
-	return AirTube13.gate_error(entrance, i) if i >= 0 else "There is no such floor."
+	var why := AirTube13.gate_error(entrance, i) if i >= 0 else "There is no such floor."
+	return why if why != "" or B.racks.get(floor_id, {}).get("type", "") != "maglev_terminal" else SimWorld.Network13.Maglev13.MagModules13.stop_error(w, int(B.bunker), floor_id)   # slice 9
 
 
 # ---------------------------------------------------------------- tick
@@ -240,6 +241,9 @@ static func _tick_lift(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: D
 	if idle:
 		_pick(w, B, lift, entrance)
 		return
+	if lift.state != "back" and B.racks.get(int(lift.to), {}).get("type", "") == "maglev_terminal" and _floor_error(w, B, int(lift.to)) != "":
+		_go(lift, "back", rule("ride") * maxi(1, _way(entrance, B, lift, int(lift.to))))   # slice 9: that room is off or wrecked: the load goes back, the other floors want theirs
+		return
 	lift.t = int(lift.t) - 1
 	if int(lift.t) > 0:
 		return
@@ -300,7 +304,7 @@ static func _pick(w: SimWorld, B: Dictionary, lift: Dictionary, entrance: Dictio
 		var coming: int = on_way.get(id, 0)
 		var full := int(rack.ammo) + coming + F > cap
 		var empties := spent(rack) > 0
-		if full and not empties or not found.has(id) and _floor_error(w, B, id) != "":
+		if full and not empties or (not found.has(id) or rack.type == "maglev_terminal") and _floor_error(w, B, id) != "":
 			continue   # the floor last: finding it costs the most, and a full rack wants nothing
 		if empties:
 			fetch = id

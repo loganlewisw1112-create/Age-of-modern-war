@@ -8,6 +8,7 @@ extends SceneTree
 ##   full     the kit's finished frame, what the owner approved: every --full-th frame and the key frame (the packer checks its own picture against it)
 ##   godot --headless --path . -s tools/art/g13_air_floor_layers.gd -- --info
 ##   godot --headless --path . -s tools/art/g13_air_floor_layers.gd -- --view=wyvern_full --out=<abs dir> [--frames=0-31] [--full=16] [--plain]
+##   --rows=-64:64 draws only these rows of the picture (0 = the top row of the approved one): the strip that tools/art/g13_air_floor_raise.py puts on top
 const KIT := "res://tools/art/g13_floor_kit.gd"
 const LIB := "res://tools/art/g7_cn_lib.gd"
 const BANDS := 5
@@ -15,6 +16,7 @@ const SEED := 3
 const FLAT_Z := 0.1        # metres: what lies no higher is floor a vehicle drives over (B-348)
 const VIEWS := ["basilisk_full", "seraph_rooms", "seraph_module", "hospital_rooms", "gryphon_lift", "gryphon_turn", "wyvern_full", "wyvern_turn", "furies_lift", "stores_lift"]
 
+var rows := PackedStringArray()
 var K = null      # the kit, loaded after _quick()
 var M = null
 
@@ -68,6 +70,8 @@ func _init() -> void:
 			out = s.substr(6)
 		elif s.begins_with("--full="):
 			every = maxi(1, int(s.substr(7)))
+		elif s.begins_with("--rows="):
+			rows = s.substr(7).split(":")
 		elif s.begins_with("--frames="):
 			a = int(s.substr(9).get_slice("-", 0))
 			b = int(s.substr(9).get_slice("-", 1))
@@ -91,6 +95,10 @@ func _info() -> void:
 func _export(scr, view: String, out: String, a: int, b: int, every: int) -> void:
 	var spec0: Dictionary = scr.spec()
 	K.set_canvas(spec0)
+	if rows.size() == 2:   # the same picture seen through a low window: the model, the light and the place of every pixel stay
+		K.ORG.y -= K.CROP.position.y + int(rows[0])
+		K.CH = int(rows[1]) - int(rows[0])
+		K.CROP = Rect2i(K.CROP.position.x, 0, K.CROP.size.x, K.CH)
 	K._load_art()
 	DirAccess.make_dir_recursive_absolute(out)
 	var n := int(spec0.get("frames", 24))
@@ -105,7 +113,7 @@ func _export(scr, view: String, out: String, a: int, b: int, every: int) -> void
 		if "fresh" in K:
 			K.kept = K.fresh
 			K.fresh = {}
-		_one(scr, k, n, out, cuts, keys, k % every == 0 or k == int(spec0.get("key", 0)))
+		_one(scr, k, n, out, cuts, keys, rows.is_empty() and (k % every == 0 or k == int(spec0.get("key", 0))))
 		if k == a:
 			_json(out.path_join("cuts.json"), cuts)
 		print("AIR_FRAME %s %d/%d ms=%d" % [view, k + 1, n, Time.get_ticks_msec() - t0])

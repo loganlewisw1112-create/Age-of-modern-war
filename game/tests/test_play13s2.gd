@@ -930,6 +930,12 @@ func _seen_at(v, pics: Array, at: Vector2) -> int:
 	return -1
 
 
+## True when a drawn pixel lies within `r` screen px of the point, looked for at every half px: so give it half a px more than the margin (the rings above can miss a thin one).
+func _seen_within(v, pics: Array, at: Vector2, r: float) -> bool:
+	var n := ceili(r * 2.0)
+	return range(-n, n + 1).any(func(y): return range(-n, n + 1).any(func(x): return Vector2(x, y).length() * 0.5 <= r and _seen_at(v, pics, at + Vector2(x, y) * 0.5) >= 0))
+
+
 func _pictures(v) -> Array:
 	return v._units.map(func(rec): return [rec.id, rec.pics[0], (rec.pics[0].texture as Texture2D).get_image()])
 
@@ -973,7 +979,7 @@ func test_b347_the_pointer_takes_the_vehicle_that_is_seen_there() -> void:
 					elif range(16).all(func(k): return _seen_at(v, pics, at + Vector2.from_angle(k * PI / 8.0) * 5.0) < 0 and _seen_at(v, pics, at + Vector2.from_angle(k * PI / 8.0) * 9.0) < 0) \
 							and range(8).all(func(k): return _seen_at(v, pics, at + Vector2.from_angle(k * PI / 4.0) * 2.0) < 0):
 						far += 1
-						wrong += 1 if v._unit_at(at) >= 0 and v._units.all(func(r): return not (r.rect as Rect2).grow(-9.0).has_point(at)) else 0
+						wrong += 1 if v._unit_at(at) >= 0 and v._units.all(func(r): return not (r.rect as Rect2).grow(-9.0).has_point(at)) and not _seen_within(v, pics, at, v.PICK_MARGIN + 0.5) else 0
 			check_eq(seen.size(), 4, "%s floor, carrier in bay %d: all four are seen (%s)" % [type, big + 1, str(seen)])
 			check_eq(wrong, 0, "%s floor, carrier in bay %d: points that take another vehicle (%d empty ones)" % [type, big + 1, far])
 		v.free()

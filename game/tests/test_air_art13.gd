@@ -337,15 +337,31 @@ func test_floor_key_pictures() -> void:
 			var d: Dictionary = a.floor_view(v)
 			var path := "res://docs/g13/contact/floors/%s.png" % String(load("res://tools/art/g13_floor_%s.gd" % v).spec().file)
 			var want := _png(path)
-			if want.get_size() != Vector2i(int(d.size[0]), int(d.size[1])):
-				want = want.get_region(Rect2i(int(d.crop[0]), int(d.crop[1]), int(d.crop[2]), int(d.crop[3])))
+			if want.get_size() != Vector2i(int(d.size[0]), int(d.size[1]) - int(d.get("up", 0))):   # the approved picture still has the generator's border
+				want = want.get_region(Rect2i(int(d.crop[0]), int(d.crop[1]) + int(d.get("up", 0)), int(d.crop[2]), int(d.crop[3]) - int(d.get("up", 0))))
 			var got := _compose(d, int(d.key))
+			var up := int(d.get("up", 0))   # rows drawn later above the approved picture: the hangar's back corner, cut off flat before
+			if up > 0:
+				check_eq(int(d.origin[1]), 300 + up, "%s: the floor lies where it lay in the approved picture" % v)
+				check_eq(Vector2i(int(d.size[0]), int(d.size[1])), want.get_size() + Vector2i(0, up), "%s: only rows were added" % v)
+				check(_one_colour(got, 0), "%s: nothing touches the new upper edge" % v)
+				check(not _one_colour(got, up - 1), "%s: the corner goes on above the approved picture" % v)
+				got = got.get_region(Rect2i(0, up, want.get_width(), want.get_height()))
+			check_eq(up > 0, v in ["gryphon_lift", "gryphon_turn", "wyvern_full"], "%s: the three pictures that were cut off were made taller, no other" % v)
 			var bad := 0
 			var x := want.get_data().to_int32_array()
 			var y := got.get_data().to_int32_array()
 			for i in x.size():
 				bad += int(x[i] != y[i])
 			check_eq(bad, 0, "%s: pixels that differ from the approved picture" % v)
+
+
+## Is this row of a picture one colour, the background?
+func _one_colour(im: Image, y: int) -> bool:
+	for x in im.get_width():
+		if im.get_pixel(x, y) != im.get_pixel(0, y):
+			return false
+	return true
 
 
 func _compose(d: Dictionary, k: int) -> Image:

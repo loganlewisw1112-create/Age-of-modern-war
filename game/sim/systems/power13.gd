@@ -13,6 +13,7 @@ const FloorTypes13 = preload("res://sim/systems/floor_types13.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 
 const C5 = preload("res://sim/systems/content13_s5.gd")
+const C9 = preload("res://sim/systems/content13_s9.gd")
 
 const KEY := "power13"
 
@@ -43,6 +44,8 @@ static func tick(w: SimWorld) -> void:
 			grid.erase(id)
 	var ids: Array = w.sys_state.network13.bunkers.keys()
 	ids.sort()
+	var shared: bool = SimWorld.Network13.Grid13.on(w) and w.tick % C3.GRID_TICKS == 0   # slice 9: all needs are read before anybody is fed
+	var due: Array = []
 	for id in ids:
 		var entrance: Dictionary = w.entities.get(id, {})
 		if not runs(w, entrance):
@@ -54,8 +57,19 @@ static func tick(w: SimWorld) -> void:
 		if new:
 			grid[id] = {"gen": 0, "load": 0, "store": store_max(entrance), "store_max": store_max(entrance), "backup": 0,
 				"loss": 0, "served": _zero(), "want": _zero(), "on": true, "short": false}
-		if new or w.tick % C3.GRID_TICKS == 0:
+		if shared:
+			due.append(int(id))
+		elif new or w.tick % C3.GRID_TICKS == 0:
 			_step(w, entrance, grid[id])
+	if shared:
+		var Grid13: GDScript = SimWorld.Network13.Grid13
+		var reads := {}
+		Grid13.look(w)
+		for id in due:
+			reads[id] = read(w, w.entities[id], grid[id])
+		Grid13.step(w, reads)
+		for id in due:
+			_step(w, w.entities[id], grid[id], reads[id], Grid13.result(w, id))
 
 
 static func _zero() -> Dictionary:
@@ -102,16 +116,19 @@ static func store_max(entrance: Dictionary) -> int:
 static func sources(w: SimWorld, entrance: Dictionary) -> Array:
 	var side := U._has_power(w, int(entrance.owner)) and not SimWorld.CoalitionDark10.blackout_power_cut(w, int(entrance.id))
 	side = side and not SimWorld.Supply13.cut_off(w, int(entrance.id))   # LIFE-01c isolation run
-	var out := [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
+	var out: Array = [{"id": "surface", "backup": false, "output": C3.SURFACE_FEED if side else 0},
 		{"id": "emergency", "backup": true, "output": C3.EMERGENCY_GEN * power_rooms(entrance)}]
 	var heat: int = SimWorld.Lab13.heat(w, entrance)   # slice 6: opened hot ground
 	if heat > 0:
 		out.append({"id": "heat", "backup": false, "output": heat})
+	if SimWorld.Network13.Grid13.on(w):
+		out.append_array(SimWorld.Network13.Grid13.sources(w, entrance))   # slice 9
 	return out
 
 
 ## Everything that draws, in shortage order (class, then floor): [{cls, load, type, floor_id, floor, ref}]. Reads only.
-static func consumers(entrance: Dictionary) -> Array:
+## `more`: slice 9's rows (trains, modules, what goes out to the shared grid), each after its class's own.
+static func consumers(entrance: Dictionary, more: Array = []) -> Array:
 	var by_class := {"life": [], "defense": [], "production": []}
 	var floors: Array = entrance.get("understrike_floors", [])
 	by_class.life.append({"cls": "life", "load": C3.BASE_LIFE + C3.LIFE_PER_FLOOR * floors.size(), "type": "base",
@@ -127,6 +144,8 @@ static func consumers(entrance: Dictionary) -> Array:
 				rows.append([row[0], int(full.get("power", row[1])), String(room.type), room])
 			elif C5.FLOORS.has(String(room.get("type", ""))):
 				rows.append(C5.grid_row(String(room.type)) + [String(room.type), room])   # G13 slice 5, answer 7
+			elif C9.FLOORS.has(String(room.get("type", ""))):
+				rows.append(C9.grid_row(String(room.type)) + [String(room.type), room])   # slice 9
 		for work in _wings(floor):
 			var row: Array = C3.WING_LOADS.get(String(work.template), [])
 			if not row.is_empty() and bool(work.get("enabled", true)):   # G13 B-356: a switched-off clinic draws nothing
@@ -134,14 +153,23 @@ static func consumers(entrance: Dictionary) -> Array:
 		rows.append_array(SimWorld.Lab13.load_rows(floor))   # slice 6: add-on labs, refinery
 		for r in rows:
 			by_class[r[0]].append({"cls": r[0], "load": r[1], "type": r[2], "floor_id": int(floor.id), "floor": i + 1, "ref": r[3]})
+	for c in more:
+		by_class[c.cls].append(c)
 	var out: Array = []
 	for cls in C3.CLASSES:
 		out.append_array(by_class[cls])
 	return out
 
 
-static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
-	var list := consumers(entrance)
+## The rows of slice 9 beside the rooms: trains, modules, the cooling of the power lines.
+static func _more(w: SimWorld, entrance: Dictionary) -> Array:
+	return SimWorld.Network13.Maglev13.power_rows(w, entrance) + SimWorld.Network13.Grid13.power_rows(w, entrance)
+
+
+## What a bunker has and wants in this second, before anybody is fed. Changes nothing. avail: what its own feed and generators bring to its rooms, loss taken off;
+## reserve: the part of the battery that is life support's alone.
+static func read(w: SimWorld, entrance: Dictionary, st: Dictionary) -> Dictionary:
+	var list := consumers(entrance, _more(w, entrance))
 	var load := 0
 	var want := _zero()
 	for c in list:
@@ -151,6 +179,8 @@ static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
 	var gen := 0
 	var spare := 0   # what the backup sources could give
 	for s in sources(w, entrance):
+		if String(s.id) == "grid":
+			continue   # slice 9: it comes in behind the bunker's own feed, by class (_step)
 		if bool(s.backup):
 			spare += int(s.output)
 		else:
@@ -158,10 +188,22 @@ static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
 	var short_of := maxi(0, load - gen * (100 - pct) / 100)
 	var backup := mini(spare, (short_of * 100 + (99 - pct)) / (100 - pct))
 	var raw := gen + backup
-	var avail := raw * (100 - pct) / 100
-	st.store_max = store_max(entrance)
-	var store := mini(int(st.store), int(st.store_max))
-	var reserve: int = int(st.store_max) * C3.DEFENSE_RESERVE_PCT / 100
+	var most := store_max(entrance)
+	return {"list": list, "load": load, "want": want, "gen": gen, "backup": backup, "loss": raw - raw * (100 - pct) / 100, "avail": raw * (100 - pct) / 100,
+		"store": mini(int(st.store), most), "store_max": most, "reserve": most * C3.DEFENSE_RESERVE_PCT / 100}
+
+
+## One second of a bunker. `own`: read(), when the caller has it. `flow`: Grid13.result(): `by` class what the shared grid brings, `out` what it takes, `bat` of that out of
+## the battery. What comes in is used only where the bunker's own feed and battery end, and never charges the battery.
+static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary, own := {}, flow := {}) -> void:
+	if own.is_empty():
+		own = read(w, entrance, st)
+	var list: Array = own.list
+	var come: Dictionary = (flow.get("by", {}) as Dictionary).duplicate()
+	var avail := int(own.avail)
+	var store := int(own.store)
+	st.store_max = int(own.store_max)
+	var reserve := int(own.reserve)
 	_clear_cuts(entrance)
 	var served := _zero()
 	var cut_from := 99   # class index of the highest class that already lost something: everything below it is off
@@ -169,10 +211,14 @@ static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
 	for c in list:
 		var ci: int = C3.CLASSES.find(c.cls)
 		var battery := store if ci == 0 else (maxi(0, store - reserve) if ci == 1 else 0)
-		if ci <= cut_from and avail + battery >= int(c.load):
+		var more := int(come.get(c.cls, 0))
+		if ci <= cut_from and avail + battery + more >= int(c.load):
 			var direct := mini(avail, int(c.load))
+			var charge := mini(battery, int(c.load) - direct)
 			avail -= direct
-			store -= int(c.load) - direct
+			store -= charge
+			if more > 0:
+				come[c.cls] = more - (int(c.load) - direct - charge)
 			served[c.cls] += int(c.load)
 			if c.type == "base":
 				powered = true
@@ -181,15 +227,17 @@ static func _step(w: SimWorld, entrance: Dictionary, st: Dictionary) -> void:
 			if c.type != "base":
 				c.ref.cut13 = true
 	var short := cut_from < 99
+	store -= int(flow.get("bat", 0))
+	avail -= int(flow.get("out", 0)) - int(flow.get("bat", 0))
 	if not short:
 		store += mini(avail, mini(C3.CHARGE_MAX, int(st.store_max) - store))
 	var was := bool(st.short)
-	st.merge({"gen": gen, "backup": backup, "loss": raw - raw * (100 - pct) / 100, "load": load, "store": store,
-		"served": served, "want": want, "on": powered, "short": short}, true)
+	st.merge({"gen": own.gen, "backup": own.backup, "loss": own.loss, "load": own.load, "store": store,
+		"served": served, "want": own.want, "on": powered, "short": short}, true)
 	if short != was:
 		var bname := SimWorld.Network13.bunker_name(w, int(entrance.id))
 		w.emit("Power13Shortage" if short else "Power13Restored", {"building_id": int(entrance.id), "owner": int(entrance.owner),
-			"name": bname, "reason": why_first(entrance) + " " + C3.FIX if short else ""})
+			"name": bname, "reason": _first_cut(list) + " " + C3.FIX if short else ""})
 
 
 static func record(w: SimWorld, entrance_id: int) -> Dictionary:
@@ -211,13 +259,23 @@ static func why(entrance: Dictionary, type: String) -> String:
 
 
 static func why_first(entrance: Dictionary) -> String:
-	for c in consumers(entrance):
+	return _first_cut(consumers(entrance))
+
+
+static func _first_cut(list: Array) -> String:
+	for c in list:
 		if (c.ref as Dictionary).has("cut13"):
 			return _why_text(c)
 	return "No power for the bunker: lifts, lights and pumps have stopped."
 
 
 static func _why_text(c: Dictionary) -> String:
+	if String(c.type) == "grid line":
+		return SimWorld.Network13.Grid13.NO_COOLING   # slice 9
+	if String(c.type) == "maglev train":
+		return "No power for the maglev train on the line."
+	if C9.FLOORS.has(String(c.type)):
+		return C5.GRID_WHY % C9.FLOORS[c.type].name   # slice 9
 	if C5.FLOORS.has(String(c.type)):
 		return C5.GRID_WHY % C5.FLOORS[c.type].name
 	var key := String(c.type).get_slice(" ", 0)
@@ -236,7 +294,11 @@ static func page(w: SimWorld, fid: int, entrance_id: int) -> Dictionary:
 	var out := st.duplicate(true)
 	out.merge({"bunker": entrance_id, "name": SimWorld.Network13.bunker_name(w, entrance_id), "sources": sources(w, entrance),
 		"rows": [], "fix": C3.FIX if bool(st.short) else ""})
-	for c in consumers(entrance):
+	var shared: bool = SimWorld.Network13.Grid13.on(w)
+	if shared:
+		var r: Dictionary = SimWorld.Network13.Grid13.result(w, entrance_id)
+		out.grid = {"in": int(r.get("in", 0)), "out": int(r.get("out", 0)), "words": SimWorld.Network13.Grid13.words(w, entrance_id)}
+	for c in consumers(entrance, _more(w, entrance) if shared else []):
 		var cut: bool = not bool(st.on) if c.type == "base" else (c.ref as Dictionary).has("cut13")
 		out.rows.append({"floor_id": c.floor_id, "floor": c.floor, "type": c.type, "class": c.cls, "load": c.load, "on": not cut,
 			"why": "" if not cut else (why_first({}) if c.type == "base" else _why_text(c))})

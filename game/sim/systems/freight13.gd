@@ -106,9 +106,12 @@ static func inbound(w: SimWorld, bunker_id: int, key: String) -> int:
 	var n := 0
 	for sid in _sorted(ships):
 		var ship: Dictionary = ships[sid]
-		if int(ship.to) != bunker_id or bool(ship.get("delivered", false)) or not BEFORE_DELIVERY.has(String(ship.state)):
+		var by_car := ship.has("train") and String(ship.state) in ["loading", "unloading"] and SimWorld.Network13.Maglev13.Squads13.by_car(w, ship)   # slice 9
+		if int(ship.to) != bunker_id or bool(ship.get("delivered", false)) or not (BEFORE_DELIVERY.has(String(ship.state)) or by_car):
 			continue
 		var goods: Dictionary = ship.get("goods", {})
+		if by_car and String(ship.state) == "loading":
+			goods = {}   # its cars are filled one after another: all that was asked for is on its way
 		n += int(goods.get(key, 0)) if not goods.is_empty() else int(ship.get("want", {}).get(key, 0))
 	return n
 
@@ -181,6 +184,17 @@ static func _held_note(w: SimWorld, fid: int, source: int) -> String:
 	return "" if c.is_empty() else "the %s is on Hold. Take it off Hold." % String(Content.unit(String(c.unit.def)).get("name", c.unit.def))
 
 
+## Why no carrier comes: none is built, none finds a way here, or all are at work (it always said "build one").
+static func _none_note(w: SimWorld, fid: int) -> String:
+	var all := _parked(w, fid)
+	if all.any(func(c): return _free(w, c.unit)):
+		return "no open link leads here from where your free carriers stand."
+	var trips: Dictionary = _net(w).get("trips", {})
+	if not all.is_empty() or trips.values().any(func(t): return int(t.owner) == fid and String(t.get("unit", {}).get("def", "")) == CARRIER):
+		return "they are all at work. Wait for one to come back, or build another."
+	return "build one in the workshop."
+
+
 static func _less(a: Array, b: Array) -> bool:
 	for i in a.size():
 		if int(a[i]) != int(b[i]):
@@ -247,9 +261,14 @@ static func _clearing_needed(w: SimWorld, order: Dictionary, text: String) -> bo
 
 # ---------------------------------------------------------------- commands (D7)
 static func validate(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
+	var mag: bool = SimWorld.Network13.Maglev13.on(w)   # slice 9: `by`, "maglev" or none
+	if mag and (not SimWorld.Network13.Maglev13.Squads13.by_ok(cmd) or cmd.has("to_bunker") and not _whole(cmd.to_bunker)):
+		return INVALID
 	if String(cmd.get("type", "")) == "network13_keep":
-		return _keep_error(w, cmd, entrance)
-	return _ship_error(w, cmd, entrance)
+		var why := _keep_error(w, cmd, entrance)
+		return SimWorld.Network13.Maglev13.Squads13.keep_error(w, cmd, entrance) if why == "" and mag else why
+	var err := _ship_error(w, cmd, entrance)
+	return SimWorld.Network13.Maglev13.Squads13.ship_error(w, cmd, entrance, err) if mag else err
 
 
 static func _keep_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> String:
@@ -302,7 +321,7 @@ static func _ship_error(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> S
 		var held := _held_note(w, fid, int(entrance.id))
 		if held != "":
 			return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), held]
-		return "No free carrier in %s: build one in the workshop." % _name(w, int(entrance.id))
+		return "No free carrier in %s: %s" % [_name(w, int(entrance.id)), _none_note(w, fid)]
 	if route_cost(w, int(entrance.id), to) < 0:
 		return "There is no open link to %s." % _name(w, to)
 	return ""
@@ -346,6 +365,8 @@ static func _apply_keep(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 			"plan": String(old.get("plan", ""))}
 		if old.has("plan_clear"):
 			order.plan_clear = true
+		if String(cmd.get("by", "")) == "maglev" and SimWorld.Network13.Maglev13.on(w):
+			order.by = "maglev"   # slice 9
 		if not net.has("orders"):
 			net.orders = {}
 		net.orders[oid] = order
@@ -357,6 +378,8 @@ static func _apply_ship(w: SimWorld, cmd: Dictionary, entrance: Dictionary) -> v
 	var key := String(cmd.key)
 	var dest: Dictionary = w.entities[int(cmd.to_bunker)]
 	var n := mini(mini(int(cmd.pallets) * pallet_size(), load_max()), mini(Stock13.stock_of(w, entrance, key), _room(w, dest, key)))
+	if SimWorld.Network13.Maglev13.on(w) and SimWorld.Network13.Maglev13.Squads13.ship(w, cmd, entrance, n):
+		return   # slice 9: a maglev train took it
 	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(entrance.owner), -1, int(entrance.id), int(dest.id), key, n):
 		return   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(entrance.owner), int(entrance.id))
@@ -391,7 +414,7 @@ static func tick(w: SimWorld) -> void:
 	if not net.has("orders"):
 		return
 	var orders: Dictionary = net.orders
-	for oid in _sorted(orders):
+	for oid in (SimWorld.Network13.Maglev13.Squads13.order_ids(w, _sorted(orders)) if SimWorld.Network13.Maglev13.on(w) else _sorted(orders)):   # slice 9: life goods first
 		if (w.tick + int(oid)) % ORDER_TICKS == 0 and orders.has(oid):
 			_plan(w, orders[oid])
 
@@ -434,6 +457,10 @@ static func _plan_text(w: SimWorld, order: Dictionary, dest: Dictionary) -> Stri
 	var spare := Stock13.stock_of(w, src, key) - keep_level(w, from, key)
 	if spare <= 0:
 		return "%s has only %d %s above its own keep level." % [_name(w, from), maxi(0, spare), _words(key)]
+	if SimWorld.Network13.Maglev13.on(w):   # slice 9
+		var mag: String = SimWorld.Network13.Maglev13.Squads13.plan(w, order, mini(mini(deficit, spare), _room(w, dest, key)))
+		if mag != SimWorld.Network13.Maglev13.Squads13.GO_ON:
+			return mag
 	if SimWorld.Network13.Rail13.Trains13.ship_goods(w, int(order.owner), int(order.id), from, to, key, mini(mini(deficit, spare), _room(w, dest, key))):
 		return ""   # slice 4: a train took it
 	var carrier := pick_carrier(w, int(order.owner), from)

@@ -33,12 +33,13 @@ const SHAFTS := {
 	"basilisk_ramp": {"name": "Basilisk ramp", "rect": [8.0, -10.0, 3.0, 9.0]},
 	"seraph_tube": {"name": "Seraph tube", "rect": [20.5, -9.0, 7.5, 8.0]},
 	"terminal_lift": {"name": "maglev terminal lift", "rect": [42.5, 11.25, 4.0, 6.0]},
-	"small_launch_tube": {"name": "small launch tube", "rect": [24.0, -11.0, 4.5, 4.5]},
+	"small_launch_tube": {"name": "small launch tube", "rect": [24.0, -13.5, 4.5, 4.5]},   # slice 9: leans north over the terminal's roof, clear of the Seraph tube
 	"big_launch_tube": {"name": "big launch tube", "rect": [39.0, 33.5, 8.0, 4.5]},
 	"heavy_lift": {"name": "maglev heavy lift", "rect": [1.0, 33.0, 6.0, 5.0]},
 }
 const C4 = preload("res://sim/systems/content13_s4.gd")   # slice 4: the hub
 const C5 = preload("res://sim/systems/content13_s5.gd")   # slice 5: the air wing floors
+const C9 = preload("res://sim/systems/content13_s9.gd")   # slice 9: the maglev terminal
 const BUILT_IN := ["main_lift", "main_stairs"]   # on every floor of every bunker
 
 ## B-352: where vehicles leave and wait for the main lift on a full Workshop or Storage (read by Floor11.lift_at): in the drive aisle, on the lift's open
@@ -173,20 +174,7 @@ const TYPES := {
 	"seraph": C5.AIR_SERAPH,
 	"hospital": C5.AIR_HOSPITAL,
 	"deep_stores": C5.AIR_STORES,
-	"maglev_terminal": {
-		"name": "Maglev terminal", "slice": 9, "hall": Vector2i(48, 29), "pans": true, "pan_extent": Vector2i(48, 29),   # decision 37: 48 x 29 hall; slice 9 sets cost and time
-
-		"back_rooms": [
-		{"name": "west link throat", "zone": "west", "rect": [-15.0, 5.0, 15.0, 24.0]},
-		{"name": "east link throat", "zone": "east", "rect": [48.0, 5.0, 15.0, 24.0]},
-		{"name": "storage module", "zone": "north", "rect": [11.0, -9.0, 10.5, 9.0]},
-		{"name": "weapons lift room", "zone": "north", "rect": [4.0, -4.5, 5.5, 4.5]},
-		{"name": "air transfer hangar", "zone": "north", "rect": [22.5, -16.0, 15.5, 16.0]},
-		],
-		"landing": Vector2(5.6, 3.0), "bays": [Vector2(8.5, 2.6), Vector2(12.5, 2.6)],   # PROVISIONAL: G12 points until the slice fills them
-		"only_floor": -1, "deepest_only": true, "per_bunker": 1,
-		"cost": {}, "ticks": 0, "power": 0, "art": {}, "unlock_stage": 8, "depth_limit": 16, "rises": ["terminal_lift", "small_launch_tube", "big_launch_tube", "heavy_lift"],
-	},
+	"maglev_terminal": C9.TERMINAL_FLOOR,
 	"hub": C4.HUB_FLOOR,   # slice 4 (LOG-04)
 	# slice 5: the floors a match builds, in the owner's order; the seven rows above are the same rooms under the names of the approved sheets
 	"air_basilisk": C5.AIR_BASILISK,
@@ -270,6 +258,9 @@ static func clash(types: Dictionary, bunker_rec: Dictionary, floor_index: int, t
 		var why_up := shaft_clash(types, bunker_rec, up)
 		if why_up != "":
 			return why_up
+		for s in bunker_rec.get("shafts", []):   # slice 9: two shafts in one place (the same shaft may serve several floors)
+			if String(s.name) != String(up.name) and int(s.top) <= int(up.bottom) and int(s.bottom) >= int(up.top) and overlaps(s.rect, up.rect):
+				return "The %s would cut the %s." % [up.name, s.name]
 	return ""
 
 

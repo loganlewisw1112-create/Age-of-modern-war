@@ -75,6 +75,7 @@ const SimRunner = preload("res://presentation/view/sim_runner.gd")
 const RenderSnap = preload("res://sim/render_snap.gd")
 # G11.1 UNDERSTRIKE full-screen RTS views
 const UnderViewSwitch = preload("res://presentation/view/under_view_switch.gd")
+const Stopped13 = preload("res://presentation/view/stopped13.gd")   # G13 slice 8
 const Understrike11 = preload("res://sim/systems/understrike11.gd")
 
 signal selection_changed
@@ -830,7 +831,7 @@ func _on_step_events(evs: Array) -> void:
 	fac_life7.on_events(evs)   # G7 LIFE7 CR 3644
 	fac_atmo7.on_events(evs)   # G7 ATMO7 CR 3757
 	vis7_layer.on_events(evs)  # G7 VIS7 CR 1393
-	for ev in evs:
+	for ev in Stopped13.seen(evs):   # G13 slice 8: a stopped shot ends where it was stopped
 		Pres8.try_event_pip(self, ev)  # G8 PRES8: director PiP on breaking / tide / boss / core
 		match String(ev.type):
 			"EntityDestroyed":

@@ -256,7 +256,7 @@ static func step(w: SimWorld, entrance: Dictionary, people: Dictionary) -> Dicti
 	var total := Xeno.place_total(people)
 	var steps: int = C3.DAY_TICKS / C3.PEOPLE_TICKS
 	rec.held = {}
-	var mods := modules(w, entrance, people)
+	var mods: Array = SimWorld.Network13.Far13.modules(w, entrance, people) if w.sys_state.has("far13") else modules(w, entrance, people)   # slice 9: a far bunker's list is kept
 	var grid := Power13.record(w, int(entrance.id))
 	var served: bool = grid.is_empty() or (bool(grid.on) and int(grid.served.life) >= int(grid.want.life))
 	var shut: bool = Supply13.cut_off(w, int(entrance.id))

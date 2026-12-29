@@ -186,11 +186,14 @@ static func _ph() -> Texture2D:
 ## bytes ourselves skips Godot's "Loaded resource as image file, this will not work
 ## on export" warning that load_from_file prints for every IMPORTED res:// PNG (36 per
 ## test_view6 run: G5 command icons, a_drone_recon, mbt). Exported builds have no raw
-## PNG and take the ResourceLoader branch in _image.
+## PNG: art_file13.gd reads the imported copy there.
+const ArtFile13 = preload("res://presentation/art/art_file13.gd")
 static func _raw_image(p: String) -> Image:
 	var ext := p.get_extension().to_lower()
 	if ext != "png" and ext != "jpg" and ext != "jpeg" and ext != "webp":
 		return Image.load_from_file(p)
+	if not FileAccess.file_exists(p):
+		return ArtFile13.image(p)   # an exported game
 	var bytes := FileAccess.get_file_as_bytes(p)
 	if bytes.is_empty():
 		return null
@@ -238,8 +241,8 @@ const CUT_DIR := "res://assets/art/g14_upgrade/units/"
 static func decode(rel: String, k8 = null) -> Image:
 	var img: Image = null
 	var p := rel if rel.begins_with("res://") else BASE + rel  # G5 groups carry absolute paths
-	if rel != "" and FileAccess.file_exists(p):
-		img = _raw_image(p)  # running from source: raw PNG
+	if rel != "" and ArtFile13.exists(p):
+		img = _raw_image(p)  # the raw PNG from source, its imported copy in an exported game; never a texture (hang)
 	elif rel != "" and ResourceLoader.exists(p):
 		# exported build: only the imported (lossless) texture is packed, not the raw PNG
 		var tex = load(p)
@@ -314,7 +317,7 @@ static func _merge_anim8() -> void:
 static func _join8(img: Image, e: Array) -> Image:
 	var side: Image = null
 	var sp := String(e[0])
-	if FileAccess.file_exists(sp):
+	if ArtFile13.exists(sp):
 		side = _raw_image(sp)
 	elif ResourceLoader.exists(sp):
 		var tex = load(sp)
@@ -1409,7 +1412,8 @@ static func effect_frames(name: String) -> Array:
 	return arr
 
 
-const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png"}   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+const ICONS13 := {"us_hub": "res://assets/art/g13_rail/icons/a_g13_rail_engine.png",   # G13 slice 4: the Transport Hub's icon is the rail engine (its art group has a loader of its own)
+	"us_maglev_terminal": "res://assets/art/g13_maglev/icons/a_g13_maglev_nose.png"}   # G13 slice 9: the nose of the approved train sheet
 static var icon13 := Callable()   # G13 slice 8: set by composite13.gd open(): definition id -> Image or null
 
 

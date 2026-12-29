@@ -38,6 +38,7 @@ const GONE := "That blueprint is gone."
 const NO_PLAN := "This bunker follows no plan."
 const NOTHING := "Nothing of this blueprint can be built here."
 const BY_HAND := "This floor is built by hand."
+const TERMINAL_BY_HAND := "The maglev terminal, its modules and its tracks are built by hand."   # slice 9
 const LEFT_OUT := "Left out."
 const BUILDING := "Being built now."
 const SURVEY := "Needs a survey first: the plan orders it. The rock below is not known, so the price can rise."
@@ -740,7 +741,7 @@ static func _full_of(floor: Dictionary) -> String:
 
 static func _room_error(w: SimWorld, ahead: Dictionary, at: int, type: String) -> String:
 	if not (CS7.PART_ORDERS.room.types as Array).has(type):
-		return BY_HAND
+		return TERMINAL_BY_HAND if type == SimWorld.Network13.Maglev13.C9.TERMINAL else BY_HAND
 	if SimWorld.Life13.C3.FLOORS.has(type) and not SimWorld.Life13.on(w):
 		return "Civilian floors are not part of this match."
 	var floors: Array = ahead.understrike_floors

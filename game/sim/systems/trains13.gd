@@ -43,6 +43,8 @@ static func goods_of(train: Dictionary) -> Dictionary:
 
 
 static func vehicles_of(train: Dictionary) -> Array:
+	if String(train.get("kind", "")) == "maglev":
+		return SimWorld.Network13.Maglev13.MagTrains13.units_of(train)   # slice 9
 	return train.cars.filter(func(c): return not (c.vehicle as Dictionary).is_empty()).map(func(c): return c.vehicle)
 
 
@@ -72,7 +74,7 @@ static func make_error(w: SimWorld, bunker: int, cars: Variant) -> String:
 	if not (cars is Array) or (cars as Array).is_empty():
 		return "Choose the cars of the train."
 	for type in cars:
-		if typeof(type) != TYPE_STRING or C4.car(String(type)).is_empty():
+		if typeof(type) != TYPE_STRING or C4.car(String(type)).is_empty() or String(C4.car(String(type)).kind) == "maglev":   # those are maglev13_train's
 			return "Choose the cars of the train."
 	var kind := String(C4.car(String(cars[0])).kind)
 	if String(cars[0]) != String(C4.kind(kind).engine) or (cars as Array).count(cars[0]) != 1:
@@ -153,6 +155,8 @@ static func order_error(w: SimWorld, cmd: Dictionary) -> String:
 	var train: Dictionary = _st(w).trains.get(int(cmd.get("train_id", -1)), {})
 	if train.is_empty() or int(train.owner) != int(cmd.issuer):
 		return "Choose a train of yours."
+	if String(train.get("kind", "")) == "maglev":
+		return SimWorld.Network13.Maglev13.MagTrains13.order_error(w, cmd)   # slice 9
 	match String(cmd.get("order", "")) if typeof(cmd.get("order")) == TYPE_STRING else "":
 		"hold":
 			return "It is already on Hold." if bool(train.hold) else ""
@@ -204,6 +208,9 @@ static func _no_way(w: SimWorld, train: Dictionary, to: int) -> String:
 
 static func order(w: SimWorld, cmd: Dictionary) -> void:
 	var train: Dictionary = _st(w).trains[int(cmd.train_id)]
+	if String(train.get("kind", "")) == "maglev":
+		SimWorld.Network13.Maglev13.MagTrains13.order(w, cmd)   # slice 9
+		return
 	match String(cmd.order):
 		"hold":
 			train.hold = true
@@ -278,7 +285,7 @@ static func pick(w: SimWorld, fid: int, from: int, to: int, fits: Callable) -> D
 	var trains: Dictionary = _st(w).trains
 	for id in _rail().sorted(trains):
 		var t: Dictionary = trains[id]
-		if int(t.owner) != fid or String(t.state) != "idle" or bool(t.hold) or not (t.job as Dictionary).is_empty() or int(t.home) < 0 or not fits.call(t):
+		if String(t.get("kind", "")) == "maglev" or int(t.owner) != fid or String(t.state) != "idle" or bool(t.hold) or not (t.job as Dictionary).is_empty() or int(t.home) < 0 or not fits.call(t):
 			continue
 		var there: Array = SimWorld.Network13.Trips13.find_route(w, from, to, String(t.kind))
 		if there.is_empty():
@@ -361,7 +368,7 @@ static func offer_vehicle(w: SimWorld, fid: int, from: int, to: int, unit: Dicti
 static func _boarding_for(w: SimWorld, fid: int, from: int, to: int) -> Dictionary:
 	for id in _rail().sorted(_st(w).trains):
 		var t: Dictionary = _st(w).trains[id]
-		if int(t.owner) == fid and String(t.job.get("kind", "")) == "vehicles" and int(t.job.from) == from and int(t.job.to) == to and not bool(t.hold) \
+		if String(t.get("kind", "")) != "maglev" and int(t.owner) == fid and String(t.job.get("kind", "")) == "vehicles" and int(t.job.from) == from and int(t.job.to) == to and not bool(t.hold) \
 				and String(t.leg) == "source" and String(t.state) in ["wait", "run", "boarding"] and _free_cars(t) > (t.job.ids as Array).size() - vehicles_of(t).size():
 			return {"train": t, "ticks": _road_ticks(length_of(w, SimWorld.Network13.Trips13.find_route(w, from, to, String(t.kind))), _speed(t))}
 	return {}
@@ -398,7 +405,7 @@ static func vehicle_error(w: SimWorld, fid: int, from: int, to: int, unit: Dicti
 	var far: Dictionary = _rail().station_floor(w, _st(w).stations[to])
 	if not SimWorld.FullFloor13.fits(far, _rail().bays_of(unit)):
 		return "%s, the station's floor, has no free vehicle bay." % _rail().floor_name(w, to, int(far.id))
-	if not _st(w).trains.values().any(func(t): return int(t.owner) == fid and t.cars.any(func(c): return int(C4.car(String(c.type)).get("vehicles", 0)) > 0)):
+	if not _st(w).trains.values().any(func(t): return int(t.owner) == fid and String(t.get("kind", "")) != "maglev" and t.cars.any(func(c): return int(C4.car(String(c.type)).get("vehicles", 0)) > 0)):
 		return "You have no train with a vehicle car."
 	return ""
 
@@ -514,7 +521,9 @@ static func tick(w: SimWorld) -> void:
 	for id in _rail().sorted(st.stations):
 		_tick_build(w, st.stations[id])
 	for id in _rail().sorted(st.trains):
-		if st.trains.has(id):
+		if st.trains.has(id) and String(st.trains[id].get("kind", "")) == "maglev":
+			SimWorld.Network13.Maglev13.MagTrains13.step(w, st.trains[id])   # slice 9
+		elif st.trains.has(id):
 			_tick_train(w, st.trains[id])
 
 
@@ -743,7 +752,7 @@ static func _missing_words(w: SimWorld, train: Dictionary, to: int) -> String:
 		var track: Dictionary = _st(w).tracks[lid]
 		var link: Dictionary = w.sys_state.network13.links.get(int(lid), {})
 		var usable: bool = SimWorld.Network13.Links13.usable(w, link)
-		if int(track.owner) != int(train.owner) or (usable and (track.cut as Array).is_empty()) or not String(link.get("state", "")) in ["open", "blocked", "collapsed"]:
+		if int(track.owner) != int(train.owner) or String(track.kind) != String(train.get("kind", "rail")) or (usable and (track.cut as Array).is_empty()) or not String(link.get("state", "")) in ["open", "blocked", "collapsed"]:
 			continue
 		var line: String = _rail().line_name(w, track)
 		match String(link.state):   # what the player can order there now
@@ -1250,6 +1259,8 @@ static func damage(w: SimWorld, train_id: int, amount: int, by := -1) -> bool:
 	if train.is_empty() or amount <= 0:
 		return false
 	var armour: int = mini(60, C4.ARMOUR_CUT * train.cars.filter(func(c): return String(c.type) == "armour").size())
+	if String(train.get("kind", "")) == "maglev":
+		armour = SimWorld.Network13.Maglev13.MagTrains13.armour(train)   # slice 9
 	train.hp = int(train.hp) - maxi(1, amount * (100 - armour) / 100)
 	if int(train.hp) > 0:
 		return false
@@ -1308,6 +1319,7 @@ static func destroy(w: SimWorld, train_id: int, by: int, reason: String, entranc
 	if not ship.is_empty():
 		w.emit("Network13ShipmentFailed", {"owners": [int(ship.owner)], "ship_id": int(ship.id), "reason": reason, "goods_lost": lost})
 		SimWorld.Network13.Freight13._close(w, ship)
+	units = SimWorld.Network13.Maglev13.MagHeavy13.with_riders(units)   # soldiers inside a vehicle are counted as lost too
 	lose_units(w, units, pos, by, "rail13_train_lost")
 	w.emit("Rail13TrainLost", {"owners": [int(train.owner)], "train_id": train_id, "name": String(train.name), "count": units.size(), "goods_lost": lost, "reason": reason, "by": by}.merged(place))
 
@@ -1334,6 +1346,8 @@ static func _forget(w: SimWorld, train: Dictionary) -> void:
 				st.stations[id][part] = -1
 	_rail().free_bays(w, train, int(train.id))
 	st.trains.erase(int(train.id))
+	if String(train.get("kind", "")) == "maglev":
+		SimWorld.Network13.Maglev13.forget_train(w, train)   # slice 9: its berths
 
 
 ## A bunker is destroyed: trains standing in it go with it; those that call it home look for another.
@@ -1368,9 +1382,10 @@ static func cell_of(w: SimWorld, train: Dictionary) -> Vector2i:
 
 ## For the drawing: {link_id, pos (tiles from the link's end a), dir (the way it moves), back (true: it backs, the engine's nose points the other way)} or {bunker, berth}.
 static func pose(_w: SimWorld, train: Dictionary) -> Dictionary:
+	var more: Dictionary = SimWorld.Network13.Maglev13.MagTrains13.pose(train) if String(train.get("kind", "")) == "maglev" else {}   # slice 9
 	if int(train.lk) >= 0:
-		return {"link_id": int(train.lk), "pos": float(train.pos) / 1000.0, "dir": int(train.dir), "back": bool(train.back)}
-	return {"bunker": int(train.at), "berth": String(train.berth)}
+		return {"link_id": int(train.lk), "pos": float(train.pos) / 1000.0, "dir": int(train.dir), "back": bool(train.back)}.merged(more)
+	return {"bunker": int(train.at), "berth": String(train.berth)}.merged(more)
 
 
 static func row(w: SimWorld, train: Dictionary) -> Dictionary:

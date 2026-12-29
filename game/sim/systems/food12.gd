@@ -281,12 +281,16 @@ static func hold_ceiling(w: SimWorld) -> void:
 static func _morale_ceiling(w: SimWorld, fid: int, hs: int) -> void:
 	var M: Dictionary = Content.rules().get("morale", {})
 	var floor_m := float(M.get("rally_at", 60)) + FLOOR_OVER_RALLY
-	for e in w.units_of(fid):
+	var caps := {}   # by kind of unit: every tick, for every soldier of a hungry side (G13 slice 9 NET-06)
+	for e in SimWorld.SimIndex.units_by_owner(w).get(fid, []):
 		if not e.has("morale"):
 			continue
-		var top := float(Content.unit(String(e.def)).get("morale", 100))
-		var cap := maxf(minf(floor_m, top), top - DRAIN_PER_SEC * float(hs))
-		if float(e.morale) > cap:
+		var cap = caps.get(e.def)
+		if cap == null:
+			var top := float(Content.unit(String(e.def)).get("morale", 100))
+			cap = maxf(minf(floor_m, top), top - DRAIN_PER_SEC * float(hs))
+			caps[e.def] = cap
+		if e.morale > cap and w.entities.has(int(e.id)):
 			e.morale = cap
 
 

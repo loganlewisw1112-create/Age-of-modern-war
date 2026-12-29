@@ -23,6 +23,7 @@ var _flame_w: Dictionary = {} # weapon id -> bool (weapon class "flame")
 # behind this layer, and craters / scorch decals in a child at absolute z 0 (under selection rings and units).
 const Fx61Core = preload("res://presentation/view/fx61_core.gd")
 const Fx61Engine = preload("res://presentation/view/fx61_engine.gd")
+const Stopped13 = preload("res://presentation/view/stopped13.gd")   # G13 slice 8
 var fx61 = null                 # Fx61Engine (lazy: _e())
 var fx61_drawn: Dictionary = {"parts": 0, "lights": 0, "decals": 0, "vignette": false}
 var _dec_node: Node2D = null
@@ -464,7 +465,8 @@ func on_shot(ev: Dictionary) -> void:
 		for i in nt:
 			var u := (i + 0.5) / float(nt)
 			e61.part("puff", a.lerp(b, u), e61.wind() * 0.2 + Vector2(0, -6), 1.3, 3.0, 10.0, Color(0.78, 0.76, 0.72, 0.42), 0.0, float(pr.tl) * u)
-	_fx61_impact(ev, to, b, hit, cls)
+	if not Stopped13.burst(self, ev, b):   # G13 slice 8
+		_fx61_impact(ev, to, b, hit, cls)
 
 
 func _is_flame(wid: String) -> bool:
@@ -491,12 +493,15 @@ func _add_flame(ev: Dictionary, start = null) -> void:
 func _add_shell(ev: Dictionary, from: Vector2, to: Vector2, start = null) -> void:
 	var a: Vector2 = start if start is Vector2 else _w2s(from) + Vector2(0, -_height_for(int(ev.get("shooter", -1))))
 	var b: Vector2 = _w2s(to)
+	var stopped := String(ev.get("stopped13", "")) == "air"   # G13 slice 8: it bursts over the hull
+	if stopped:
+		b.y -= _height_for(int(ev.get("target", -1))) + Stopped13.LIFT
 	var dist := from.distance_to(to)
 	var splash := float(Content.weapon(String(ev.get("weapon", ""))).get("splash", 1.0))
 	var energy := String(ev.get("weapon", "")).contains("plasma")
 	_fx.append({"kind": "shell", "t": 0.0, "life": clampf(0.35 + dist * 0.06, 0.5, 1.3), "a": a, "b": b,
 		"size": maxf(12.0, dist * 7.0), "color": Color(0.5, 0.95, 1.0) if energy else Color(1.0, 0.8, 0.45),
-		"splash": splash, "energy": energy, "wto": to})
+		"splash": splash, "energy": energy, "wto": to, "stopped13": stopped})
 
 
 func _shell_landed(f: Dictionary) -> void:
@@ -504,6 +509,8 @@ func _shell_landed(f: Dictionary) -> void:
 	var r: float = 22.0 * float(f.get("splash", 1.0))
 	var e = _e()
 	e.lod = lod
+	if Stopped13.landed(self, f):   # G13 slice 8
+		return
 	# G6.1 (VFX61): water landing = splash column; ground = layered blast (flash, fireball, ring, debris, smoke column,
 	# light) with a persistent crater
 	if Fx61Core.is_water(_terrain_at(f.get("wto", Vector2(-1, -1)))):

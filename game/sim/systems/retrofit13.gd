@@ -20,6 +20,8 @@ const SMALL_PLACES := 1      # FULL_FLOORS section 7: the small Workshop refits 
 const STAY := ["understrike_service", "understrike_service_template", "network13_cancel_trip", "network13_set_home"]   # orders that leave a vehicle where it is
 
 const HELD := "The %s is being refitted. Cancel the refit first."
+const WAITS := "The %s waits for its refit. Cancel the refit first."
+const IN_COMPANY := "The %s is in its company's refit. Cancel that refit first."
 const NOT_SECURE := "No repairs: this floor is not secure"   # the repair loop's sentence (Understrike11.repair_why)
 const ON_HOLD := "The %s is on Hold: take it off Hold first."
 const IN_FORCE := "The %s is in the reaction force: take it off first."
@@ -526,6 +528,14 @@ static func _send_guests(w: SimWorld, full: Dictionary) -> void:
 ## Network13.busy: true while this vehicle is being worked on (Jam13 leaves it alone).
 static func busy(w: SimWorld, unit_id: int) -> bool:
 	return String(_jobs(w).get(unit_id, {}).get("phase", "")) == "work"
+
+
+## Slice 9, the maglev and its terminal: "" or why they may not take this vehicle: its refit is at work or waits for it, or a company refit has not let go of it.
+static func claim_error(w: SimWorld, unit: Dictionary) -> String:
+	var uid := int(unit.id)
+	if _jobs(w).has(uid):
+		return (HELD if busy(w, uid) else WAITS) % _name(unit)
+	return IN_COMPANY % _name(unit) if SimWorld.Reorg13.in_refit(w, uid) else ""
 
 
 ## First line of Command13.held_error, which every bunker order passes (Network13, Rail13 and Understrike11 ask it), and Floor11.validate_command for orders on
