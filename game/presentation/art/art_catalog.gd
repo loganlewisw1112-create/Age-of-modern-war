@@ -63,7 +63,7 @@ static func _merge_shared_art() -> void:
 ## G6 (VIEW6, CR artcatalog_g6_groups): the ART-G6 / ART-G6b groups use the same schema and merge
 ## through the same path after the G5 groups (new ids only). g6_bld buildings carry `g6: {variants:
 ## "rot", fire}` (G5Art.variant_of reads g5 or g6); squads carry their own fw/fh (b_conscripts 64x44).
-const G5_GROUPS := ["g5_units", "g5_bld", "g5_air", "g5_naval", "g6_units", "g6_bld", "g6_new", "g61_bearer", "drone7", "g7_cn", "g7_turrets", "g7_threats", "g7_threats2", "g7_growths", "g7_turrets2", "g7_rollout", "g7_baseprops", "g7_fac7f", "g7_seq7", "g7_life7", "g7_wallturret", "g7_atmo7", "g7_eng7", "g7_sentinels", "g7_vanta", "g7_cnsuits", "g7_ciws7", "g7_icons7", "g8_supply", "g71_farp", "g71_fires", "g71_defences", "g71_army", "g71_damage", "g71_cn", "g71_siege", "g71_special", "g71_fleet", "g71_hive9", "g10_coalition", "g11_bunker", "g12_roster", "g12_borers", "g12_catalog", "g12_machine", "g12_cnb", "g12_fit", "g12_wrecks", "g12_anim", "g12_land", "g12_wood_units", "g12_wood_bld", "g12_farm_b", "g12_farm_a", "g13_carrier", "g13_civil_icons", "g13_air_icons"]  # + G12 timber gatherer vehicles (wood12v) and wood buildings (wood12b); + G10 Shadow Coalition approved-core bulk (tools/art/g10_coalition.gd); TECHNICAL/SAFEHOUSE deferred; + G9 HIVE9 blended Machine roster (tools/art/g71_hive9.gd); + G7.1 Wave6 specials/fleet (g71_special.gd / g71_fleet.gd); + G7.1 Wave6 siege Machines (tools/art/g71_siege.gd); + G7.1 CNOPS71 hospital (tools/art/g71_cn.gd); + G7.1 DAMAGE71 field surgery tent (tools/art/g71_damage.gd);+ G7.1 BASTION71 turret / wall / engineer art (tools/art/g71_defences.gd); + G7.1 FIRES71 FO team / MLRS art; + G7.1 ARTFIX71 FARP art (a_g71_farp); + G7 AIRV7 CN Vanta loadout sheets; + G7 SENTART7 Sentinel sheets; + G6.1 BEARER61 CR seq 331; + G7 DRONE7 CR; + G7 THREAT7 / FISSURE7 CRs; + ART7F facility art; + G7 WTUR7 wall turrets; + G7 EXO7 counter-nanite armoured suits (13.9c-20)
+const G5_GROUPS := ["g5_units", "g5_bld", "g5_air", "g5_naval", "g6_units", "g6_bld", "g6_new", "g61_bearer", "drone7", "g7_cn", "g7_turrets", "g7_threats", "g7_threats2", "g7_growths", "g7_turrets2", "g7_rollout", "g7_baseprops", "g7_fac7f", "g7_seq7", "g7_life7", "g7_wallturret", "g7_atmo7", "g7_eng7", "g7_sentinels", "g7_vanta", "g7_cnsuits", "g7_ciws7", "g7_icons7", "g8_supply", "g71_farp", "g71_fires", "g71_defences", "g71_army", "g71_damage", "g71_cn", "g71_siege", "g71_special", "g71_fleet", "g71_hive9", "g10_coalition", "g11_bunker", "g12_roster", "g12_borers", "g12_catalog", "g12_machine", "g12_cnb", "g12_fit", "g12_wrecks", "g12_anim", "g12_land", "g12_wood_units", "g12_wood_bld", "g12_farm_b", "g12_farm_a", "g13_carrier", "g13_civil_icons", "g14_upgrade", "g13_air_icons"]  # + G12 timber gatherer vehicles (wood12v) and wood buildings (wood12b); + G10 Shadow Coalition approved-core bulk (tools/art/g10_coalition.gd); TECHNICAL/SAFEHOUSE deferred; + G9 HIVE9 blended Machine roster (tools/art/g71_hive9.gd); + G7.1 Wave6 specials/fleet (g71_special.gd / g71_fleet.gd); + G7.1 Wave6 siege Machines (tools/art/g71_siege.gd); + G7.1 CNOPS71 hospital (tools/art/g71_cn.gd); + G7.1 DAMAGE71 field surgery tent (tools/art/g71_damage.gd);+ G7.1 BASTION71 turret / wall / engineer art (tools/art/g71_defences.gd); + G7.1 FIRES71 FO team / MLRS art; + G7.1 ARTFIX71 FARP art (a_g71_farp); + G7 AIRV7 CN Vanta loadout sheets; + G7 SENTART7 Sentinel sheets; + G6.1 BEARER61 CR seq 331; + G7 DRONE7 CR; + G7 THREAT7 / FISSURE7 CRs; + ART7F facility art; + G7 WTUR7 wall turrets; + G7 EXO7 counter-nanite armoured suits (13.9c-20)
 const G5_SKIP := ["files", "version", "group", "tile"]
 static var g5_groups: Array = []   # groups merged this session (tests / playtest evidence; G6 groups too)
 
@@ -112,6 +112,10 @@ static func _merge_groups(groups: Array) -> void:
 				elif grp == "g12_anim" and sec in ["vehicles", "icons"]:
 					# G12 slice 6: the same sheet with the G6.1 movement frames added replaces the three-frame one.
 					# REBUILD12: a unit rebuilt as a model brings its own command icon, cut from the new sheet
+					dst[k] = v[k]
+				elif grp == "g14_upgrade" and sec in ["vehicles", "vehicle_wrecks", "icons"]:
+					# Art upgrade (owner 2026-12-11): a Human A vehicle redrawn as a full model at true size replaces its
+					# older picture, wreck and command icon
 					dst[k] = v[k]
 				elif grp == "g12_wrecks" and sec in ["vehicle_wrecks", "icons"]:
 					# G12 slice 5d: a wreck made from the definition's own sheet replaces a shared one
@@ -230,6 +234,7 @@ static func _image(rel: String) -> Image:
 
 ## The file as _image builds it (RGBA8, joined with its G8 side sheet when k8, the _k8 entry, is given), without the
 ## cache. view12e: it touches no shared state, so a worker thread may call it (the main thread reads _k8 for it).
+const CUT_DIR := "res://assets/art/g14_upgrade/units/"
 static func decode(rel: String, k8 = null) -> Image:
 	var img: Image = null
 	var p := rel if rel.begins_with("res://") else BASE + rel  # G5 groups carry absolute paths
@@ -240,6 +245,8 @@ static func decode(rel: String, k8 = null) -> Image:
 		var tex = load(p)
 		if tex is Texture2D:
 			img = tex.get_image()
+	elif rel != "" and p.begins_with(CUT_DIR):   # G13 slice 7: the big sheets of the art upgrade stand in the units' .cut files only
+		img = load("res://presentation/art/cut13.gd").sheet(p)
 	if img != null and img.is_empty():
 		img = null
 	if img != null:
@@ -494,6 +501,9 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 				var fi := unit_frame(e, spec, anim_time)
 				var row := facing_index(float(e.get("facing", 0.0)))
 				var srow := unit_sheet_row(row, int(spec.get("facings", 8)))
+				var kit := _kit13(e, def, spec, maxi(0, fi), srow, team_color, anim_time) if e.has("kits13") or e.has("design13") else {}   # G13 slice 7
+				if not kit.is_empty():
+					fi = kit.body
 				var out := {}
 				if hd_on:   # G12 slice 12 (HD12): the hi-def frame, same size and offset as the normal one
 					out = hd_sprite(spec, team_color, maxi(0, fi), srow)
@@ -512,6 +522,8 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 						if spt != null:
 							out = out.duplicate()
 							out["spin"] = {"texture": spt, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1]))}
+				if not kit.is_empty() and used_hd == (int(kit.k) == 2):   # both sharp or both soft
+					out["kit"] = kit.over   # {texture, offset}: drawn over the body and its spin layer, at the same anchor
 				return out
 		"building":
 			var b: Dictionary = _man.get("buildings", {}).get(def, {})
@@ -538,6 +550,32 @@ static func entity_sprite(e: Dictionary, team_color: Color, anim_time: float) ->
 			if not rb.is_empty():
 				return {"texture": _texture(String(rb.file)), "offset": Vector2(-float(rb.pivot[0]), -float(rb.pivot[1])), "flip_h": false}
 	return placeholder_for(e, team_color)  # G5 scaffold: team-tinted silhouette by class (was a magenta square)
+
+
+## G13 slice 7: the package kits on unit e (its "kits13" text or design13): {body: the frame column drawn under them, k: density, over: {texture,
+## offset}}; {} without kits, or while their sheets are still being read (the vehicle is drawn as it is until then).
+static var _look_scr = null
+static func _look13():   # loaded late: package_look13.gd names this script
+	if _look_scr == null:
+		_look_scr = load("res://presentation/view/package_look13.gd")
+	return _look_scr
+
+
+static func _kit13(e: Dictionary, def: String, spec: Dictionary, fi: int, srow: int, team: Color, anim_time: float) -> Dictionary:
+	var kits: String = _look13().of(e)
+	var k := _density13(spec)
+	if kits == "" or int(spec.get("facings", 8)) != 8 or not _look13().ready(def, kits, k):
+		return {}
+	var hp := float(e.get("hp_frac", float(e.get("hp", 1.0)) / maxf(1.0, float(e.get("max_hp", e.get("hp", 1.0))))))
+	var cols: Vector2i = _look13().columns(def, spec, fi, bool(e.get("moving", false)), int(e.get("id", 0)), hp, anim_time)
+	var over: Dictionary = _look13().over(def, spec, kits, cols, srow, team, k)
+	return {} if over.is_empty() else {"body": cols.x, "k": k, "over": over}
+
+
+## The density entity_sprite draws spec at: 2 hi-def, 1 normal.
+static func _density13(spec: Dictionary) -> int:
+	var h = spec.get("hd")
+	return 2 if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and String(h.get("file", "")) != "" and int(spec.get("facings", 8)) == 8 else 1
 
 
 ## B-108: the sheet column entity_sprite draws for unit e (its state, and its ANIM12 set at anim_time); -1 when the sheet has no such
@@ -619,15 +657,22 @@ static func spin_texture(sp12: Dictionary, col: int, row: int, hd: bool):
 	var k := 2 if hd else 1
 	var fw := int(sp12.get("fw", 0))
 	var fh := int(sp12.get("fh", 0))
-	var img := _image(file)
-	if img != null and fw > 0 and fh > 0 and img.get_width() >= (col + 1) * fw * k and img.get_height() >= (row + 1) * fh * k:
-		var fr := img.get_region(Rect2i(col * fw * k, row * fh * k, fw * k, fh * k))
+	var img: Image = null if _spin_cut(sp12) else _image(file)
+	if _spin_cut(sp12) or (img != null and fw > 0 and fh > 0 and img.get_width() >= (col + 1) * fw * k and img.get_height() >= (row + 1) * fh * k):
+		var fr: Image = _cut13().cell_work(sp12, _cut13().spin_index(sp12.def), PackedByteArray(), col, row, k) if img == null \
+				else img.get_region(Rect2i(col * fw * k, row * fh * k, fw * k, fh * k))
 		if hd:
-			fr.fix_alpha_edges()
+			if img != null or not _cut13().edged(_cut13().spin_index(sp12.def)):
+				fr.fix_alpha_edges()
 			fr.generate_mipmaps()
 		t = _spin_tex(fr, fw, fh, hd)
 	_spt[key] = t
 	return t
+
+
+## G13 slice 7: does Cut13 hold this turning layer cell by cell? Main thread.
+static func _spin_cut(sp12: Dictionary) -> bool:
+	return String(sp12.get("def", "")) != "" and not _cut13().spin_index(String(sp12.def)).is_empty()
 
 
 ## The texture spin_texture keeps for a cut spin cell fr (hd: alpha edges fixed and mipmapped already).
@@ -658,6 +703,12 @@ static func _spin_start(sp12: Dictionary, col: int, row: int, hd: bool) -> void:
 	var fw := int(sp12.get("fw", 0))
 	var fh := int(sp12.get("fh", 0))
 	var img = _imgs.get(file)
+	if _spin_cut(sp12):
+		if not _spt.has(key) and not _spin_jobs.has(key):
+			var o := {"img": null}
+			_spin_jobs[key] = {"id": WorkerThreadPool.add_task(_spin_cut_work.bind(sp12, _cut13().spin_index(sp12.def), col, row, hd, o), false, "spin cell"),
+				"out": o, "fw": fw, "fh": fh, "hd": hd}
+		return
 	if _spt.has(key) or _spin_jobs.has(key) or not (img is Image) or fw <= 0 or fh <= 0 \
 			or img.get_width() < (col + 1) * fw * k or img.get_height() < (row + 1) * fh * k:
 		return
@@ -675,12 +726,22 @@ static func _spin_work(img: Image, r: Rect2i, hd: bool, out: Dictionary) -> void
 	out["img"] = fr
 
 
+## The same for a turning layer Cut13 holds: reads the one cell from the unit's file.
+static func _spin_cut_work(sp12: Dictionary, idx: Dictionary, col: int, row: int, hd: bool, out: Dictionary) -> void:
+	var fr: Image = _cut_scr.cell_work(sp12, idx, PackedByteArray(), col, row, 2 if hd else 1)
+	if fr != null and hd:
+		if not _cut_scr.edged(idx):
+			fr.fix_alpha_edges()
+		fr.generate_mipmaps()
+	out["img"] = fr
+
+
 ## Waits for the cut of key (once) and, when keep and the cell is still not made, keeps its texture in _spt.
 static func _spin_land(key: String, keep: bool) -> void:
 	var j: Dictionary = _spin_jobs[key]
 	WorkerThreadPool.wait_for_task_completion(int(j.id))
 	_spin_jobs.erase(key)
-	if keep and not _spt.has(key):
+	if keep and not _spt.has(key) and j.out.img != null:
 		_spt[key] = _spin_tex(j.out.img, int(j.fw), int(j.fh), bool(j.hd))
 
 
@@ -845,6 +906,20 @@ static var _hd_jobs: Dictionary = {}     # key -> {id, out, img, file, fw, fh}, 
 static var _hd_pumped := -1
 
 
+## The frame after `frame` in its numbered sequence (move12_0 .. move12_5, round again), or `frame` when it stands alone.
+static func _next_frame(frames: Array, frame: int) -> int:
+	var n := String(frames[frame])
+	var base := n.rstrip("0123456789")
+	if base == n:
+		return frame
+	if frame + 1 < frames.size() and String(frames[frame + 1]).rstrip("0123456789") == base:
+		return frame + 1
+	var i := frame
+	while i > 0 and String(frames[i - 1]).rstrip("0123456789") == base and String(frames[i - 1]) != base:
+		i -= 1
+	return i
+
+
 static func _hd_ahead(key: String, spec: Dictionary, col: Color, frame: int, row: int) -> void:
 	hd_pump()
 	if _hd_drawn.has(key):
@@ -852,12 +927,16 @@ static func _hd_ahead(key: String, spec: Dictionary, col: Color, frame: int, row
 	if _hd_drawn.size() >= HD_DRAWN:
 		_hd_drawn.clear()
 	_hd_drawn[key] = true
-	for d in [1, -1, 2, -2]:
-		var r := posmod(row + d, 8)
-		var k2 := "%s|%s|%d|%d" % [String(spec.hd.file), col.to_html(), frame, r]
+	var due := [[frame, posmod(row + 1, 8)], [frame, posmod(row - 1, 8)], [frame, posmod(row + 2, 8)], [frame, posmod(row - 2, 8)]]
+	if bool(spec.get("cut", false)):   # G13 slice 7: a frame of a cut sheet is read from its file, so the next one of the sequence comes first
+		due.push_front([_next_frame(spec.frames, frame), row])
+	for q in due:
+		var fi: int = q[0]
+		var r: int = q[1]
+		var k2 := "%s|%s|%d|%d" % [String(spec.hd.file), col.to_html(), fi, r]
 		if _hdf.has(k2) or _hd_jobs.has(k2) or _hd_queued.has(k2):
 			continue
-		_hd_queue.append([k2, spec, col, frame, r])
+		_hd_queue.append([k2, spec, col, fi, r])
 		_hd_queued[k2] = true
 		if _hd_queue.size() > HD_QUEUE:
 			_hd_queued.erase(_hd_queue.pop_front()[0])
@@ -953,12 +1032,13 @@ static func unit_files(def: String) -> Array:
 	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
 	if spec.is_empty():
 		return []
-	var rels: Array = [String(spec.get("file", "")), String(spec.get("mask", ""))]
+	var cut := bool(spec.get("cut", false))   # G13 slice 7: its sheets are never read whole
+	var rels: Array = [] if cut else [String(spec.get("file", "")), String(spec.get("mask", ""))]
 	var h = spec.get("hd")
-	if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and int(spec.get("facings", 8)) == 8:
+	if hd_on and not cut and h is Dictionary and int(h.get("k", 0)) == 2 and int(spec.get("facings", 8)) == 8:
 		rels.append_array([String(h.get("file", "")), String(h.get("mask", ""))])
 	var sp12 := spin12_cols(def, spec, spec.get("frames", []))
-	if not sp12.is_empty():
+	if not sp12.is_empty() and not _spin_cut(sp12):
 		rels.append_array([String(sp12.get("file", "")), String(sp12.get("hd_file", "")) if hd_on else ""])
 	return rels
 
@@ -985,14 +1065,21 @@ static func decoding() -> bool:
 static func warm_unit(e: Dictionary, team_color: Color, anim_time: float) -> bool:
 	var def := String(e.get("def", ""))
 	var rels := unit_files(def)
-	if rels.is_empty():
+	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
+	var cut := bool(spec.get("cut", false))
+	if rels.is_empty() and not cut:
 		return true
 	if not sheets_ready(rels):
 		return false
-	var spec: Dictionary = _man.get("infantry", {}).get(def, _man.get("vehicles", {}).get(def, {}))
+	if (e.has("kits13") or e.has("design13")) and _look13().of(e) != "" and not _look13().ready(def, _look13().of(e), _density13(spec)):   # G13 slice 7
+		return false
 	var fi := maxi(0, unit_frame(e, spec, anim_time))
 	var srow := unit_sheet_row(facing_index(float(e.get("facing", 0.0))), int(spec.get("facings", 8)))
 	var h = spec.get("hd")
+	if cut and not hd_on:   # G13 slice 7: one small picture, made here
+		_sheet_sprite(spec, team_color, fi, srow)
+		_warm_spin(e, def, spec, fi, srow, anim_time, hd_on)
+		return true
 	if hd_on and h is Dictionary and int(h.get("k", 0)) == 2 and String(h.get("file", "")) != "" and int(spec.get("facings", 8)) == 8:
 		var key := "%s|%s|%d|%d" % [String(h.file), team_color.to_html(), fi, srow]
 		if not (_hdf.has(key) or _hd_jobs.has(key) or _hd_queued.has(key)):
@@ -1073,10 +1160,20 @@ static func _pf_work(rel: String, k8, out: Dictionary) -> void:
 	out["img"] = decode(rel, k8)
 
 
+## Waits for a worker task that may decode a packed texture, and serves the renderer meanwhile. In an exported build decode() takes the pixels
+## from a texture (Texture2D.get_image), and the renderer answers a worker only when the main thread lets it: a plain wait here never ended
+## (G13 slice 5, 2026-12-28; tests/test_packed_wait13.gd). Main thread, each task once.
+static func serve_task(id: int) -> void:
+	while not WorkerThreadPool.is_task_completed(id):
+		RenderingServer.force_sync()
+		OS.delay_usec(100)
+	WorkerThreadPool.wait_for_task_completion(id)
+
+
 ## Waits for the request of rel (once) and, when keep and the file is still not loaded, stores it in _imgs.
 static func _pf_land(rel: String, keep: bool) -> void:
 	var j: Dictionary = _pf_jobs[rel]
-	WorkerThreadPool.wait_for_task_completion(int(j.id))
+	serve_task(int(j.id))
 	_pf_jobs.erase(rel)
 	if keep and not _imgs.has(rel):
 		_imgs[rel] = j.out.img
@@ -1107,6 +1204,13 @@ static func _hd_start(key: String, spec: Dictionary, col: Color, frame: int, row
 	var h: Dictionary = spec.hd
 	var file := String(h.file)
 	var mf := String(h.get("mask", ""))
+	if bool(spec.get("cut", false)):   # G13 slice 7: the worker reads the one frame it needs
+		var def := file.get_file().get_basename().trim_suffix("@2x")
+		if not _hdf.has(key) and _cut13().has(def):
+			var o := {"img": null}
+			var t := WorkerThreadPool.add_task(_hd_cut_work.bind(spec, _cut13().index(def), frame, row, hd_tint_lut(col), o), false, "hd frame")
+			_hd_jobs[key] = {"id": t, "out": o, "img": _imgs.get(file), "file": file, "fw": int(spec.fw), "fh": int(spec.fh)}
+		return
 	if _hdf.has(key) or not _imgs.has(file) or (mf != "" and not _imgs.has(mf)):
 		return
 	var k := 2
@@ -1124,6 +1228,16 @@ static func _hd_start(key: String, spec: Dictionary, col: Color, frame: int, row
 	_hd_jobs[key] = {"id": id, "out": out, "img": img, "file": file, "fw": fw, "fh": fh}
 
 
+## Worker thread: as hd_frame for a cut sheet; writes only the pre-filled out["img"].
+static func _hd_cut_work(spec: Dictionary, idx: Dictionary, frame: int, row: int, lut: PackedByteArray, out: Dictionary) -> void:
+	var one: Image = _cut_scr.cell_work(spec, idx, lut, frame, row, 2)
+	if one != null:
+		if not _cut_scr.edged(idx):
+			_fix_alpha_edges(one)
+		one.generate_mipmaps()
+	out["img"] = one
+
+
 ## Worker thread: writes only the pre-filled out["img"].
 static func _hd_work(img: Image, m: Image, r: Rect2i, col: Color, lut: PackedByteArray, out: Dictionary) -> void:
 	out["img"] = hd_frame_image(img, m, r, col, lut)
@@ -1136,6 +1250,13 @@ static func hd_frame(spec: Dictionary, col: Color, frame: int, row: int) -> Imag
 	var k := 2
 	var fw := int(spec.fw)
 	var fh := int(spec.fh)
+	if bool(spec.get("cut", false)):   # G13 slice 7: a big sheet is read one frame at a time
+		var one: Image = _cut13().cell_image(spec, hd_tint_lut(col), frame, row, k)
+		if one != null:
+			if not _cut13().edged(_cut13().index(String(spec.file).get_file().get_basename())):
+				_fix_alpha_edges(one)
+			one.generate_mipmaps()
+			return one
 	var img := _image(String(h.file))
 	var nrows := int(spec.get("facings", 8))
 	if img == null or img.get_height() < fh * k * nrows or img.get_width() < (frame + 1) * fw * k:
@@ -1247,8 +1368,23 @@ static func hd_tint_lut(col: Color) -> PackedByteArray:
 	return lut
 
 
+static var _cut_scr = null
+static func _cut13():   # loaded late: cut13.gd names this script
+	if _cut_scr == null:
+		_cut_scr = load("res://presentation/art/cut13.gd")
+	return _cut_scr
+
+
 static func _sheet_sprite(spec: Dictionary, col: Color, frame: int, row: int, tinted := true) -> Dictionary:
 	var mask := String(spec.get("mask", "")) if tinted else ""
+	if bool(spec.get("cut", false)):   # G13 slice 7
+		var key := "%s|%s|%d|%d" % [String(spec.file), col.to_html() if tinted else "", frame, row]
+		if not _frames.has(key):
+			var one: Image = _cut13().cell_image(spec, tint_lut(col) if tinted else PackedByteArray(), frame, row, 1)
+			if one != null:
+				_frames[key] = ImageTexture.create_from_image(one)
+		if _frames.has(key):
+			return {"texture": _frames[key], "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1])), "flip_h": false}
 	var t := _frame(String(spec.file), mask, col, int(spec.fw), int(spec.fh), frame, row)
 	return {"texture": t, "offset": Vector2(-float(spec.pivot[0]), -float(spec.pivot[1])), "flip_h": false}
 
@@ -1313,6 +1449,11 @@ static func icon(id: String) -> Texture2D:
 	return tex
 
 
+## G13 slice 7: the icon of one unit, with the packages seen on it. icon() for everything without packages.
+static func icon_of(e: Dictionary) -> Texture2D:
+	return _look13().icon(String(e.def), e) if e.has("design13") else icon(String(e.def))
+
+
 static func _fit_icon(frame: Image) -> Texture2D:
 	var box := frame.get_used_rect()
 	if not box.has_area():
@@ -1328,7 +1469,7 @@ static func _fit_icon(frame: Image) -> Texture2D:
 
 ## Iso ellipse ring sized to `size_tiles` (footprint width in tiles); drawn centred on the entity.
 static func selection_ring(size_tiles: float) -> Texture2D:
-	var s := snappedf(clampf(size_tiles, 0.25, 6.0), 0.25)
+	var s := snappedf(clampf(size_tiles, 0.25, 8.0), 0.25)   # 8 (G13 slice 7): round the largest transport aircraft
 	if _rings.has(s):
 		return _rings[s]
 	var rx := maxf(9.0, s * 32.0 * 0.92)

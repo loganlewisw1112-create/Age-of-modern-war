@@ -274,10 +274,13 @@ func _draw_hatch(b: int, h: Dictionary, hm: Dictionary) -> void:
 			var shade := 1.0 - clampf(depth / 7.0, 0.0, 0.85)
 			var mod := Color(shade, shade, shade)
 			RailView13._cut(self, tex, Rect2(Vector2.ZERO, tex.get_size()), Rect2(at, tex.get_size()), win, func(_q: Vector2) -> Color: return mod, bool(spr.get("flip_h", false)))
+			if spr.has("kit"):   # slice 7: its packages
+				var kt: Texture2D = spr.kit.texture
+				RailView13._cut(self, kt, Rect2(Vector2.ZERO, kt.get_size()), Rect2(at - (spr.offset as Vector2) + (spr.kit.offset as Vector2), kt.get_size()), win, func(_q: Vector2) -> Color: return mod)
 
 
 static func _as_unit(u: Dictionary, lift: Dictionary) -> Dictionary:
-	return {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": -PI * 0.5 if lift.up else PI * 0.5}
+	return {"id": int(u.id), "def": String(u.def), "kind": "unit", "facing": -PI * 0.5 if lift.up else PI * 0.5, "kits13": u.get("kits13", "")}
 
 
 func _sprite(name: String, frame: int, o: Vector2) -> void:

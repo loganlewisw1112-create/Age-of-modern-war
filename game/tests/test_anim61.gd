@@ -5,6 +5,7 @@ const AC = preload("res://presentation/art/art_catalog.gd")
 const BatchArt = preload("res://presentation/view/batch_art.gd")
 const Motion = preload("res://presentation/view/motion.gd")
 const EL = preload("res://presentation/view/entity_layer.gd")
+const Cut13 = preload("res://presentation/art/cut13.gd")
 
 const SET := ["walk_0", "walk_1", "walk_2", "walk_3", "walk_4", "walk_5", "run_0", "run_1", "run_2", "run_3",
 	"run_4", "run_5", "crouch", "prone", "crawl_0", "crawl_1", "fire_s", "fire_c", "fire_p", "reload_0", "reload_1",
@@ -63,10 +64,14 @@ func test_split_atlas_blocks() -> void:
 	var widest := 0
 	var mirrored := 0
 	var nveh := 0
+	var ncut := 0
 	for grp in [["inf", inf], ["veh", veh]]:
 		var g: String = grp[0]
 		for def in (grp[1] as Dictionary):
 			if (grp[1][def] as Dictionary).has("g10"):
+				continue
+			if Cut13.has(def):   # G13 slice 7: never in an atlas; test_art_upgrade13 test_same_pixels compares every frame of these with the sheet
+				ncut += 1
 				continue
 			var s: Dictionary = ba._unit_spec(def)
 			var blk: Dictionary = s.get("blk", {})
@@ -106,9 +111,13 @@ func test_split_atlas_blocks() -> void:
 	check(nb1 <= nb0 * 0.65, "anim61 frame memory at least 35% lower than the ANIMA61-2 / ANIMB61 upload")
 	check(widest <= 2046, "no packed sheet needs a wide atlas page (%d px)" % widest)
 	# pixel exactness: block B (untinted) holds the sheet's cropped frames; mirrored rows flip; nothing opaque cropped
+	print("ANIM61 vehicles in the atlas %d, cut into single pictures %d" % [nveh, ncut])
+	check(nveh > 0, "vehicles packed into the atlas: %d" % nveh)
+	var ncmp := 0
 	for def in ["rifleman", "a_hmg_team", "mbt", "a_attack_heli", "a_patrol_boat"]:
-		if not (inf.has(def) or veh.has(def)):
+		if not (inf.has(def) or veh.has(def)) or Cut13.has(def):
 			continue
+		ncmp += 1
 		var s: Dictionary = ba._unit_spec(def)
 		var simg: Image = BatchArt.split_image(String(s.file), "", Color.WHITE, s)
 		if not check(simg != null, "%s packed image" % def):
@@ -143,6 +152,7 @@ func test_split_atlas_blocks() -> void:
 			ba.frame_src(c, int(s.v61.bank_r), 0)
 			check(a == ba.out_src, "%s mirrored bank_l row 2 = bank_r row 0 cell (roll flips)" % def)
 		print("ANIM61 %s mirror overlap row0->row2 (col 0): %.2f mirrored=%s" % [def, BatchArt.mirror_iou(raw, fw, fh), str(lay.mirror)])
+	check(ncmp > 0, "packed units compared with their sheets: %d" % ncmp)
 
 
 func test_facing_turn_and_offset_bound() -> void:
@@ -500,6 +510,21 @@ func test_cache_for_many_teams_keeps_frames_in_place() -> void:
 		var s: Dictionary = ba._unit_spec(def)
 		if (s.get("blk", {}) as Dictionary).is_empty():
 			continue
+		if Cut13.has(def):   # G13 slice 7: a cut unit has no atlas page: its frame tables must be the same for every team and build
+			var ref: Array = []
+			for ti in teams.size():
+				for rep in 2:
+					var cc: Array = ba.cache_unit({"def": def, "owner": ti, "id": 1}, teams[ti], "t%d_%d" % [ti, rep])
+					var one := [cc[38], cc[39], cc[40]]
+					var set_no: int = (int(cc[33]) - Cut13.PAGE) / Cut13.COLS
+					check(set_no >= 0 and set_no < ba.cut.sets.size() and String(ba.cut.sets[set_no].def) == def, "%s team %d: its pages are its own pictures" % [def, ti])
+					check((cc[38] as PackedVector2Array).size() == int(s.n) * 8, "%s team %d: a place for every frame and heading" % [def, ti])
+					if ref.is_empty():
+						ref = one
+					else:
+						check(one == ref, "%s team %d build %d: same in-page frame offsets as the first build" % [def, ti, rep])
+			tested += 1
+			continue
 		var first := PackedVector2Array()
 		for ti in teams.size():
 			for rep in 2:  # the same team twice = a cache rebuild
@@ -517,4 +542,4 @@ func test_cache_for_many_teams_keeps_frames_in_place() -> void:
 				else:
 					check(rel == first, "%s team %d build %d: same in-page frame offsets as the first build" % [def, ti, rep])
 		tested += 1
-	check(tested >= 1, "at least one split sheet tested")
+	check(tested == 2, "both split sheets tested (%d)" % tested)

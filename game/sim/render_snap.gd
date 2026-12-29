@@ -21,6 +21,7 @@ const Sq7D = preload("res://sim/systems/sq7_display.gd")   # G7 PERF7E: unhashed
 const DroneBay7 = preload("res://sim/systems/drone_bay7.gd")   # G7 DRONEBAY7 CR 5833: bay drones drawn at the launch-deck height
 const Traverse7 = preload("res://sim/systems/traverse7.gd")   # G7 TURRET7B CR 6354 (13.9c-30): simulated turret bearings for the display
 const Coalition10 = preload("res://sim/systems/coalition10.gd")  # G10: doctrine board for Coalition matches
+const CS7 = preload("res://sim/systems/content13_s7.gd")
 const FLAG_MOVING := 1
 const FLAG_FIRING := 2
 const FLAG_AIR := 4
@@ -134,6 +135,10 @@ static func build(w) -> void:
 	var st_reused := 0
 	var st_tb := 0
 	var tr_on: bool = Traverse7.enabled
+	var d13_on: bool = w.sys_state.has("design13")   # G13 slice 7: vehicles with packages
+	var look13 := {}
+	var look_old: Dictionary = cache.get("snap_look13", {})
+	var look_new := {}
 	var wnd: Dictionary = {}  # G7 (WOUND7 CR render_snap_wounds): {id: Wounds.render_entry(e)} for wounded / panicking / in-care units (_wnd)
 	for e: Dictionary in w.entities.values():
 		var id: int = e.id
@@ -245,6 +250,8 @@ static func build(w) -> void:
 					_g7_entry(g7u, id)["s7"] = s7b
 			if "tf" in e:   # G7 TURRET7B CR 6354 (13.9c-30): turret bearing (world rad) the separate turret is drawn on
 				_g7_entry(g7u, id)["tb"] = Traverse7.bearing(w, e, int(w.tick))
+			if d13_on and (e.has("design13") or fl & FLAG_SLUNG or dname.begins_with("a_anvil_dropship")):
+				_look13_unit(e, id, fl, g5, look_old, look_new, look13)
 			ids[n] = id
 			pos[n] = p
 			prev[n] = pp
@@ -340,6 +347,9 @@ static func build(w) -> void:
 		# PackedByteArray refs (copy-on-write): terrain changes only via bridge / fire events
 		"terrain": w.map.get("terrain", PackedByteArray()), "biome": w.map.get("biome", PackedByteArray()),
 	}
+	if d13_on:
+		cache["snap_look13"] = look_new
+		snap["kits13"] = look13   # {unit id: kits seen on its hull ("plates|mast")}, -1 - id = on what hangs under carrier id
 	if w.sys_state.has("ugv13"):
 		snap["ugv13"] = SimWorld.Ugv13.snapshot(w)   # G13 slice 8: link state, line progress
 	var phase := String(w.sys_state.get("tod71", {}).get("phase", "day"))
@@ -388,6 +398,8 @@ static func build(w) -> void:
 				var apron: Vector2 = lift.points[index] if lift.up else unit.pos
 				vehicles.append({"id": unit.id, "def": unit.def, "kind": "unit", "apron": apron,
 					"hp": unit.get("hp", 1), "max_hp": unit.get("max_hp", 1)})   # B-333: a damaged carrier looks damaged on the lift
+				if unit.has("design13"):
+					vehicles[-1]["kits13"] = look13(unit)
 			shafts.append({"id": id, "opening": opening, "travel": travel, "vehicles": vehicles,
 				"phase": lift.phase, "ticks": lift.ticks, "up": lift.up, "travel_ticks": int(lift.get("travel", SimWorld.Understrike11.TRAVEL_TICKS)),
 				"powered": SimWorld.Understrike11.bunker_has_power(w, entrance)})
@@ -415,6 +427,8 @@ static func build(w) -> void:
 							if int(vehicle.id) == int(job.borer):
 								cutter["def"] = String(vehicle.def)
 								cutter["id"] = int(vehicle.id)
+								if vehicle.has("design13"):
+									cutter["kits13"] = look13(vehicle)
 						cutter["done"] = 1.0 - float(job.ticks) / maxf(1.0, float(job.get("total", job.ticks)))
 					exits.append(cutter)
 		snap["understrike_exits"] = exits
@@ -432,6 +446,45 @@ static func build(w) -> void:
 		snap["g71"] = g71
 	snap["build_us"] = Time.get_ticks_usec() - t0
 	store(w, snap)
+
+
+const LOOK13_SLOTS := ["armour", "front", "branch", "top"]   # in the order they are drawn
+
+
+## G13 slice 7: the packages of a unit that are seen on its hull, as one text in drawing order ("plates|mast"); "" = none. What is not seen from
+## outside (engine, optics, repair kit) stays out: the snapshot serves every side.
+static func look13(unit: Dictionary) -> String:
+	if not unit.has("design13"):
+		return ""
+	var packs: Dictionary = unit.design13.packs
+	var out := PackedStringArray()
+	for slot in LOOK13_SLOTS:
+		if packs.has(slot) and CS7.is_seen(String(packs[slot])):
+			out.append(String(packs[slot]))
+	return "|".join(out)
+
+
+## Fills look for one unit and for what hangs under it. old / new: unit id -> [its package dictionary, text]; a refit puts a new dictionary on the unit.
+static func _look13_unit(e: Dictionary, id: int, fl: int, g5: Dictionary, old: Dictionary, new: Dictionary, look: Dictionary) -> void:
+	if e.has("design13"):
+		var r = old.get(id)
+		if r == null or not is_same(r[0], e.design13.packs):
+			r = [e.design13.packs, look13(e)]
+		new[id] = r
+		if r[1] != "":
+			look[id] = r[1]
+	var hung = null
+	if fl & FLAG_SLUNG:   # the drawer shows the first vehicle of the sling
+		for x in e.cargo:
+			if x is Dictionary and String(x.get("def", "")) == String(g5.sling[id][0]):
+				hung = x
+				break
+	elif String(e.def).begins_with("a_anvil_dropship"):
+		hung = SimWorld.Anvil13.load_of(e)
+	if hung is Dictionary and hung.has("design13"):
+		var k := look13(hung)
+		if k != "":
+			look[-1 - id] = k
 
 
 ## G7.1 (SWARMNAT71-1, ORCH task for wave 2): one generic snapshot hook. A system registers a display provider once

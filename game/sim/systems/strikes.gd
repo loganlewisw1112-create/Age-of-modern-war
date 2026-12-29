@@ -404,7 +404,7 @@ static func _impact(w: SimWorld, fid: int, src: int, at: Vector2, s: Dictionary)
 			continue
 		var s2 := s.duplicate()
 		s2.damage = float(s.damage) * (1.0 - 0.5 * clampf(float(it[1]) / rad, 0.0, 1.0))
-		Damage.apply_hit(w, shooter, t, s2, true)
+		Damage.apply_hit(w, shooter, t, SimWorld.Design13.hit(w, shooter, s2, t), true)   # G13 slice 7: packages of a design
 	return list.size()
 
 

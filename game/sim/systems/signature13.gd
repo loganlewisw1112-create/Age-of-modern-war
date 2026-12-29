@@ -97,7 +97,7 @@ static func reaches(w: SimWorld, link: Dictionary, cells: Array) -> Array:
 	rest.erase("bore")
 	rest.erase("lining")
 	var others: Array = SimWorld.Network13.Raids13._signature_cells(w, rest)
-	var r := reach(String(unit.def), mode_of(unit))
+	var r := SimWorld.Design13.reach(unit, reach(String(unit.def), mode_of(unit)))   # slice 7: Quiet Running
 	return cells.map(func(i): return maxf(float(r * r) / 10000.0, base if others.has(i) else 0.0))
 
 
@@ -133,7 +133,7 @@ static func tick(w: SimWorld) -> void:
 static func _listen(w: SimWorld, entrance: Dictionary, floor: Dictionary, sides: Dictionary) -> void:
 	var job: Dictionary = floor.boring
 	var unit := _worker(entrance, job)
-	var r := LINK_REACH * 100 if unit.is_empty() else reach(String(unit.def), mode_of(unit))   # plain drilling crews: as a trip in a link
+	var r := LINK_REACH * 100 if unit.is_empty() else SimWorld.Design13.reach(unit, reach(String(unit.def), mode_of(unit)))   # plain drilling crews: as a trip in a link
 	var at := Vector2(job.cell) + Vector2(0.5, 0.5)
 	for fid in _sorted(sides):
 		if int(fid) == int(entrance.owner) or w.is_ally(int(fid), int(entrance.owner)) or not w.is_visible(int(fid), at):
@@ -209,7 +209,7 @@ static func card(w: SimWorld, unit: Dictionary) -> Dictionary:
 		return {}
 	var def_id := String(unit.def)
 	return {"mode": mode_of(unit), "working": working(w, unit), "repair": repair_hold(w, unit), "modes": ORDER.map(func(mode): return {"mode": mode, "name": MODES[mode].name,
-		"speed": int(MODES[mode].speed) * BorerParts13.rate(unit) / 100, "reach": reach(def_id, mode) / 100.0, "on": mode_of(unit) == mode, "error": mode_error(unit, mode)})}
+		"speed": int(MODES[mode].speed) * BorerParts13.rate(unit) / 100, "reach": SimWorld.Design13.reach(unit, reach(def_id, mode)) / 100.0, "on": mode_of(unit) == mode, "error": mode_error(unit, mode)})}
 
 
 ## It bores a link, lines one or bores an exit now.

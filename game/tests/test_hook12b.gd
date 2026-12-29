@@ -361,8 +361,14 @@ static func _ochre_px(c: Color) -> bool:   # the hoist drum at the boom end (OCH
 	return c.a8 >= 128 and c.r > 0.25 and c.g > 0.72 * c.r and c.g < 0.92 * c.r and c.b > 0.3 * c.r and c.b < 0.55 * c.r
 
 
-## Per sheet row k of column j: [open cabin px, drum px, litter px, core px].
-func _px(img: Image, fw: int, fh: int, j: int) -> Array:
+## The open cabin of the redrawn Hook (G13 slice 7): its dark (26, 28, 28) seen through the turning rotor disc, (61, 65, 63), or through a
+## blade, (52, 56, 54).
+static func _cabin_px(c: Color) -> bool:
+	return c.a8 == 255 and c.r8 >= 50 and c.r8 <= 64 and c.g8 - c.r8 >= 3 and c.g8 - c.r8 <= 5 and c.b8 - c.r8 >= 1 and c.b8 - c.r8 <= 3
+
+
+## Per sheet row k of column j: [open cabin px (where column j0, the door shut, shows the hull), drum px, litter px, core px].
+func _px(img: Image, fw: int, fh: int, j: int, j0: int) -> Array:
 	var out: Array = []
 	for k in 8:
 		var y0 := ArtCatalog.unit_sheet_row(k, 8) * fh
@@ -372,7 +378,7 @@ func _px(img: Image, fw: int, fh: int, j: int) -> Array:
 				var c := img.get_pixel(j * fw + x, y0 + y)
 				if c.a8 < 128:
 					continue
-				if c.r8 == 26 and c.g8 == 28 and c.b8 == 28:
+				if _cabin_px(c) and _lum(img.get_pixel(j0 * fw + x, y0 + y)) > _lum(c) + 0.08:
 					n[0] += 1
 				if _ochre_px(c):
 					n[1] += 1
@@ -394,17 +400,19 @@ func test_door_arm_and_litter_show_in_every_hoist_row() -> void:
 	var spec: Dictionary = sh[0]
 	var bad: Array = []
 	var tab: Array = []
+	var least := 1 << 20
 	for i in VA.HOIST12_N:
 		var j := (spec.frames as Array).find("hoist12_%d" % i)
 		if not check(j >= 0, "frame hoist12_%d" % i):
 			return
-		var P := _px(sh[1], int(spec.fw), int(spec.fh), j)
+		var P := _px(sh[1], int(spec.fw), int(spec.fh), j, (spec.frames as Array).find("hoist12_0"))
 		tab.append(P)
 		if i < 1 or i > 12:
 			continue
 		for k in H.HOIST12_SEEN:
 			var n: Array = P[k]
-			if int(n[0]) < 3:
+			least = mini(least, int(n[0]))
+			if int(n[0]) < 30:
 				bad.append("f%d r%d door %d" % [i, k, n[0]])
 			# the arm: the hoist drum at the boom end shows when the boom is out and no cable hangs from it (frames 1 and
 			# 11); while the litter is low the drum sits behind the cable leaving it, and the cable shows from the head
@@ -419,7 +427,7 @@ func test_door_arm_and_litter_show_in_every_hoist_row() -> void:
 	for k in 8:
 		line.append("r%d door %d drum %d litter %d" % [k, tab[6][k][0], tab[6][k][1], tab[6][k][2]])
 	print("HOOK12B frame 6 per row: %s" % str(line))
-	print("HOOK12B hoist rows bad=%s" % str(bad))
+	print("HOOK12B hoist rows bad=%s, smallest door %d px" % [str(bad), least])
 	check(bad.is_empty(), "door, arm and litter show in rows %s: %s" % [str(H.HOIST12_SEEN), str(bad.slice(0, 8))])
 
 
@@ -429,6 +437,7 @@ static func _lum(c: Color) -> float:
 
 ## 5. The cable reads over dark and light ground: a light core (HOOK12_CORE) with a dark edge; over dark ground (lum
 ## 0.12) the core stands out, over light ground (lum 0.72) the edge does; it stays thin (core 1 px across) and bows.
+## Where it hangs before the hull itself, the hull beside it is the darker part.
 func test_cable_reads_over_dark_and_light_ground() -> void:
 	var sh := _sheet()
 	if not check(sh.size() == 2, "Hook sheet loads"):
@@ -458,6 +467,8 @@ func test_cable_reads_over_dark_and_light_ground() -> void:
 					var r := img.get_pixel(j * fw + x + 1, y0 + y) if x + 1 < fw else Color(0, 0, 0, 0)
 					if (l.a8 == 255 and _lum(l) < 0.3) or (r.a8 == 255 and _lum(r) < 0.3):
 						edged += 1
+					elif l.a8 == 255 and r.a8 == 255 and minf(_lum(l), _lum(r)) < _lum(c) - 0.3:
+						edged += 1   # G13 slice 7: before the grey hull there is no ground to stand out from, and no outline is drawn
 					if r.a8 == 255 and r.r8 == RV.HOOK12_CORE.r8 and r.g8 == RV.HOOK12_CORE.g8 and r.b8 == RV.HOOK12_CORE.b8:
 						wide += 1
 			stats.append([f, k, core, edged, xs.size()])

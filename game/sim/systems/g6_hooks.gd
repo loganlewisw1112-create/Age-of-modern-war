@@ -33,13 +33,15 @@ static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictiona
 	return Elevation.defence_mult(w, src, t) * Fieldworks.cover_mult(w, src, s, t) \
 		* Garrison.protect_mult(w, src, s, t) * Loadouts.armor_mult(w, src, s, t) \
 		* MachineG6.shield_mult(w, src, s, t) * Counterdrone.damage_mult(w, src, s, t) * Apc7.damage_mult(w, src, s, t) 		* Sonar.torpedo_mult(w, src, s, t) * WallWalk7.defence_mult(w, src, t) * Sentinels7.damage_mult(w, src, s, t) \
-		* Catalog12.front_wall_mult(w, src, s, t) * Ugv13.Tech13.damage_mult(w, src, s, t) * SimWorld.Jugg13.damage_mult(w, src, s, t)
+		* Catalog12.front_wall_mult(w, src, s, t) * Ugv13.Tech13.damage_mult(w, src, s, t) * SimWorld.Jugg13.damage_mult(w, src, s, t) \
+		* (SimWorld.Design13.damage_mult(w, src, s, t) if t.has("design13") else 1.0)   # G13 slice 7: its packages
 
 
 ## Shooter-side accuracy factor for src firing at t.
 static func accuracy_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
 	return Companies.cohesion_acc(w, src) * Loadouts.acc_mult(w, src) \
-		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src) * SimWorld.Jugg13.acc_mult(w, src)
+		* Callins.designated_mult(w, src, t) * Auras.acc_mult(w, src) * Airdef.acc_mult(w, src, s, t) * Ugv13.acc_mult(w, src) * SimWorld.Jugg13.acc_mult(w, src) \
+		* (SimWorld.Design13.accuracy_mult(w, src) if src.has("design13") else 1.0)   # G13 slice 7: Better Optics
 
 
 ## Weapon range factor for src (acquisition and fire, GDScript and native paths).
@@ -57,7 +59,8 @@ static func sight_bonus(w: SimWorld, e: Dictionary) -> float:
 	if (active(w) & G6_SIGHT) == 0:
 		return 0.0
 	var b := Elevation.sight_bonus(w, e) if w.map.has("height") else 0.0
-	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e) + Ugv13.sight_bonus(w, e)
+	return b + Callins.sight_bonus(w, e) + WallWalk7.sight_bonus(w, e) + Ugv13.sight_bonus(w, e) \
+		+ (SimWorld.Design13.sight_bonus(w, e) if e.has("design13") else 0.0)   # G13 slice 7: Sensor Mast
 
 
 ## True when a shot from src at t (resolving at `at`) is lost: a CIWS shoots down a shell / rocket, or a jam field
@@ -118,7 +121,7 @@ static func active(w: SimWorld) -> int:
 		m |= G6_RANGE
 	if WallWalk7.any(w):   # G7 WALL7: soldiers on the facility wall top get range / sight
 		m |= G6_RANGE | G6_SIGHT
-	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty() or Ugv13.swarms(w):
+	if not (ss.get("callins", {}).get("aerostats", {}) as Dictionary).is_empty() or Ugv13.swarms(w) or SimWorld.Design13.sees(w):
 		m |= G6_SIGHT
 	var eng := not (ss.get("engineering", {}).get("active", []) as Array).is_empty()
 	if eng or int(ss.get("sonar", {}).get("n_sub", 0)) > 0:
@@ -188,3 +191,5 @@ static func on_destroyed(w: SimWorld, e: Dictionary) -> void:
 	Exo.on_destroyed(w, e)
 	Companies.on_destroyed(w, e)
 	MachineG6.on_destroyed(w, e)
+	if e.has("design13"):
+		SimWorld.Design13.on_destroyed(w, e)   # G13 slice 7: one mast or kit less

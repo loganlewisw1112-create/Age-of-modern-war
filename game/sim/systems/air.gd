@@ -1234,7 +1234,7 @@ static func _strike(w: SimWorld, e: Dictionary, f: Dictionary, d: Dictionary) ->
 		var s := {"cls": String(pl.get("class", "artillery")), "damage": float(pl.get("damage", 0)), "weapon": ""}
 		if id != tid and spl > 0.0:
 			s.damage = float(s.damage) * (1.0 - 0.5 * clampf(Vector2(t.pos).distance_to(c) / spl, 0.0, 1.0))
-		Damage.apply_hit(w, e, t, s, true)
+		Damage.apply_hit(w, e, t, SimWorld.Design13.hit(w, e, s, t), true)   # G13 slice 7: packages of a design
 	e.ammo = maxi(0, int(e.get("ammo", 1)) - 1)
 	Airfield.on_impact(w, pl, c)
 	w.emit("AirStrike", {"id": int(e.id), "owner": int(e.owner), "pos": c, "hits": hit.size()})

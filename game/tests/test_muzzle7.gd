@@ -12,6 +12,7 @@ const Muzzle = preload("res://presentation/art/muzzle_g61.gd")
 const FxView = preload("res://tests/test_view5.gd").FxView
 const H = preload("res://tests/test_machine_g6.gd")
 const G5Art = preload("res://presentation/art/g5_art.gd")
+const Turret13 = preload("res://presentation/view/turret13.gd")
 const OPAQUE := 160
 
 
@@ -222,11 +223,80 @@ func test_flash_on_the_drawn_barrel_and_barrels_alternate() -> void:
 	# tank: no motion layer -> drawn at its sim point; the flash is the turret barrel tip toward the target, far from
 	# the hull centre (the old fallback was a guessed height above the centre)
 	var m: Array = fx.muzzle_point({"shooter": 1, "target": -1, "weapon": "tank_cannon"}, Vector2(5, 5), Vector2(9, 5), "cannon")
-	var tt: Array = Muzzle.unit_tips("mbt", "t", 0)
+	var tt: Array = Turret13.tips("mbt", 0, 0)   # G13 slice 7: the redrawn turret stands on its ring; its sheet carries the barrel ends
 	check(bool(m[2]), "mbt uses its measured barrel tip")
-	check_eq(m[0], fx._w2s(Vector2(5, 5)) + tt[0], "mbt flash = drawn anchor + turret-sheet tip of the aim row")
+	check_eq(m[0], fx._w2s(Vector2(5, 5)) + tt[0], "mbt flash = drawn anchor + ring + turret-sheet tip of the aim row")
 	check((m[0] - m[1]).length() > 20.0, "the flash is at the gun's end, not the hull centre (%s)" % str(m[0] - m[1]))
 	fx.free()
+
+
+## G13 slice 7: the redrawn turrets (mbt, ifv). In every aim row the flash point lies on the end of the barrel the turret sheet draws, in the
+## normal and in the hi-def picture: a drawn pixel within 1 px, and no more than 3 px of the barrel beyond it (the point is the middle of the
+## muzzle; seen from behind, the upper half of its face lies further out). The measured table (muzzle7.json) names the same point.
+func test_redrawn_turrets_flash_at_the_barrel_end() -> void:
+	var veh: Dictionary = ArtCatalog.manifest().get("vehicles", {})
+	for id in ["mbt", "ifv"]:
+		var t13: Dictionary = Turret13.of(id)
+		check(not t13.is_empty() and bool(t13.own), "%s has its own turning turret" % id)
+		if t13.is_empty():
+			continue
+		var sh: Dictionary = veh[t13.sheet]
+		var col := (sh.frames as Array).find("turret")
+		for k: int in [1, 2]:
+			var img: Image = ArtCatalog._image(String(sh.file if k == 1 else sh.hd.file))
+			for aim in 8:
+				var q: Vector2 = Turret13.tips(id, aim, 0)[0] - (t13.ring[0] as PackedVector2Array)[0]   # from the ring, as the turret is drawn
+				var end := _barrel_end(img, sh, k, col, aim, q)
+				check(end[0] <= 1.0, "%s x%d aim %d: a drawn pixel at the flash point (%.2f px away)" % [id, k, aim, end[0]])
+				check(end[1] <= 3.0, "%s x%d aim %d: the barrel ends there, %.2f px of it beyond" % [id, k, aim, end[1]])
+		for r in 8:
+			var a: Vector2 = Turret13.tips(id, r, r)[0]
+			var b: Array = Muzzle.unit_tips(id, "t", r)
+			check(b.size() == 1 and maxf(absf(a.x - b[0].x), absf(a.y - b[0].y)) <= 0.5, "%s row %d: the measured table has the same point (%s, %s)" % [id, r, a, b])
+
+
+## Of point q (px from the pivot) in one cell of a sheet drawn k times: [distance in px to the nearest drawn pixel, how far
+## (px, up to 7) the drawn barrel goes on beyond q along its direction].
+func _barrel_end(img: Image, sh: Dictionary, k: int, col: int, row: int, q: Vector2) -> Array:
+	var cell := Vector2i(int(sh.fw), int(sh.fh)) * k
+	var o := Vector2i(col, row) * cell
+	var p: Vector2 = (Vector2(float(sh.pivot[0]), float(sh.pivot[1])) + q) * k
+	var near := INF
+	var beyond := 0.0
+	var u := q.normalized()
+	for y in range(maxi(0, int(p.y) - 8 * k), mini(cell.y, int(p.y) + 8 * k)):
+		for x in range(maxi(0, int(p.x) - 8 * k), mini(cell.x, int(p.x) + 8 * k)):
+			if img.get_pixel(o.x + x, o.y + y).a <= 0.6:
+				continue
+			var v := (Vector2(x + 0.5, y + 0.5) - p) / k
+			near = minf(near, v.length())
+			var f := v.dot(u)
+			if f < 7.0 and absf(v.dot(u.orthogonal())) < 1.0:
+				beyond = maxf(beyond, f)
+	return [near, beyond]
+
+
+## G13 slice 7: the redrawn aircraft with the same weapon under both wings shoot from both sides in turn, a helicopter whose body hides
+## the far pod (all rows but 1 and 5) from the near one; the beam of the laser tank leaves the lens on its roof mount, not the hull.
+func test_redrawn_weapons_carry_the_flash() -> void:
+	var one := 0
+	for id in ["a_attack_heli", "a_cg_watch_rotor", "a_strike_jet", "a_interceptor", "a_falcon", "a_stormwing"]:
+		for r in 8:
+			var t: Array = Muzzle.unit_tips(id, "stand", r)
+			if r != 1 and r != 5 and id in ["a_attack_heli", "a_cg_watch_rotor"]:
+				# the manifest has the pod of the +y side: the near one in rows 6, 7 and 0; in 2, 3 and 4 it is the other, lower on the screen
+				var p: Array = ArtCatalog.manifest().vehicles[id].anim61.muzzle[r]
+				var a := Vector2(p[0], p[1])
+				var ok: bool = t.size() == 1 and (t[0].distance_to(a) < 3.0 if r in [6, 7, 0] else (t[0].distance_to(a) > 9.0 and t[0].y > a.y + 4.0))
+				check(ok, "%s row %d: the near pod only %s, +y pod %s" % [id, r, t, a])
+				one += 1
+				continue
+			check_eq(t.size(), 2, "%s row %d: a weapon on each side" % [id, r])
+			if t.size() == 2:
+				check((t[0] as Vector2).distance_to(t[1]) > 12.0, "%s row %d: the two are a wing apart %s" % [id, r, t])
+	check_eq(one, 12, "helicopter views with one pod looked at")
+	for r in 8:
+		check((Muzzle.unit_tips("a_laser_tank", "stand", r)[0] as Vector2).y < -24.0, "laser tank row %d: at the height of the lens" % r)
 
 
 func test_pose_selects_the_pose_tip() -> void:
@@ -289,13 +359,6 @@ func test_view_never_writes_the_sim() -> void:
 const ApcGun7 = preload("res://presentation/view/apc_gun7.gd")
 
 
-class _ArtStub:
-	extends RefCounted
-	func turret_src(tt: Dictionary, _team: Color, _ck: String) -> Array:
-		var pv: Array = tt.get("pivot", [0, 0])
-		return [3, Vector2.ZERO, int(tt.fw), int(tt.fh), -Vector2(float(pv[0]), float(pv[1]))]
-
-
 class _MvStub:
 	extends RefCounted
 	var _world = {"entities": {}}
@@ -303,14 +366,18 @@ class _MvStub:
 		return true
 
 
+## The entity layer as the gun layer uses it; the pictures are the game's own (G13 slice 7: hi-def guns, Turret13.part).
 class _ElStub:
 	extends RefCounted
-	var art = _ArtStub.new()
+	const BatchArt = preload("res://presentation/view/batch_art.gd")
+	var art = BatchArt.new()
 	var mv = _MvStub.new()
 	var apc_gun7 = ApcGun7.new()
 	var motion = null
 	var drawn7: Dictionary = {}
 	var _post: Dictionary = {}
+	func _proxy(id: int, dname: String, ow: int, facing: float, _fl: int) -> Dictionary:
+		return {"id": id, "kind": "unit", "def": dname, "owner": ow, "facing": facing}
 
 
 class _FxViewEl:
@@ -331,6 +398,34 @@ func _gun_frames(el, id: int, dn: String, face: float, t0: float, secs: float) -
 	return t
 
 
+## The sheet column drawn by sprite sp (gun id key, aim row): the one whose picture has the same place.
+func _col_drawn(el, d: Dictionary, sp: Array, row: int) -> String:
+	for i in (d.sheet.frames as Array).size():
+		var p: Array = Turret13.part(el, d.id, -99, 0, 0.0, i, row, Color.WHITE, "x")
+		if p.size() == 4 and int(p[0]) == int(sp[0]) and p[1] == sp[1]:
+			return String(d.sheet.frames[i])
+	return ""
+
+
+## The two-gun carrier the gun layer was written for (G7: a pod in front and one behind): no unit is drawn with two guns since G13 slice 7, the rules
+## (alternating, blind arcs, the long way round) stay tested on the redrawn gun put on the old two mounts, and twin barrels on the old twin tips.
+const POD_FRONT := [[9.2, -17.94], [-4.58, -16.45], [-9.2, -17.94], [-13.01, -22.54], [-9.2, -27.14], [4.58, -28.63], [9.2, -27.14], [13.01, -22.54]]
+const POD_REAR := [[-12.96, -32.06], [11.99, -32.37], [19.04, -29.02], [22.63, -20.39], [12.96, -13.02], [-11.99, -12.71], [-19.04, -16.06], [-22.63, -24.69]]
+
+
+func _anchors(rows: Array) -> PackedVector2Array:
+	var o := PackedVector2Array()
+	for p in rows:
+		o.append(Vector2(p[0], p[1]))
+	return o
+
+
+func _two_pods(g) -> void:
+	var d: Dictionary = (g.def_of("g7_cn_strike_apc") as Dictionary).duplicate()
+	d["m"] = [{"anchor": _anchors(POD_FRONT), "travel": 0.0, "blind": PI, "blind_w": 0.42}, {"anchor": _anchors(POD_REAR), "travel": PI, "blind": 0.0, "blind_w": 0.42}]
+	g._defs["g7_cn_strike_apc"] = d
+
+
 func test_apc_gun_overlays() -> void:
 	var veh: Dictionary = ArtCatalog.manifest().get("vehicles", {})
 	var g := ApcGun7.new()
@@ -340,41 +435,84 @@ func test_apc_gun_overlays() -> void:
 		check(not d.is_empty(), "%s has gun overlay data" % dn)
 		if d.is_empty():
 			continue
-		var strike := String(dn).contains("strike")
-		check_eq((d.m as Array).size(), 2 if strike else 1, "%s mounts (strike: front + rear pod; tactical: RWS)" % dn)
+		# G13 slice 7: the approved pictures have one roof gun with one barrel each (strike: 30 mm turret, tactical: remote machine gun)
+		check_eq((d.m as Array).size(), 1, "%s mounts (strike: gun turret; tactical: RWS)" % dn)
+		check(float(d.m[0].blind_w) == 0.0 and float(d.m[0].travel) == 0.0, "%s: travels forward, no blind arc" % dn)
 		check_eq((d.tips as Array).size(), 16, "%s 16 aim steps" % dn)
-		check_eq((d.tips[5] as Array).size(), 1 if strike else 2, "%s barrels per gun" % dn)
+		for j in 16:
+			var st: Array = d.sheet.g7.tips16[j]
+			check(st.size() == 1 and (d.tips[j] as Array).size() == 1 and (d.tips[j][0] as Vector2).is_equal_approx(Vector2(st[0][0], st[0][1])), "%s: one barrel, the sheet's tip, step %d" % [dn, j])
 		for c in ["rest", "fire_0", "fire_1", "fire_t", "reload_0", "rest_h", "fire_0_h"]:
 			check(d.cols.has(c), "%s overlay column %s" % [dn, c])
-	# art: in every aim step the tip lies on the drawn barrel (opaque pixel within 1 px), in the rest frame
+	# art: in every aim step the tip lies on the end of the drawn barrel: in the hi-def picture at rest within half a pixel and with no more
+	# than 2 px of barrel beyond it, in the normal one in the frame that shows the shot within 1 px (its thinnest barrel is less than a pixel wide there and loses its end at rest, steps 2 and 10)
 	for sid in ["g7_cn_strike_apc_pod", "g7_op_tactical_apc_rws"]:
 		var sh: Dictionary = veh.get(sid, {})
-		var img: Image = ArtCatalog._image(String(sh.get("file", "")))
-		check(img != null, "%s sheet loads" % sid)
-		if img == null:
-			continue
-		var fw := int(sh.fw)
-		var fh := int(sh.fh)
-		var pv := Vector2(float(sh.pivot[0]), float(sh.pivot[1]))
-		var fr: Array = sh.frames
-		var bad := 0
-		for j in 16:
-			var col := fr.find("rest_h" if j % 2 == 1 else "rest")
-			for tip in sh.g7.tips16[j]:
-				var p := pv + Vector2(float(tip[0]), float(tip[1]))
-				var hit := false
-				for dy in range(-1, 2):
-					for dx in range(-1, 2):
-						var x := col * fw + int(round(p.x)) + dx
-						var y := (j >> 1) * fh + int(round(p.y)) + dy
-						if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() and img.get_pixel(x, y).a > 0.6:
-							hit = true
-				if not hit:
-					bad += 1
-		check_eq(bad, 0, "%s: every barrel tip on the drawn barrel" % sid)
+		var fr: Array = sh.get("frames", [])
+		for k: int in [1, 2]:
+			var img: Image = ArtCatalog._image(String(sh.get("file", "") if k == 1 else sh.get("hd", {}).get("file", "")))
+			check(img != null, "%s x%d sheet loads" % [sid, k])
+			if img == null:
+				continue
+			var bad: Array = []
+			for j in 16:
+				var col := fr.find(("rest" if k == 2 else "fire_0") + ("_h" if j % 2 == 1 else ""))
+				for tip in sh.g7.tips16[j]:
+					var e := _barrel_end(img, sh, k, col, j >> 1, Vector2(float(tip[0]), float(tip[1])))
+					if e[0] > (0.5 if k == 2 else 1.0) or (k == 2 and e[1] > 2.0):
+						bad.append([j, e])
+			check(bad.is_empty(), "%s x%d: every barrel tip on the drawn barrel's end: %s" % [sid, k, bad])
+	_one_gun()
+	_two_guns()
+	_flash_from_the_gun()
+
+
+## The strike carrier as it is drawn: one turret that lays itself on the target all round, whatever the hull does.
+func _one_gun() -> void:
+	var el := _ElStub.new()
+	var dn := "g7_cn_strike_apc"
+	var ents: Dictionary = el.mv._world.entities
+	ents[5] = {"id": 5, "pos": Vector2(10, 10), "target": 6}
+	var ang := deg_to_rad(100.0)
+	ents[6] = {"id": 6, "pos": Vector2(10, 10) + Vector2.from_angle(ang) * 6.0}
+	var t := _gun_frames(el, 5, dn, 0.0, 0.0, 0.02)
+	var s: Dictionary = el.apc_gun7._st[5]
+	check(s.y.size() == 1 and absf(angle_difference(float(s.y[0]), 0.0)) < 0.12, "the gun starts at travel, forward (%s)" % str(s.y))
+	t = _gun_frames(el, 5, dn, 0.0, t, 1.5)
+	check(absf(angle_difference(float(s.y[0]), ang)) < 0.05, "gun laid on the target (%.2f vs %.2f)" % [s.y[0], ang])
+	t = _gun_frames(el, 5, dn, 0.6, t, 0.2)
+	check(absf(angle_difference(float(s.y[0]), ang)) < 0.05, "hull turns, the gun stays on target")
+	var d: Dictionary = el.apc_gun7.def_of(dn)
+	var shown := {}
+	var n := 0
+	for face: float in [0.6, 0.6 + PI / 2.0, 0.6 + PI, 0.6 - PI / 2.0]:      # flank, ahead, behind: no blind arc
+		var row := posmod(int(round(face / (PI / 4.0))), 8)
+		for i in 2:
+			t += 0.12
+			el.apc_gun7.sprites(el, 5, dn, row, face, t, Color.WHITE, "x", Vector2(100, 100))
+			var r: Array = el.apc_gun7.on_shot(5, dn, ang, t)
+			check(not r.is_empty(), "shot %d placed" % n)
+			if r.is_empty():
+				continue
+			var j := posmod(int(round(float(s.y[0]) / (PI / 8.0))), 16)
+			check_eq(r[0], Vector2(100, 100) + (d.m[0].anchor as PackedVector2Array)[row] + (d.tips[j] as Array)[0], "shot %d leaves the barrel (ring + aim-step tip)" % n)
+			var sp: Array = el.apc_gun7.sprites(el, 5, dn, row, face, t + 0.01, Color.WHITE, "x", Vector2(100, 100))
+			var nm := _col_drawn(el, d, sp[0], j >> 1)
+			check(sp.size() == 1 and nm.begins_with("fire_") and nm != "fire_t" and nm.ends_with("_h") == (j % 2 == 1), "one gun, its fire / recoil frame in the aim step (%s)" % nm)
+			shown[nm.trim_suffix("_h")] = true
+			n += 1
+	check_eq(n, 8, "shots on all four sides")
+	check_eq(shown.size(), 2, "the two flash pictures take turns %s" % str(shown.keys()))
+	ents[5].target = -1
+	t = _gun_frames(el, 5, dn, 0.6, t, ApcGun7.RETURN_AFTER + 2.5)
+	check(absf(angle_difference(float(s.y[0]), 0.6)) < 0.05, "idle gun back at travel (%.2f, hull 0.6)" % s.y[0])
+
+
+func _two_guns() -> void:
 	# behaviour: strike APC facing east, target on its flank (+100 deg): BOTH pods traverse onto it on their own
 	# (the rear one from its aft travel position), independent of the hull
 	var el := _ElStub.new()
+	_two_pods(el.apc_gun7)
 	var dn := "g7_cn_strike_apc"
 	var ents: Dictionary = el.mv._world.entities
 	ents[5] = {"id": 5, "pos": Vector2(10, 10), "target": 6}
@@ -407,8 +545,8 @@ func test_apc_gun_overlays() -> void:
 		var want: Vector2 = Vector2(100, 100) + (d.m[gi].anchor as PackedVector2Array)[row] + (d.tips[j] as Array)[0]
 		check_eq(r[0], want, "shot %d leaves gun %d's barrel tip (anchor + aim-step tip)" % [i, gi])
 		var sp: Array = el.apc_gun7.sprites(el, 5, dn, row, 0.6, t + 0.01, Color.WHITE, "x", Vector2(100, 100))
-		var fcol := int((sp[gi][1] as Rect2).position.x / float(d.sheet.fw))
-		check(String(d.sheet.frames[fcol]).begins_with("fire_"), "gun %d shows its fire / recoil frame (%s)" % [gi, d.sheet.frames[fcol]])
+		var nm := _col_drawn(el, d, sp[gi], j >> 1)
+		check(nm.begins_with("fire_"), "gun %d shows its fire / recoil frame (%s)" % [gi, nm])
 	check(guns.size() == 4 and guns[0] != guns[1] and guns[1] != guns[2], "the two pods alternate %s" % str(guns))
 	# a target dead ahead is in the rear pod's blind arc (front pod in the way): only the front pod takes it
 	var ahead := 0.6
@@ -431,6 +569,9 @@ func test_apc_gun_overlays() -> void:
 	ents[7] = {"id": 7, "pos": Vector2(20, 20), "target": 6}
 	ents[6].pos = Vector2(20, 26)
 	var tn := "g7_b_op_tactical_apc"
+	var twin: Dictionary = (el.apc_gun7.def_of(tn) as Dictionary).duplicate()
+	twin["tips"] = (twin.tips as Array).map(func(b): return [b[0] + Vector2(1.2, 0.0), b[0] - Vector2(1.2, 0.0)])
+	el.apc_gun7._defs[tn] = twin
 	t = _gun_frames(el, 7, tn, 0.0, t, 1.5)
 	var tips: Array = []
 	for i in 2:
@@ -438,6 +579,9 @@ func test_apc_gun_overlays() -> void:
 		el.apc_gun7.sprites(el, 7, tn, 0, 0.0, t, Color.WHITE, "x", Vector2(50, 50))
 		tips.append(el.apc_gun7.on_shot(7, tn, PI / 2.0, t)[0])
 	check(tips[0] != tips[1], "RWS twin barrels alternate (%s)" % str(tips))
+
+
+func _flash_from_the_gun() -> void:
 	# fx layer: the APC's flash comes from the gun overlay's barrel, not the hull sheet
 	var v := _FxViewEl.new()
 	var el2 := _ElStub.new()

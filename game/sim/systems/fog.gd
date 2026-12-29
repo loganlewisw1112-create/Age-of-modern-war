@@ -273,7 +273,7 @@ static func recompute(w: SimWorld, phase := -1) -> void:
 	var wgates = null
 	var nvw := 0
 	var nvh := 0
-	if g6s and sight_split and lean_wall_sight and SimIndex.g6_spy == null and _no_aerostats(w) and not SimWorld.Ugv13.swarms(w):
+	if g6s and sight_split and lean_wall_sight and SimIndex.g6_spy == null and _no_aerostats(w) and not SimWorld.Ugv13.swarms(w) and not SimWorld.Design13.sees(w):
 		lean = true
 		if w.map.has("height"):
 			hgt = w.map.height

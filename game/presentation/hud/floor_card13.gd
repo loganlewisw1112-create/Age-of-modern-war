@@ -83,6 +83,9 @@ static func floor_lines(w: SimWorld, e: Dictionary, floor: Dictionary) -> Array:
 		if type == "workshop":
 			var waiting := (room.get("queue13", []) as Array).size()
 			out.append("%d repair bays  ·  repairs at %d %%%s" % [FullFloor13.bays(floor), FullFloor13.repair_mult(floor), "  ·  %d waiting" % waiting if waiting > 0 else ""])
+			var refits: String = load("res://presentation/hud/refit_page13.gd").floor_line(w, e, floor)   # G13 slice 7
+			if refits != "":
+				out.append(refits)
 		elif type == "storage":
 			out.append("Holds up to %d of each good" % Stock13.CAP_FULL)
 		var rooms := room_count(type)

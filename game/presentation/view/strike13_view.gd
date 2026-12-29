@@ -179,5 +179,6 @@ func ship(el, id: int, def: String, ow: int, fl: int, facing: float, row: int, h
 		if el.art.out_page >= 0:
 			var foot := ground - Vector2(0.0, (float(x.h) + float(x.load.off)) * PX + bob)
 			el._push(1, sp.y + hl - 1.0, el.art.out_page, el.art.out_src, foot + el.art.out_off, el.art.out_src.size, mod)
+			el.push_hung_kits(id, hung, row, foot, sp.y + hl - 1.0, mod)
 	drawn[id] = [String(f[0]), hung]
 	return true

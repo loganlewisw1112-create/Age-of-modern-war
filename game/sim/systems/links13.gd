@@ -357,9 +357,27 @@ static func arriving(w: SimWorld, link: Dictionary) -> bool:
 	return (unit.ufp as Vector2).distance_to(eye(w, pid)) > AT_EYE and int(unit.get("uorder", {}).get(job_key, -1)) == int(link.id)
 
 
+## G13 slice 7: ticks of the tile in work for the borer at work: `field` gallery_tile or lining_tile (Second Shift, Continuous Liner). job.pace: the percent
+## its ticks were counted in, absent = 100. When another borer takes the job over, the tile in work keeps the share that is done and is not paid twice.
+static func _tile_ticks(w: SimWorld, job: Dictionary, who_key: String, field: String, base: int, entrance: Dictionary) -> int:
+	var was := int(job.get("pace", 100))
+	var now := 100
+	if w.sys_state.has("design13") and SimWorld.Design13.plays(w, int(entrance.owner)):
+		now = SimWorld.Design13.tile_percent(SimWorld.UnderstrikeFloor11.find_unit(entrance, int(job[who_key])), field)
+	var ticks: int = SimWorld.Design13.share(base, now, int(job.done))
+	if now != was:
+		var old: int = SimWorld.Design13.share(base, was, int(job.done))
+		job.ticks = ticks if int(job.ticks) >= old else clampi(int(job.ticks) * ticks / old, 1, ticks - 1)
+		job.pace = now
+		if now == 100:
+			job.erase("pace")
+	return ticks
+
+
 ## One tile of work, paid in ore at the tile's start (nothing up front, nothing to refund). True when a tile finished.
 ## Slice 2 (Q3): the ore comes from the working bunker's stock first, the surface pool while its entrance is open.
-static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, cause: String, entrance: Dictionary) -> String:
+static func _work_tile(w: SimWorld, job: Dictionary, ore: int, base: int, cause: String, entrance: Dictionary) -> String:
+	var tile_ticks := _tile_ticks(w, job, "borer", "gallery_tile", base, entrance) if cause == "network13_bore" else _tile_ticks(w, job, "atlas", "lining_tile", base, entrance)
 	var steps: int = SimWorld.Network13.Signature13.work(w, entrance, job)   # slice 4: 1 without DEF-05 and DEF-06
 	if steps <= 0:
 		return ""
@@ -370,8 +388,8 @@ static func _work_tile(w: SimWorld, job: Dictionary, ore: int, tile_ticks: int, 
 		SimWorld.Network13.Spoil13.use(w, entrance, stone)
 	job.ticks = int(job.ticks) - steps
 	if int(job.ticks) <= 0:
-		job.ticks = tile_ticks
 		job.done = int(job.done) + 1
+		job.ticks = SimWorld.Design13.share(base, int(job.get("pace", 100)), int(job.done))
 		return "tile"
 	return ""
 

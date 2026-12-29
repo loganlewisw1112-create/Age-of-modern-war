@@ -123,7 +123,10 @@ static func run_in(d: float) -> float:
 
 
 static func _unit(u: Dictionary) -> Dictionary:
-	return {"id": int(u.id), "def": String(u.def), "hp": int(u.get("hp", 1)), "max_hp": int(u.get("max_hp", 1)), "pos": u.get("pos", Vector2.ZERO)}
+	var out := {"id": int(u.id), "def": String(u.def), "hp": int(u.get("hp", 1)), "max_hp": int(u.get("max_hp", 1)), "pos": u.get("pos", Vector2.ZERO)}
+	if u.has("design13"):   # slice 7: the packages seen on it
+		out["kits13"] = preload("res://sim/render_snap.gd").look13(u)
+	return out
 
 
 static func _train(w, t: Dictionary) -> Dictionary:
@@ -592,6 +595,8 @@ func _draw_car(v, tr: Dictionary, i: int, dark: Color) -> void:
 	_in_tunnel(v, pic.texture, Rect2(pic.at, pic.size), across, along, hub, bool(pic.flip), dark)
 	if pic.has("spin"):
 		_in_tunnel(v, pic.spin.texture, Rect2(pic.spin.at, pic.spin.size), across, along, hub, false, dark)
+	if pic.has("kit"):
+		_in_tunnel(v, pic.kit.texture, Rect2(pic.kit.at, pic.kit.size), across, along, hub, false, dark)
 	if swing < 0.02 and ride <= 0.0:
 		var lash := car_tex("vehicle", "lash_3", row, col)
 		if lash != null:
@@ -781,7 +786,7 @@ func _draw_rider(v, i: int, h: float, clip: PackedVector2Array, mod: Color) -> v
 	var pic: Dictionary = v.unit_pictures({"unit": u, "cell": cell, "facing": -PI * 0.5 if data.lift.up else PI * 0.5, "side": int(v.fid), "z": h * PPM, "moving": ride > 0.0}, true)
 	if pic.is_empty():
 		return
-	for p in [pic, pic.get("spin", {})]:
+	for p in [pic, pic.get("spin", {}), pic.get("kit", {})]:
 		if (p as Dictionary).is_empty():
 			continue
 		if clip.is_empty():

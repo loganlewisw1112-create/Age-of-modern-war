@@ -105,7 +105,7 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 			if g.is_empty() or (g.members as Array).is_empty():
 				return "This officer has no units assigned."
 			if all_indoors(w, g):   # G13 slice 8
-				return "All units of this officer are in the UGV Bay or the Hangar: send them out first."
+				return "All units of this officer are in %sthe UGV Bay or the Hangar: send them out first." % ("a bunker, " if SimWorld.Design13.on(w) else "")
 			var m := String(cmd.get("mission", ""))
 			if not MISSIONS.has(m) and not Missions.DOC_MISSIONS.has(m):  # G6 (AI7-DOC CR ops_doc_missions)
 				return "Unknown mission type '%s'." % m
@@ -169,7 +169,7 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 					"phase": "idle", "reason": "", "progress": 0.0, "history": [], "phase_tick": w.tick,
 					"last_report": w.tick, "start": 0, "losses": 0, "secure_ticks": 0, "resume": "", "result": ""}
 				st.groups[gid] = g
-			var home := SimWorld.Strike13.indoors(w)   # G13 slice 8: those in the Bay or the Hangar cannot be picked, they stay his
+			var home := _home(w)   # G13 slice 8: those in the Bay or the Hangar (slice 7: or a bunker) cannot be picked, they stay his
 			ids.append_array((g.members as Array).filter(func(x) -> bool: return home.has(int(x))))
 			g.members = ids
 			if not (g.mission as Dictionary).is_empty():
@@ -209,6 +209,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 static func on_direct_order(w: SimWorld, cmd: Dictionary) -> void:
 	var t := String(cmd.get("type", ""))
 	var until := w.tick + int(rules().get("override_ticks", 200))
+	if w.sys_state.has("reorg13"):
+		SimWorld.Reorg13.ordered(w, cmd.get("unit_ids", []))   # G13 slice 7: a company refit lets go of them
 	for raw in cmd.get("unit_ids", []):
 		var e = w.entities.get(int(raw))
 		if e == null or e.kind != "unit":
@@ -252,9 +254,14 @@ static func tick(w: SimWorld) -> void:
 		_doctrine().drive_orders(w)  # G6.1 OFF61: chain-of-command orders -> company / platoon battle drills
 
 
-## G13 slice 8: true when every member is in the UGV Bay or the Hangar (prune has dropped the dead).
+## Units off the map that are alive: those in the UGV Bay or the Hangar, and with G13 slice 7 all in bunkers, lifts and links.
+static func _home(w: SimWorld) -> Dictionary:
+	return SimWorld.Reorg13.inside(w) if SimWorld.Design13.on(w) else SimWorld.Strike13.indoors(w)
+
+
+## G13 slice 8: true when every member is in the UGV Bay or the Hangar, or (slice 7) in a bunker (prune has dropped the dead).
 static func all_indoors(w: SimWorld, g: Dictionary) -> bool:
-	return SimWorld.Strike13.on(w) and not (g.members as Array).is_empty() \
+	return (SimWorld.Strike13.on(w) or SimWorld.Design13.on(w)) and not (g.members as Array).is_empty() \
 		and not (g.members as Array).any(func(x) -> bool: return w.entities.has(int(x)) or Transport.in_cargo(w, int(x)))
 
 
@@ -286,10 +293,11 @@ static func prune(w: SimWorld) -> void:
 	var st: Dictionary = w.sys_state.ops
 	var dead := []
 	var home = null
+	var seen := {}
 	for gid in st.groups:
 		var g: Dictionary = st.groups[gid]
 		var off = w.entities.get(int(g.officer))
-		if (off == null or off.kind != "unit") and not Transport.in_cargo(w, int(g.officer)):
+		if (off == null or off.kind != "unit") and not Transport.in_cargo(w, int(g.officer)) and not SimWorld.Reorg13.in_bunker(w, int(g.officer), seen):
 			if g.has("parent_company") and _succeed(w, g):
 				continue
 			dead.append(gid)
@@ -298,7 +306,7 @@ static func prune(w: SimWorld) -> void:
 		for m in g.members:
 			var e = w.entities.get(int(m))
 			if e == null and home == null:
-				home = SimWorld.Strike13.indoors(w)
+				home = SimWorld.Strike13.indoors(w) if not SimWorld.Design13.on(w) else SimWorld.Reorg13._seen(w, seen)
 			if (e != null and e.kind == "unit") or (e == null and (Transport.in_cargo(w, int(m)) or home.has(int(m)))):
 				alive.append(int(m))
 			elif not (g.mission as Dictionary).is_empty():
@@ -327,8 +335,17 @@ static func _succeed(w: SimWorld, g: Dictionary) -> bool:
 			if r > best:
 				best = r
 				pick = int(m)
+	var below := {}
+	if pick < 0 and SimWorld.Design13.plays(w, int(g.owner)):   # G13 slice 7: nobody left on the map: one in a bunker or aboard a transport
+		var seen := {}
+		for m in g.members:
+			var u: Dictionary = SimWorld.Reorg13.unit_of(w, int(m), seen)
+			if not u.is_empty() and int(u.get("vet", 0)) > best:
+				best = int(u.get("vet", 0))
+				pick = int(m)
+				below = u
 	for m in g.members:
-		var e = w.entities.get(int(m))
+		var e = w.entities.get(int(m)) if below.is_empty() else below
 		if e != null and e.kind == "unit" and int(m) == pick:
 			g.leaderless_until = w.tick + int(rules().get("leaderless_ticks", 100))
 			w.emit("PlatoonLeaderless", {"gid": int(g.id), "owner": int(g.owner), "old": old, "heir": int(m),

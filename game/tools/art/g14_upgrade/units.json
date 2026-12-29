@@ -1,0 +1,1506 @@
+[
+ {
+  "id": "a_airlift",
+  "n": "Airlift Transport",
+  "ref": "after the C-130J Super Hercules",
+  "size": "Drawn at the 30 m width you set.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Flight deck: wraparound windscreen, lower and eyebrow windows, two pilots visible, wipers",
+   "Four engines with six-blade props turning, chin intakes, cowl seams and latches, exhaust stubs with soot",
+   "Black radome, de-icing boots on wing, tailplane and fin leading edges",
+   "Main-gear sponsons, external fuel tanks on pylons, flare dispensers, missile-warning sensors",
+   "Crew and paratroop doors, cabin portholes, prop danger stripes, rear ramp seams",
+   "Wing: spars and ribs with rivet rows, flaps and ailerons, walkway, static wicks, nav lights",
+   "Air-refuelling slipway, blade antennas, satcom dome, HF wires to the fin, beacon",
+   "Team colour on the fin and wingtips (same places as before)"
+  ]
+ },
+ {
+  "id": "mbt",
+  "n": "Main Battle Tank",
+  "ref": "after the M1A2 SEPv3 Abrams",
+  "size": "Drawn at full scale like the Juggernaut and Bulwark APC, as you chose: 11.2 m wide on screen (was 6.2 m).",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Turret: angled cheek armour, mantlet with dust cover, gunner's sight housing, commander's thermal viewer",
+   "120 mm gun with thermal sleeve, bore evacuator and muzzle reference sensor",
+   "Commander's cupola with vision blocks, loader's hatch and machine gun, remote weapon station",
+   "Smoke dischargers, active-protection radar panels and launchers, sensor strips",
+   "Bustle rack with crates, jerry cans and a rolled tarp; two whip antennas; crosswind sensor",
+   "Hull: driver's hatch with three periscopes, headlights behind guards, tow shackles and cable",
+   "Seven road wheels, drive sprocket, idler and track links under armoured skirts",
+   "Engine deck grilles, filler caps, pioneer tools, turbine exhaust grille, tail lights",
+   "Team colour on the skirt stripe and the turret roof panel (same places as before)"
+  ]
+ },
+ {
+  "id": "a_awacs",
+  "n": "AWACS",
+  "ref": "after the E-3 / E-7 early-warning aircraft",
+  "size": "Drawn at the 26 m width you set.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same layout as before: swept low wing, two underwing engines, rotodome over the rear fuselage",
+   "Rotodome: black with the white radar band, team-colour rim, twin braced struts and turntable",
+   "Turbofans with fan blades, spinner, polished intake lips, pylons and intake danger marks",
+   "Flight-deck glazing with wipers, black radome, cheek sensor fairings",
+   "Antenna farm along the spine and belly, satcom fairing, refuelling receptacle",
+   "Wing: spars, ribs, spoilers, flap tracks, winglets with sensor pods, de-icing boots",
+   "Team colour on the fin, winglets, wingtips and dome rim"
+  ]
+ },
+ {
+  "id": "a_attack_heli",
+  "n": "Attack Helicopter",
+  "ref": "after the AH-64E Apache",
+  "size": "Drawn at the 17 m width you set (rotor included).",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Stepped tandem canopy with flat panes, gunner in front and pilot behind",
+   "Nose sensor turret with day and night optics, pilot's night sensor above it",
+   "Chin 30 mm gun with cradle and ammo chute",
+   "Stub wings: rocket pods, four-missile racks, wingtip missiles",
+   "Twin engines with intakes and upturned exhaust suppressors, heat staining",
+   "Rotor mast with swashplate, pitch links, hub and the mast-mounted radar dome",
+   "Main gear on trailing arms, tail wheel, tail rotor, stabilator, flare dispensers",
+   "Team colour on the fin and a tail-boom band"
+  ]
+ },
+ {
+  "id": "a_strike_jet",
+  "n": "Strike Jet",
+  "ref": "after the F-15E Strike Eagle",
+  "size": "Drawn at the 16 m width you set.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Two-seat bubble canopy with bow frame, both crew visible",
+   "Raked side intakes with danger marks, conformal tanks along the flanks",
+   "Twin fins with rudders, tip pods and formation strips",
+   "Twin engine nozzles with petals, afterburners lit (as in the current sprite)",
+   "Guided bombs and missiles on wing pylons, centreline tank, targeting pods",
+   "Gun port, dorsal airbrake, refuelling door, vents, antennas, panel grid with rivets",
+   "Team colour on the fins and wingtips"
+  ]
+ },
+ {
+  "id": "a_g71_medevac_heli",
+  "n": "Medevac Helicopter",
+  "ref": "after the HH-60M medevac Black Hawk",
+  "size": "Drawn at the 19 m width you set (rotor included).",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Wide cabin with sliding doors, door windows and the door rail",
+   "Red-cross panels on the nose, both sides and the roof",
+   "Windscreens with wipers, chin windows, both pilots visible",
+   "Twin engines beside the rotor pylon with intakes, exhausts and heat staining",
+   "Rotor mast with swashplate, pitch links and hub; four blades turning",
+   "Fixed main gear on struts, tail wheel, tail rotor, stabilator",
+   "Sensor ball, wire cutters, antennas, flare dispensers, boarding steps",
+   "Team colour on the tail pylon and a tail-boom band"
+  ]
+ },
+ {
+  "id": "a_vtol_dropship",
+  "n": "VTOL Dropship",
+  "ref": "after the MV-22 Osprey",
+  "size": "Drawn at the 20.2 m width you set (rotors included).",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same tilt-rotor layout: wingtip nacelles drawn upright for the hover, twin fins",
+   "Three-blade proprotors with spinners, nacelle intakes, exhausts and danger bands",
+   "Cockpit glazing with both pilots, chin windows, refuelling probe",
+   "Nose gun and sensor ball as on the current sprite",
+   "Sponsons with gear doors, crew door, cabin portholes, rear ramp outline",
+   "Wing saddle with louvres, flaperons, de-icing boots, spars and ribs",
+   "Team colour on both fins and the wing roots"
+  ]
+ },
+ {
+  "id": "a_interceptor",
+  "n": "Interceptor",
+  "ref": "after the F-22 Raptor",
+  "size": "Drawn at the 12 m width you set.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Chined nose and one-piece gold-tinted canopy, pilot visible",
+   "Angled side intakes with danger marks",
+   "Diamond wing with flaperons, ailerons and leading-edge flaps",
+   "Canted twin fins with rudders",
+   "Flat thrust-vectoring nozzles with saw-tooth lips, afterburners lit",
+   "Saw-tooth panel and weapon-bay door edges, gun door, vents",
+   "Missiles on the wingtip rails, as on the current sprite",
+   "Team colour on the fins and wingtips"
+  ]
+ },
+ {
+  "id": "g71_ew_drone",
+  "n": "EW Relay Drone",
+  "ref": "a joined-wing relay drone; no single real aircraft",
+  "size": "Drawn at the 4.5 m width you set. It is small, so it shows less detail than the others.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same boxed-wing shape, now a real joined wing with tip plates",
+   "Purple emitter kept: a mast with dome, four dipoles and a status lamp",
+   "Pusher propeller, sensor ball under the nose, air-data probe",
+   "Antenna blades under both wings, landing skids, access hatches",
+   "Team colour on the tip plates and a spine panel"
+  ]
+ },
+ {
+  "id": "a_transport_gunship",
+  "n": "Transport Gunship",
+  "ref": "the game's own Hind-type 3D model, re-rendered at full size",
+  "size": "Drawn at the 19 m width you set (rotor included).",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same design, built from the game's own 3D model so nothing about the layout changed",
+   "Now in the Anvil and Juggernaut hull colours instead of pale blue-grey",
+   "Stepped tandem canopies glazed with glare and both crew visible",
+   "Panel seams, rivet rows, engine and exhaust detail now readable at this size",
+   "Unit number, formation strip and hazard bands on the tail boom",
+   "Team colour kept on the fin and tailplane"
+  ]
+ },
+ {
+  "id": "a_g71_conductor",
+  "n": "CONDUCTOR Command Gunship",
+  "ref": "the game's own 3D model, re-rendered at full size",
+  "size": "Drawn at the 14 m width you set (rotor included).",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same design from the game's own 3D model: mast radar dish, antenna row on the boom, rail pods",
+   "Baseline hull colours",
+   "Tandem canopy glazed with glare and both crew visible",
+   "Seams, rivets and fittings now readable at this size",
+   "Team colour kept on the fin and tailplane"
+  ]
+ },
+ {
+  "id": "cn_vanta_a",
+  "n": "CN Vanta Gunship",
+  "ref": "the game's own Vanta 3D model, re-rendered at full size",
+  "size": "Drawn at the 16 m width you set.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same airframe: four ducted lift fans, long glazed nose, nose gun",
+   "New: a sliding cabin door on each side, with window, rails, handle and boarding step",
+   "New: exhaust stacks cut down almost flush with the hull",
+   "Baseline hull colours",
+   "Canopy with frames, glare and both crew visible",
+   "Team colour kept on the fin, spine and nose panels"
+  ]
+ },
+ {
+  "id": "ifv",
+  "n": "IFV",
+  "ref": "after the M2A3 Bradley",
+  "size": "Drawn at full scale like the tank: 8.3 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tracked hull with six road wheels, front drive sprocket and bolted armour skirts",
+   "Two-man turret with a 25 mm gun, muzzle brake and coaxial machine gun",
+   "Twin-tube missile launcher on the turret's left side",
+   "Gunner's sight, commander's independent sight, hatches with periscopes",
+   "Driver's hatch, engine louvres, trim vane, headlights with guards",
+   "Rear ramp with door, stowage boxes, turret basket with kit",
+   "Team stripe along the skirts and a turret roof panel, as on the current sprite"
+  ]
+ },
+ {
+  "id": "a_apc",
+  "n": "APC",
+  "ref": "after the Stryker",
+  "size": "Drawn at full scale like the tank: 8.0 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Eight wheels with hubs, lug bolts and tread",
+   "Bolt-on armour tiles in two rows along both sides",
+   "Remote weapon station: heavy machine gun, sight unit, ammunition box",
+   "Commander's cupola with vision blocks, driver's hatch with periscopes",
+   "Engine grille, exhaust with heat shield, winch, mirrors, headlights with guards",
+   "Rear ramp with door, roof hatches, jerry cans, rolled tarp, tools",
+   "Team stripe along the upper sides and a roof panel, as on the current sprite"
+  ]
+ },
+ {
+  "id": "a_old_tank",
+  "n": "Cold-War Tank",
+  "ref": "after the T-55",
+  "size": "Drawn at full scale like the tank: 9.0 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Low hull, five large road wheels, rear drive sprocket",
+   "Cast dome turret with the team band around its ring, as on the current sprite",
+   "Long gun with bore evacuator, canvas mantlet cover, coaxial machine gun",
+   "Searchlight, commander's cupola, loader's hatch with heavy machine gun",
+   "Fender bins and fuel cells, two strapped fuel drums and an unditching log at the rear",
+   "Engine grilles, exhaust with soot, spare track links on the bow"
+  ]
+ },
+ {
+  "id": "a_sp_howitzer",
+  "n": "SP Howitzer",
+  "ref": "after the M109A6 Paladin",
+  "size": "Drawn at full scale like the tank: 9.9 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Seven road wheels, front sprocket, rear spades folded up",
+   "Big slab-sided turret with side hatches and rivet lines",
+   "Long 155 mm barrel with fume extractor, muzzle brake and travel lock",
+   "Cupola with machine gun, sight hood, roof hatches",
+   "Bustle rack loaded with kit",
+   "Driver's hatch, engine grille and exhaust on the bow",
+   "Team stripe on the hull, team patches on the turret sides and roof"
+  ]
+ },
+ {
+  "id": "a_spaag",
+  "n": "Mobile AA (SPAAG)",
+  "ref": "after the Flakpanzer Gepard",
+  "size": "Drawn at full scale like the tank: 8.6 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Seven road wheels, rear sprocket, side skirts",
+   "Tall turret with a 35 mm gun on each side, raised to fire",
+   "Search radar dish on a mast at the turret rear",
+   "Tracking radar dish on the turret front",
+   "Ammunition chutes, link ejection ports with staining, smoke dischargers",
+   "Engine deck grilles, cooling fan, auxiliary power unit"
+  ]
+ },
+ {
+  "id": "a_g71_mlrs",
+  "n": "MLRS",
+  "ref": "after the M270",
+  "size": "Drawn at full scale like the tank: 8.2 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tracked carrier with six road wheels and front sprocket",
+   "Armoured cab with three louvred windscreens and side doors",
+   "Launcher box on a turntable: two pods of six rocket tubes, open at the back",
+   "Hazard stripe along the launcher's top edge, as on the current sprite",
+   "Stowage lockers along the hull, lifting eyes and seams on the launcher roof",
+   "Team stripe on the launcher sides and a cab roof panel"
+  ]
+ },
+ {
+  "id": "a_recon_car",
+  "n": "Armored Recon Car",
+  "ref": "after the Fennek",
+  "size": "Drawn at full scale like the tank: 6.8 m wide on screen.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Four big wheels with hubs, lug bolts and tread",
+   "Faceted glazed windscreen and side windows with wipers",
+   "Sensor head on a mast, remote machine gun, antenna",
+   "Mirrors, headlights with guards, winch, spare wheel at the rear",
+   "Rolled tarps, smoke dischargers, roof hatches",
+   "Team stripe along the sides and a roof panel"
+  ]
+ },
+ {
+  "id": "aw_zenith",
+  "n": "Zenith",
+  "ref": "on its own design; there is no real aircraft like it",
+  "size": "Drawn at the 104.1 m width you set. The top picture is shrunk to fit; drag around the strip under it to see it at full size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "New cockpit in the Anvil's style: raked dark-framed canopy with four windscreen panes, side and roof panes, both pilots, wipers, console glow, crew door",
+   "New rocket exhaust on both engines: white-hot at the throat with shock diamonds, cooling to blue",
+   "Same arrowhead hull, twin fins and two engines, with the brown armoured prow and wing edges",
+   "New wings: cranked delta with a real aerofoil section, thick at the root and thin at the tip, with tip pods and winglets",
+   "Panel hatching removed; only a few plate joints are left",
+   "Pipes: fuel mains with valve wheels along both deck edges, a line along each hull flank and out along each wing",
+   "Wires: aerial wires from the mast to both fin tips and to the bow",
+   "Closed hatches on the deck, bridge roof, turret roofs and engine nacelles; closed boat-bay and missile-bay doors with hinges",
+   "Vents, bollards, fire monitors, life-raft canisters, a ladder and a weather door on the citadel",
+   "Four heavy twin turrets, six flank turrets, four close-in guns, 64-cell launcher, bridge tower with radar",
+   "Team colour on the wings, winglets, fins, fore deck and turret roofs"
+  ]
+ },
+ {
+  "id": "aw_meteor",
+  "n": "Meteor",
+  "ref": "on its own design; there is no real aircraft like it",
+  "size": "Drawn at the 81.3 m width you set. The top picture is shrunk to fit; drag around the strip under it to see it at full size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "New cockpit in the Anvil's style in place of the bridge house: framed windscreen, side and roof panes, both pilots",
+   "New rocket exhaust: white-hot at the throat with shock diamonds, cooling to blue",
+   "Same layout: twin side hulls with brown prows, open pod bay, twin fins, engines lit",
+   "New wings: swept aerofoil wings, thick at the root and thin at the raked tip, with winglets and flap fairings",
+   "Side hulls now faceted, not square boxes; panel hatching removed",
+   "Pipes: coolant mains along both bay walls and the centre beam, fuel lines along the hull tops, flanks and wings",
+   "Wires: an umbilical hose from the rack to every pod, aerial wires from the mast to the fins",
+   "Six drop pods, each with four team-colour doors on hinge bars, retro nozzles and propellant lines",
+   "Closed hatches, vents, bollards, life rafts, hose reels and fire monitors on the decks",
+   "Pod crane with a hydraulic ram, crates, landing circle and a defence turret aft",
+   "Team stripes on the hull tops, wings, winglets and fins"
+  ]
+ },
+ {
+  "id": "aw_pathmaker",
+  "n": "Pathmaker",
+  "ref": "on its own design; there is no real aircraft like it",
+  "size": "Drawn at the 54.6 m width you set. The top picture is shrunk to fit; drag around the strip under it to see it at full size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "New cockpit in the Anvil's style in place of the smooth canopy: framed windscreen, side and roof panes, both pilots",
+   "Four corner rotors enlarged (8.6 m across) and moved out on pylons, clear of the hull",
+   "New rocket exhaust: white-hot at the throat with shock diamonds, cooling to blue",
+   "Same flying deck: three marked landing pads, elevator with hazard border, twin fins, engines",
+   "Side pads reworked: three thin stacked pads with clipped corners, carried on outrigger arms with hydraulic rams",
+   "Deck plate grid removed",
+   "Pipes: a fuel main and a cable conduit along each deck edge",
+   "Hose reels, fire monitors, closed hatches, vents and bollards on the deck; elevator lock pins",
+   "Two deck cranes with rams and ladders, sensor dome, defence turret, mast with aerial wires",
+   "Team squares on the deck, pads and fins"
+  ]
+ },
+ {
+  "id": "logistics_truck",
+  "n": "Logistics Truck",
+  "ref": "after the Oshkosh HEMTT M977",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "8x8 chassis with the cab ahead of the front axle, engine cover, air cleaner, exhaust stack",
+   "Two-pane windscreen, doors, steps, mirrors, grille, bumper with tow eyes",
+   "Fuel tank, air tanks, battery box, mudguards and mud flaps",
+   "Drop-side bed with latches and the team stripe",
+   "Load: tarped pallets under straps, crates, fuel drums, jerry cans",
+   "Folded loading crane on the tail with ram, hook and outriggers",
+   "Team panel on the cab roof, as on the current sprite"
+  ]
+ },
+ {
+  "id": "a_ew_truck",
+  "n": "EW Truck",
+  "ref": "after the Oshkosh HEMTT, with an electronics shelter",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Same 8x8 chassis and cab as the Logistics Truck",
+   "Shelter with a side door, window, folding step, rear door and roof ladder",
+   "Generator set behind the cab with its exhaust",
+   "Telescopic mast with a white dish and a feeder cable",
+   "Two jammer aerials with red tips, flat panel array, roof hatch and vent",
+   "Cable run with junction boxes along the shelter, air conditioner on the left wall",
+   "Team stripe along the shelter and team panels on both roofs"
+  ]
+ },
+ {
+  "id": "a_loiter_truck",
+  "n": "Loitering-Munition Truck",
+  "ref": "after the Oshkosh HEMTT, with a container launcher",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Same 8x8 chassis and cab as the Logistics Truck",
+   "Eighteen-cell launch container raised on two hydraulic rams",
+   "Cell covers on the front face, three already fired; closed lids along the roof",
+   "Control cabinet with doors and a datalink mast behind the cab",
+   "Umbilical cable to the launcher, stabiliser jacks down at the tail",
+   "Team stripe along the container and the cab roof panel"
+  ]
+ },
+ {
+  "id": "a_ambulance",
+  "n": "Ambulance",
+  "ref": "after armoured 4x4 box ambulances",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "4x4 with a bonnet, winch, headlights and two-pane windscreen",
+   "Raised treatment box with a red cross on white on the roof, both sides and the rear doors",
+   "Blue light bar and siren on the cab roof",
+   "Rear doors with windows, hinges and a folding step",
+   "Roof air conditioner, vent, flood lamps and a folded stretcher on the rack",
+   "Side locker door, grab rail, window, marker lamps",
+   "Team stripe low along both sides"
+  ]
+ },
+ {
+  "id": "a_g71_breacher",
+  "n": "Breacher",
+  "ref": "after the M9 ACE armoured earthmover",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tracked hull with four road wheels a side and a rear drive sprocket",
+   "Front bowl full of spoil, closed by the hazard-striped dozer blade",
+   "Blade arms with lift rams and hydraulic hoses; ejector blade and ram in the bowl",
+   "Driver's cupola with vision blocks at the rear, engine grilles, exhaust",
+   "Mine-clearing line charge box with its rocket on a rail",
+   "Pioneer tools, stowage box, headlights, beacon",
+   "Team stripe on both sides and team panels on the roof"
+  ]
+ },
+ {
+  "id": "a_mine_clearer",
+  "n": "Mine-Clearing Vehicle",
+  "ref": "after mine-roller tanks",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tank hull with six road wheels and a low casemate",
+   "Two roller banks of five discs pushed ahead on arms, with lift chains and hoses",
+   "Hazard-striped lane-marker boom across the roof, as on the current sprite",
+   "Line-charge box with its rocket, commander's cupola with machine gun",
+   "Driver's hatch, engine grilles, exhaust, tow cable, stowage",
+   "Team stripe on both sides and the roof panel"
+  ]
+ },
+ {
+  "id": "a_bridge_layer",
+  "n": "Bridge Layer",
+  "ref": "after the M60 AVLB",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tank hull carrying a folded scissor bridge",
+   "Two treadway halves stacked, with lightening holes, cross braces and hazard end marks",
+   "Scissor hinge and cylinder at the rear, launch arm and main cylinder at the bow",
+   "Launch cable from the hinge to the arm, rear support frame",
+   "Crew hatches under the bridge, engine grille, stowage boxes",
+   "Team marks on the bridge deck and stripe on the hull"
+  ]
+ },
+ {
+  "id": "g8_cargo_carrier",
+  "n": "Tracked Cargo Carrier",
+  "ref": "after the THeMIS unmanned carrier",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Two track pods with battery doors and cooling slots, flat deck between",
+   "Tie-down grid, crates and jerry cans under ratchet straps",
+   "Sensor mast with a two-lens camera head, lidar puck, antenna, emergency stop",
+   "Kept light grey like the current sprite",
+   "Team stripe on both pods and a deck panel"
+  ]
+ },
+ {
+  "id": "a_command_vehicle",
+  "n": "Command Vehicle",
+  "ref": "after the Stryker command vehicle",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "8x8 with a wedge bow and a raised command compartment",
+   "Three mast aerials on tuning units joined by a cable trunk, satcom dome",
+   "Remote weapon station, commander's cupola, air conditioner, roof hatch",
+   "Driver's hatch with periscopes, engine grille and exhaust",
+   "Stowage racks with rolled tarps and jerry cans, vision blocks, rear ramp with door",
+   "Team stripe on both sides and a roof panel"
+  ]
+ },
+ {
+  "id": "a_g71_flame_tank",
+  "n": "Flame Tank (thermite)",
+  "ref": "after flame-thrower tanks",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tank hull with skirts carrying the orange hazard band of the current sprite",
+   "Low turret with a short projector in a perforated heat shroud and a flared nozzle with pilot burner",
+   "Two armoured thermite cells on the turret rear with filler caps and feed pipes",
+   "Fire-extinguisher bottles and a foam line on the fender",
+   "Cupola with periscopes, sight, smoke dischargers, driver's hatch, engine grilles",
+   "Team stripe on the skirts and the turret roof panel"
+  ]
+ },
+ {
+  "id": "a_guided_arty",
+  "n": "Guided Artillery",
+  "ref": "after the PzH 2000 and K9 howitzers",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tall boxy turret set to the rear, as on the current sprite",
+   "155 mm gun with fume extractor, slotted muzzle brake and canvas mantlet boot",
+   "Muzzle-velocity radar over the barrel, satcom dome and two tall aerials for guided rounds",
+   "Rear ammunition door, crew doors, stowage boxes, smoke dischargers",
+   "Cupola with machine gun, sight head, front engine grille and exhaust, travel lock",
+   "Team stripes on the hull and turret sides and a roof panel"
+  ]
+ },
+ {
+  "id": "g71_hunter_tank",
+  "n": "Hunter Tank",
+  "ref": "after the PL-01 and CV90120",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Low hull with faceted skirts and a ribbed engine deck at the rear, as on the current sprite",
+   "Faceted turret set back with an autoloader bustle and blow-off panels",
+   "Long 120 mm gun with thermal sleeve, clamps, bore evacuator and coaxial gun",
+   "Panoramic sight on a column, gunner's sight, radar panels, remote machine gun",
+   "Smoke dischargers, wind sensor, tow cable, exhaust outlet",
+   "Team panels on the turret sides and roof, stripe on the hull"
+  ]
+ },
+ {
+  "id": "a_laser_tank",
+  "n": "Laser Tank",
+  "ref": "after laser air-defence vehicles such as DE M-SHORAD",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Beam director on a pedestal yoke with a large lens, tracking camera and trunnions",
+   "Light-grey radiator bank at the rear with fin grid, three fans and side louvres, as on the current sprite",
+   "Coolant pipes (feed and return) and a power cable from the radiator bank to the director",
+   "Capacitor boxes on both fenders with cooling fins and warning diamonds",
+   "Low casemate with hatch and cupola, high-voltage warning line along the hull",
+   "Team panels on the casemate sides"
+  ]
+ },
+ {
+  "id": "a_mlrs",
+  "n": "MLRS",
+  "ref": "after the M270",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Armoured cab with three shuttered windscreen panes, side doors with windows and steps",
+   "Box launcher on a turntable with two six-rocket pods, tube caps front and rear",
+   "Twin loading booms with hoist hooks on the cage roof, elevation rams",
+   "Four team panels a side between cage ribs, as on the current sprite",
+   "Roof grille, hatch, beacon, exhaust stack, aerial, fire-control cable to the cab"
+  ]
+ },
+ {
+  "id": "g7_op_tactical_apc",
+  "n": "Tactical Operator APC",
+  "ref": "after the Stryker and Boxer",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "8x8 with a wedge bow, kept to the current sprite's shape",
+   "Remote machine-gun station with sight and ammunition box, commander's cupola",
+   "Stowed sensor mast with camera head, roof equipment box and cable",
+   "Three roof hatches, rolled tarp at the rear, two aerials",
+   "Vision blocks, side lockers, pioneer tools, mirrors, rear ramp with door",
+   "Team chevron on both rear quarters and a roof panel"
+  ]
+ },
+ {
+  "id": "g7_cn_strike_apc",
+  "n": "Strike-Team APC",
+  "ref": "after the Patria AMV with a remote 30 mm turret",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Longer grey 8x8, kept to the current sprite's shape and colour",
+   "Remote turret with a 30 mm cannon, coaxial gun, sight and ammunition feed",
+   "Breaching ladders lashed along both sides",
+   "Four roof hatches for the team, cupola, jammer dome, rolled tarp, two aerials",
+   "Vision blocks, side lockers, smoke dischargers, rear ramp with door",
+   "Team chevron on both rear quarters, roof panel and turret top"
+  ]
+ },
+ {
+  "id": "a_drone_frag",
+  "n": "Drone Frag",
+  "ref": "after the Switchblade 600 and Warmate",
+  "size": "Kept at its current game size, 2.0 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Tube body with a pre-fragmented warhead band behind the seeker nose",
+   "Straight wing with ailerons, T-tail on a slim boom",
+   "Pusher propeller, aerial, nav lights",
+   "Team band across the wing centre, as on the current sprite"
+  ]
+ },
+ {
+  "id": "a_drone_strike",
+  "n": "Drone Strike",
+  "ref": "after the Lancet-3",
+  "size": "Kept at its current game size, 1.6 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Slim body with two sets of X wings, as on the current sprite",
+   "Optical seeker in the nose, yellow warhead band",
+   "Pusher propeller",
+   "Team colour on the upper front wings"
+  ]
+ },
+ {
+  "id": "a_drone_recon",
+  "n": "Drone Recon",
+  "ref": "after the RQ-20 Puma",
+  "size": "Kept at its current game size, 2.2 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Pod body with a gimbal camera ball under the nose",
+   "High wing with raised tips on a pylon, T-tail on a boom",
+   "Tractor propeller, belly skid, aerial",
+   "Team band across the wing centre"
+  ]
+ },
+ {
+  "id": "a_drone_emp",
+  "n": "Drone Emp",
+  "ref": "a canard drone carrying a pulse emitter",
+  "size": "Kept at its current game size, 2.2 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "White ceramic pulse emitter in the nose wound with copper coils",
+   "Capacitor pack on the back with a cable to the emitter",
+   "Canard, swept wing with tip fins, pusher propeller",
+   "Team band across the wing centre"
+  ]
+ },
+ {
+  "id": "a_uav",
+  "n": "Recon-Strike UAV",
+  "ref": "after the Bayraktar TB2",
+  "size": "Kept at its current game size, 3.4 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Slender body with a bulged satcom nose and sensor ball",
+   "Long straight wing, twin booms to an inverted-V tail, pusher propeller",
+   "Two small missiles on wing pylons",
+   "Tricycle landing gear, pitot, aerial",
+   "Team band at the wing roots"
+  ]
+ },
+ {
+  "id": "a_g71_wingman",
+  "n": "Loyal Wingman Drone",
+  "ref": "after the XQ-58 Valkyrie",
+  "size": "Kept at its current game size, 2.4 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Chined stealth body with a dorsal air intake and nose sensor window",
+   "Swept wing and V-tail, exhaust nozzle, bay-door seams",
+   "Kept light grey with the team band across the wings"
+  ]
+ },
+ {
+  "id": "g71_ucav",
+  "n": "Heavy Strike UCAV",
+  "ref": "after the X-47B",
+  "size": "Kept at its current game size, 2.4 m across.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Tailless cranked-kite flying wing, now clearly different from the Loyal Wingman",
+   "Dorsal intake, flat exhaust, weapons-bay doors underneath",
+   "Darker grey, team panels on the outer wings"
+  ]
+ },
+ {
+  "id": "a_g71_light_mech",
+  "n": "Light Mech",
+  "ref": "after loader exoskeletons and reverse-joint walkers",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Box cab on a hip turntable with a framed windscreen and side windows",
+   "Reverse-joint legs with hip, knee and ankle joints, hydraulic rams, hoses and clawed feet",
+   "Tan roll cage and tan shin guards, as on the current sprite",
+   "Loader arm with a ram and a tan two-finger claw; gun pod on the other side",
+   "Twin exhaust stacks with heat shields, roof grille, rear access door, aerial",
+   "Team marks on the cab sides, roof and thigh plates"
+  ]
+ },
+ {
+  "id": "a_mb_needle",
+  "n": "MB-02 Needle",
+  "ref": "after inclined blast-hole and directional drilling rigs",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Tracked carrier with a tan lattice mast raked forward to the ground, as on the current sprite",
+   "Rotary head on the mast, drill string, feed chain, crown sheave, foot clamp",
+   "Two lift rams on trunnions, hydraulic hoses from the power pack",
+   "Pipe rack with six spare drill rods",
+   "Operator cab with windows, power pack with grille and exhaust, stabiliser jacks, hazard apron",
+   "Team stripe on both sides and the cab roof"
+  ]
+ },
+ {
+  "id": "a_mb_viper",
+  "n": "MB-03 Viper",
+  "ref": "after auger boring machines",
+  "size": "Drawn at full scale like the tank.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Large tapered auger with nine spiral flights, carbide picks and a pilot bit",
+   "Dark gearbox and tan thrust ring behind the auger, two thrust rams",
+   "Cab at the rear with wrap windows and a roof hatch",
+   "Cooling louvres, service doors, spoil chute, roof grille, exhaust",
+   "Team panel on the hull top, as on the current sprite"
+  ]
+ },
+ {
+  "id": "g13_basilisk",
+  "n": "UA-03 Basilisk",
+  "ref": "a small unmanned strike jet",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Chined body with a dorsal intake and nose sensor window",
+   "Cropped swept wing with team-colour tips, flap and spar lines, tailplanes",
+   "Single fin with a team cap, tail sting with a sensor",
+   "Closed lift-fan doors on the back for bunker launch",
+   "Two missiles on wing rails, lit exhaust nozzle, pitot"
+  ]
+ },
+ {
+  "id": "aw_pinpoint",
+  "n": "Pinpoint",
+  "ref": "a target-designation aircraft",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Dark delta with team-colour upper wings, as on the current sprite",
+   "Three sensor masts with domes joined by the green ranging triangle",
+   "Four amber sensor pods on the wing leading edges",
+   "Green designator turret under the nose",
+   "Canted twin fins, two lit engine nozzles, spine equipment box, cockpit glazing"
+  ]
+ },
+ {
+  "id": "aw_veil",
+  "n": "Veil",
+  "ref": "a countermeasure jet with dispenser pods",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Two large flare-and-smoke pods at mid-wing with team bands, amber rings, flare ports and smoke nozzles",
+   "Framed canopy with pilot, dorsal dome, intake louvres, hatch",
+   "Wings with flaps, spar seams and access panels; tall fin with aerial; team tailplanes",
+   "Lit engine nozzle, pitot"
+  ]
+ },
+ {
+  "id": "aw_mantaray",
+  "n": "Mantaray",
+  "ref": "an arc-weapon stealth delta",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Blended delta with team panels and glowing arc conduits across the wings",
+   "Two emitter nacelles under the wings with lit faces and copper coil rings",
+   "Missiles on the wing-tip rails, canted twin fins",
+   "Framed canopy with pilot, blade aerial, spine vents, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_flail",
+  "n": "Flail",
+  "ref": "a flak gunship built round a rotary cannon, on its original layout",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Original layout kept: tall faceted body, gun under the chin, two staggered drum magazines, drooped wings with tip pods",
+   "Large framed gunship canopy with two crew",
+   "Amber feed chutes run from each drum down both canopy sides to the gun",
+   "Gun housing with pivot discs and rivets, six barrels with clamp rings, muzzle shroud",
+   "Cheek armour, landing skids, rear louvres, access doors, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_faraday",
+  "n": "Faraday",
+  "ref": "an arc-cage aircraft",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Open tube-frame cage with diagonals round the jet, as on the current sprite",
+   "Copper conductors on white insulators along the upper frame",
+   "Two ring coils with glowing windings on the front outriggers",
+   "Capacitor bank on the spine with cells and bus bar, cheek sensor strips",
+   "Framed canopy with pilot, team wings and fins, lit engine"
+  ]
+ },
+ {
+  "id": "aw_glare",
+  "n": "Glare",
+  "ref": "a dazzler aircraft",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Large dazzler head on a four-leg mount with glass face, bright quadrants and bearing ring",
+   "Cooling-panel array behind the head on a team-colour mount, power cable",
+   "White emitter pods on both wing tips with team bands, amber rings and lenses",
+   "Sensor ball under the nose, framed canopy with pilot, tall canted fins, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_spindle",
+  "n": "Spindle",
+  "ref": "a redesigned chin-turret gunship",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "New slim chined fuselage with a tandem canopy and two crew",
+   "Low teardrop nose turret with a long fluted cannon and slotted muzzle brake",
+   "Swept team-colour wings with tip sensor pods and a missile under each wing",
+   "Side intakes, nose sensor ball, belly ammunition fairing",
+   "Canted twin fins, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_chimera",
+  "n": "Chimera",
+  "ref": "an anti-tank stealth striker",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Broad dark body with stepped inner and outer wings",
+   "Guided missiles on the tip rails and four more on under-wing racks",
+   "Shoulder intakes, weapon-bay door seams, access panels, formation lights",
+   "Dorsal sensor mast, nose sight window, framed canopy with pilot",
+   "Single fin, tailplanes, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_stonefall",
+  "n": "Stonefall",
+  "ref": "a heavy bomber-gunship",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Faceted body over a tan bomb bay with ribs, shackle row and hazard edge",
+   "Rocket pods and missiles under the stub wings, more missiles on the tip rails",
+   "Ribbed dorsal spine with a team strip, side intakes",
+   "Chin gun turret, framed canopy with pilot, single fin, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_hammerhead",
+  "n": "Hammerhead",
+  "ref": "a stealth flying wing",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Flying wing with a saw-tooth trailing edge and tip winglets",
+   "Cheek sensor blocks with slotted apertures, dorsal dome, spine vents",
+   "Team panels, formation lights, control-surface seams",
+   "Flush cockpit glass, long nose probe, flat exhaust with lit nozzle"
+  ]
+ },
+ {
+  "id": "aw_nightjar",
+  "n": "Nightjar",
+  "ref": "a night decoy-layer",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Two long wing pods, each with three amber dispenser cells in dark frames",
+   "Team bands on the pods, striped team wings",
+   "Sensor ball under the nose, framed canopy with pilot",
+   "Canted twin fins, lit engine"
+  ]
+ },
+ {
+  "id": "aw_canopy",
+  "n": "Canopy",
+  "ref": "a shield-projector aircraft, fully redesigned",
+  "size": "Kept at its current lineup size.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "New design: a quad-fan carrier with a flat shield-emitter array over the spine",
+   "Emitter array on a short faired pylon: two rings of emitter tiles round a centre lens, rim nodes, copper and team bands",
+   "Faceted fuselage with a framed three-seat cockpit, sensor windows and team panels",
+   "Four ducted lift fans with team and amber bands",
+   "Radiator block with stacks, twin fins, two lit engines"
+  ]
+ },
+ {
+  "id": "aw_lodestar",
+  "n": "Lodestar",
+  "ref": "a guidance aircraft with a radome nose",
+  "size": "Drawn at its set size, 22 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Brown radome nose with seam rings",
+   "Team-colour roof cells, sensor window row, crew door",
+   "Four amber-banded antenna booms at the tail",
+   "White beacon pod on a belly pylon",
+   "Two-seat framed canopy, cruciform tail, lit engine"
+  ]
+ },
+ {
+  "id": "a_stormwing",
+  "n": "Stormwing",
+  "ref": "a light delta fighter",
+  "size": "Drawn at its set size, 14 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Pure delta wing with team triangles, elevons and panel grid",
+   "Side intakes, missiles on the tip rails",
+   "Framed canopy with pilot, single fin with aerial",
+   "Lit engine nozzle, pitot"
+  ]
+ },
+ {
+  "id": "a_falcon",
+  "n": "Falcon",
+  "ref": "an air-superiority fighter",
+  "size": "Drawn at its set size, 16.5 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Cropped delta with team panels, tailplanes and a tall single fin",
+   "Big framed canopy with pilot",
+   "Side intakes, gun ports, four missiles under the wings",
+   "Panel grid and rivets, two lit engines"
+  ]
+ },
+ {
+  "id": "a_cg_watch_rotor",
+  "n": "Watch Rotor",
+  "ref": "an armed scout helicopter, after the OH-58D Kiowa Warrior",
+  "size": "Drawn at its set size, 12.5 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Mast-mounted sight ball above a four-blade rotor",
+   "Stub wings with a rocket pod and two missiles a side",
+   "Glazed nose with two crew, doors and side windows",
+   "Wheeled gear, team tailplane with end plates, team fin and tail rotor"
+  ]
+ },
+ {
+  "id": "a_cg_medevac_hook",
+  "n": "Medevac Hook",
+  "ref": "a rescue helicopter with a T-tail",
+  "size": "Drawn at its set size, 20 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Wide cabin with sliding doors, windows and red-cross panels",
+   "Rescue hoist stowed over the right door, searchlight under the nose",
+   "Five-blade rotor, twin engines beside the pylon",
+   "T-tail with a team tailplane, tail rotor",
+   "Tricycle gear on sponsons, boarding steps, white cabin stripe"
+  ]
+ },
+ {
+  "id": "a_cg_qrf_vtol",
+  "n": "QRF Insert VTOL",
+  "ref": "an assault tiltrotor, after the V-280 Valor",
+  "size": "Drawn at its set size, 20 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Straight high wing with tilting tip nacelles, drawn in the hover",
+   "Three-blade proprotors, team bands on the nacelles",
+   "Side doors shut, cabin windows, sponsons with gear",
+   "Swept team fin with aerial, team tailplanes",
+   "Refuelling probe, sensor ball, chin gun"
+  ]
+ },
+ {
+  "id": "a_aerostat",
+  "n": "Tethered Recon Aerostat",
+  "ref": "a winch truck flying a surveillance aerostat",
+  "size": "Drawn at full scale, 20 px per metre.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Six-wheel winch truck with glazed cab and team roof",
+   "Winch drum between side frames, fairlead arm, generator, helium bottles",
+   "Finned envelope with a team band and gore seams",
+   "Sensor gondola with camera ball and rigging"
+  ]
+ },
+ {
+  "id": "a_g71_drone_ambulance",
+  "n": "Drone Ambulance",
+  "ref": "an unmanned casualty carrier",
+  "size": "Drawn at full scale, 20 px per metre.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Six-wheel chassis under an enclosed litter pod",
+   "White lid with the red cross, viewing window at the head end",
+   "Carry rails, side crosses, team panels",
+   "Sensor head, lights, beacon, two aerials"
+  ]
+ },
+ {
+  "id": "g71_purge_bot",
+  "n": "Purge Bot",
+  "ref": "a decontamination hover-bot",
+  "size": "Drawn at full scale, 20 px per metre.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Domed body on a skirt with a cyan sensor ring",
+   "Team cap with beacon, two tanks, two spray lances",
+   "Four rotor arms with shrouded fans and team rings"
+  ]
+ },
+ {
+  "id": "g7_cn_interceptor_drone",
+  "n": "Interceptor Drone",
+  "ref": "a small rocket-shaped interceptor",
+  "size": "Drawn at its set size, 0.9 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Slim body with red nose, team band, cruciform wings and tail prop"
+  ]
+ },
+ {
+  "id": "g7_a_fpv",
+  "n": "FPV Kamikaze",
+  "ref": "a quad-rotor FPV drone",
+  "size": "Drawn at its set size, 0.6 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Four rotors on a cross frame, battery, camera and a slung warhead"
+  ]
+ },
+ {
+  "id": "rifleman",
+  "n": "Rifleman",
+  "ref": "an infantry rifleman in modern kit",
+  "size": "Drawn at full scale, 20 px per metre.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "Same soldier: olive uniform, team helmet band and shoulder patches",
+   "Plate carrier with pouches, pack with bedroll, radio with aerial",
+   "Rifle with optic, magazine and muzzle device, held at the ready",
+   "Helmet with goggles and mount, knee pads, thigh pockets, boots"
+  ]
+ },
+ {
+  "id": "aw_overlord",
+  "n": "Overlord, upgraded (unlock, G14)",
+  "ref": "a flying fortress on four lift fans",
+  "size": "Drawn at its set size, 72.8 m.",
+  "f": [
+   0,
+   1,
+   3,
+   5
+  ],
+  "pts": [
+   "Same layout: pointed bow, side sponsons, four octagonal lift fans, swept wings, twin fins",
+   "Two-tier bridge with window bands, team landing pad on the roof, mast with radar",
+   "Main twin turret forward, second turret aft, side and stern turrets, two close-in guns, three-barrel chin cannon",
+   "Missile cells and team panels on the fore deck, rails, hatches, lockers, plating and rivets",
+   "Wings carry rocket pods and missiles; four lit engines at the stern"
+  ]
+ },
+ {
+  "id": "a_mb_wraith",
+  "n": "MB-01 Wraith",
+  "ref": "after pipe-jacking microtunnelling machines (Herrenknecht AVN)",
+  "size": "Drawn at full scale: 7.2 m long, 1.9 m bore.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "New design for approval: a matte graphite tube on two low crawler pods, nothing above the hull line but a stub aerial",
+   "Slow crushing cone with wear ribs and three intake slots, hazard collar behind it",
+   "Articulated front shield on four steering cylinders, as on a real microtunneller",
+   "Three rubber vibration bands, bentonite line with ports, access door, flush crew hatch, team panel on the crown",
+   "Tail: pressure door with a wheel lock for the four infantry, slurry feed and return lines, power cable"
+  ]
+ },
+ {
+  "id": "a_mb_delver",
+  "n": "MB-04 Delver",
+  "ref": "after articulated shield machines for tight curves",
+  "size": "Drawn at full scale: 8.5 m long, 2.4 m bore.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "New design for approval: three short shield drums joined by dark bellows with articulation jacks, so it bends like a worm",
+   "Dome cutterhead: six curved rake bars with carbide picks, four muck buckets at the rim, disc cutters on the shoulder",
+   "Each drum rides its own crawler pods and carries a gripper shoe with tread bars on each flank",
+   "Middle drum: power pack louvres, crew hatch, team panel. Rear drum: roof grille, exhaust, tail door, spoil pipe",
+   "Hazard collar behind the head, probe-drill ports and a work light on the front drum"
+  ]
+ },
+ {
+  "id": "a_mb_atlas",
+  "n": "MB-12 Atlas",
+  "ref": "after segmental-lining shield machines (Herrenknecht EPB shield)",
+  "size": "Drawn at full scale: about 11 m long, 3.4 m shield in a 4.0 m lining.",
+  "f": [
+   0,
+   1,
+   4,
+   5
+  ],
+  "pts": [
+   "New design for approval: pale precast lining rings of six segments with staggered joints, bolt pockets and grout ports",
+   "Olive shield pushed out of the lining on a ring of twelve thrust rams, grey tailskin, team bands and hatch",
+   "Six-spoke cutting wheel with disc cutters, scrapers, gauge cutters and muck buckets",
+   "Ochre segment rail along the crown: hoist trolley carrying the next segment, one more queued, walkway with handrail and ladder",
+   "Crawlers under the shield and under the lining; open rear with back-up deck, grout tank and hose reel"
+  ]
+ }
+]

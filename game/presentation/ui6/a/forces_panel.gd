@@ -16,6 +16,7 @@ var panel: PanelContainer = null
 var issue: Callable = Callable()
 var on_close: Callable = Callable()
 var on_select: Callable = Callable()   # on_select(ids: Array)
+var on_card: Callable = Callable()     # on_card(card, model): G13 slice 7 adds its button
 var list_box: VBoxContainer
 var cmd_opt: OptionButton
 var form_btn: Button
@@ -131,6 +132,8 @@ func _rebuild(w: SimWorld, fid: int) -> void:
 		pick.button_pressed = picked.has(cid) and not pick.disabled
 		pick.toggled.connect(set_pick.bind(cid))
 		cards[cid] = cd
+		if on_card.is_valid():
+			on_card.call(cd, cm)
 
 
 func set_pick(on: bool, cid: int) -> void:

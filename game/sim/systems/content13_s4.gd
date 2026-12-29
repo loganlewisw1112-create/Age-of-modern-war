@@ -101,9 +101,14 @@ static func gauge_error(def_id: String, sizes: Dictionary, vehicle_name: String)
 		return "The %s has not been cleared for rail." % vehicle_name
 	var s: Vector3 = sizes[def_id]
 	if s.y > GAUGE.x:
-		return "The %s is %.1f m wide: a train takes %.1f m." % [vehicle_name, s.y, GAUGE.x]
+		return "The %s is %s m wide: a train takes %.1f m." % [vehicle_name, _over(s.y, GAUGE.x), GAUGE.x]
 	if s.x > GAUGE.y:
-		return "The %s is %.1f m long: a train takes %.1f m." % [vehicle_name, s.x, GAUGE.y]
+		return "The %s is %s m long: a train takes %.1f m." % [vehicle_name, _over(s.x, GAUGE.y), GAUGE.y]
 	if s.z > GAUGE.z:
-		return "The %s is %.1f m high: a train takes %.1f m." % [vehicle_name, s.z, GAUGE.z]
+		return "The %s is %s m high: a train takes %.1f m." % [vehicle_name, _over(s.z, GAUGE.z), GAUGE.z]
 	return ""
+
+
+## A measure over its limit: one decimal, two when one would read like the limit itself (4.04 m of 4.0 m).
+static func _over(size: float, limit: float) -> String:
+	return "%.1f" % size if snappedf(size, 0.1) > limit + 0.001 else "%.2f" % size

@@ -116,7 +116,7 @@ static func wear(w: SimWorld, unit: Dictionary, part: String, amount: int) -> vo
 	unit[KEY].lost[part] = mini(WHOLE, was + amount)
 	_set_speed(unit)
 	if was < WHOLE and was + amount >= WHOLE:
-		w.emit("Borer13PartBroken", {"owners": [int(unit.owner)], "unit_id": int(unit.id), "name": name_of(unit), "part": part, "part_name": NAMES[part], "effect": EFFECTS[part][1]})
+		w.emit("Borer13PartBroken", {"owners": [int(unit.owner)], "unit_id": int(unit.id), "name": name_of(unit), "part": part, "part_name": NAMES[part], "effect": EFFECTS[part][1] + SimWorld.Design13.broken_words(unit, part)})
 
 
 static func _set_speed(unit: Dictionary) -> void:
@@ -129,7 +129,7 @@ static func _set_speed(unit: Dictionary) -> void:
 
 ## Damage: what a hit is multiplied by.
 static func armour(unit: Dictionary) -> float:
-	return float(ARMOUR.get(condition(unit, "armour"), 1.0))
+	return float(ARMOUR.get(condition(unit, "armour"), 1.0)) * (SimWorld.Design13.bare(unit) if unit.has("design13") else 1.0)   # slice 7: Ram Prow
 
 
 # ---------------------------------------------------------------- what still works
@@ -332,4 +332,4 @@ static func card(w: SimWorld, unit: Dictionary) -> Array:
 	return parts_of(String(unit.def)).map(func(part):
 		var state := condition(unit, part)
 		return {"part": part, "name": String(NAMES[part]).capitalize(), "percent": percent(unit, part), "state": state,
-			"effect": EFFECTS[part][0 if state == "worn" else 1] if state in ["worn", "broken"] else "", "next": part == now, "hold": hold if part == now else "", "error": first_error(unit, parked, part)})
+			"effect": EFFECTS[part][0 if state == "worn" else 1] + (SimWorld.Design13.broken_words(unit, part) if state == "broken" else "") if state in ["worn", "broken"] else "", "next": part == now, "hold": hold if part == now else "", "error": first_error(unit, parked, part)})
