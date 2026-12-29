@@ -349,6 +349,12 @@ static func capacity(def_id: String) -> int:
 	return int(Content.unit(def_id).get("cargo_slots", 0))
 
 
+## The slots of this very carrier (G13 slice 7: a Badger's Full Squad Hold). `w`, where it is at hand, tells whether its side may use the branch.
+static func seats(e, w: SimWorld = null) -> int:
+	var n := capacity(String(e.def))
+	return n if not e.has("design13") or (w != null and not SimWorld.Design13.active(w, e)) else SimWorld.Design13.value(e, "seats", n)
+
+
 static func is_carrier(e) -> bool:
 	return e != null and e.kind == "unit" and capacity(String(e.def)) > 0
 
@@ -395,8 +401,8 @@ static func used_slots(e) -> int:
 	return n
 
 
-static func free_slots(e) -> int:
-	return capacity(String(e.def)) - used_slots(e) if is_carrier(e) else 0
+static func free_slots(e, w: SimWorld = null) -> int:
+	return seats(e, w) - used_slots(e) if is_carrier(e) else 0
 
 
 ## "" when carrier c can ever carry unit u (class accepted, fits an empty carrier, same owner).
@@ -454,12 +460,12 @@ static func group_load(c) -> Dictionary:
 
 
 ## True when u fits in carrier c now (slots, or cargo_caps groups + exclusivity).
-static func fits(c, u) -> bool:
+static func fits(c, u, w: SimWorld = null) -> bool:
 	if not bay(String(c.def)).is_empty():
 		return _bay_ok(c, u)
 	var cp: Dictionary = c.wing13.cap if c.has("wing13") else caps(String(c.def))   # G13 slice 5: set up for troops, or for troops and a vehicle
 	if cp.is_empty():
-		return cargo_size_of(String(u.def)) <= free_slots(c)
+		return cargo_size_of(String(u.def)) <= free_slots(c, w)
 	var g := _group(cargo_class_of(String(u.def)))
 	var used := group_load(c)
 	if bool(Content.unit(String(c.def)).get("cargo_exclusive", false)):
@@ -747,13 +753,13 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 	match String(cmd.type):
 		"load":
 			var why := "Select units to load."
-			var free := free_slots(c)
+			var free := free_slots(c, w)
 			for raw in cmd.get("unit_ids", []):
 				var u = w.entities.get(int(raw))
 				if u == null or int(u.id) == int(c.id):
 					continue
 				var r := can_carry(c, u)
-				if r == "" and (fits(c, u) if not caps(String(c.def)).is_empty() else cargo_size_of(String(u.def)) <= free):
+				if r == "" and (fits(c, u, w) if not caps(String(c.def)).is_empty() else cargo_size_of(String(u.def)) <= free):
 					return ""
 				why = r if r != "" else "The transport is full."
 			return why
@@ -1143,7 +1149,7 @@ static func _tick_boarder(w: SimWorld, tc: Dictionary, uid: int) -> void:
 			tc.boarding[uid] = int(c.id)
 			return   # wait beside the aircraft until it is on the ground
 		var r := can_carry(c, u)
-		if r == "" and not fits(c, u):
+		if r == "" and not fits(c, u, w):
 			r = "The transport is full."
 		if r != "":
 			u.order = {"type": "idle"}
@@ -1230,7 +1236,7 @@ static func _load(w: SimWorld, tc: Dictionary, c: Dictionary, u: Dictionary) -> 
 
 ## G7 (CNFAC7): puts unit u into carrier c right now (spawn-inside, scripted loading). False when it does not fit.
 static func load_now(w: SimWorld, c: Dictionary, u: Dictionary) -> bool:
-	if can_carry(c, u) != "" or not fits(c, u) or not w.entities.has(int(u.id)):
+	if can_carry(c, u) != "" or not fits(c, u, w) or not w.entities.has(int(u.id)):
 		return false
 	_load(w, _cache(w), c, u)
 	return true

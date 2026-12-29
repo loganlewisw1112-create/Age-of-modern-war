@@ -262,7 +262,7 @@ func _update_strip() -> void:
 	strip.visible = true
 	var ids: Array = Transport.cargo_ids(c)
 	var sig := "%d:%s" % [_carrier, str(ids)]
-	strip_title.text = "CARGO %d/%d" % [Transport.used_slots(c), Transport.capacity(String(c.def))]
+	strip_title.text = "CARGO %d/%d" % [Transport.used_slots(c), Transport.seats(c, hud._world())]
 	var slung: Array = Transport.slung(c)   # G5 VTOL: vehicles carried on the sling
 	if not slung.is_empty():
 		strip_title.text += "  SLING %d" % slung.size()
@@ -283,7 +283,7 @@ func _update_strip() -> void:
 		bt.tooltip_text = "%s (%d hp)\nClick: unload this unit next to the transport." % [String(Content.unit(String(u.def)).get("name", u.def)), int(u.get("hp", 0))]
 		bt.pressed.connect(func(): hud._issue({"type": "unload", "carrier": cid, "target": c.pos, "cargo_ids": [int(u.id)]}))
 		strip_box.add_child(bt)
-	var free := Transport.capacity(String(c.def)) - Transport.used_slots(c)
+	var free := Transport.seats(c, hud._world()) - Transport.used_slots(c)
 	for i in mini(free, 12):
 		var sl := Panel.new()
 		sl.custom_minimum_size = Vector2(20, 44)

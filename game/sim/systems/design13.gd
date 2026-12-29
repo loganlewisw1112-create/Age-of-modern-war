@@ -323,6 +323,8 @@ static func _side(w: SimWorld, unit: Dictionary, upgrade: String, field: String)
 
 ## G6Hooks.damage_mult, for a target with design13. The better of the packages and the side's add-on armour counts, never both: Combat applies the side's.
 static func damage_mult(w: SimWorld, src: Dictionary, s: Dictionary, t: Dictionary) -> float:
+	if not active(w, t):
+		return hp_percent(packs_of(t)) / 100.0   # in other hands a Ram Prow is only as strong as the plain borer
 	var side := _side(w, t, "applique", "damage")
 	return minf(own_mult(w, src, s, t), side) / side
 
@@ -350,10 +352,44 @@ static func reach(unit: Dictionary, base: int) -> int:
 	return mini(base, maxi(base - less, CS7.QUIET_LEAST))
 
 
-# ---------------------------------------------------------------- borer branches (VEH-03; job 5 makes the callers ask)
+# ---------------------------------------------------------------- borer branches (VEH-03)
+## What each branch raises: the parts it needs (borer_parts13; one of them broken takes the branch away until it is mended) and the words of its card.
+## secs: a number of ticks, shown in seconds.
+const BRANCH_FIELDS := {
+	"survey_ticks": {"parts": ["sensors", "power"], "words": "a contact report lasts %s s longer instead of %s s", "secs": true},
+	"raid_warning": {"parts": ["sensors", "power"], "words": "raids need %s s more to open instead of %s s", "secs": true},
+	"bore_ticks": {"parts": ["cutter", "power"], "words": "bores an exit in %s s instead of %s s", "secs": true},
+	"hard_rock_work": {"parts": ["cutter", "power"], "words": "%s extra steps of work on a floor in hard rock instead of %s"},
+	"seats": {"parts": ["bay"], "words": "%s seats instead of %s"},
+	"cooldown": {"parts": ["cutter", "power"], "words": "cools down for %s s after a bore instead of %s s", "secs": true},
+	"raid_guns": {"parts": ["weapon", "power"], "words": "fights a raid like %s soldiers instead of %s"},
+	"full_strength": {"parts": ["armour"], "words": "%s %% of its full strength instead of %s %%"},
+	"shoring_discount": {"parts": ["cutter", "power"], "words": "shoring a fault costs %s %% less instead of %s %%"},
+	"gallery_tile": {"parts": ["cutter", "power"], "words": "a tile of a vehicle gallery or link takes %s %% of the time instead of %s %%"},
+	"exit_range": {"parts": ["sensors", "cutter", "power"], "words": "opens its exit up to %s tiles away instead of %s"},
+	"lining_tile": {"parts": ["cutter", "power"], "words": "lining a tile of a link takes %s %% of the time instead of %s %%"},
+}
+
+
+## The branch this borer carries, whole or not: its row of CS7.BRANCHES, or {}.
+static func branch_of(unit: Dictionary) -> Dictionary:
+	return CS7.BRANCHES.get(packs_of(unit).get("branch", ""), {})
+
+
+## The broken part that takes this borer's branch away now, or "".
+static func branch_broken(unit: Dictionary) -> String:
+	var row := branch_of(unit)
+	if row.is_empty() or not unit.has("parts13"):
+		return ""
+	for part in BRANCH_FIELDS[row.field].parts:
+		if SimWorld.Network13.BorerParts13.broken(unit, part):
+			return part
+	return ""
+
+
 static func _branch(unit: Dictionary, how: String, field: String) -> Dictionary:
-	var row: Dictionary = CS7.BRANCHES.get(packs_of(unit).get("branch", ""), {})
-	return row if row.get("how", "") == how and row.get("field", "") == field else {}
+	var row := branch_of(unit)
+	return row if row.get("how", "") == how and row.get("field", "") == field and branch_broken(unit) == "" else {}
 
 
 ## The benefit a borer gives its floor (understrike_support), `base` without the branch that raises it.
@@ -366,10 +402,60 @@ static func value(unit: Dictionary, field: String, base: int) -> int:
 	return int(_branch(unit, "value", field).get("to", base))
 
 
-## Ticks of one tile of a link, gallery or lining that this borer works on (Second Shift, Continuous Liner).
-static func tile_ticks(w: SimWorld, unit_id: int, base: int) -> int:
-	var row: Dictionary = CS7.BRANCHES.get(packs_of(find_unit(w, unit_id)).get("branch", ""), {})
-	return maxi(base * int(row.to) / 100, 1) if row.get("how", "") == "tile" else base
+## Percent of the plain time this borer needs for a tile: field gallery_tile (vehicle galleries and links) or lining_tile.
+static func tile_percent(unit: Dictionary, field: String) -> int:
+	return int(_branch(unit, "tile", field).get("to", 100))
+
+
+## Ticks of tile `n` (from 0) at `percent` of `base`: what is lost by rounding comes back with a later tile, so n tiles take base * n * percent / 100.
+static func share(base: int, percent: int, n: int) -> int:
+	return base * percent * (n + 1) / 100 - base * percent * n / 100
+
+
+## Ticks of tile `n` of a link, gallery or lining that this borer works on (Second Shift, Continuous Liner).
+static func tile_ticks(w: SimWorld, unit_id: int, base: int, n := 0) -> int:
+	var unit := find_unit(w, unit_id)
+	return maxi(share(base, int(branch_of(unit).to), n), 1) if branch_of(unit).get("how", "") == "tile" and branch_broken(unit) == "" else base
+
+
+## What a blow on a borer with broken armour is multiplied by besides (BorerParts13.armour): the strength of a Ram Prow counts for nothing until it is mended.
+static func bare(unit: Dictionary) -> float:
+	return hp_percent(packs_of(unit)) / 100.0 if branch_broken(unit) == "armour" else 1.0
+
+
+static func _shown(field: String, n: int) -> String:
+	if not BRANCH_FIELDS[field].get("secs", false):
+		return str(n)
+	return str(n / SimWorld.TICK_RATE) if n % SimWorld.TICK_RATE == 0 else String.num(n * SimWorld.DT, 2)
+
+
+## "Deep Echo: a contact report lasts 20 s longer instead of 10 s."
+static func branch_words(pid: String) -> String:
+	var row: Dictionary = CS7.BRANCHES.get(pid, {})
+	return "" if row.is_empty() else "%s: %s" % [row.name, String(BRANCH_FIELDS[row.field].words) % [_shown(row.field, int(row.to)), _shown(row.field, int(row.from))]]
+
+
+## " Its Deep Echo does not work until this is mended." when this part, broken, takes the branch away; else "". For BorerParts13's words.
+static func broken_words(unit: Dictionary, part: String) -> String:
+	var row := branch_of(unit)
+	return "" if row.is_empty() or not (BRANCH_FIELDS[row.field].parts as Array).has(part) else " Its %s does not work until this is mended." % row.name
+
+
+## The branch on an own borer's card: {id, name, words, field, from, to, now, why} or {}. `now` is the number in force, `why` what takes the branch away ("" = it works).
+static func branch_card(w: SimWorld, unit: Dictionary) -> Dictionary:
+	var row := branch_of(unit)
+	if row.is_empty():
+		return {}
+	var pid := String(packs_of(unit).branch)
+	var part := branch_broken(unit)
+	var why := ""
+	if not active(w, unit):
+		why = "Only Modern Human sides can use it."
+	elif part != "":
+		var P = SimWorld.Network13.BorerParts13
+		why = "%s: its %s %s broken. The %s does not work until a Vehicle Workshop has mended this." % [P.name_of(unit), P.NAMES[part], "are" if part == "sensors" else "is", row.name]
+	return {"id": pid, "name": String(row.name), "words": branch_words(pid), "field": String(row.field), "from": int(row.from), "to": int(row.to),
+		"now": int(row.to) if why == "" else int(row.from), "why": why}
 
 
 ## A vehicle on the map or on a bunker floor by its id, {} when it is neither.
@@ -593,7 +679,7 @@ static func effect_lines(base: String, packs: Dictionary) -> Array[String]:
 		var pid := String(packs.get(slot, ""))
 		var row := CS7.pack(pid)
 		if CS7.BRANCHES.has(pid):
-			out.append("%s: %s %d instead of %d" % [row.name, String(row.field).replace("_", " "), int(row.to), int(row.from)])
+			out.append(branch_words(pid))
 			continue
 		if row.has("taken"):
 			out.append("Damage taken %d %%" % int(row.taken))
