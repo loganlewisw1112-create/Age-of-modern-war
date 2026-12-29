@@ -2,6 +2,7 @@ extends "res://tests/rail13_base.gd"
 ## G13 slice 9 LOG-05a on the screen: the maglev terminal in the bunker view (presentation/view/maglev_floor13.gd). Its approved pictures on one plan, moved under the screen, pointed at
 ## after every move, in every state; loaded in pieces and let go; nothing of it in the simulation, nothing for anybody else.
 
+const Mod = preload("res://sim/systems/mag_modules13.gd")
 const Maglev13 = preload("res://sim/systems/maglev13.gd")
 const C9 = preload("res://sim/systems/content13_s9.gd")
 const M = preload("res://presentation/view/maglev_floor13.gd")
@@ -56,10 +57,9 @@ func _look(w: SimWorld, e: Dictionary, rect := Rect2(0, 56, 1920, 754), fid := 0
 	return v
 
 
-func _built(T: Dictionary) -> void:
-	for k in ["weapons", "storage", "air", "service"]:
-		T.mods[k] = {"hp": 1}
-	T.heavy = {"hp": 1}
+func _built(w: SimWorld, T: Dictionary, keys := ["weapons", "storage", "air", "service", "heavy"]) -> void:
+	for k in keys:
+		Mod.finish(w, T, k)
 
 
 func _go(v, id: String) -> void:
@@ -131,7 +131,7 @@ func _rows(left: PackedVector2Array, r: Rect2) -> Array:
 ## What the view hands to the canvas, put together by hand: each piece cut at its part's band as _put cuts it, held against the approved film by hash.
 func test_the_drawn_floor_is_the_approved_one() -> void:
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	var v = _look(a[0], a[1])
 	var art = MagArt13.new()
 	art.threaded = false
@@ -215,11 +215,12 @@ func test_nothing_moves_without_a_reason() -> void:
 		var mid: Vector2 = M.px(M.canvas("rooms", M.MODULE_ROOM[key].get_center().x, M.MODULE_ROOM[key].get_center().y))
 		check(dark.any(func(d): return Geometry2D.is_point_in_polygon(mid, d)), "%s is dark" % key)
 	for m in [["weapons", "wpn_"], ["storage", "stk_"], ["storage", "hb_"], ["air", "rewing_"], ["air", "turntable"]]:
-		a[2].mods = {m[0]: {"hp": 1}}
+		a[2].mods = {}
+		_built(a[0], a[2], [m[0]])
 		M.read(a[0], a[1], v.floor_index, 0)
 		check(names.call("maglev_rooms", 0.0).any(func(n): return n.begins_with(m[1])), "%s brings %s" % m)
 		check(not M.unbuilt().has(m[0]) and M.unbuilt().size() == 2, "%s: its room is lit, the others not" % m[0])
-	_built(a[2])
+	_built(a[0], a[2])
 	M.read(a[0], a[1], v.floor_index, 0)
 	for view in ["maglev", "maglev_rooms", "maglev_heavy", "maglev_throat"]:
 		check_eq(M.actors(view, 0.0), MagArt13.shared().rest(view), view + ": all built, all machines at rest as approved")
@@ -229,7 +230,7 @@ func test_nothing_moves_without_a_reason() -> void:
 ## Job V2's place: what moves takes the place of the same machine at rest, and the next picture is asked for ahead.
 func test_what_moves_replaces_what_rests() -> void:
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	var v = _look(a[0], a[1])
 	var asked: Array = []
 	M.movers = func(view: String, t: float) -> Array:
@@ -260,7 +261,7 @@ func test_what_moves_replaces_what_rests() -> void:
 # ---------------------------------------------------------------- moving
 func test_the_scale_is_every_floors_and_the_place_is_the_views() -> void:
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	var before: String = a[0].state_hash()
 	for rect in SIZES:
 		var v = _look(a[0], a[1], rect)
@@ -275,6 +276,14 @@ func test_the_scale_is_every_floors_and_the_place_is_the_views() -> void:
 			check(p.distance_to(rect.get_center()) <= 1.0, "%s, %s: in the middle of the screen (%s)" % [rect, j[1], p])
 			seen_at[v.position] = true
 		check_eq(seen_at.size(), M.JUMPS.size(), "each jump goes somewhere else")
+		for n in range(2, 13):      # every scale of a floor: the middle of a screen px never lies on the border of two px of a picture
+			v.maglev_pan.zoom = n * 0.25
+			v._fit_view()
+			var near := 1.0
+			for x in 24:
+				var q: Vector2 = (Vector2(x + 0.5, x + 0.5) - v.position) / v._scale
+				near = minf(near, minf(q.distance_to(Vector2(roundf(q.x), q.y)), q.distance_to(Vector2(q.x, roundf(q.y)))))
+			check(near > 0.02, "%s, scale %s: %.3f px beside a border" % [rect, v._scale, near])
 		v.free()
 	check_eq(a[0].state_hash(), before, "the simulation knows nothing of it")
 	check(not str(a[0].sys_state.maglev13).contains("pan"), "no place in the terminal's record")
@@ -307,7 +316,7 @@ func test_moves_glide_and_never_leave_the_floor() -> void:
 	check_eq(M.jumps().filter(func(j): return j.why != "").map(func(j): return j.id), ["heavy"], "and the button can say why")
 	M.look_at(v, M.px(M.canvas("heavy", 90, 140)), true)
 	check(M.metres(v.maglev_pan.at).y <= 116.1, "nor can one look into the rock where it would be")
-	_built(a[2])
+	_built(a[0], a[2])
 	M.read(a[0], a[1], v.floor_index, 0)
 	check(M.jump(v, "heavy"), "built: one can")
 	v.free()
@@ -413,7 +422,7 @@ func test_the_place_is_kept_for_each_floor_and_back_rooms_leads_to_the_rooms() -
 
 func test_the_overview_map() -> void:
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	var v = _look(a[0], a[1], SIZES[5])
 	check(v._scale != 1.0, "at another scale than 1: %s" % v._scale)
 	_go(v, "crane")
@@ -436,7 +445,7 @@ func test_the_overview_map() -> void:
 ## At every window size, after every jump and after a push: the middle of each place on the screen is that place; hover, click and outline agree.
 func test_a_click_hits_the_right_place_after_every_move() -> void:
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	for rect in SIZES:
 		var v = _look(a[0], a[1], rect)
 		var hit := {}
@@ -667,7 +676,7 @@ func test_loaded_in_pieces_and_let_go() -> void:
 	art.as_images = true
 	art.clock_test = 1000
 	var a := _own()
-	_built(a[2])
+	_built(a[0], a[2])
 	M.read(a[0], a[1], a[1].understrike_floors.size() - 1, 0)
 	var v = load("res://presentation/view/under_floor_view.gd").new()
 	v.mv = {"_world": a[0]}

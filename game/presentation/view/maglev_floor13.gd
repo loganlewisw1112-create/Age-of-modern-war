@@ -39,6 +39,7 @@ const JUMPS := [["west_bays", "West bays", "hall", Vector2(50, 56)], ["crane", "
 	["lift", "Terminal lift", "hall", Vector2(172, 57)], ["heavy", "Heavy strip", "heavy", Vector2(96, 134)], ["rooms", "Rooms", "rooms", Vector2(84, -30)], ["throat", "Throat", "throat", Vector2(-100, 66)]]
 
 const WAY := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
+const OFF_EDGE := Vector2(0.125, 0.125)      # screen px, see lies_at
 const GLIDE := 7.0                     # how fast a move settles (1 / s); PROVISIONAL
 const MODULE_ACTORS := {"wpn_": "weapons", "stk_": "storage", "hb_": "storage", "srv_": "service", "turntable": "air", "rewing_": "air", "parts_": "air", "cradle": "air"}
 ## The room of a module: metres of the hall. The service point stands in the hall.
@@ -75,7 +76,7 @@ const RED := Color("e0605a")
 
 ## Job V2: func(view name of MagArt13, seconds) -> Array of what moves or is not at rest now, as MagArt13.draw takes it: [actor, frame] or guests of car() and train(). An actor
 ## named here takes the place of the same machine at rest. It is asked again for the next picture of the film, ahead of time: it must answer for any second and change nothing.
-static var movers := Callable()
+static var movers := Callable(Yard, "movers")
 static var film := {}                  # tests, tools: view name -> a frame of the whole approved film
 static var seen := {}                  # what read() copied of the open terminal; {} none
 static var _ticked := -1
@@ -117,6 +118,7 @@ static func read(w, e: Dictionary, floor_index: int, fid := -1) -> void:
 		return
 	var T: Dictionary = Maglev13.terminal(w, int(e.id))
 	if T.is_empty() or int(T.floor_id) != int(floor.id) or int(e.owner) != int(T.owner) or (fid >= 0 and int(T.owner) != fid):
+		Yard.seen = {}
 		return
 	var out := {"bunker": int(e.id), "floor_id": int(floor.id), "state": FullFloor13.look_state(floor, w, e), "reason": Maglev13.shut(w, T), "power": Maglev13.power_error(w, T),
 		"held": floor.has("occupied_by") or floor.has("raid"), "mending": int(floor.get("repair_ticks", 0)) > 0, "hp": int(T.hp) * 100 / C9.TERMINAL_HP,
@@ -263,7 +265,13 @@ static func step(view, delta: float) -> void:
 		push(view, dir.normalized() * speed * (CameraRig.FAST_MULT if Input.is_key_pressed(KEY_SHIFT) else 1.0) * delta / view._scale)
 	p.goal = clamp_at(p.goal)
 	p.at = p.goal if p.at.distance_to(p.goal) < 0.5 else p.at.lerp(p.goal, 1.0 - exp(-GLIDE * maxf(0.0, delta)))
-	view.position = (view.content_rect.get_center() - p.at * view._scale).round()
+	view.position = lies_at(view.content_rect.get_center(), p.at, view._scale)
+
+
+## Where the plan lies on the screen when its place `at` is in the middle. An eighth of a px beside the whole px: the scales are quarters, and on a whole px the middle of a screen px
+## would fall just on the border of two px of the pictures. Each of the small pieces they are made of then takes the one or the other of them, and a shadow shows through as dark dots.
+static func lies_at(middle: Vector2, at: Vector2, s: float) -> Vector2:
+	return (middle - at * s).round() + OFF_EDGE
 
 
 static func _keys(p: Pan) -> Vector2:
@@ -475,14 +483,17 @@ static func _pick(view, id: String) -> void:
 # ---------------------------------------------------------------- the pictures
 ## under_floor_view._process, first, also while the view is hidden: the reader goes on until it has let go of everything.
 static func pump(view) -> void:
+	Yard.tick_grid()
 	if view.visible and uses(view.current_floor()):
 		if not seen.is_empty() and int(seen.floor_id) != int(view.current_floor().id):
 			seen = {}
 		if view._world_free():
 			read(view.world(), view.entrance(), view.floor_index, view.fid)
+		Yard.step(view._t)
 		tick_art()
 		return
 	seen = {}
+	Yard.seen = {}
 	if MagArt13._shared != null and (int(MagArt13._shared.stats().bytes) > 0 or MagArt13._shared.busy()):
 		tick_art()
 
@@ -520,6 +531,7 @@ static func tick_art() -> void:
 		_ticked = Engine.get_process_frames()
 		if reader() != null:
 			_joined.tick()
+			_joined.make_room(AirArt13._shared)
 
 
 static func _air_bytes() -> int:
@@ -546,6 +558,7 @@ static func _air_give(over: int) -> int:
 ## The view goes for good: no work is left in the pool (the engine hangs in its shutdown otherwise, B-095), and no picture.
 static func finish() -> void:
 	seen = {}
+	Yard.seen = {}
 	_asked.clear()
 	if not _opening.is_empty():
 		WorkerThreadPool.wait_for_task_completion(int(_opening[0]))

@@ -48,6 +48,8 @@ const FRONT := {"maglev": "front_maglev", "maglev_throat": "front_maglev_throat"
 const TOP := {"maglev": 2.6, "maglev_throat": 4.0}      # metres from the floor to the upper edge of a car's side
 const SIDE := 1.9
 const UNCUT := [-100000, 100000, -100000]
+const JOINT := "+"                    # "+a,b": a guest that is the joint picture of these actors, for guests that are moved together
+const FLOOR := "floor"                # a guest that is the empty terminal once more, within the Rect2i of its sixth field: what of it stands before the guests
 const LINK_ENDS := 26.0               # the link's picture ends here on both sides of its middle
 const LINK_TRACK := -1.95             # r of the train's lane in the link
 
@@ -281,6 +283,13 @@ func anchor(view: String, actor: String, frame: int) -> Vector2:
 	return Vector2.INF if i < 0 else a.at[i]
 
 
+## How far to the front an actor of that frame stands (draw: the higher number lies on top); 0 when it is not in it.
+func depth(view: String, actor: String, frame: int) -> int:
+	var a: Dictionary = _views[view].actors.get(actor, {})
+	var i: int = -1 if a.is_empty() else a.frames.find(frame)
+	return 0 if i < 0 else int(a.z[i])
+
+
 ## The same for a place given in the hall's metres, as docs/g13/maglev/layout_v7.json and the yard have them.
 func hall_spot(view: String, f: float, r: float, up := 0.0) -> Vector2:
 	var o: Vector2 = HALL.get(view, Vector2.ZERO)
@@ -318,7 +327,7 @@ func look(view: String, kind: String, state := "run", load := "") -> String:
 
 
 ## One car as a guest in the picture of a floor, for draw(): [look, frame, px of its middle, depth, car view, cut]. cut: [first px, last px at the
-## height of its near side, px down to which its near side reaches up]: what of it is drawn, where a wall cuts it (_place). f and r: metres of the hall (of
+## height of its near side, px down to which its near side reaches up]: what of it is drawn, where a wall cuts it (_place); or places, [Rect2i, ...]: only what lies in them. f and r: metres of the hall (of
 ## the link: along it and across it); degrees: where its nose points, 0 east, 90 south.
 func car(view: String, name: String, f: float, r: float, degrees := 0.0, up := 0.0, cut := UNCUT) -> Array:
 	var from: String = CAR_VIEW[view]
@@ -403,7 +412,8 @@ func draw(ci: CanvasItem, view: String, on: Array, at := Vector2.ZERO, s := 1.0,
 	return got.ready
 
 
-## {ready, pieces: [[texture, place in the floor picture, part of the texture], ...], empty: how many of them are the empty floor} back to front.
+## {ready, pieces: [[texture, place in the floor picture, part of the texture], ...], empty: how many of them are the empty floor, spans: [[whose, first piece, one after the last], ...]
+## of the bodies: an actor's name, or what a guest was marked with as its seventh field} back to front. With the spans a caller lays what stands before a unit over it again.
 func pieces(view: String, on: Array) -> Dictionary:
 	var v: Dictionary = _views.get(view, {})
 	if v.is_empty():
@@ -431,7 +441,18 @@ func pieces(view: String, on: Array) -> Dictionary:
 	var there := {}                        # frame -> {number of an actor: true}
 	for q in on:
 		var guest: bool = q.size() > 2
+		if String(q[0]) == FLOOR:
+			todo.append([q[3], 0, {}, 0, 0, null, [], String(q[6]), q[5]])
+			continue
 		var from: String = q[4] if guest else view
+		if String(q[0]).begins_with(JOINT):
+			var g: Dictionary = _views[from].joints
+			var its: int = _joint(from, String(q[0]).trim_prefix(JOINT).split(","), int(q[1]) / g.seg)
+			c = _chunk(from, "joints", int(q[1]) / g.seg, g.segs[int(q[1]) / g.seg], g.tile) if its >= 0 else {}
+			if not c.is_empty():
+				todo.append([q[3], 1000, c, int(q[1]) % g.seg, g.tile, q[2] - Vector2i(_views[from].origin), q[5], String(q[6]), its])
+			ready = ready and (its < 0 or not c.is_empty())
+			continue
 		var a: Dictionary = _views.get(from, {}).get("actors", {}).get(q[0], {})
 		var k := int(q[1])
 		var i: int = -1 if a.is_empty() else a.frames.find(k)
@@ -442,19 +463,28 @@ func pieces(view: String, on: Array) -> Dictionary:
 			if c.is_empty():
 				ready = false
 				continue
-			todo.append([q[3], a.n, c, k % a.seg, a.tile, q[2] - Vector2i(_views[from].origin), q[5]] if guest else [a.z[i], a.n, c, k % a.seg, a.tile])
+			todo.append([q[3], a.n, c, k % a.seg, a.tile, q[2] - Vector2i(_views[from].origin), q[5], String(q[6]) if q.size() > 6 else String(q[0])] if guest else [a.z[i], a.n, c, k % a.seg, a.tile, null, [], String(q[0])])
 		if guest:
 			continue
 		if not there.has(k):
 			there[k] = {}
 		there[k][a.n] = true
 	todo.sort_custom(func(x, y): return x[0] < y[0] or x[0] == y[0] and x[1] < y[1])
+	var spans: Array = []
 	for l in 2:                            # all shadows, then all bodies
 		for q in todo:
 			var n := out.size()
-			_runs(out, q[2], q[3], l, q[4])
-			if q.size() > 5:
-				_place(out, n, q[5], q[6])
+			if q[2].is_empty():
+				if l == 1:
+					_floor_again(out, empty, q[8])
+			elif q.size() < 9 or l == 1:
+				_runs(out, q[2], q[3], l if q.size() < 9 else q[8], q[4])
+			if q[5] != null:
+				_place(out, n, q[5], q[6] if q[6][0] is int else UNCUT)
+				if q[6][0] is Rect2i:
+					_only(out, n, q[6])
+			if l == 1 and out.size() > n:
+				spans.append([q[7], n, out.size()])
 	var j: Dictionary = v.joints
 	var order := there.keys()
 	order.sort()
@@ -477,10 +507,44 @@ func pieces(view: String, on: Array) -> Dictionary:
 			continue
 		for i in want:
 			_runs(out, c, k % j.seg, i, j.tile)
-	var all_of_it := {"ready": ready, "pieces": out, "empty": empty}
+	var all_of_it := {"ready": ready, "pieces": out, "empty": empty, "spans": spans}
 	if ready:
 		_memo[view] = {"on": on.duplicate(true), "drops": drops, "keys": _used.keys(), "out": all_of_it}
 	return all_of_it
+
+
+## Which joint picture belongs to just these actors, -1: none.
+func _joint(view: String, names: PackedStringArray, part: int) -> int:
+	var want := PackedInt32Array(Array(names).map(func(n): return int(_views[view].actors[n].n)))
+	var sets: Array = _views[view].joints.sets[part]
+	for i in sets.size():
+		if Array(sets[i]).all(func(n): return want.has(n)) and sets[i].size() == want.size():
+			return i
+	return -1
+
+
+## Of the pieces from n on only what lies within these places.
+static func _only(out: Array, n: int, places: Array) -> void:
+	var mine := out.slice(n)
+	out.resize(n)
+	_within(out, mine, places)
+
+
+static func _within(out: Array, from: Array, places: Array) -> void:
+	var near: Rect2i = places.reduce(func(all, r): return all.merge(r), places[0])
+	for p in from:
+		var all := Rect2i(p[1], p[2].size)
+		if not all.intersects(near):
+			continue
+		for r in places:
+			var part: Rect2i = all.intersection(r)
+			if part.has_area():
+				out.append([p[0], part.position, Rect2i(p[2].position + part.position - all.position, part.size)])
+
+
+## The first `empty` pieces of a picture, the empty terminal, once more, but only within these places of it.
+static func _floor_again(out: Array, empty: int, places: Array) -> void:
+	_within(out, out.slice(0, empty), places)
 
 
 static func _runs(out: Array, c: Dictionary, frame: int, layer: int, t: int) -> void:
@@ -533,6 +597,16 @@ func _give(size: int) -> int:
 		n += int(_live[k].bytes)
 		_drop(k)
 	return n
+
+
+## The other way round: a reader with a budget of its own (air_art13) is about to fill the screen. What nobody draws here makes room for it at once, and while pictures of the
+## terminal are still held the other one's budget is what they leave of the common one: together never more than the pool's limit. -> bytes held afterwards.
+func make_room(other) -> int:
+	if other != null:
+		if other.busy() and _held() > 0:
+			_give(_held())
+		other.budget = pool.limit - _held()
+	return _held()
 
 
 func _drop(key: String) -> void:
