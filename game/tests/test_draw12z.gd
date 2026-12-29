@@ -184,6 +184,32 @@ func test_an_upgraded_tank_has_its_turret_and_wreck_read_ahead() -> void:
 	check(ba.out_page >= 0 and ba.static_standins == 0, "the wreck is drawn from its sheet at once (prefetched)")
 
 
+## The IFV is read frame by frame, its small turret sheet whole: reading that one ahead must not go through Cut13.
+func test_every_upgraded_unit_is_read_ahead_with_its_turret() -> void:
+	AC.load_all()
+	var veh: Dictionary = AC.manifest().vehicles
+	var whole := 0
+	for def in veh:
+		var t13 = (veh[def].get("anim61", {}) as Dictionary).get("turret13") if veh[def].get("anim61", {}) is Dictionary else null
+		if not t13 is Dictionary or not Cut13.has(def):
+			continue
+		var ba = BatchArt.new()
+		ba.hd = false
+		ba.norm_async = true
+		ba.prefetch(def, 1, 1, TEAM, "t1")
+		if Cut13.has(t13.sheet):
+			check(ba.cut._set_ids.has("%s|1|t1" % t13.sheet), "%s: its turret is read frame by frame" % def)
+		elif BatchArt.Turret13.of(def).own:
+			whole += 1
+			check(ba._nm_jobs.has(String(veh[t13.sheet].file) + "|t1"), "%s: its turret sheet is read ahead whole" % def)
+		var t0 := Time.get_ticks_msec()
+		while ba.busy() and Time.get_ticks_msec() - t0 < 20000:
+			ba.flush_frame()
+			OS.delay_msec(5)
+		check(not ba.busy(), "%s: all landed" % def)
+	check(whole >= 1, "the IFV is such a one")
+
+
 func test_in_line_when_static_async_off() -> void:
 	AC.load_all()
 	var bd := _bld()

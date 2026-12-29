@@ -322,8 +322,11 @@ func prefetch(def: String, owner: int, alive: int, team: Color, ck: String) -> v
 	if Cut13.has(def):
 		cut.first(cut.set_of(def, HD_K if hd else 1, team, ck))
 		var tur: Dictionary = Turret13.of(def)
-		if not tur.is_empty() and tur.own:
-			cut.first(cut.set_of(tur.sheet, HD_K if hd else 1, team, ck))   # its turret is a sheet of its own (turret13.gd)
+		if not tur.is_empty() and tur.own:   # its turret is a sheet of its own (turret13.gd), read frame by frame (mbt) or whole (ifv)
+			if Cut13.has(tur.sheet):
+				cut.first(cut.set_of(tur.sheet, HD_K if hd else 1, team, ck))
+			else:
+				prefetch(tur.sheet, owner, alive, team, ck)
 		_sh_prefetch_wreck(def)
 		return
 	_sh_prefetch_unit(s, def, team)   # draw12z: its turret and wreck sheets too
