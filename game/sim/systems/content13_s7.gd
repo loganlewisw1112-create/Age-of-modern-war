@@ -132,7 +132,24 @@ const BUILT_IN := {
 }
 
 # ================================================================ surface templates (job 7 fills this one)
-const TEMPLATES := {}
+## The surface templates (template13.gd), as they stand with rot 0; tiles from the top-left corner. parts, in building order: [building, x, y] or a straight run
+## [building, x, y, x2, y2]. lanes: ground that stays free, [x, y, w, h]. middle: the tile that comes to lie on the chosen place; with `entrance` the
+## bunker entrance whose middle that tile must be. PROVISIONAL.
+## The Motor Pool stands before the Refinery and the Repair Bay, which need it. The guns of the Ring Fort stand in its wall: behind a wall they could not fire out.
+const TEMPLATES := {
+	"works_yard": {"name": "Works Yard", "size": [14, 12], "middle": [7, 14], "entrance": false,
+		"desc": "Power, storage, a Motor Pool, a Refinery and a Repair Bay on one road that leads to the bunker.",
+		"lanes": [[0, 3, 14, 2], [6, 5, 2, 7]],
+		"parts": [["generator", 4, 8], ["generator", 8, 8], ["depot", 10, 5], ["motor_pool", 5, 0], ["refinery", 1, 0], ["a_repair_bay", 10, 0],
+			["guard_tower", 0, 5], ["guard_tower", 13, 2]]},
+	"ring_fort": {"name": "Ring Fort", "size": [15, 15], "middle": [7, 7], "entrance": true,
+		"desc": "A wall with four towers, four guns and two gates around a bunker entrance.",
+		"lanes": [[6, 0, 2, 4], [6, 11, 2, 4], [4, 4, 7, 2], [4, 9, 7, 2], [4, 6, 2, 3], [9, 6, 2, 3]],
+		"parts": [["generator", 2, 6], ["a_t7_hmg_nest", 5, 0], ["a_t7_hmg_nest", 8, 14], ["a_t7_autocannon", 8, 0], ["a_t7_autocannon", 5, 14],
+			["a_wall_tower", 0, 0], ["a_wall_tower", 14, 0], ["a_wall_tower", 0, 14], ["a_wall_tower", 14, 14],
+			["a_gate", 6, 0, 7, 0], ["a_gate", 6, 14, 7, 14],
+			["a_wall", 1, 0, 4, 0], ["a_wall", 9, 0, 13, 0], ["a_wall", 1, 14, 4, 14], ["a_wall", 9, 14, 13, 14], ["a_wall", 0, 1, 0, 13], ["a_wall", 14, 1, 14, 13]]},
+}
 
 # ================================================================ reorganization (job 8 fills this one)
 const REORG := {"line": 12}   # entries kept in company.line13
