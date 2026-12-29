@@ -548,10 +548,19 @@ static func _spot_clear(floor: Dictionary, unit: Dictionary, spot: Vector2, w: S
 			continue
 		if v.has("ufp") and (v.ufp as Vector2).distance_to(spot) < reach:
 			if is_nan(fa):
+				if _covers(v.ufp, float(v.get("ufacing", PARKED_FACING)), vh, spot, half):
+					return false   # whatever its facing: the way there is not searched
 				fa = _stop_facing(floor, unit, spot)
 			if _box_gap(spot, fa, half, v.ufp, float(v.get("ufacing", PARKED_FACING)), vh) < 0.0:
 				return false
 	return true
+
+
+## Slice 7 (speed): true when the hull at `at` reaches into the circle a hull of `half` covers at `spot` at every facing. A waiting repair line asks each tick for a
+## spot another vehicle stands on, and the search for the way there (its facing) was most of that tick's time.
+static func _covers(at: Vector2, facing: float, vh: Vector2, spot: Vector2, half: Vector2) -> bool:
+	var off := ((spot - at).rotated(-facing).abs() - vh).max(Vector2.ZERO)
+	return off.length() < minf(half.x, half.y) - 0.001
 
 
 ## s2-dbg42 (round24): the facing `unit` has when it stops at `spot` on `floor`: Floor11._walk turns it to each step it drives, so it is the
