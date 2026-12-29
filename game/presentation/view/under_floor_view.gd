@@ -1909,6 +1909,11 @@ func _wall_deco(i: int) -> String:
 
 
 # ---------------------------------------------------------------- units
+## A squad on its way to another floor stands at the foot of the main stairs while they are closed (review R2-2).
+static func waits_at_stairs(w: SimWorld, unit: Dictionary) -> bool:
+	return w != null and unit.has("understrike_march") and w.tick > int(unit.understrike_march.step_at) + 5
+
+
 ## Where each unit on this floor stands (tile coords). Parked vehicles take the bays, cabin cargo the lift deck,
 ## infantry form up in the hall (or in the barracks), raiders hold the lift landing.
 func _unit_slots(floor: Dictionary) -> Array:
@@ -1944,9 +1949,10 @@ func _unit_slots(floor: Dictionary) -> Array:
 			out.append({"unit": cargo[i], "cell": Vector2(LIFT.position) + spots[i % 3], "facing": PI * 0.25,
 				"side": fid, "z": float(_cabin.z)})
 	for unit in Understrike11.infantry_on_floor(e, int(floor.id)):
-		if unit.has("understrike_march") or unit.has("ustair") or moving_ids.has(int(unit.id)):
+		var held := waits_at_stairs(w, unit)
+		if unit.has("understrike_march") and not held or unit.has("ustair") or moving_ids.has(int(unit.id)):
 			continue   # on the stairs or in the lift between floors
-		out.append({"unit": unit, "cell": unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
+		out.append({"unit": unit, "cell": Floor11.STAIR_LANDING + Vector2(int(unit.id) % 4 * 0.45, int(unit.id) / 4 % 3 * 0.45) if held else unit.get("ufp", Floor11.STAIR_LANDING), "facing": float(unit.get("ufacing", PI * 0.25)), "side": fid})
 	var hostile_owner := int(floor.get("occupied_by", floor.get("raid", {}).get("owner", -1)))
 	_intel_live = true
 	if hostile_owner < 0:

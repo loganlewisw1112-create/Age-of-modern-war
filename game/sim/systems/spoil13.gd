@@ -351,7 +351,7 @@ static func _aim(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dicti
 	if why == "":
 		var spot := known if known != Vector2.INF else _spot(w, entrance, unit, floor, _find(w, int(T.find)) if not _at_load(T) else {})
 		if spot == Vector2.INF:
-			why = "Paused: no way for a vehicle leads there."
+			why = _no_way(entrance, unit, floor, _find(w, int(T.find)) if not _at_load(T) else {})
 		else:
 			T.spot = spot
 			T.yard = bool(T.yard) or to_yard
@@ -361,6 +361,19 @@ static func _aim(w: SimWorld, entrance: Dictionary, rec: Dictionary, unit: Dicti
 			unit.erase(SimWorld.Network13.Trips13.CABIN_WHY)
 			U._track(w, entrance)
 	_pause(w, entrance, int(unit.id), T, why)
+
+
+## Why no way leads to the place before a chamber: the parked vehicle nearest to its door is named (review R3-1), for it is what the player can move.
+static func _no_way(entrance: Dictionary, unit: Dictionary, floor: Dictionary, find: Dictionary) -> String:
+	var spots := _spots(entrance, floor, find)
+	var near := {}
+	if not find.is_empty() and not spots.is_empty():
+		for v in floor.get("vehicles", []):
+			if int(v.id) != int(unit.id) and v.has("ufp") and (v.ufp as Vector2).distance_to(spots[0]) < (6.0 if near.is_empty() else (near.ufp as Vector2).distance_to(spots[0])):
+				near = v
+	if near.is_empty():
+		return "Paused: no way for a vehicle leads there."
+	return "Paused: the %s stands in the way on B%d. Move it out first." % [String(Content.unit(String(near.def)).name), Floor11.floor_index(entrance, int(floor.id)) + 1]
 
 
 # ---------------------------------------------------------------- tick

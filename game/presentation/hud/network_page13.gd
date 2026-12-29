@@ -1443,11 +1443,13 @@ static func _freight_alert(w: SimWorld, net: Dictionary, ev: Dictionary, fid: in
 				line += " %d carrier%s in the link." % [held, "" if held == 1 else "s"]
 			return _out("raid:%d" % int(ev.link_id), line + " Next: send troops there, or line the link.", "red", -1, -1)
 		"Network13UpgradeStarted":
-			return _out("up:%d" % floor_id, "%s: upgrading to a full %s floor, digging. The module still works." % [_floor_place(w, ev), _floor_type_name(ev)], "yellow", bid, floor_id)
+			if String(ev.get("floor_type", "")) == SimWorld.Lab13.TYPE:   # the lab is dug on an empty floor: no module goes on
+				return _out("up:%d" % floor_id, "%s: digging the main lab." % _floor_place(w, ev), "yellow", bid, floor_id)
+			return _out("up:%d" % floor_id, "%s: upgrading to a full %s floor, digging. The module still works." % [_floor_place(w, ev), _floor_type_name(ev).trim_suffix(" floor")], "yellow", bid, floor_id)
 		"Network13UpgradeStage":
 			return _out("up:%d" % floor_id, "%s: fitting out. The module stops until it is done." % _floor_place(w, ev), "yellow", bid, floor_id)
 		"Network13FloorUpgraded":
-			return _out("up:%d" % floor_id, "%s: the full %s floor is ready." % [_floor_place(w, ev), _floor_type_name(ev)], "green", bid, floor_id)
+			return _out("up:%d" % floor_id, "%s: the full %s floor is ready." % [_floor_place(w, ev), _floor_type_name(ev).trim_suffix(" floor")], "green", bid, floor_id)
 		"Network13UpgradeCancelled":
 			return _out("up:%d" % floor_id, "%s: upgrade cancelled, %s back." % [_floor_place(w, ev), _money_words(ev.get("refund", {})) if not (ev.get("refund", {}) as Dictionary).is_empty() else "nothing"], "yellow", bid, floor_id)
 		"Network13ModuleCleared":

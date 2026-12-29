@@ -926,6 +926,8 @@ static func on_floor_lost(w: SimWorld, entrance: Dictionary) -> void:
 		var order: Dictionary = unit.get("understrike_march", unit.get("uorder", {}))
 		if not order.has("floor_id") or order.has("force13") or SimWorld.Network13.Trips13.g13_drive(order) or in_cabin(entrance, int(unit.id)):
 			continue
+		if int(unit.get("ustair", {}).get("to", -1)) == int(order.floor_id):
+			continue   # on the last stairs already: it gets there and fights (review R2-6)
 		if way_error(w, entrance, unit, U._floor(entrance, int(order.floor_id))) == "":
 			continue
 		_dequeue(entrance, int(unit.id))

@@ -10,6 +10,7 @@ const Floor11 = preload("res://sim/systems/understrike_floor11.gd")
 const Works = preload("res://sim/systems/understrike_works11.gd")
 const Stock13 = preload("res://sim/systems/stock13.gd")
 const BunkerHud = preload("res://presentation/hud/bunker_hud.gd")
+const View = preload("res://presentation/view/under_floor_view.gd")
 
 const NONE: Array[String] = []
 const COLLAPSED := "The stairs from B2 up to B1 have collapsed: station infantry on B2 and order Reopen Stairs there."
@@ -216,6 +217,39 @@ func test_orders_under_way_end_when_the_floor_is_lost() -> void:
 		check_eq([int(told[0].count), int(told[0].floor_id)], [9, int(s.fl[0].id)], "nine units, one floor")
 	S.run(w, 40)
 	_say(s, go(s, 2, s.ids, "move"), "", "they take new orders")
+
+
+func test_who_is_on_the_last_stairs_when_the_floor_falls_gets_there_and_fights() -> void:
+	var s := S.scene()
+	var w: SimWorld = s.w
+	s.fl = s.b.understrike_floors
+	s.fl[1].room = {"id": w._new_id(), "type": "barracks", "remaining_ticks": 0}
+	s.ids = soldiers(w, s.b, s.fl[1], 8)
+	S.run(w, 5)
+	do_cmd(w, 0, go(s, 0, s.ids))
+	check(until(s, func(): return s.b.understrike_infantry.any(func(u): return u.has("ustair")), 400) >= 0, "some are on the stairs")
+	var late: Array = s.b.understrike_infantry.filter(func(u): return u.has("ustair")).map(func(u): return int(u.id))
+	s.fl[0].raid = {"owner": 1, "strength": 8, "pressure": 16, "approach": s.b.cell, "opens_at": 0}
+	U._resolve_sector(w, s.b, s.fl[0])
+	check(s.fl[0].has("occupied_by"), "B1 is lost")
+	for u in s.b.understrike_infantry:
+		check_eq(u.has("uorder"), late.has(int(u.id)), "only who is on the stairs keeps the order")
+	check(until(s, func(): return at(s, 0) > 0, 60) >= 0, "they arrive")
+	check(bool(s.fl[0].get("secure_order", false)), "and start to retake the floor without another order (review R2-6)")
+
+
+func test_a_squad_that_waits_at_closed_stairs_can_be_seen() -> void:
+	var s := _lost()
+	var w: SimWorld = s.w
+	do_cmd(w, 0, reopen(s))
+	var men: Array = s.b.understrike_infantry
+	for u in men:   # sent from deeper down before the floor fell, they get here while the stairs are being cleared
+		u.understrike_march = {"floor_id": int(s.fl[0].id), "step_at": w.tick + U.INFANTRY_STAIR_TICKS}
+	check(not men.any(func(u): return View.waits_at_stairs(w, u)), "at first it walks up")
+	S.run(w, 60)
+	check(men.all(func(u): return View.waits_at_stairs(w, u)), "then it stands at the closed stairs (review R2-2)")
+	check_eq(BunkerHud.activity(w, s.b, men[0]), "Waits at the closed stairs: goes to B1 when they open", "and says so")
+	check(until(s, func(): return at(s, 0) > 0, 1500) >= 0, "and goes when they open")
 
 
 func test_automatic_reinforcement_does_not_wait_at_closed_stairs_and_fights_when_they_open() -> void:

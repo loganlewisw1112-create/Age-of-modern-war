@@ -407,6 +407,32 @@ func test_trucks_fill_a_chamber_with_spoil() -> void:
 	check_eq(page(s).fills, [], "nothing on offer")
 
 
+func test_a_machine_before_the_chamber_is_named_and_the_truck_goes_on_when_it_leaves() -> void:   # review R3-1
+	var s := yard_scene(3)
+	var w: SimWorld = s.w
+	s.floor = S.sound_floor(w, s.b)
+	if s.floor == s.yard:
+		s.yard.erase("room")
+		s.yard = s.b.understrike_floors[0]
+		R.storage(w, s.yard, true)
+	var find := E.opened(w, s.b, s.floor, "cavern")
+	s.rec = Spoil13._rec(w, s.b)
+	var unit := E.machine(w, s.b, s.floor, TRUCK)
+	var cask := E.machine(w, s.b, s.floor, "a_g13_cask")
+	s.rec.n = 60
+	s.rec.made = 60 + int(s.rec.lost) + int(s.rec.used)
+	s.rec.wait = {}
+	do_cmd(w, 0, haul(s, unit, {"find_id": int(find.id)}))
+	var away: Vector2 = cask.ufp
+	cask.ufp = Spoil13._spots(s.b, s.floor, find)[0]
+	cask.uhold = true
+	var want := "Paused: the Cask Carrier stands in the way on B%d. Move it out first." % (s.b.understrike_floors.find(s.floor) + 1)
+	check(until(s, func(): return String(trip(s, unit).get("pause", "")) == want, 3000) >= 0, "it names the machine: %s" % str(trip(s, unit)))
+	cask.erase("uhold")
+	cask.ufp = away
+	check(until(s, func(): return int(s.rec.fills.get(int(find.id), 0)) > 0, 3000) >= 0, "and goes on when it has left: %s" % str(trip(s, unit)))
+
+
 func test_filling_by_hand_uses_the_spoil_that_is_there() -> void:
 	for n in [0, 10, 500]:
 		var s := yard_scene(3)

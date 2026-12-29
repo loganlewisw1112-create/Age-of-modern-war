@@ -498,6 +498,8 @@ static func activity(w: SimWorld, e: Dictionary, u: Dictionary, repairing := fal
 		var via := String(u.ustair.get("via", "rear" if bool(u.ustair.rear) else "main"))
 		return "On the %s to B%d" % [{"rear": "rear stairs", "custom": "dug stairway"}.get(via, "main stairs"), Floor11.floor_index(e, int(u.ustair.to)) + 1]
 	if u.has("understrike_march"):
+		if w != null and w.tick > int(u.understrike_march.step_at) + 5:
+			return "Waits at the closed stairs: goes to B%d when they open" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
 		return "On the main stairs to B%d" % (Floor11.floor_index(e, int(u.understrike_march.floor_id)) + 1)
 	if String(o.get("phase", "")) == "blocked":
 		var home: Dictionary = Floor11.floor_of(e, u)
