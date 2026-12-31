@@ -23,6 +23,7 @@ const CivilPage13 = preload("res://presentation/hud/civil_page13.gd")  # G13 sli
 const FindsPage13 = preload("res://presentation/hud/finds_page13.gd")  # G13 slice 6: finds, machines, refinery, alerts
 const LabPage13 = preload("res://presentation/hud/lab_page13.gd")  # G13 slice 6
 const S7Hud = preload("res://presentation/hud/s7_hud13.gd")  # G13 slice 7: designs, refits, blueprints, templates, company changes
+const Bl14Hud = preload("res://presentation/hud/blackline14_hud.gd")  # G14 Blackline command cards
 const T12Hud = preload("res://presentation/hud/timber12_hud.gd")  # G12 close-out (wood12u): timber with land use on
 const F12Hud = preload("res://presentation/hud/food12_hud.gd")  # G12 close-out (food12): food with land use on
 const ScaledLayer = preload("res://presentation/hud/scaled_layer.gd")
@@ -47,6 +48,7 @@ const Ui6aHub = preload("res://presentation/ui6/a/ui6a_hub.gd")          # G6 (U
 const TeamsPanel = preload("res://presentation/ui6/teams_panel.gd")      # G6.1 (SQUAD61): Teams panel (F2)
 const CommandLayer = preload("res://presentation/ui6/command_layer/command_layer.gd")  # G6.1 (PLAN61): plans on the map
 const CompanyCard = preload("res://presentation/ui6/a/company_card.gd")
+const TunnelHolo13 = preload("res://presentation/view/tunnel_holo13.gd")  # G13: the tunnel map (F7)
 const DroneInput = preload("res://presentation/hud/drone_input.gd")  # G7 (DRONE7): player-flown drones + drone cam
 const Companies = preload("res://sim/systems/companies.gd")
 const RealismInfo = preload("res://presentation/ui6/realism_info.gd")  # G6.1 (REAL61)
@@ -131,6 +133,7 @@ var _acc: float = 0.0
 var _card_sig: String = ""
 var bunker = preload("res://presentation/hud/bunker_hud.gd").new()   # G11.1 UNDERSTRIKE bunker command screen mode
 var _btn_bunker: Button
+var _btn_tunnels: Button
 var _bunker_jump: Dictionary = {}
 var _queue_sig: String = ""
 var _card_buttons: Array = []   # {btn, kind, ...}
@@ -258,6 +261,13 @@ func _build_ui() -> void:
 		_refresh()
 	)
 	hb.add_child(_btn_bunker)
+	# G13: the tunnel map (tunnel_holo13.gd), off until the player asks for it
+	_btn_tunnels = UiKit.button("Tunnels", "F7", "Tunnel map: your bunkers, your tunnels and what moves in them, as a hologram over the map. F7 again switches it off.")
+	_btn_tunnels.name = "TunnelsButton"
+	_btn_tunnels.toggle_mode = true
+	_btn_tunnels.visible = false
+	_btn_tunnels.pressed.connect(_toggle_tunnels)
+	hb.add_child(_btn_tunnels)
 	var fb := UiKit.button("Forces", "", "Forces: your armies and companies (cards, refill, form / disband armies)")
 	fb.name = "ForcesButton"
 	fb.pressed.connect(func(): ui6a.toggle("forces"))
@@ -765,7 +775,7 @@ func _refresh() -> void:
 	if _coalition_panel != null and _coalition_panel.visible:
 		_refresh_coalition()
 	var f: Dictionary = w.factions[_pf()]
-	_credits.text = "CR %d" % int(f.credits)
+	_credits.text = "CR %d" % int(f.credits) if int(f.credits) < 1000000 else "CR %.1fM" % (int(f.credits) / 1000000.0)
 	_salvage.text = "SALV %d" % int(f.stock.get("salvage", 0))
 	_ore.text = "ORE %d" % int(f.stock.get("ore", 0))
 	var t12 := T12Hud.shows(w, _pf())   # G12 timber
@@ -789,7 +799,7 @@ func _refresh() -> void:
 	var pop := int(f.pop)
 	var cap := int(f.pop_cap)
 	if cap >= 1000000:   # G7 owner 13.9d: Last Protocol has no population cap
-		_pop.text = "POP %d (NO CAP)" % pop
+		_pop.text = ("POP %d (NO CAP)" if pop < 1000 else "POP %d") % pop   # four figures and the words do not fit the bar
 		_pop.add_theme_color_override("font_color", HT.BLUE)
 	else:
 		_pop.text = "POP %d/%d" % [pop, cap]
@@ -829,6 +839,10 @@ func _refresh() -> void:
 		_btn_bunker.visible = bunker.active or sw.has_bunker()
 		_btn_bunker.set_pressed_no_signal(bunker.active)
 		_btn_bunker.text = "Surface" if bunker.active else "Bunker"
+	if _btn_tunnels != null:
+		var holo: Node = TunnelHolo13.of(mv)
+		_btn_tunnels.visible = holo != null and not bunker.active and (holo.on or TunnelHolo13.has_any(w, _pf()))
+		_btn_tunnels.set_pressed_no_signal(holo != null and holo.on)
 	if bunker.active:
 		bunker.enforce(self)
 	S7Hud.sync(self)   # G13 slice 7: the panels of its pages
@@ -1207,6 +1221,8 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 			_add_understrike_action(bid, "ungarrison", "Release Guards", {}, "us_guards")
 			CommandPage13.add_surface_button(self, bid)   # G13 slice 4
 			produces = []
+		if b.has("bl"):
+			produces = []   # G14: the Blackline building has two pages of its own (Bl14Hud)
 		for item in produces.filter(func(i): return SimWorld.Strike13.replaced(_world(), String(i)) == ""):   # G13 slice 8: the Juggernaut replaces the Heavy Battle Mech
 			var p: Dictionary = Content.production(String(item))
 			var btn := _card_button(String(p.name), HT.cost_text(p.cost), String(p.get("hotkey", "")), String(item))
@@ -1223,6 +1239,7 @@ func _rebuild_card(mode: String, ents: Array) -> void:
 		Ugv13Hud.add_card(self, b)   # G13 slice 8
 		Strike13Hud.add_card(self, b)
 		S7Hud.add_building(self, b)   # G13 slice 7
+		Bl14Hud.add_building(self, b)   # G14
 		T12Hud.add_card(self, b)   # G12 timber: a wood building's workers, deck, vehicle and Unassign buttons
 	elif mode == "bunker":
 		_build_bunker_card(ents[0])
@@ -1720,6 +1737,7 @@ func _add_unit_buttons(ids: Array, mode: String = "units") -> void:
 	var hold := _card_button("Hold", "", "H", "")
 	hold.pressed.connect(_issue.bind({"type": "hold", "unit_ids": ids.duplicate()}))
 	_card_buttons.append({"btn": hold, "kind": "plain"})
+	Bl14Hud.add_units(self, ids)   # G14: Blackline robots, vehicles, dropship, ore carriers
 	g2_cmd.add_buttons(mode, ids)
 	g4b_cmd.add_buttons(mode, ids)
 	BorerPage13.add_surface_buttons(self, ids)   # G13 slice 4
@@ -2077,6 +2095,7 @@ For Stage %d" % [G3bData.project_name(String(rec.project), G3.faction_def(w, pf)
 		btn.tooltip_text = tip
 	if mode == "building" and not ents.is_empty():
 		T12Hud.refresh(self, ents[0], w)   # G12 timber: the wood building's title stays current
+	Bl14Hud.refresh(self, mode, ents, w)   # G14
 	if mode == "engineer" or mode == "units":
 		g2_cmd.update_state(w)
 	g4b_cmd.update_state(w)
@@ -2221,6 +2240,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if teams.on_key(k) or cmd_layer.on_key(k):   # G6.1 (SQUAD61 Teams F2 / PLAN61 command mode)
 		_handled()
 		return
+	if k.keycode == KEY_F7 and _toggle_tunnels():
+		_handled()
+		return
 	if ui6a.on_key(k):   # G6 (UI6a): Esc closes an open G6 panel first
 		_handled()
 		return
@@ -2253,6 +2275,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_push_alert(FreightPage13.NO_FOOD_WHY, HT.RED)
 		_handled()
 
+
+
+## F7 and the Tunnels button: the tunnel map on or off. False where there is none to show.
+func _toggle_tunnels() -> bool:
+	var holo: Node = TunnelHolo13.of(mv)
+	if holo == null or bunker.active or not (holo.on or TunnelHolo13.has_any(_world(), _pf())):
+		return false
+	holo.toggle()
+	_btn_tunnels.set_pressed_no_signal(holo.on)
+	return true
 
 
 ## A guarded set_input_as_handled: a card built outside the tree (headless tests) has no viewport.

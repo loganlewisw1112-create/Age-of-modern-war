@@ -42,6 +42,7 @@ const Garrison = preload("res://sim/systems/garrison.gd")  # G6 (MECH6a): end-of
 const CONCEAL_TICKS := 60
 const CONCEAL_RANGE := 3.0
 const DETECT_RANGE := 4.0
+const DETECT_BUCKET := 8.0     # tiles
 const MINE_TRIGGER := 0.6
 const MAX_MINES := 4          # active mines per engineer
 const LAY_TICKS := 20
@@ -218,7 +219,7 @@ static func _spot_teams(w: SimWorld, e: Dictionary) -> Array:
 		var tm := team_of(w, int(c.owner))
 		if tm != my and int(c.owner) != SimWorld.NEUTRAL and not out.has(tm):
 			out.append(tm)
-	for b in w.cache.get("combat_blds", []):
+	for b in SimIndex.near_blds(w, w.cache.get("combat_blds", []), p, CONCEAL_RANGE):
 		var tb := team_of(w, int(b.owner))
 		if tb == my or out.has(tb) or not w.entities.has(int(b.id)):
 			continue
@@ -444,21 +445,39 @@ static func _wpn(id: String) -> Dictionary:
 
 
 static func _detect(w: SimWorld, mines: Array, detectors: Array) -> void:
-	for m in mines:
-		if not w.entities.has(int(m.id)):
-			continue
-		var mp: Vector2 = m.pos
-		for d in detectors:
-			if not w.entities.has(int(d.id)) or not w.is_enemy(int(m.owner), int(d.owner)):
-				continue
-			if Vector2(d.pos).distance_to(mp) > detect_range_of(String(d.def)):
-				continue
-			var tm := team_of(w, int(d.owner))
-			var seen: Array = m.seen
-			if not seen.has(tm):
-				seen.append(tm)
-				seen.sort()
-				w.emit("MineDetected", {"id": int(m.id), "team": tm, "by": int(d.id), "cell": m.cell})
+	if detectors.is_empty():
+		return
+	# G14: a detector asks only the mines in the buckets round it (hundreds of mines x hundreds of detectors took half a
+	# tick); the pairs are then worked through in the old order, mine by mine and detector by detector
+	var grid := {}
+	for i in mines.size():
+		if w.entities.has(int(mines[i].id)):
+			var gp: Vector2 = mines[i].pos
+			var gk := Vector2i(floori(gp.x / DETECT_BUCKET), floori(gp.y / DETECT_BUCKET))
+			if grid.has(gk):
+				grid[gk].append(i)
+			else:
+				grid[gk] = [i]
+	var pairs := []
+	for j in detectors.size():
+		var d: Dictionary = detectors[j]
+		var dp: Vector2 = d.pos
+		var r := detect_range_of(String(d.def))
+		for gy in range(floori((dp.y - r) / DETECT_BUCKET), floori((dp.y + r) / DETECT_BUCKET) + 1):
+			for gx in range(floori((dp.x - r) / DETECT_BUCKET), floori((dp.x + r) / DETECT_BUCKET) + 1):
+				for i in grid.get(Vector2i(gx, gy), []):
+					if not dp.distance_to(mines[i].pos) > r and w.entities.has(int(d.id)) and w.is_enemy(int(mines[i].owner), int(d.owner)):
+						pairs.append(Vector2i(i, j))
+	pairs.sort()
+	for q in pairs:
+		var m: Dictionary = mines[q.x]
+		var d: Dictionary = detectors[q.y]
+		var tm := team_of(w, int(d.owner))
+		var seen: Array = m.seen
+		if not seen.has(tm):
+			seen.append(tm)
+			seen.sort()
+			w.emit("MineDetected", {"id": int(m.id), "team": tm, "by": int(d.id), "cell": m.cell})
 
 
 ## Mine (or charge) visible to fid: own/allied, or (mines) detected by fid's team. Renderer/AI helper.
@@ -491,18 +510,10 @@ static func _charges_step(w: SimWorld, charges: Array) -> void:
 ## Tiers contact, so a lone column walking into a minefield may be REDUCED).
 static func _ground_pass(w: SimWorld, mines: Array, fires: Dictionary) -> void:
 	var mw := int(w.map.w)
-	var watch := {}
-	for m in mines:
-		if not w.entities.has(int(m.id)):
-			continue
-		var c: Vector2i = m.cell
-		for dy in range(-1, 2):
-			for dx in range(-1, 2):
-				var cc := c + Vector2i(dx, dy)
-				if w.in_bounds(cc):
-					var k := cc.y * mw + cc.x
-					watch[k] = int(watch.get(k, 0)) | 1
-	if w.tick % FIRE_DMG_EVERY == 0:
+	var live := mines.filter(func(m): return w.entities.has(int(m.id)))
+	var watch: Dictionary = {} if live.is_empty() else _mine_cells(w, live, mw)
+	if w.tick % FIRE_DMG_EVERY == 0 and not fires.is_empty():
+		watch = watch.duplicate()
 		for k in fires:
 			watch[int(k)] = int(watch.get(int(k), 0)) | 2
 	if watch.is_empty():
@@ -536,6 +547,24 @@ static func _ground_pass(w: SimWorld, mines: Array, fires: Dictionary) -> void:
 			continue
 		var src := {"id": -1, "kind": "fire", "owner": int(f[2]), "pos": Vector2(floorf(p.x) + 0.5, floorf(p.y) + 0.5)}
 		Damage.apply_hit(w, src, u, {"weapon": "fire", "damage": FIRE_DMG, "cls": "flame"}, true)
+
+
+## The cells round every live mine (3x3), kept until a mine comes or goes: ids only ever rise, so the number of mines and the last id say it all.
+static func _mine_cells(w: SimWorld, live: Array, mw: int) -> Dictionary:
+	var key := Vector2i(live.size(), int(live.back().id))
+	var known = w.cache.get("g4b_mine_cells")
+	if known != null and known[0] == key:
+		return known[1]
+	var watch := {}
+	for m in live:
+		var c: Vector2i = m.cell
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var cc := c + Vector2i(dx, dy)
+				if w.in_bounds(cc):
+					watch[cc.y * mw + cc.x] = 1
+	w.cache["g4b_mine_cells"] = [key, watch]
+	return watch
 
 
 static func _blast(w: SimWorld, m: Dictionary, near: Array, by: int) -> void:

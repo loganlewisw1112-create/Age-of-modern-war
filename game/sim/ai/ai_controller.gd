@@ -189,6 +189,10 @@ static func think_with(w: SimWorld, fid: int, prof) -> void:
 	var big := n_units >= STAGGER_UNITS
 	var econ_turn := not big or int(st.think_count) % 2 == 0
 	var mil_turn := not big or int(st.think_count) % 2 == 1
+	var held := w.sys_state.has("hours_in14") and SimWorld.HoursIn14.held(w)   # G14 "Hours In": until its first assault this side builds and guards, its probes are the match's own
+	if held:
+		econ_turn = true
+		mil_turn = false
 	Mil.update_intel(w, fid, st, ctx)
 	var scripted = Triggers.ai_target(w, fid)  # G4 (AI5): scenario ai_target trigger (public to this side)
 	st.g5.ai_target = "" if scripted == null else str(Vector2(scripted).round())
@@ -208,7 +212,8 @@ static func think_with(w: SimWorld, fid: int, prof) -> void:
 		Econ.manage_gather(w, fid, st, ctx)
 		Econ.manage_engineers(w, fid, st, ctx)
 		TimberAI.manage(w, fid, st, ctx)   # G12 timber: wood building staffed, lost vehicle rebuilt (no-op unless land use is on)
-		Mil.manage_scout(w, fid, st, ctx)
+		if not held:
+			Mil.manage_scout(w, fid, st, ctx)
 		if prof != null:
 			prof.mark(fid, "econ")
 		Tac.manage_officer_training(w, fid, st, ctx, army_pop)

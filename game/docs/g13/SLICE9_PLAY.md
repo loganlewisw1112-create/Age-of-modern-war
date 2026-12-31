@@ -3,7 +3,8 @@
 Start: double-click `PLAY_G13_S9.bat` (next to the `game` folder). You are Modern Human (Human A) at Stage 10 against a Machine opponent. The Machine
 holds its base all match long, so you can take your time. Nothing here runs out. Every number is a first guess for you to judge (PROVISIONAL).
 
-You have ten bunkers.
+You have ten bunkers. On the map, press **F7** (or the Tunnels button) to see all of them and their tunnels as a hologram; the small ledger names what the mouse is on
+(drag it anywhere, click a thing to keep it there). F7 again switches it off.
 
 - **Bunker 1**, by your headquarters, has all 15 floors: a Vehicle Workshop, a barracks, the seven air floors and, at the very bottom, a maglev terminal
   with all five extra parts (modules). An Anvil Drop Facility and a Juggernaut stand near it.

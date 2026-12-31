@@ -121,7 +121,7 @@ static func _scan_medical(w: SimWorld, fid: int, mc: Dictionary) -> bool:
 	var hint := int(mc.hint.get(fid, -1))
 	if hint >= 0 and _med_unit_ok(w.entities.get(hint), fid, defs):
 		return true
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "hospitals", func(d): return bool(Content.building(d).get("hospital", false)) or bool(Content.building(d).get("field_hospital", false))):
 		if int(b.owner) != fid or not bool(b.built) or not w.entities.has(int(b.id)):
 			continue
 		var bd := Content.building(String(b.def))
@@ -593,7 +593,7 @@ static func _nearest_med(w: SimWorld, c: Dictionary, hosp_only: bool, meds: Dict
 	var fid := int(c.owner)
 	if not meds.has(fid):   # per-tick cache (local): own built Hospitals / Field Hospitals, ascending id
 		var l := []
-		for b in SimIndex.of(w, "building"):
+		for b in SimIndex.of_test(w, "hospitals", func(d): return bool(Content.building(d).get("hospital", false)) or bool(Content.building(d).get("field_hospital", false))):
 			if int(b.owner) != fid or not bool(b.built) or not w.entities.has(int(b.id)):
 				continue
 			var d := Content.building(String(b.def))

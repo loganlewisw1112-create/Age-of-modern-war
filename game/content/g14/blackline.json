@@ -1,0 +1,53 @@
+{
+  "_note": "G14 Blackline, playable slice (2026-12-24). Every price and number here is provisional: the owner has not set them yet.",
+  "weapons": {
+    "bl_rifle":    {"class": "small_arms", "damage": 17, "range": 8.5, "cooldown": 0.3, "accuracy": 0.88, "anti_air": true, "anti_air_low": true},
+    "bl_carbine":  {"class": "small_arms", "damage": 11, "range": 5.5, "cooldown": 0.2, "accuracy": 0.85},
+    "bl_gun60":    {"class": "at", "damage": 150, "range": 14, "cooldown": 3.6, "accuracy": 0.9},
+    "bl_nightgun": {"class": "autocannon", "damage": 15, "range": 8, "cooldown": 0.25, "accuracy": 0.82, "anti_air_low": true},
+    "bl_twin30":   {"class": "autocannon", "damage": 40, "range": 10, "cooldown": 0.35, "accuracy": 0.84, "anti_air_low": true},
+    "bl_hoodgun":  {"class": "autocannon", "damage": 13, "range": 8, "cooldown": 0.25, "accuracy": 0.8, "anti_air_low": true},
+    "bl_roofhmg":  {"class": "autocannon", "damage": 18, "range": 8.5, "cooldown": 0.25, "accuracy": 0.82, "anti_air_low": true},
+    "bl_dropgun":  {"class": "autocannon", "damage": 24, "range": 9, "cooldown": 0.3, "accuracy": 0.82, "anti_air": true, "anti_air_low": true, "anti_air_high": true}
+  },
+  "units": {
+    "a_blackline": {"name": "Blackline", "faction": "human_a", "stage_min": 10, "role": "blackline", "armor": "light", "move_class": "foot", "hp": 380, "speed": 3.4, "sight": 10, "pop": 1, "radius": 0.35, "weapon": "bl_rifle", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 300, "cargo_class": "blackline", "cargo_size": 1},
+    "a_deadline": {"name": "Deadline", "faction": "human_a", "stage_min": 10, "role": "blackline", "armor": "light", "move_class": "foot", "hp": 560, "speed": 2.4, "sight": 10, "pop": 1, "radius": 0.45, "weapon": "bl_gun60", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 16, "cargo_class": "bl_pair", "cargo_size": 1},
+    "a_sightline": {"name": "Sightline", "faction": "human_a", "stage_min": 10, "role": "blackline", "armor": "light", "move_class": "foot", "hp": 400, "speed": 2.6, "sight": 14, "pop": 1, "radius": 0.35, "weapon": "bl_carbine", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 240, "cargo_class": "bl_pair", "cargo_size": 1},
+    "a_nightline": {"name": "Nightline", "faction": "human_a", "stage_min": 10, "role": "transport", "armor": "light", "move_class": "vehicle", "hp": 700, "speed": 4.8, "sight": 10, "pop": 3, "radius": 0.6, "weapon": "bl_nightgun", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 600, "fuel_max": 420, "fuel_per_tile": 0.8, "components": {"mobility": 100, "weapon": 100, "sensors": 100}, "cargo_slots": 10, "cargo_accepts": ["blackline", "bl_pair"], "cargo_caps": {"foot": 8, "vehicle": 2}},
+    "a_mastodon": {"name": "Mastodon", "faction": "human_a", "stage_min": 10, "role": "transport", "armor": "heavy", "move_class": "vehicle", "hp": 2300, "speed": 3.0, "sight": 10, "pop": 6, "radius": 0.9, "weapon": "bl_twin30", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 500, "fuel_max": 460, "fuel_per_tile": 1.6, "components": {"mobility": 100, "weapon": 100, "sensors": 100}, "cargo_slots": 14, "cargo_accepts": ["blackline", "bl_pair"], "cargo_caps": {"foot": 12, "vehicle": 2}},
+    "a_bl_lifeline": {"name": "Lifeline (recovery)", "faction": "human_a", "stage_min": 10, "role": "recovery", "armor": "heavy", "move_class": "vehicle", "hp": 1300, "speed": 3.4, "sight": 10, "pop": 3, "radius": 0.7, "weapon": "bl_hoodgun", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 600, "fuel_max": 420, "fuel_per_tile": 1.0, "components": {"mobility": 100, "weapon": 100, "sensors": 100}},
+    "a_bl_truck": {"name": "Atlas Blackline truck", "faction": "human_a", "stage_min": 10, "role": "transport", "armor": "light", "move_class": "vehicle", "hp": 1200, "speed": 3.4, "sight": 9, "pop": 4, "radius": 0.9, "weapon": "bl_roofhmg", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 600, "fuel_max": 600, "fuel_per_tile": 1.2, "components": {"mobility": 100, "weapon": 100, "sensors": 100}, "cargo_slots": 26, "cargo_accepts": ["blackline", "bl_pair"], "cargo_caps": {"foot": 24, "vehicle": 2}},
+    "a_bl_tractor": {"name": "Atlas tractor", "faction": "human_a", "stage_min": 10, "role": "transport", "armor": "light", "move_class": "vehicle", "hp": 500, "speed": 4.0, "sight": 8, "pop": 1, "radius": 0.6, "weapon": "", "g14": true, "robotic": true, "leaves_wreck": false, "ammo_max": 0, "fuel_max": 600, "fuel_per_tile": 0.8, "components": {"mobility": 100, "weapon": 100, "sensors": 100}},
+    "a_bl_dropship": {"name": "Blackline dropship", "faction": "human_a", "stage_min": 10, "role": "air", "armor": "heavy", "move_class": "air_low", "hp": 1900, "speed": 5.4, "sight": 12, "pop": 8, "radius": 0.9, "weapon": "bl_dropgun", "g14": true, "is_air": true, "robotic": true, "leaves_wreck": true, "ammo_max": 600, "cargo_slots": 24, "cargo_accepts": ["blackline"], "cargo_caps": {"foot": 24, "vehicle": 0}, "bl_drop": true},
+    "a_bl_oretruck": {"name": "Blackline ore truck", "faction": "human_a", "stage_min": 10, "role": "gatherer", "armor": "light", "move_class": "vehicle", "hp": 520, "speed": 3.2, "sight": 7, "pop": 2, "radius": 0.7, "weapon": "", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 0, "can_gather": true, "carry_capacity": 40, "gather_rate": 5.0, "components": {"mobility": 100, "weapon": 100, "sensors": 100}},
+    "a_bl_oretrailer": {"name": "Atlas ore trailer", "faction": "human_a", "stage_min": 10, "role": "hauler", "armor": "light", "move_class": "vehicle", "hp": 900, "speed": 3.0, "sight": 7, "pop": 3, "radius": 0.9, "weapon": "", "g14": true, "robotic": true, "leaves_wreck": true, "ammo_max": 0, "carry_capacity": 120, "components": {"mobility": 100, "weapon": 100, "sensors": 100}}
+  },
+  "buildings": {
+    "a_blacksite": {"build_cat": "blackline", "name": "Blackline building", "faction": "human_a", "stage_min": 10, "size": 12, "blocks": [[-6, 0, 6], [-6, 6, 6], [-12, 4, 6]], "hp": 9000, "armor": "building", "sight": 12, "power": -80, "buildable": true, "requires": ["motor_pool"], "requires_power": true, "cost": {"credits": 3500, "salvage": 1200, "ore": 900}, "build_time": 70, "g14": true, "bl_site": true, "ciws": {"radius": 9, "shots_per_min": 24}},
+    "a_bl_racktower": {"name": "Blackline rack tower", "faction": "human_a", "stage_min": 10, "size": 5, "hp": 2600, "armor": "building", "sight": 7, "power": -20, "buildable": false, "requires": [], "requires_power": false, "cost": {"credits": 1400, "salvage": 500, "ore": 300}, "build_time": 40, "g14": true, "bl_tower": true},
+    "a_bl_orebin": {"build_cat": "blackline", "name": "Ore bin", "faction": "human_a", "stage_min": 10, "size": 5, "hp": 900, "armor": "building", "sight": 5, "power": 0, "buildable": true, "requires": [], "requires_power": false, "deposit": true, "cost": {"credits": 300, "salvage": 120, "ore": 0}, "build_time": 18, "g14": true}
+  },
+  "production": {
+    "a_bl_squad": {"name": "Blackline squad (6)", "spawns": ["a_blackline", "a_blackline", "a_blackline", "a_blackline", "a_blackline", "a_blackline"], "facility": "a_blacksite", "cost": {"credits": 1500, "salvage": 420, "ore": 240}, "train_time": 36, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_pair": {"name": "Deadline + Sightline", "spawns": ["a_deadline", "a_sightline"], "facility": "a_blacksite", "cost": {"credits": 900, "salvage": 300, "ore": 180}, "train_time": 30, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_nightline": {"name": "Nightline", "spawns": ["a_nightline"], "facility": "a_blacksite", "cost": {"credits": 700, "salvage": 260, "ore": 140}, "train_time": 26, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_mastodon": {"name": "Mastodon", "spawns": ["a_mastodon"], "facility": "a_blacksite", "cost": {"credits": 1700, "salvage": 560, "ore": 420}, "train_time": 44, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_lifeline": {"name": "Lifeline", "spawns": ["a_bl_lifeline"], "facility": "a_blacksite", "cost": {"credits": 900, "salvage": 340, "ore": 200}, "train_time": 32, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_truck": {"name": "Atlas Blackline truck", "spawns": ["a_bl_truck"], "facility": "a_blacksite", "cost": {"credits": 1100, "salvage": 420, "ore": 240}, "train_time": 36, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_dropship": {"name": "Blackline dropship", "spawns": ["a_bl_dropship"], "facility": "a_blacksite", "cost": {"credits": 2600, "salvage": 820, "ore": 600}, "train_time": 56, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_oretruck": {"name": "Ore truck", "spawns": ["a_bl_oretruck"], "facility": "a_blacksite", "cost": {"credits": 350, "salvage": 140, "ore": 40}, "train_time": 16, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_oretrailer": {"name": "Atlas ore trailer", "spawns": ["a_bl_oretrailer"], "facility": "a_blacksite", "cost": {"credits": 600, "salvage": 240, "ore": 60}, "train_time": 22, "faction": "human_a", "stage_min": 10, "g14": true},
+    "a_bl_rebuild": {"name": "Rebuild lost robots", "spawns": ["a_blackline"], "cost": {"credits": 150, "salvage": 40, "ore": 25}, "train_time": 18, "faction": "human_a", "stage_min": 10, "g14": true}
+  },
+  "rules": {
+    "bl14": {
+      "mag": 30, "swap_s": 0.6, "reload_s": 2.2,
+      "power_run": 0.16, "power_idle": 0.03,
+      "weapon_ore": 10, "weapon_s": 2.5, "spare_start": 18, "spare_max": 48, "ore_max": 600, "wait_max": 36,
+      "rack_max": 48, "tower_racks": 192, "guards_max": 10,
+      "rebuild_cost": {"credits": 150, "salvage": 40, "ore": 25},
+      "field_cost": {"credits": 100, "salvage": 25, "ore": 15}
+    }
+  }
+}

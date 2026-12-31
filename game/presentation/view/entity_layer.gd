@@ -28,6 +28,8 @@ const ApcGun7 = preload("res://presentation/view/apc_gun7.gd")          # G7 MUZ
 const Wood12BldView = preload("res://presentation/view/wood12_bld_view.gd")   # G12 timber (wood12b): wood building deck / sawing pictures
 const Farm12ViewB = preload("res://presentation/view/farm12_view_b.gd")   # G12 farms (farm12gb): Container Grow Lab and Vertical Grow Tower working scene and parts
 const Farm12ViewA = preload("res://presentation/view/farm12_view_a.gd")   # G12 farms (farm12ga): Field Farm and Greenhouse working scene and parts
+const SeeIn14 = preload("res://presentation/view/see_inside14.gd")   # G14: the see-inside circle over the Blackline building
+const Bl14View = preload("res://presentation/view/blackline14_view.gd")   # G14 Blackline: frames, building pictures, effects
 const Wood12Anim = preload("res://presentation/view/wood12_anim.gd")   # G12 timber (wood12v): gatherer vehicle work cycles
 const MOTION_CAP := 700      # G6.1: motion layer (smooth facing, ease, bob, reactions) only while <= this many units drew
 ## view12 (G12 close-out): army level of detail. In a crowd a drawn unit cost 45-75 us with the motion layer (smooth
@@ -685,7 +687,7 @@ func _far_done(far: bool, dw0: int) -> void:
 ## sides' whole rosters at match start would read about 300 to 370 MB of sheets per side (60 Human A unit types at
 ## stage 8), most never used. Reads the live world (no sim step in flight) every PREFETCH_EVERY frames.
 func _prefetch_queued(ents: Dictionary, statics: Dictionary, neutral: Color) -> void:
-	for id in statics:
+	for id in statics if statics.size() < 1000 else Statics14.ids(mv.snap, "makers", func(k, d): return k == "building" and not SimWorld.Fortify.is_fort(d)):   # a large base: without its walls
 		var b = ents.get(id)
 		if not (b is Dictionary):
 			continue
@@ -1326,7 +1328,7 @@ func _rs_put(j: int, id, e: Dictionary, kind: String, ow: int, pf: int, gs: Vect
 	# so a replayed frame drew just the last part and the building blinked out. They always take the full path.
 	if kind == "building":
 		var d12 := String(e.get("def", ""))
-		if Wood12BldView.DEFS.has(d12) or Farm12ViewA.DEFS.has(d12) or Farm12ViewB.DEFS.has(d12):
+		if Bl14View.BLDS.has(d12) or Wood12BldView.DEFS.has(d12) or Farm12ViewA.DEFS.has(d12) or Farm12ViewB.DEFS.has(d12):
 			return -1
 	if kind != "building" and kind != "wreck" and kind != "resource":
 		return -1
@@ -1346,6 +1348,14 @@ func _rs_put(j: int, id, e: Dictionary, kind: String, ow: int, pf: int, gs: Vect
 	_rs_mod[j] = _mod[ii]
 	_rs_gp[j] = e.pos
 	return f
+
+
+const Statics14 = preload("res://presentation/view/statics14.gd")
+
+
+## Statics looked at wherever they stand: wrecks (seen or not yet) and what is drawn far from its place (large buildings).
+func _wide14(e: Dictionary) -> bool:
+	return String(e.kind) == "wreck" or int(e.get("size", 1)) > 3 or e.has("fp13") or (comp13 != null and comp13.blds.has(String(e.get("def", ""))))
 
 
 func _refresh(rc: bool, rs: bool) -> void:
@@ -1572,8 +1582,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 	_bay_fr.clear()
 	_bay_hide.clear()
 	_hc = -1
-	if not far:   # ART7F flicker fix: the facility draws from its cached entries on frames the sim step is in flight
-		_push_fac(mv._world if live else null, vr, stick)
+	# ART7F flicker fix: the facility draws from its cached entries on frames the sim step is in flight. Also zoomed far out: its yard stood empty there.
+	_push_fac(mv._world if live else null, vr, stick)
 	# G7 (WALL7): soldiers on the facility wall top are lifted onto it and sorted in front of it
 	if not _fac_e.is_empty() and (_wall_dirty or int((sn.get("statics", {}) as Dictionary).size()) != _wall_nstat):
 		_wall_rebuild()
@@ -2036,6 +2046,8 @@ func _refresh(rc: bool, rs: bool) -> void:
 			fi = VehAnim61.pick(v61, fi, vid, vmv, motion if mcls >= 0 else null, id, hpf, t, vfire and a12)
 			if Wood12Anim.DEFS.has(dname):   # G12 timber (wood12v): cut / haul / unload / cab empty from the vehicle's w12 state
 				fi = Wood12Anim.col(art.w12_of(dname), sn, id, fi, (fl & RenderSnap.FLAG_MOVING) != 0, motion if mcls >= 0 else null, t)
+			if Bl14View.UNITS.has(dname):   # G14 Blackline
+				fi = Bl14View.col(dname, sn, id, fi, (fl & RenderSnap.FLAG_MOVING) != 0, motion if mcls >= 0 else null, t)
 			if ad != null:   # vtolrope12 / vtoljoin12: troop deployment frames while unloading; in the air they follow the sim's drop (g7u rope12)
 				var r12 = (g7u.get(id) as Dictionary).get("rope12") if has_g7 and g7u.has(id) else null
 				var dc: int = VehAnim61.deploy12_col(VehAnim61.deploy12_cols(art, dname), (fl & RenderSnap.FLAG_UNLOAD) != 0, (fl >> 8) & 0xFF,
@@ -2100,6 +2112,10 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if spin_dy + dep_dy != 0.0:   # vtol12b: drawn higher than its normal flight height (drop / hoist hover)
 				air_dy12[id] = spin_dy + dep_dy
 			lift_now = _lift
+		elif dname == "a_bl_dropship":   # G14: it flies, lands, and stands on the building's roof
+			lift_now = Bl14View.lift(sn, id, t, sp)
+			sp.y -= lift_now
+			layer = 1 if lift_now > 6.0 else 0
 		elif c[12]:
 			lift_now = G3View.air_lift({"def": dname, "id": id}, t)
 			sp.y -= lift_now  # G3a: air units fly above their ground point
@@ -2294,8 +2310,11 @@ func _refresh(rc: bool, rs: bool) -> void:
 				_rs_wk.resize(n_st); _rs_gs.resize(n_st); _rs_ky.resize(n_st); _rs_pg.resize(n_st); _rs_src.resize(n_st)
 				_rs_sz.resize(n_st); _rs_dst.resize(n_st); _rs_mod.resize(n_st); _rs_gp.resize(n_st)
 	var sj := -1
-	for id in statics:
-		sj += 1
+	var few: Dictionary = {"all": true} if far else Statics14.near(sn, vr, _wide14)   # G14: with thousands of statics only those that can be in view
+	var cand: Array = statics.keys() if few.all else few.list
+	for ck14 in cand:
+		var id: int = ck14 if few.all else ck14.y
+		sj = sj + 1 if few.all else ck14.x
 		if use_rs and _rs_k[sj] > 0 and not (_rs_wk[sj] != 0 and not _seen_wrecks.has(id)) \
 				and not (_rs_k[sj] & 16 and not _ww_occ.is_empty() and _ww_occ.has(_rs_gp[sj])):
 			if not vr.has_point(_rs_gs[sj]):
@@ -2443,7 +2462,18 @@ func _refresh(rc: bool, rs: bool) -> void:
 			appearance = Farm12ViewB.appearance(int(id), e, sn)
 		if appearance == "" and kind == "building" and Farm12ViewA.DEFS.has(String(e.get("def", ""))):   # G12 farms (farm12ga)
 			appearance = Farm12ViewA.appearance(int(id), e, sn)
+		var bl14: bool = Bl14View.BLDS.has(String(e.get("def", ""))) and (kind == "building" or kind == "wreck")   # G14
+		if bl14:
+			appearance = Bl14View.appearance(int(id), e, sn) if kind == "building" else "wreck@%d" % posmod(int(ViewUtil.view_facing), 4)
 		art.resolve_static(e, col, String(_ck.get(ow, "x")), appearance)
+		if bl14 and kind == "building" and art.out_page >= 0:   # G14: in strips, so units beside the long walls sort right
+			var bsrc: Rect2 = art.out_src
+			var bat: Vector2 = gd + art.out_off + Vector2(0, sdy)
+			var smod: Color = SeeIn14.seen(int(id), e, gd + Vector2(0, sdy), mod)
+			for sq in Bl14View.strips(e, bsrc, art.out_off.x, gs):
+				_push(0, sq[2], art.out_page, sq[0], bat + Vector2(sq[1], 0), (sq[0] as Rect2).size, smod)
+				SeeIn14.push(self, int(id), sq[2], bat.x + sq[1], (sq[0] as Rect2).size.x, smod)
+			continue
 		if art.out_page >= 0:
 			# LPFIN7: a helipad is a flat deck: drawn under everything standing on it like the dropship pad (it sorted
 			# by its centre, so a helicopter parked on it sorted behind and only its tail showed past the pad's corner)
@@ -2463,6 +2493,12 @@ func _refresh(rc: bool, rs: bool) -> void:
 			if use_rs and _rs_k[sj] == 0:   # G7.1 PERFDRAW71-8: first full draw of this static in this snapshot
 				_rs_k[sj] = _rs_put(sj, id, e, kind, ow, pf, gs, sn, 0)
 	_push_strips(sn, vr, pf, mem, statics, gc5)
+	if (sn.get("g71", {}) as Dictionary).has(Bl14View.KEY):   # G14: drop pods, robots on their jets
+		for bs in Bl14View.sprites(sn, alpha):
+			var bv: Dictionary = ArtCatalog.manifest().get("vehicles", {}).get(String(bs[0]), {})
+			if (mv.cell_visible(Vector2i(floori(bs[3].x), floori(bs[3].y)))) and art.resolve_sheet(bv, int(bs[1]), ViewFacing.sheet_row(int(bs[2]))):
+				var bp: Vector2 = mv.fx_layer._w2s(bs[3]) if mv.get("fx_layer") != null else ViewUtil.iso(bs[3])
+				_push(1 if float(bs[4]) > 6.0 else 0, bp.y, art.out_page, art.out_src, bp + art.out_off - Vector2(0, float(bs[4])), art.out_src.size, Color.WHITE)
 	ViewUtil.prof_add("p_e2_ents", t_sub)
 	t_sub = Time.get_ticks_usec()
 	_push_fire(sn, vr, mw, vis, ally_vis, t, neutral)
@@ -2803,6 +2839,9 @@ func _draw_body() -> void:
 		var pi: int = _page[i]
 		if pi >= AIR13_PAGE:   # G13 slice 5: a picture of air_surface13.gd
 			mv.air13.draw_item(self, pi - AIR13_PAGE)
+			continue
+		if pi >= SeeIn14.PAGE:
+			SeeIn14.quad(self, pi - SeeIn14.PAGE, _dst[i], _dsz[i], _mod[i])
 			continue
 		if pi >= BatchArt.HD_BASE:
 			if pi - BatchArt.HD_BASE < hdt.size() and hdt[pi - BatchArt.HD_BASE] != null:

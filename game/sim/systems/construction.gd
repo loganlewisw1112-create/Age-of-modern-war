@@ -45,12 +45,29 @@ static func _occupancy(w: SimWorld) -> Dictionary:
 	var c = w.cache.get("bld_occ")
 	if c != null and c.key == key:
 		return c.occ
+	# G14: the same buildings as last time on the same ground (Movement.on_footprint_changed clears BUCKETS): the same tiles
+	var sig := 17
+	for b in SimIndex.of(w, "building"):
+		if w.entities.has(int(b.id)):
+			sig = sig * 31 + int(b.id)
+	var known = w.cache.get(SimIndex.BUCKETS)
+	if known == null:
+		known = {}
+		w.cache[SimIndex.BUCKETS] = known
+	var kept = known.get("occ")
+	if kept != null and int(kept[0]) == sig:
+		w.cache["bld_occ"] = {"key": key, "occ": kept[1]}
+		return kept[1]
 	var occ := {}
 	for b in SimIndex.of(w, "building"):
 		if not SimIndex.alive(w, b):
 			continue
 		for t in Foot13.tiles(b):
 			occ[t] = true
+		for q in Content.rects(String(b.def), b.cell, int(b.size)).slice(1):   # G14: + a building's extra blocks
+			for t in Foot13.tiles_at(q[0], Vector2i(int(q[1]), int(q[1]))):
+				occ[t] = true
+	known["occ"] = [sig, occ]
 	w.cache["bld_occ"] = {"key": key, "occ": occ}
 	return occ
 
@@ -164,6 +181,28 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 		if not ok:
 			return "Requires a completed %s first." % String(Content.building(String(req)).get("name", req))
 	var wh := Foot13.of_def(d)
+	for q in [[origin, wh]] + Content.rects(def_id, origin, int(d.get("size", 1))).slice(1).map(func(r): return [r[0], Vector2i(int(r[1]), int(r[1]))]):   # G14: every footprint block of the building
+		var ge := _ground_error(w, fid, def_id, d, q[0], q[1])
+		if ge != "":
+			return ge
+	if _field_buildable(def_id, d):
+		return ""   # G6 (MECH6a): fieldworks are dug in the field, no base-range rule
+	var center := Vector2(origin) + Vector2(wh) * 0.5
+	var reach := MAX_BUILD_RANGE + (maxf(float(wh.x) * 0.5 - 2.0, 0.0) if d.has("g14") else 0.0)
+	var near := false
+	for b in w.buildings_of(fid):
+		if center.distance_to(Vector2(b.pos)) <= reach:
+			near = true
+			break
+	if not near and MachineG6.relay_covers(w, fid, center):
+		near = true  # G6 (MECH6b CR): a linked m_relay_lattice extends Machine build range
+	if not near:
+		return "Too far from your base (build within %d tiles of a friendly building)." % int(MAX_BUILD_RANGE)
+	return ""
+
+
+## The ground under one footprint block: map edge, terrain, shore, other buildings, resources, fog.
+static func _ground_error(w: SimWorld, fid: int, def_id: String, d: Dictionary, origin: Vector2i, wh: Vector2i) -> String:
 	for dy in wh.y:
 		for dx in wh.x:
 			var c := origin + Vector2i(dx, dy)
@@ -195,6 +234,9 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 			continue
 		if Foot13.overlaps(b, origin, wh):
 			return "Blocked by another building."
+		for q in Content.rects(String(b.def), b.cell, int(b.size)).slice(1):   # G14
+			if Rect2i(q[0], Vector2i(int(q[1]), int(q[1]))).intersects(Rect2i(origin, wh)):
+				return "Blocked by another building."
 	for r in SimIndex.of(w, "resource"):
 		if not SimIndex.alive(w, r):
 			continue
@@ -210,18 +252,6 @@ static func placement_error(w: SimWorld, fid: int, def_id: String, origin: Vecto
 				var c := origin + Vector2i(dx, dy)
 				if ex[c.y * mw + c.x] == 0:
 					return "That area has not been explored yet."
-	if _field_buildable(def_id, d):
-		return ""   # G6 (MECH6a): fieldworks are dug in the field, no base-range rule
-	var center := Vector2(origin) + Vector2(wh) * 0.5
-	var near := false
-	for b in w.buildings_of(fid):
-		if center.distance_to(Vector2(b.pos)) <= MAX_BUILD_RANGE:
-			near = true
-			break
-	if not near and MachineG6.relay_covers(w, fid, center):
-		near = true  # G6 (MECH6b CR): a linked m_relay_lattice extends Machine build range
-	if not near:
-		return "Too far from your base (build within %d tiles of a friendly building)." % int(MAX_BUILD_RANGE)
 	return ""
 
 
@@ -395,4 +425,6 @@ static func _finish(w: SimWorld, b: Dictionary) -> void:
 	if float(b.hp) > float(b.max_hp) - 0.01:
 		b.hp = float(b.max_hp)   # absorb float rounding when undamaged
 	w.factions[int(b.owner)].stats.built += 1
+	if w.sys_state.has("blackline14"):
+		SimWorld.Blackline14.on_finished(w, b)
 	w.emit("ConstructionCompleted", {"building_id": int(b.id), "def": b.def, "owner": int(b.owner)})

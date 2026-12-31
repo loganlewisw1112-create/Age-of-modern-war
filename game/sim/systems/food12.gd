@@ -176,9 +176,11 @@ static func can_produce(w: SimWorld, fid: int, item: String) -> String:
 ## The side's finished main supply building ({} when it has none).
 static func market_of(w: SimWorld, fid: int) -> Dictionary:
 	var best := {}
-	for b in w.buildings_of(fid):
-		if bool(b.get("built", false)) and SimWorld.Land12.is_supply(w, b):
-			if best.is_empty() or int(b.id) < int(best.id):
+	if fid < 0 or fid >= w.factions.size():
+		return best
+	for d in SimWorld.Land12.supply_defs(w, fid):
+		for b in (w.buildings_of(fid, d) if d != "" else []):
+			if bool(b.get("built", false)) and (best.is_empty() or int(b.id) < int(best.id)):
 				best = b
 	return best
 

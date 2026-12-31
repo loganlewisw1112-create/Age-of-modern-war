@@ -16,7 +16,7 @@ Timber); **U** picks Food, a seventh row that shows only while your side has foo
    in the setup is capped. Ore 400 and ammo 200 are there too.
 2. **Watch the carrier.** Click "Bunker 1". The Dray drives to the portal floor, kneels, loads the fuel (pallets appear: 200, or
    less when some fuel already came down to Bunker 2 from the surface) and enters the link. Press **J**: the shipment row says "carrier coming", "loading", then "moving" for
-   the short time until the link is cut (step 3). On the surface the carrier moves along the link line. If you put the carrier on Hold (**H**), the shipment row says "on Hold" and the Stock page
+   the short time until the link is cut (step 3). The tunnel map (**F7**) shows the carrier moving through the tunnel. If you put the carrier on Hold (**H**), the shipment row says "on Hold" and the Stock page
    says "The carrier is on Hold: take it off Hold."; give it **S** (Stop) or a move order and it goes on.
 3. **The raid (scripted, it always happens on the first carrier trip that takes goods into the link).** While the carrier drives to the
    portal floor and loads, four Machine scouts come in from the west map edge (tile 2,11), where you cannot see them. Their walk bends

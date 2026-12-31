@@ -463,10 +463,20 @@ static func tick(w: SimWorld) -> void:
 				e.cd_ticks = cd
 				e.cooldown = float(cd) / trf
 			red.append(e)
+	# G14: with a thousand buildings and more, none of which died since the list was made, the list is taken whole (their ids and, below, their
+	# rectangles are kept until one comes, goes or moves)
+	var whole := all_blds.size() > 1000 and _all_there(w, all_blds)
+	if whole:
+		blds = all_blds.duplicate()
 	for b in all_blds:
-		if not ents.has(int(b.id)):
+		if whole:
+			var cv = b.get("cd_ticks")
+			if (int(cv) if cv != null else float(b.get("cooldown", 0.0))) <= 0:
+				continue
+		elif not ents.has(int(b.id)):
 			continue
-		blds.append(b)
+		else:
+			blds.append(b)
 		var cd := _cd(b)
 		if cd > 0:
 			cd -= 1
@@ -507,9 +517,13 @@ static func tick(w: SimWorld) -> void:
 				# owner within its scan radius gets null from _find (the unit search is skipped on -1;
 				# positions, fog and the building list are fixed for the tick; deaths only remove).
 				var brs := PackedFloat32Array()
-				brs.resize(blds.size() * 4)   # G7 LPPERF7: indexed writes (same values) instead of a temp array per building
+				var brs_kept: bool = whole and SimIndex.kept(w).has("cmb_brs")
+				if brs_kept:
+					brs = SimIndex.kept(w)["cmb_brs"]
+				else:
+					brs.resize(blds.size() * 4)   # G7 LPPERF7: indexed writes (same values) instead of a temp array per building
 				var bj := 0
-				for b in blds:
+				for b in ([] if brs_kept else blds):
 					var o: Vector2i = b.cell
 					var bsz := float(b.size)
 					brs[bj] = float(o.x)
@@ -520,6 +534,8 @@ static func tick(w: SimWorld) -> void:
 						brs[bj + 2] = Foot13.rectf(b).end.x
 						brs[bj + 3] = Foot13.rectf(b).end.y
 					bj += 4
+				if whole and not brs_kept:
+					SimIndex.kept(w)["cmb_brs"] = brs
 				nores.resize(nidx.size())
 				var nb := brs.size()
 				if bscan_bucket and nb > BSCAN_BUCKET_MIN * 4:
@@ -813,6 +829,17 @@ static func _list_ids(idx: Dictionary, units: Array) -> PackedInt32Array:
 	return ids
 
 
+## Is every building of this list still in the world? Its ids are kept (SimIndex.kept).
+static func _all_there(w: SimWorld, all_blds: Array) -> bool:
+	var k := SimIndex.kept(w)
+	var c = k.get("cmb_all")
+	if c == null or c.size() != all_blds.size() or int(c[0]) != int(all_blds[0].id) or int(c[c.size() - 1]) != int(all_blds.back().id):
+		c = all_blds.map(func(b): return int(b.id))
+		k["cmb_all"] = c
+		k.erase("cmb_brs")
+	return w.entities.has_all(c)
+
+
 ## SIM10K: def-table index of e for RtsCombat.prep_units (cmb_tabs: dmap def -> index; dr range,
 ## ds search radius, df flags 1 anti_air | 2 armed | 4 builder).
 static func _dx_of(e: Dictionary, tabs: Dictionary) -> int:
@@ -964,10 +991,22 @@ static var bscan_bucket := true
 static var bscan_debug := false   # bench / tests: false = the plain loop over every building (A/B proof)
 
 
+static var _nores_bk := []   # [[rectangles, buckets]], a pure function of the rectangles
+
+
 static func _nores_bucketed(scan_ids: PackedInt32Array, scan_src: PackedInt32Array, scan_r: PackedFloat32Array, res: PackedInt32Array, npos: PackedVector2Array, brs: PackedFloat32Array, nores: PackedByteArray) -> void:
 	var nb := brs.size()
 	var bk := {}
 	var j := 0
+	for row in _nores_bk:   # G14: the same rectangles as a while ago (each side has its own)
+		if row[0] == brs:
+			bk = row[1]
+			j = nb
+			break
+	if j == 0 and nb > 0:
+		_nores_bk.push_front([brs, bk])
+		if _nores_bk.size() > 4:
+			_nores_bk.pop_back()
 	while j < nb:
 		for by in range(floori(brs[j + 1] / BSCAN_BK), floori(brs[j + 3] / BSCAN_BK) + 1):
 			for bx in range(floori(brs[j] / BSCAN_BK), floori(brs[j + 2] / BSCAN_BK) + 1):
@@ -1261,7 +1300,8 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 	var best = null
 	var best_d := INF
 	var best_id := 0
-	var wfe = e if WallFire7.any(w) and not WallFire7.shooter_exempt(w, e, s) else null   # G7 WALLFIRE7 (13.9c-35)
+	var wfe = null   # G7 WALLFIRE7 (13.9c-35): e while a facility wall can block it; asked when there is a first candidate
+	var wf_ask := WallFire7.any(w)
 	var rg = ng.grid
 	var cand := -1
 	var pv = ng.pre.get(int(e.id))
@@ -1280,6 +1320,9 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 		var d2 := INF
 		if c != null:
 			d2 = p.distance_squared_to(Vector2(c.pos))
+		if c != null and wf_ask:
+			wf_ask = false
+			wfe = null if WallFire7.shooter_exempt(w, e, s) else e
 		if c != null and _cand_ok(w, fid, c, d2, r2, mr2, aa, vis, mw, s, wfe):
 			best = c
 			best_d = d2
@@ -1309,6 +1352,9 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 					var ci := nix[cid] if cid < nsz else -1
 					if ci < 0 or nteam[ci] == mt:
 						continue
+					if wf_ask:
+						wf_ask = false
+						wfe = null if WallFire7.shooter_exempt(w, e, s) else e
 					var cp: Vector2 = npos[ci]
 					var dd := p.distance_squared_to(cp)
 					if dd > best_d or (dd == best_d and cid > best_id) or dd > r2 or dd < mr2:
@@ -1327,6 +1373,9 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 					if srt:
 						break
 				if scan_ab:
+					if wf_ask:
+						wf_ask = false
+						wfe = null if WallFire7.shooter_exempt(w, e, s) else e
 					var ref := _scan_ref(w, e, s, p, radius, r2, mr2, aa, vis, mw, mt, ng, wfe)
 					scan_ab_n += 1
 					if ref != (best_id if best != null else -1):
@@ -1341,6 +1390,9 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 				var dd := p.distance_squared_to(Vector2(c2.pos))
 				if dd > best_d or (dd == best_d and cid > best_id):
 					continue
+				if wf_ask:
+					wf_ask = false
+					wfe = null if WallFire7.shooter_exempt(w, e, s) else e
 				if _cand_ok(w, fid, c2, dd, r2, mr2, aa, vis, mw, s, wfe):
 					best = c2
 					best_d = dd
@@ -1357,7 +1409,7 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 	var ebs: Dictionary = ng.eb
 	var eb = ebs.get(fid)
 	if eb == null:
-		eb = _eb_grid(w, fid, blds, int(ng.mw), int(ng.mh))
+		eb = _eb_kept(w, fid, blds, int(ng.mw), int(ng.mh))
 		ebs[fid] = eb
 	var ebc: Array = eb.c
 	var egw: int = eb.gw
@@ -1389,6 +1441,9 @@ static func _find(w: SimWorld, e: Dictionary, radius: float, grid: Dictionary, b
 					continue
 				if not w.entities.has(bid) or not Fog.entity_visible(w, fid, b):
 					continue
+				if wf_ask:
+					wf_ask = false
+					wfe = null if WallFire7.shooter_exempt(w, e, s) else e
 				if wfe != null and not WallFire7.cand_ok(w, wfe, b):
 					continue   # G7 WALLFIRE7 (13.9c-35)
 				if _d71 and SimWorld.Turrets71.disabled(w, b):
@@ -1447,6 +1502,32 @@ const EB_CS := 16.0   # G7 LPPERF7: enemy-building bucket size (tiles)
 
 ## G7 LPPERF7: fid's enemy buildings of this tick's blds as [b, x0, y0, x1, y1] entries in a bucket grid
 ## ({c: Array of cells (null or [entries] in blds order), gw, gh, n}); an entry is in every cell its rect touches.
+## G14 "Hours In": the grid below stands until a building comes, goes or moves (Movement.on_footprint_changed erases SimIndex.BUCKETS), changes hands or a team changes.
+static func _eb_kept(w: SimWorld, fid: int, blds: Array, mw: int, mh: int) -> Dictionary:
+	if blds.size() < 32:
+		return _eb_grid(w, fid, blds, mw, mh)
+	var had = w.cache.get("eb_sig")   # both sides ask on the same tick, and nothing changes hands while Combat runs
+	var sig := blds.size() * 31 + int(blds.back().id)
+	if had != null and int(had[0]) == w.tick and int(had[1]) == blds.size() and int(had[2]) == int(blds.back().id):
+		sig = had[3]
+	else:
+		for b in blds:
+			sig = sig * 31 + int(b.owner)
+		w.cache["eb_sig"] = [w.tick, blds.size(), int(blds.back().id), sig]
+	for f in w.factions:
+		sig = sig * 31 + int(w.factions[f].get("team", f))
+	var known = w.cache.get(SimIndex.BUCKETS)
+	if known == null:
+		known = {}
+		w.cache[SimIndex.BUCKETS] = known
+	var k := "eb%d" % fid
+	var hit = known.get(k)
+	if hit == null or int(hit[0]) != sig:
+		hit = [sig, _eb_grid(w, fid, blds, mw, mh)]
+		known[k] = hit
+	return hit[1]
+
+
 static func _eb_grid(w: SimWorld, fid: int, blds: Array, mw: int, mh: int) -> Dictionary:
 	var gw := maxi(1, ceili(float(mw) / EB_CS) + 1)
 	var gh := maxi(1, ceili(float(mh) / EB_CS) + 1)
@@ -1900,6 +1981,9 @@ static func _tower_tick(w: SimWorld, b: Dictionary, grid: Dictionary, blds: Arra
 	if _d71 and SimWorld.Turrets71.blocked(w, b):   # G7.1 BASTION71 I2 (CR 1720, LP): disabled / jammed towers hold fire
 		b.target = -1
 		return
+	if int(b.target) < 0 and not _scan_due(w, b, SCAN_EVERY):   # = _pick's answer for a tower that tracks nothing, off its scan slot
+		b.target = -1
+		return
 	var t = _pick(w, b, float(s.range) * _rm(w, b, s), grid, blds)
 	if t != null and w.sys_state.has("cards8a"):   # G7 CARDS8A (13.9c-48): hold / return fire / priority
 		t = Cards8a.filter(w, b, t, float(s.range) * _rm(w, b, s), func(x): return _valid_target(w, int(b.owner), int(x.id), s) != null)
@@ -2063,6 +2147,9 @@ static func _fire(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, los_
 		Ammo71.on_fire(w, e, s)   # G7.1 ARMY71 B5 (LP): chosen ammo tier -> e.r8up round multipliers, draws one round of stock (no draw)
 		if e.has("c71"):
 			cd = Crew71.on_shot(w, e, s, t, cd)   # G7.1 ARMY71 B3 (LP): MG rate / heat / barrel swap / beaten zone, AT loader / backblast, smoke (no draw)
+	if e.has("bl"):
+		cd = SimWorld.Blackline14.on_shot(w, e, t, cd)   # G14: magazines (30 + 30, then a reload)
+		s = SimWorld.Blackline14.shot(w, e, s, t)   # G14: a marked target takes more from the 60 mm gun
 	e.cd_ticks = cd
 	e.cooldown = float(cd) / SimWorld.TICK_RATE
 	var acc := float(s.accuracy) * Status.accuracy_mult(w, e)
@@ -2078,6 +2165,8 @@ static func _fire(w: SimWorld, e: Dictionary, s: Dictionary, t: Dictionary, los_
 		acc *= SimWorld.Wounds.acc_mult(e)   # G7 (WOUND7): arm wounds aim worse (same single rng draw)
 	var tam := Time.get_ticks_usec() if SimIndex.profiling else 0
 	acc *= Accuracy8.mult(w, e, s, t)
+	if w.sys_state.has("blackline14"):
+		acc *= SimWorld.Blackline14.cover_mult(w, e, s, t)   # G14: smoke, flares
 	if SimIndex.profiling:
 		SimIndex.pt("PERF8_accmult", tam)   # G7 ACCURACY8 (13.9c-49): range / flight time / movement / sight picture / visibility / shock / posture / training (same single rng draw)
 	var hit := w.rng.chance(acc)

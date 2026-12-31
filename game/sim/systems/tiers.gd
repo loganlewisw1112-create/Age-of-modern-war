@@ -87,13 +87,13 @@ static func long_indirect(def) -> bool:
 	return bool(v)
 
 
-static func bucket_size() -> float:
+static func bucket_size(w = null) -> float:
 	if _bucket < 0.0:
 		var big := 1.0
 		var vmax := 0.0
 		for k in Content.table("buildings"):
 			var d = Content.table("buildings")[k]
-			if typeof(d) == TYPE_DICTIONARY:
+			if typeof(d) == TYPE_DICTIONARY and not d.has("g14"):   # G14: the Blackline building (12) counts only in a match that has one
 				big = maxf(big, float(d.get("size", 1)))
 		for k in Content.table("units"):
 			var d = Content.table("units")[k]
@@ -101,7 +101,7 @@ static func bucket_size() -> float:
 				vmax = maxf(vmax, float(d.get("speed", 0)))
 		var closing := 2.0 * vmax * 1.5 * float(RECOMPUTE_EVERY) / float(SimWorld.TICK_RATE)  # x1.5: road bonus
 		_bucket = maxf(G5_BUCKET, ceilf(contact_radius() + big * 0.75 + closing + 1.0))
-	return _bucket
+	return _bucket + (6.0 if w != null and w.sys_state.has("blackline14") else 0.0)
 
 
 static func enabled(w) -> bool:
@@ -154,7 +154,7 @@ static func begin_tick(w: SimWorld) -> void:
 ## gives the same tiers and lists whenever every entity lies inside the map.
 static func _recompute_dict(w: SimWorld, idx: Dictionary, units: Array, full: Array, rslot: Array, newly: Array) -> void:
 	var ents: Dictionary = w.entities
-	var bs := bucket_size()
+	var bs := bucket_size(w)
 	var team := {}       # owner -> team bit
 	for fid in w.factions:
 		team[int(fid)] = 1 << posmod(int(w.factions[fid].get("team", fid)), 30)
@@ -228,7 +228,7 @@ static func _recompute_dict(w: SimWorld, idx: Dictionary, units: Array, full: Ar
 ## having changed nothing, when an entity lies outside the map (the caller then uses the dict path).
 static func _recompute_grid(w: SimWorld, idx: Dictionary, units: Array, full: Array, rslot: Array, newly: Array) -> bool:
 	var ents: Dictionary = w.entities
-	var bs := bucket_size()
+	var bs := bucket_size(w)
 	var gw := ceili(float(w.map.w) / bs) + 2   # one empty bucket of padding on every side
 	var gh := ceili(float(w.map.h) / bs) + 2
 	var fw := float(w.map.w)

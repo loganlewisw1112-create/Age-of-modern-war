@@ -91,18 +91,18 @@ static func image(name: String) -> Image:
 				var a := pow(edge, 0.85) * (0.72 + 0.28 * n)
 				return Color(0.04, 0.035, 0.03, a))
 		"vignette":
-			return _radial(128, 128, func(d: float, _x: int, _y: int): return Color(0, 0, 0, clampf((d - 0.55) / 0.45, 0.0, 1.0) ** 1.6))
+			return _radial(128, 128, func(d: float, _x: int, _y: int): return Color(0, 0, 0, clampf((d - 0.55) / 0.45, 0.0, 1.0) ** 1.6), true)   # the corners too, or the screen shows a dark oval
 	return _radial(8, 8, func(d: float, _x: int, _y: int): return Color(1, 1, 1, 1.0 - d))
 
 
-## w x h image; f(d, x, y) -> Color with d = elliptical distance from the centre (0 centre, 1 edge, >1 outside).
-static func _radial(w: int, h: int, f: Callable) -> Image:
+## w x h image; f(d, x, y) -> Color with d = elliptical distance from the centre (0 centre, 1 edge, >1 outside: clear, unless `corners`).
+static func _radial(w: int, h: int, f: Callable, corners := false) -> Image:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var cx := (w - 1) * 0.5
 	var cy := (h - 1) * 0.5
 	for y in h:
 		for x in w:
 			var d := Vector2((x - cx) / (w * 0.5), (y - cy) / (h * 0.5)).length()
-			var c: Color = f.call(d, x, y) if d <= 1.0 else Color(0, 0, 0, 0)
+			var c: Color = f.call(d, x, y) if d <= 1.0 or corners else Color(0, 0, 0, 0)
 			img.set_pixel(x, y, c)
 	return img

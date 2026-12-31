@@ -68,6 +68,7 @@ const STATIC_FIELDS := ["cell", "size", "fp13", "built", "progress", "facing", "
 ## pass over w.entities (target < 2 ms at 2k units).
 static func build(w) -> void:
 	var t0 := Time.get_ticks_usec()
+	var tp := t0
 	var old: Dictionary = latest(w)
 	var cache: Dictionary = w.cache
 	var defs: PackedStringArray = cache.get("snap_defs", PackedStringArray())
@@ -133,6 +134,19 @@ static func build(w) -> void:
 	var st_rec_n: Dictionary = {}
 	var st_fresh: Dictionary = {}
 	var st_reused := 0
+	# G14 "Hours In" (2,000 buildings, most of them walls): with that many statics only a quarter of them is looked through on a tick, besides the
+	# new ones, those being built and the turrets with a target ("hot"). What else changes on a building shows at most 0.2 s later.
+	var rest = cache.get("snap_rest") if st_on and st_rec.size() >= REST_FROM else null
+	var hot: Dictionary = {}
+	var walk: Array = []
+	if rest != null and int(w.tick) > int(rest.tick) and int(w.tick) - int(rest.tick) <= 8:   # a picture may be built every few ticks only
+		hot = rest.hot
+		statics = (rest.st as Dictionary).duplicate()
+		st_rec_n = st_rec
+		walk = _rest_walk(w, rest, statics, st_rec, req)
+	else:
+		rest = null
+		walk = w.entities.values()
 	var st_tb := 0
 	var tr_on: bool = Traverse7.enabled
 	var d13_on: bool = w.sys_state.has("design13")   # G13 slice 7: vehicles with packages
@@ -140,7 +154,7 @@ static func build(w) -> void:
 	var look_old: Dictionary = cache.get("snap_look13", {})
 	var look_new := {}
 	var wnd: Dictionary = {}  # G7 (WOUND7 CR render_snap_wounds): {id: Wounds.render_entry(e)} for wounded / panicking / in-care units (_wnd)
-	for e: Dictionary in w.entities.values():
+	for e: Dictionary in walk:
 		var id: int = e.id
 		if e.kind == "unit":
 			var dname: String = e.def
@@ -319,13 +333,24 @@ static func build(w) -> void:
 					vs = e.values()
 				st_rec_n[id] = [ks, vs, sd, _rel_idx(ks), tb7 != null, tr_on]
 		statics[id] = sd
+		if (tb7 != null and int(e.get("target", -1)) >= 0) or not e.get("built", true):
+			hot[id] = true
+		elif rest != null:
+			hot.erase(id)
 		if any_req and req.has(id):
 			detail[id] = e.duplicate(true)
+	if SimWorld.SimIndex.profiling:
+		tp = SimWorld.SimIndex.pt("snap.loop", tp)
 	ids.resize(n); pos.resize(n); prev.resize(n); facing.resize(n)
 	defi.resize(n); owner.resize(n); hp.resize(n); flags.resize(n)
 	cache["snap_def_fl"] = def_fl
 	if st_on:
 		cache["snap_st_rec"] = st_rec_n
+		if st_rec_n.size() >= REST_FROM:
+			cache["snap_rest"] = {"tick": int(w.tick), "next": int(w.next_id), "st": statics, "hot": hot, "ver": -1 if rest == null else int(rest.ver), "k": 0 if rest == null else int(rest.k) + 1}
+			if int(cache.snap_rest.ver) < 0:
+				_st_ver += 1
+				cache.snap_rest.ver = _st_ver
 	else:
 		cache.erase("snap_st_rec")
 	cache["snap_st_reused"] = st_reused
@@ -347,6 +372,10 @@ static func build(w) -> void:
 		# PackedByteArray refs (copy-on-write): terrain changes only via bridge / fire events
 		"terrain": w.map.get("terrain", PackedByteArray()), "biome": w.map.get("biome", PackedByteArray()),
 	}
+	if SimWorld.SimIndex.profiling:
+		tp = SimWorld.SimIndex.pt("snap.fog_mem", tp)
+	if cache.has("snap_rest") and int(cache.snap_rest.tick) == int(w.tick):
+		snap["st_ver"] = int(cache.snap_rest.ver)   # changes when a static comes or goes (presentation/view/statics14.gd)
 	if d13_on:
 		cache["snap_look13"] = look_new
 		snap["kits13"] = look13   # {unit id: kits seen on its hull ("plates|mast")}, -1 - id = on what hangs under carrier id
@@ -362,6 +391,8 @@ static func build(w) -> void:
 		for dbid in dbl:
 			_g7_entry(g7u, int(dbid))["bz"] = float(dbl[dbid])
 	_g7_out(w, snap, g7u)
+	if SimWorld.SimIndex.profiling:
+		tp = SimWorld.SimIndex.pt("snap.g567", tp)
 	var sq7: Array = _sq7_fill(w, ids, n)   # G7 PERF7E: sq7f SQ7_* bits / sq7a sector / sq7h hull, aligned with ids
 	var sq7f: PackedByteArray = sq7[0]
 	var sq7a: PackedFloat64Array = sq7[1]
@@ -438,11 +469,15 @@ static func build(w) -> void:
 	if w.sys_state.has("coalition10"):
 		# G10: readable Coalition doctrine board (view-only; never hashed). Lazy — absent when no Coalition match.
 		snap["coalition10"] = Coalition10.snap_provider(w, snap)
+	if SimWorld.SimIndex.profiling:
+		tp = SimWorld.SimIndex.pt("snap.rest", tp)
 	var prov: Dictionary = _g71_prov   # ONE read: register / unregister swap a new dict in on the main thread; re-reading _g71_prov per key raced with an unregister at match end (SCRIPT ERROR key care71, SWARMNAT71-8 pan run 2026-11-22)
 	if not prov.is_empty():   # G7.1 wave 2: per-system display providers (register_g71); none registered = no work
 		var g71 := {}
 		for k in prov:
 			g71[k] = (prov[k] as Callable).call(w, snap)
+			if SimWorld.SimIndex.profiling:
+				tp = SimWorld.SimIndex.pt("snap.p_" + String(k), tp)
 		snap["g71"] = g71
 	snap["build_us"] = Time.get_ticks_usec() - t0
 	store(w, snap)
@@ -641,6 +676,42 @@ static func _static(e: Dictionary) -> Dictionary:
 
 ## G7 LPPERF7C: on/off switch for the building-static reuse (the equivalence probe compares both every tick).
 static var STATIC_REUSE := true
+static var _st_ver := 0
+const REST_EVERY := 4      # ticks
+const REST_FROM := 1500    # statics kept; below it every static is compared every tick
+
+
+## The units, and the statics this tick looks at (see build). Takes what is gone out of `statics` and `rec`.
+static func _rest_walk(w, rest: Dictionary, statics: Dictionary, rec: Dictionary, req: Dictionary) -> Array:
+	var ents: Dictionary = w.entities
+	var hot: Dictionary = rest.hot
+	var walk := []
+	for e: Dictionary in SimWorld.SimIndex.of(w, "unit"):
+		if ents.has(e.id):
+			walk.append(e)
+	var ks: Array = statics.keys()
+	if not ents.has_all(ks):
+		for id in ks:
+			if not ents.has(id):
+				statics.erase(id)
+				rec.erase(id)
+				hot.erase(id)
+				rest.ver = -1
+	var slot := int(rest.k) % REST_EVERY
+	for i in range(slot, ks.size(), REST_EVERY):
+		if ents.has(ks[i]) and not hot.has(ks[i]):
+			walk.append(ents[ks[i]])
+	for id in hot.keys():
+		walk.append(ents[id])
+	for id in req:
+		if statics.has(id):
+			walk.append(ents[id])
+	for id in range(int(rest.next), int(w.next_id)):
+		var e = ents.get(id)
+		if e != null and e.kind != "unit":
+			walk.append(e)
+			rest.ver = -1
+	return walk
 
 
 ## G7 LPPERF7C: same turret bearing (null = no head), type-strict.

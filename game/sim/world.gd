@@ -29,6 +29,7 @@ const Freight13 = preload("res://sim/systems/freight13.gd")   # G13 standing ord
 const FullFloor13 = preload("res://sim/systems/fullfloor13.gd")   # G13 full floors (slice 2)
 const Raids13 = preload("res://sim/systems/raids13.gd")   # G13 raids on links (slice 2)
 const Strike13 = preload("res://sim/systems/strike13.gd")   # G13 slice 8 data and match rule (off unless cfg.strike13)
+const HoursIn14 = preload("res://sim/systems/hours_in14.gd")   # G14: "Hours In"
 const Practice13S8 = preload("res://sim/systems/practice13_s8.gd")   # G13 slice 8
 const Anvil13 = preload("res://sim/systems/anvil13.gd")   # G13 slice 8 Anvil Drop Facility, dropships, carry and drop
 const AnvilPad13 = preload("res://sim/systems/anvil_pad13.gd")   # G13 slice 8 pad services: gantries, robots
@@ -204,6 +205,7 @@ const WeldShop10 = preload("res://sim/systems/weld_shop10.gd")
 const CoalitionDark10 = preload("res://sim/systems/coalition_dark10.gd")
 const Foot13 = preload("res://sim/systems/foot13.gd")  # G13 slice 8: footprints that are not square
 const Back13 = preload("res://sim/systems/back13.gd")  # G13: a unit that comes back to the map is listed again
+const Blackline14 = preload("res://sim/systems/blackline14.gd")  # G14 Blackline units and their building (state only once one exists)
 const G3bData = preload("res://presentation/hud/g3b_data.gd")  # playable_stages_for (NEED 183)
 
 ## Systems run in this exact order every tick, after due commands are applied.
@@ -224,6 +226,12 @@ static func live_skips() -> Array:
 
 ## command type -> handler script (must implement validate_command / apply_command).
 const COMMANDS := {
+	"bl_mode": Blackline14, "bl_throw": Blackline14, "bl_loadout": Blackline14, "bl_pair": Blackline14, "bl_aim": Blackline14,   # G14 Blackline robots
+	"bl_smoke": Blackline14, "bl_silent": Blackline14, "bl_open": Blackline14, "bl_park": Blackline14, "bl_unhitch": Blackline14, "bl_hitch": Blackline14,   # G14 vehicles
+	"bl_fire": Blackline14, "bl_recover": Blackline14, "bl_sweep": Blackline14, "bl_follow": Blackline14, "bl_return": Blackline14,
+	"bl_drop": Blackline14, "bl_flares": Blackline14, "bl_land": Blackline14,   # G14 dropship
+	"bl_station": Blackline14, "bl_haul": Blackline14, "bl_fill": Blackline14,   # G14 ore for the weapons works
+	"bl_store": Blackline14, "bl_deploy": Blackline14, "bl_keep": Blackline14, "bl_guards": Blackline14, "bl_rebuild": Blackline14, "bl_tower": Blackline14, "bl_ship": Blackline14,   # G14 building
 	"ops12_start": Ops12, "ops12_cancel": Ops12,   # G12 special operations
 	"farm12": Land12, "assign12": Timber12, "unassign12": Timber12, "sell_food12": Food12,   # G12 land use (timber: sim/systems/timber12.gd; soldier foraging removed)
 	"occupy12": Houses12,   # G12 town houses
@@ -597,7 +605,7 @@ static func validate_config(c: Dictionary) -> String:
 	for k12 in ["land", "tactical_ai"]:   # G12: land use, tactical AI
 		if c.has(k12) and typeof(c[k12]) != TYPE_BOOL:
 			return "%s must be true or false." % k12
-	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "finds13", "practice13_s6", "strike13", "practice13_s8", "practice13_s8_base", "maglev13", "grid13", "far13", "practice13_s9", "design13", "practice13_s7"]:   # G13: bunker network, its practice setups
+	for k13 in ["network13", "practice13", "practice13_s2", "practice13_s4", "rail13", "airwing13", "practice13_s5", "practice13_s3", "practice13_s3_cut", "civil13", "finds13", "practice13_s6", "strike13", "practice13_s8", "practice13_s8_base", "maglev13", "grid13", "far13", "practice13_s9", "design13", "practice13_s7", "practice14", "hours_in14"]:   # G13: bunker network, its practice setups
 		if c.has(k13) and typeof(c[k13]) != TYPE_BOOL:
 			return "%s must be true or false." % k13
 	if bool(c.get("civil13", false)) and not bool(c.get("network13", false)):
@@ -768,9 +776,15 @@ static func new_match(c: Dictionary) -> SimWorld:
 			preload("res://sim/systems/practice13_s9.gd").setup(w)   # G13 slice 9
 	if bool(w.cfg.get("practice13_s8_base", false)):
 		Practice13S8.setup(w)   # G13 slice 8: the strike group practice
+	if bool(w.cfg.get("hours_in14", false)):
+		HoursIn14.setup(w)   # G14: the match that opens in the middle
 	w._spawn_bridge()
+	if bool(c.get("practice14", false)):
+		Blackline14.Practice14.setup(w)   # G14 practice: a rich Stage 10 Human A base with room for the Blackline building
 	Movement.rebuild_nav(w)
 	Fog.init_faction_fog(w)
+	if bool(c.get("practice14", false)):
+		Blackline14.Practice14.reveal(w)   # G14: the building ground is explored
 	for fid in w.factions:
 		if w.factions[fid].is_ai:
 			w.ai_state[fid] = AiController.new_state(w, fid)
@@ -803,32 +817,66 @@ func step() -> void:
 		return
 	if play12 != null:
 		Replay12.feed(self, play12)   # G12 replay viewing: the recorded orders due on this tick
+	var tp0 := Time.get_ticks_usec() if SimIndex.profiling else 0
+	var tpx := tp0
 	tick += 1
 	events = []
 	_stepping = true
 	_apply_due_commands()
 	if sys_state.has("power13"):
 		Power13.tick(self)   # G13 slice 3: bunker grids first (cuts are read this tick), then residents
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Power13", tpx)
 		People13.tick(self)
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.People13", tpx)
 	Understrike11.tick(self)
+	if SimIndex.profiling:
+		tpx = SimIndex.pt("pre.Understrike11", tpx)
 	UnderstrikeFloor11.tick(self)   # G11.1: positions, orders, raiders, rear stairways, lift transfers
+	if SimIndex.profiling:
+		tpx = SimIndex.pt("pre.UnderstrikeFloor11", tpx)
 	if sys_state.has("network13"):
 		Network13.tick(self)   # G13: bunker owners, links, trips
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Network13", tpx)
 	if sys_state.has("ugv13"):
 		Ugv13.begin(self)   # G13 slice 8: control links, drones without one, the UGV Works
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Ugv13", tpx)
 	if sys_state.has("anvil13"):
 		Anvil13.begin(self)   # G13 slice 8: ship phases, facilities
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Anvil13", tpx)
 	if sys_state.has("jugg13"):
 		Jugg13.begin(self)   # G13 slice 8: Juggernaut poses, the R&D Hangar
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Jugg13", tpx)
 		if sys_state.strike13.has("prac"):
 			Practice13S8.tick(self)
+			if SimIndex.profiling:
+				tpx = SimIndex.pt("pre.Practice13S8", tpx)
+	if sys_state.has("hours_in14"):
+		HoursIn14.tick(self)   # G14: the match that opens in the middle
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.HoursIn14", tpx)
+	if sys_state.has("blackline14"):
+		Blackline14.tick(self)   # G14: Blackline building, robots, vehicles, dropship
+		if SimIndex.profiling:
+			tpx = SimIndex.pt("pre.Blackline14", tpx)
 	var live := bool(cfg.get("live_mode", false))
+	var prof := SimIndex.profiling
+	var tp := Time.get_ticks_usec() if prof else 0
+	if prof:
+		SimIndex.pt("sys.before", tp0)
 	for sys in SYSTEM_ORDER:
 		if live and LIVE_SKIPS.has(sys):
 			if sys == Progression:
 				Progression.Status.ew_tick(self)  # EW jamming is combat: keep it in Live
 			continue
 		sys.tick(self)
+		if prof:
+			tp = SimIndex.pt("sys." + sys.resource_path.get_file(), tp)
 	if sys_state.has("food12"):
 		Food12.hold_ceiling(self)   # G12 review (rev12b): a hungry side's morale cap after Morale's own update this tick
 	Ops.prune(self)  # end-of-tick: groups never reference units that died this tick
@@ -850,6 +898,8 @@ func step() -> void:
 	if event_log.size() > EVENT_LOG_MAX:
 		event_log = event_log.slice(event_log.size() - EVENT_LOG_MAX)
 	_stepping = false
+	if prof:
+		SimIndex.pt("sys.after", tp)
 	if rec12 != null:
 		Replay12.on_step(self)   # G12 replay: hash checkpoints, and the trailer when the match ends
 	if snap_enabled:
@@ -921,6 +971,8 @@ func _apply_due_commands() -> void:
 		if reason != "":
 			emit("CommandRejected", {"command_id": c.id, "type": c.type, "issuer": c.issuer, "reason": reason})
 			continue
+		if sys_state.has("blackline14"):
+			Blackline14.on_order(self, c)   # G14: the Deadline + Sightline pair moves on one order
 		COMMANDS[c.type].apply_command(self, c)
 		if sys_state.has("far13"):
 			Network13.Far13.note(self, c)  # G13 slice 9: the bunker an order names is near again
@@ -1105,6 +1157,8 @@ func spawn_unit(def_id: String, owner: int, pos: Vector2) -> int:
 		e.broken = false
 	if d.has("wing13"):
 		Network13.AirWing13.Craft13.plain(e)   # G13 slice 5
+	if d.has("g14"):
+		Blackline14.on_unit(self, e)
 	emit("EntitySpawned", {"id": id, "kind": "unit", "def": def_id, "owner": owner, "pos": pos})
 	return id
 
@@ -1152,6 +1206,11 @@ func spawn_building(def_id: String, owner: int, origin: Vector2i, complete: bool
 	Foot13.on_spawn(entities[id], d)
 	for q in Foot13.squares(entities[id]):   # one square for a square building
 		Movement.on_footprint_changed(self, q[0], int(q[1]), true)
+	if d.has("blocks"):
+		for q in Content.rects(def_id, origin, size).slice(1):
+			Movement.on_footprint_changed(self, q[0], int(q[1]), true)   # G14: the building's extra blocks
+	if d.has("g14"):
+		Blackline14.on_building(self, entities[id])
 	emit("EntitySpawned", {"id": id, "kind": "building", "def": def_id, "owner": owner, "pos": entities[id].pos})
 	return id
 
@@ -1209,9 +1268,14 @@ func destroy(id: int, cause: String, killer_owner: int = NEUTRAL) -> void:
 		"pos": e.pos, "cause": cause, "killer_owner": killer_owner, "squad": int(e.get("squad", -1))})
 	# G7.1 I7: machine death effects must run even when destroy is out-of-band (step clears events).
 	Death71.on_destroyed(self, e)
+	if sys_state.has("blackline14"):
+		Blackline14.on_destroyed(self, e, cause, killer_owner)
 	if e.kind == "building":
 		for q in Foot13.squares(e):
 			Movement.on_footprint_changed(self, q[0], int(q[1]), false)
+		if Content.building(e.def).has("blocks"):
+			for q in Content.rects(String(e.def), e.cell, int(e.size)).slice(1):
+				Movement.on_footprint_changed(self, q[0], int(q[1]), false)
 		if e.def == Understrike11.ENTRANCE:
 			Understrike11.on_entrance_destroyed(self, e, killer_owner)
 		_spawn_wreck(e)
@@ -1302,8 +1366,8 @@ func units_of(fid: int) -> Array:
 
 func buildings_of(fid: int, def_id: String = "") -> Array:
 	var out := []
-	for e in SimIndex.of(self, "building"):
-		if int(e.owner) == fid and (def_id == "" or e.def == def_id) and entities.has(int(e.id)):
+	for e in (SimIndex.of(self, "building") if def_id == "" else SimIndex.of_def(self, def_id)):
+		if int(e.owner) == fid and entities.has(int(e.id)):
 			out.append(e)
 	return out
 

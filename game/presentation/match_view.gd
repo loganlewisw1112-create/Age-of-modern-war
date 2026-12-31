@@ -27,6 +27,8 @@ const SIM_FRAME_BUDGET_US := 34000   # max sim time per rendered frame before dr
 ## G7 LPPERF7B: threaded steps run beside the frame, so a task may take longer than a frame; this only bounds how stale
 ## the snapshot gets while catching up (2 Last Protocol steps fit; a 34 ms budget stopped after one).
 const SIM_THREAD_BUDGET_US := 90000
+const BIG_BUDGET_US := 120000   # G14: with BIG_FROM entities and more a task takes three steps when the game is behind (fewer hand-overs)
+const BIG_FROM := 2000
 const MAX_BACKLOG_STEPS := 5
 ## G7 LPPERF7C: threaded tasks run at most this many steps (was 5, then cut by the budget, so tasks alternated 2 and 3
 ## steps and the hand-overs came at uneven intervals); with the snapshot prev bridged over the task (SimRunner) and the
@@ -500,6 +502,7 @@ func _kick_sim() -> void:
 ## the panels that wait for one and live posture reads still get >= 1 / READ_WINDOW_US. Same step sequence (k from
 ## _acc as before); commands given while a chained step runs are queued and go in at its hand-over (SimRunner).
 const READ_WINDOW_US := 100000
+const BIG_READ_WINDOW_US := 400000   # G14: with BIG_FROM entities a task alone takes over 100 ms, so every hand-over was a read window and lost a frame
 var _last_window_us := 0
 var _handover_frame := -1   # 1 = --handover=frame (the G4-G7 order, A/B perf runs only), 0 = chained
 
@@ -509,7 +512,7 @@ func _chain_kick() -> void:
 		_handover_frame = 1 if OS.get_cmdline_user_args().has("--handover=frame") else 0
 	if _handover_frame == 1 or _runner == null or not _runner.threaded or paused or _runner.task_id >= 0 			or _acc < SimWorld.DT:
 		return
-	if Time.get_ticks_usec() - _last_window_us >= READ_WINDOW_US:
+	if Time.get_ticks_usec() - _last_window_us >= (BIG_READ_WINDOW_US if _runner.budget_us == BIG_BUDGET_US else READ_WINDOW_US):
 		return   # this frame is the read window: _kick_pending starts the step at frame_pre_draw
 	_kick_sim()
 
@@ -718,7 +721,7 @@ func _process(delta: float) -> void:
 			g2_over.queue_redraw()
 			g3_ground.queue_redraw()
 	_t_view += Time.get_ticks_usec() - tv
-	_runner.budget_us = SIM_THREAD_BUDGET_US if _runner.threaded else SIM_FRAME_BUDGET_US
+	_runner.budget_us = (SIM_THREAD_BUDGET_US if int(snap.get("n", 0)) + (snap.get("statics", {}) as Dictionary).size() < BIG_FROM else BIG_BUDGET_US) if _runner.threaded else SIM_FRAME_BUDGET_US
 	_kick_pending = _runner.threaded and not paused and _runner.task_id < 0 and _acc >= SimWorld.DT
 	if _fps_log:
 		_fps_frames += 1
@@ -990,6 +993,12 @@ func select_ids(ids: Array, part: String = "") -> void:
 		var id := int(raw)
 		if world.entities.has(id) and not out.has(id):
 			out.append(id)
+			# G14: a newly picked Deadline or Sightline brings its partner along
+			var bl = world.entities[id].get("bl")
+			if bl != null and bl.has("mate") and not selection.has(id):
+				var m := int(bl.mate)
+				if world.entities.has(m) and not out.has(m):
+					out.append(m)
 	selection = out
 	selection_changed.emit()
 
@@ -1203,9 +1212,13 @@ func entity_at(p: Vector2, only_actionable: bool = true):
 	var rpick = null      # nearest visible building sprite body (roof pick)
 	var bd_best := 1e9
 	var res_pick = null   # first resource under the cursor
-	var ents: Dictionary = world.entities   # one getter call (a join only if a step is in flight, as before)
-	for id in ents:
-		var e: Dictionary = ents[id]
+	var ww: SimWorld = world   # one getter call (a join only if a step is in flight, as before)
+	var ents: Dictionary = ww.entities
+	var walk: Array = ents.values()
+	if walk.size() > 2000:   # G14: units, the buildings whose picture can reach the cursor, resources
+		walk = SimWorld.SimIndex.of(ww, "unit").filter(func(u): return ents.has(u.id)) + SimWorld.SimIndex.near_blds(ww, SimWorld.SimIndex.of(ww, "building"), p, 24.0).filter(func(b): return ents.has(b.id)) \
+			+ SimWorld.SimIndex.of(ww, "resource").filter(func(q): return ents.has(q.id))
+	for e: Dictionary in walk:
 		var k = e.kind
 		if k == "unit":
 			# cheap world-space reject first (so hover/click picking stays cheap with 10k units)

@@ -37,6 +37,8 @@ static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 		var e: Dictionary = w.entities[id]
 		e.order = {"type": "gather", "resource_id": int(r.id), "res": String(r.res), "phase": "to_res", "drop_id": -1}
 		e.gather_acc = 0.0
+		e.erase("bl_works")   # G14: a new gather order ends the posting to a weapons works
+		e.erase("bl_trl")
 		e.nav_for = -1
 		e.nav_wait = 0
 		var carry: Dictionary = e.carry
@@ -60,7 +62,7 @@ static func _gatherers(w: SimWorld, cmd: Dictionary) -> Array:
 static func _nearest_drop(w: SimWorld, fid: int, pos: Vector2):
 	var best = null
 	var best_d := INF
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "deposit", func(d): return bool(Content.building(d).get("deposit", false))):
 		if int(b.owner) != fid or not b.built or not SimIndex.alive(w, b):
 			continue
 		if not bool(Content.building(b.def).get("deposit", false)):
@@ -97,6 +99,8 @@ static func _target_resource(w: SimWorld, e: Dictionary):
 ## Switch to the delivery phase; idle (keeping the load) if no deposit building exists.
 static func _begin_drop(w: SimWorld, e: Dictionary) -> void:
 	var o: Dictionary = e.order
+	if w.sys_state.has("blackline14") and SimWorld.Blackline14.begin_drop(w, e):
+		return   # G14: stationed at a weapons works, or filling an ore trailer
 	var drop = _nearest_drop(w, int(e.owner), Vector2(e.pos))
 	if drop == null:
 		Construction.make_idle(e)
@@ -191,6 +195,9 @@ static func _do_harvest(w: SimWorld, e: Dictionary) -> void:
 static func _do_to_drop(w: SimWorld, e: Dictionary) -> void:
 	var o: Dictionary = e.order
 	var fid := int(e.owner)
+	if o.has("bl"):
+		SimWorld.Blackline14.do_drop(w, e)   # G14
+		return
 	var b = w.entities.get(int(o.get("drop_id", -1)))
 	if b == null or b.kind != "building" or not b.built or int(b.owner) != fid:
 		b = _nearest_drop(w, fid, Vector2(e.pos))

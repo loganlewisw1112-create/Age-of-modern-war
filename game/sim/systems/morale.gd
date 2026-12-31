@@ -773,8 +773,14 @@ static func _process_deaths(w: SimWorld) -> void:
 ## Buckets of cover rectangles (building footprints and wrecks), each grown by COVER_R.
 ## Built from current state when needed; never saved (lives only in this call).
 static func _cover_index(w: SimWorld) -> Dictionary:
-	var idx := {}
-	var src: Array = SimIndex.of(w, "building") + SimIndex.of(w, "wreck")
+	# G14: the buildings' part stands until one comes, goes or moves; the wrecks go on top of a copy
+	var kept := SimIndex.kept(w)
+	if not kept.has("cover"):
+		kept["cover"] = _cover_add(w, {}, SimIndex.of(w, "building"), false)
+	return _cover_add(w, (kept["cover"] as Dictionary).duplicate(), SimIndex.of(w, "wreck"), true)
+
+
+static func _cover_add(w: SimWorld, idx: Dictionary, src: Array, shared: bool) -> Dictionary:
 	for e in src:
 		if not w.entities.has(int(e.id)):
 			continue
@@ -791,10 +797,12 @@ static func _cover_index(w: SimWorld) -> Dictionary:
 		for by in range(floori(g.position.y / CB), floori(g.end.y / CB) + 1):
 			for bx in range(floori(g.position.x / CB), floori(g.end.x / CB) + 1):
 				var k := bx + by * CB_STRIDE
-				if idx.has(k):
-					idx[k].append(r)
-				else:
+				if not idx.has(k):
 					idx[k] = [r]
+				elif shared:
+					idx[k] = idx[k] + [r]
+				else:
+					idx[k].append(r)
 	return idx
 
 

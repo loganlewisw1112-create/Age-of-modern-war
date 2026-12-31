@@ -9,8 +9,8 @@ Keys: **B** opens the bunker screen, **J** opens the Network page, **C** is Conn
    button per bunker, numbered "1" and "2" (hover one to see "Open Bunker 2."); click a button to switch.
    Switch back to Bunker 1. Press **J**: the Network page lists both bunkers (no links yet).
 2. **Connect them.** In Bunker 1 pick the B3 floor in the floor stack. The Leviathan is parked on B3 beside the portal. Select it and press **C**
-   (button "Connect to Bunker 2"). The Leviathan drives into the portal and bores; the portal label reads "Boring n/30 tiles" and the line
-   on the surface grows tile by tile. When it is done the link opens by itself (an alert says so). Do not line it yet.
+   (button "Connect to Bunker 2"). The Leviathan drives into the portal and bores; the portal label reads "Boring n/30 tiles". On the map press
+   **F7** (Tunnels): the hologram shows the tunnel growing tile by tile. When it is done the link opens by itself (an alert says so). Do not line it yet.
 3. **Send a borer.** On B1 press **N**, build an Atlas (MB-12), select it when it is ready and press **U** ("Send to Bunker 2").
 4. **Watch it cross.** The Atlas drives to the lift, goes down to B3, into the portal, through the link, and parks in a free bay
    in Bunker 2. The Network page (**J**) shows the trip once, from start to arrival.

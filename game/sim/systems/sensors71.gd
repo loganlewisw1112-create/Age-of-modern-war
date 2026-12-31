@@ -13,7 +13,7 @@ const SimIndex = preload("res://sim/systems/sim_index.gd")
 
 static func _sensors(w: SimWorld) -> Array:
 	var out := []
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "s71", func(d): return Content.building(d).has("s71")):
 		if w.entities.has(int(b.id)) and bool(b.get("built", false)) and Content.building(String(b.def)).has("s71"):
 			out.append(b)
 	return out

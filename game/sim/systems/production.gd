@@ -87,6 +87,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 				g6_gate = SimWorld.Timber12.can_produce(w, b, item)   # G12 timber: a wood building rebuilds only its own lost vehicle
 			if g6_gate == "" and w.sys_state.has("food12"):
 				g6_gate = SimWorld.Food12.can_produce(w, fid, item)   # G12 food (food12): a hungry side trains no infantry
+			if g6_gate == "" and w.sys_state.has("blackline14"):
+				g6_gate = SimWorld.Blackline14.can_produce(w, b, item)   # G14: vehicle limits of each Blackline building
 			if g6_gate != "":
 				return "%s: %s." % [String(p.get("name", item)), g6_gate]
 			if cmd.has("design_id"):
@@ -182,6 +184,10 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 		return "LOW_POWER"
 	if bool(bd.get("requires_power", false)) and int(f.power_use) > int(f.power_prod):
 		return "LOW_POWER"
+	if b.has("bl"):
+		var bw: String = SimWorld.Blackline14.line_blocked(w, b, String(head.item))   # G14: the waiting area is full of unarmed robots
+		if bw != "":
+			return bw
 	var item_pop := 0
 	for u in p.spawns:
 		item_pop += int(Content.unit(String(u)).get("pop", 1))
@@ -194,6 +200,8 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 		if Hive71.active(w):
 			rate *= Hive71.prod_mult(w)
 	head.progress = float(head.progress) + rate
+	if b.has("bl") and b.queue.size() > 1:   # G14: the Blackline building has two assembly lines
+		b.queue[1].progress = minf(float(b.queue[1].progress) + SimWorld.DT / maxf(float(Content.production(b.queue[1].item).train_time), 0.001), 0.99)
 	if float(head.progress) >= 1.0 - 0.000001:
 		b.queue.remove_at(0)
 		_complete(w, b, String(head.item), p, item_pop, head.get("design", {}))
@@ -203,6 +211,9 @@ static func _step_head(w: SimWorld, b: Dictionary, bd: Dictionary) -> String:
 static func _complete(w: SimWorld, b: Dictionary, item: String, p: Dictionary, item_pop: int, design := {}) -> void:
 	var fid := int(b.owner)
 	var f: Dictionary = w.factions[fid]
+	if b.has("bl"):
+		SimWorld.Blackline14.complete(w, b, item, p)   # G14: arming, racks, doors and the roof lift
+		return
 	var st: Dictionary = w.sys_state.get("production", {"next_squad": 1})
 	var squad := int(st.next_squad)
 	st.next_squad = squad + 1

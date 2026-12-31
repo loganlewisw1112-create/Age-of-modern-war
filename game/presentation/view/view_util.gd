@@ -265,12 +265,29 @@ static func vtx_at(packed: int, v: int) -> int:
 
 ## Ground level at world position p (fractional on ramps). Same triangles as the terrain mesh: back triangle
 ## (top, right, left) where u + w <= 1, front triangle (right, bottom, left) beyond.
+static var _vtx_hm = null
+static var _vtx_kept := PackedInt32Array()
+
+
 static func ground_level(hm: Dictionary, p: Vector2) -> float:
 	if not has_height(hm):
 		return 1.0
 	var cx := floori(p.x)
 	var cy := floori(p.y)
-	var pv := vtx(hm.height, hm.ramps, int(hm.w), int(hm.h), cx, cy)
+	# G14: a cell's vertex levels are worked out once per height map (a map's heights and ramps never change under their dictionary)
+	var pv := -1
+	var at := cy * int(hm.w) + cx if cx >= 0 and cy >= 0 and cx < int(hm.w) and cy < int(hm.h) else -1
+	if at >= 0 and OS.get_thread_caller_id() == OS.get_main_thread_id():
+		if not is_same(hm, _vtx_hm):
+			_vtx_hm = hm
+			_vtx_kept.resize(int(hm.w) * int(hm.h))
+			_vtx_kept.fill(-1)
+		pv = _vtx_kept[at]
+		if pv < 0:
+			pv = vtx(hm.height, hm.ramps, int(hm.w), int(hm.h), cx, cy)
+			_vtx_kept[at] = pv
+	else:
+		pv = vtx(hm.height, hm.ramps, int(hm.w), int(hm.h), cx, cy)
 	var u := p.x - cx
 	var w := p.y - cy
 	var t := float(pv & 3)

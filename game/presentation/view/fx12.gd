@@ -425,6 +425,7 @@ func _scan(sn: Dictionary) -> void:
 	var dix: PackedInt32Array = sn.def
 	var air: Dictionary = sn.get("air", {})
 	var vr := _vr()
+	var wide := vr.grow(200.0)
 	var skip := RenderSnap.FLAG_ABOARD | RenderSnap.FLAG_HID
 	var nf: Dictionary = {}
 	for i in int(sn.n):
@@ -437,6 +438,8 @@ func _scan(sn: Dictionary) -> void:
 		if lod >= 1 and not (fl & RenderSnap.FLAG_FIRING):
 			continue   # view12: every continuous emitter is close-LOD only; firing units still go on for the flag fallback
 		var p: Vector2 = pos[i]
+		if not wide.has_point(ViewUtil.iso(p)):
+			continue   # G14: off the screen whatever the ground's height
 		var sp := _w2s(p)
 		if not vr.has_point(sp) or not _visible_cell(p):
 			continue

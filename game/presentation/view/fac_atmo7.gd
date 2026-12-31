@@ -1188,11 +1188,12 @@ func _lose(fid: int) -> void:
 
 ## Facility parts' hp from the snapshot statics (towers, walls, checkpoint, core); a part that disappears while its
 ## facility stands leaves rubble. Throttled (every 6 frames, new ticks only).
+const Statics14 = preload("res://presentation/view/statics14.gd")
 func _statics(stats: Dictionary) -> void:
 	var seen := {}
 	_dmg = []
 	_zone_dmg = {}
-	for id in stats:
+	for id in (Statics14.ids(mv.snap, "parts7", func(_k, d): return PART_FOOT.has(d)) if mv != null and is_same(mv.snap.get("statics"), stats) else stats.keys()):
 		var s: Dictionary = stats[id]
 		var def := String(s.get("def", ""))
 		var sz: int = PART_FOOT.get(def, 0)

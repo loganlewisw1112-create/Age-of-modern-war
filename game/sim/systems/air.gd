@@ -166,8 +166,8 @@ static func _vtol_pads(w: SimWorld) -> Array:
 	if c != null and c.key == key:
 		return c.pads
 	var out := []
-	for b in SimIndex.of(w, "building"):
-		if SimIndex.alive(w, b) and bool(Content.building(String(b.def)).get("vtol_pad", false)):
+	for b in SimIndex.of_test(w, "vtol_pad", func(d): return bool(Content.building(d).get("vtol_pad", false))):
+		if SimIndex.alive(w, b):
 			out.append({"id": int(b.id), "owner": int(b.owner), "r": Rect2i(Vector2i(b.cell), Vector2i(int(b.size), int(b.size)))})
 	w.cache["vtol_pads"] = {"key": key, "pads": out}
 	return out
@@ -647,6 +647,9 @@ static func _land_here(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	w.emit("AircraftLanded", {"id": int(e.id), "at": sp, "owner": int(e.owner)})
 
 
+const STAND_REACH := 60.0
+
+
 static func _pin_ground(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	var b = w.entities.get(int(e.get("air_at", -1)))
 	var p: Vector2 = e.pos
@@ -667,6 +670,8 @@ static func _pin_ground(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 						k += 1
 					row.append(_size_tiles(w, int(pads[i].landed)))
 			p += Vector2(_row_x(row, k), 0.0)
+		elif f.has("stand14") and p.distance_to(f.stand14) <= STAND_REACH and Airfield.field_of(w, int(b.id)) == int(b.id):
+			p = f.stand14   # G14: its own parking place by the field, instead of the field's middle with every other jet
 		f.erase("pin")
 	elif f.has("pin"):
 		p = f.pin
@@ -1311,6 +1316,8 @@ static func _service(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 	if f.has("hp71") and _hot_pit71(w, e, f):   # AIRFIX71 A2: hot-pit on a registered pad
 		return
 	var d := adef(e)
+	if float(f.get("svc", -1.0)) == 0.0 and float(e.hp) >= float(e.max_hp) and int(e.get("ammo", 0)) >= int(d.get("ammo_max", 0)) and float(e.get("fuel", 0.0)) >= float(d.get("fuel_max", 0.0)):
+		return   # nothing to do and nothing started: all that follows would leave it as it is
 	var at := int(e.get("air_at", -1))
 	var fb := Airfield.field_of(w, at)
 	var sp := at if fb >= 0 else Airfield.service_point_at(w, int(e.owner), Vector2(e.pos))
@@ -1356,8 +1363,13 @@ static func _service(w: SimWorld, e: Dictionary, f: Dictionary) -> void:
 
 static func _engineer_near(w: SimWorld, e: Dictionary) -> bool:
 	var r := rf("field_rearm_range", 4.0)
-	for t in SimIndex.of(w, "unit"):
-		if int(t.owner) == int(e.owner) and Airfield.is_engineer(t) and SimIndex.alive(w, t) and Vector2(t.pos).distance_to(e.pos) <= r:
+	var all: Array = SimIndex.of(w, "unit")
+	var c = w.cache.get("air_engineers")   # [tick, units looked at, the engineers among them]
+	if c == null or int(c[0]) != w.tick or int(c[1]) != all.size():
+		c = [w.tick, all.size(), all.filter(func(u): return Airfield.is_engineer(u))]
+		w.cache["air_engineers"] = c
+	for t in c[2]:
+		if int(t.owner) == int(e.owner) and SimIndex.alive(w, t) and Vector2(t.pos).distance_to(e.pos) <= r:
 			return true
 	return false
 

@@ -43,7 +43,7 @@ Shapes: `g13_rail_model.gd` (cars), `g13_rail_rooms.gd` (track, station, lift, h
 
 ## Track on links
 - `track_x`, `track_y`, `track_cAB`: frames laid, 4 steps of laying, cut, relaid. A curve is one tile, far tighter than real track.
-- On the surface map the links are drawn as ribbons in code (`network_surface13.gd`); rails there are lines, not these tiles.
+- On the map the tunnels are only shown by the hologram of the tunnel map (F7, `tunnel_holo13.gd`), drawn in code, not with these tiles.
 
 ## Known gaps
 - Where a dug room is laid open behind the west wall, the shaft is only marked as an outline on the floor.

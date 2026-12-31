@@ -8,6 +8,7 @@ extends RefCounted
 ## join() is the only hand-over point (events of every step run, then queued commands go in).
 
 const RenderSnap = preload("res://sim/render_snap.gd")
+const ONE_SNAP_FROM := 2000
 
 var world                      # SimWorld (the worker's reference; never swapped mid-task)
 var threaded := true
@@ -62,6 +63,10 @@ func _run() -> void:
 	var evs: Array = []
 	var done := 0
 	var snap_us := 0
+	# G14: nobody sees the pictures between the steps of one task; with thousands of entities (one costs ~10 ms) only the last step's is built
+	var one: bool = hook_in_world and _n_req > 1 and world.entities.size() > ONE_SNAP_FROM
+	if one:
+		world.snap_enabled = false
 	for i in _n_req:
 		world.step()
 		if not hook_in_world:
@@ -71,7 +76,12 @@ func _run() -> void:
 		done += 1
 		if bool(world.match_state.get("ended", false)) or Time.get_ticks_usec() - t0 >= budget_us:
 			break
-	if done > 1 and BRIDGE_PREV:
+	if one:
+		world.snap_enabled = true
+		SimWorld.HotState.flush(world)
+		RenderSnap.build(world)   # its prev positions are those of the picture shown meanwhile
+		snap_us = int(RenderSnap.latest(world).get("build_us", 0))
+	elif done > 1 and BRIDGE_PREV:
 		_bridge_prev(shown)
 	_events = evs
 	_done_steps = done

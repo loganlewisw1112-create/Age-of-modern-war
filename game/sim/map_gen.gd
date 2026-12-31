@@ -26,6 +26,7 @@ const MODULES := {
 	"ridge_bastion_m": preload("res://sim/maps/ridge_bastion.gd"),  # G6 (MODES6) survival
 	"river_dam_m": preload("res://sim/maps/river_dam.gd"),  # G6 (MODES6) survival
 	"lp_test512": preload("res://sim/maps/lp_test512.gd"),  # G7 (SCALE7) Last Protocol scale test map
+	"great_basin_l": preload("res://sim/maps/great_basin14.gd"),  # G14 "Hours In": only that match uses it
 	"last_protocol": preload("res://sim/maps/last_protocol.gd"),  # G7 (LPMAP7) the Last Protocol map (mode only)
 }
 ## G7 (SCALE7): the same generator at another size (id -> [module, side]); generate() calls module.gen().
