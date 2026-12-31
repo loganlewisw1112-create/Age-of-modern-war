@@ -19,6 +19,7 @@ const SHEET := [
 	["W A S D / arrows", "Pan (edge of the screen and middle-drag pan too). Wheel zooms."],
 	["P", "Pause / resume."],
 	["Esc", "Cancel placement or order, clear the selection, then the pause menu."],
+	["Tab or F6", "See inside your Blackline building. Shift+wheel: circle size."],
 	["F1", "Show / hide this sheet."],
 ]
 

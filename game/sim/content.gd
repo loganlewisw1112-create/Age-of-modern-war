@@ -49,7 +49,7 @@ static func _apply_g71_speed() -> void:
 ##   faction_roles: {faction: {role: id}}       new role keys only
 ##   faction_stage_roles: {faction: {"7": {role: id}}}  new keys only
 const FRAGMENT_DIR := "res://content/g4"
-const FRAGMENT_DIRS := ["res://content/g4", "res://content/g5", "res://content/g6", "res://content/g7", "res://content/g71", "res://content/g10", "res://content/g12"]  # G5/G6/G7/G7.1/G10: merged in this order
+const FRAGMENT_DIRS := ["res://content/g4", "res://content/g5", "res://content/g6", "res://content/g7", "res://content/g71", "res://content/g10", "res://content/g12", "res://content/g14"]  # G5/G6/G7/G7.1/G10: merged in this order
 
 
 static func _merge_fragments() -> void:
@@ -113,6 +113,21 @@ static func _link_fragment_production() -> void:
 			b["produces"] = []
 		if not (b.produces as Array).has(pid):
 			b.produces.append(pid)
+
+
+## G14: a building larger than one square has extra blocks, `blocks: [[dx, dy, size], ...]` in cells from its origin cell
+## (the Blackline building). Every footprint of building def_id at `origin` as [cell, size]; the main square is first.
+static var _rects: Dictionary = {}
+
+static func rects(def_id: String, origin: Vector2i, size: int) -> Array:
+	var bl = _rects.get(def_id)
+	if bl == null:
+		bl = building(def_id).get("blocks", [])
+		_rects[def_id] = bl
+	var out := [[origin, size]]
+	for q in bl:
+		out.append([origin + Vector2i(int(q[0]), int(q[1])), int(q[2])])
+	return out
 
 
 static func _merge_armor(add: Dictionary, fn: String) -> void:
@@ -194,7 +209,9 @@ static func ids(name: String) -> Array:
 
 
 static func unit(id: String) -> Dictionary:
-	var d: Dictionary = table("units").get(id, {})
+	if not _loaded:
+		load_all()
+	var d: Dictionary = _data.units.get(id, {})
 	if d.is_empty():
 		d = _content13().unit_row(id)   # G13: only ids missing from the G12 table
 		return d if not d.is_empty() else _strike13().def("units", id)   # slice 8
@@ -236,7 +253,9 @@ static func research(id: String) -> Dictionary:
 
 
 static func building(id: String) -> Dictionary:
-	var d: Dictionary = table("buildings").get(id, {})
+	if not _loaded:
+		load_all()
+	var d: Dictionary = _data.buildings.get(id, {})
 	if d.is_empty():
 		d = _content13().buildings().get(id, {})   # G13: only ids missing from the G12 table
 	return d if not d.is_empty() else _strike13().def("buildings", id)   # G13 slice 8

@@ -940,6 +940,8 @@ func _on_world_events(evs: Array) -> void:
 			on_air_strike(ev)
 		elif String(ev.get("type", "")) == "DroneBlast" or String(ev.get("type", "")) == "DroneMunitionAway":
 			_drone_fx(ev)
+		elif String(ev.get("type", "")) == "Bl14Fx":   # G14 Blackline
+			preload("res://presentation/view/blackline14_view.gd").on_event(self, ev)
 		elif String(ev.get("type", "")) == "AiDecision":
 			if String(ev.get("tag", "")) == "smoke":
 				_fx61_smoke(ev)

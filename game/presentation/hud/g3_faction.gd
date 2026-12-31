@@ -119,8 +119,8 @@ static func recharge_radius(def_id: String) -> float:
 
 ## G5 (UI5b): the build card is split into category pages (Base / Military / Air / Naval / Support,
 ## Tab cycles them). A def's page is its `build_cat` field when set, else derived from its flags.
-const BUILD_CATS := ["base", "military", "defence", "air", "naval", "support"]  # G7: "defence" = the 8 G7 turrets (Military page was out of keys)
-const BUILD_CAT_NAMES := {"base": "Base", "military": "Military", "defence": "Defences", "air": "Air", "naval": "Naval", "support": "Support"}
+const BUILD_CATS := ["base", "military", "defence", "air", "naval", "support", "blackline"]  # G14: "blackline" = the Blackline building and its ore bin  # G7: "defence" = the 8 G7 turrets (Military page was out of keys)
+const BUILD_CAT_NAMES := {"base": "Base", "military": "Military", "defence": "Defences", "air": "Air", "naval": "Naval", "support": "Support", "blackline": "Blackline"}
 ## Letters a generated build key avoids (pan W/D, Deploy E, Lay mine M, Plant charge O sit on the
 ## engineer card too); a data hotkey keeps its letter.
 ## G6 engineer actions keep J / U / X / Z even on crowded build pages.

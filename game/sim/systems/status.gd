@@ -68,6 +68,8 @@ static func can_fire(w: SimWorld, e: Dictionary) -> String:
 		return "WEAPON_DISABLED"
 	if e.has("parts13") and SimWorld.Network13.BorerParts13.gun_dead(e):
 		return "WEAPON_DISABLED"   # G13 slice 4 DEF-05: a borer's weapon station
+	if e.has("blnf"):
+		return "BLACKLINE"   # G14: crippled, out of power, unarmed or holding fire; or caught by an EMP charge
 	if bool(e.get("wounded", false)):  # G5 (SUPPORT CR): wounded never fire
 		return "WOUNDED"
 	if e.has("ammo") and int(e.ammo) <= 0:

@@ -2162,6 +2162,8 @@ func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearanc
 				st = "build_%d" % clampi(int(float(e.get("progress", 0.0)) * 3.0), 0, 2)
 			elif e.has("conn"):
 				st = _fort_state(b.states, e)  # G4 (FORT/ART-F): N1 E2 S4 W8 neighbour mask
+			if appearance != "" and "@" in appearance and b.states.has(appearance):
+				st = appearance   # G14 Blackline building: one picture per state and view side
 			var s: Dictionary = b.states.get(st, b.states.built)
 			var akey := String(s.file) + "|" + ck
 			if atlas.page_of(akey) >= 0:   # in the atlas already: no image needed
@@ -2181,6 +2183,13 @@ func _static_art(e: Dictionary, kind: String, team: Color, ck: String, appearanc
 				if not _st_wait:
 					_whole(String(r.file), img, r.pivot)
 		"wreck":
+			var wb: Dictionary = (man.get("buildings", {}).get(def, {}) as Dictionary).get("states", {}).get(appearance, {}) if appearance.begins_with("wreck@") else {}
+			if not wb.is_empty():   # G14: the Blackline building's own ruin
+				var wi: Image = _img(String(wb.file), String(wb.mask), team)
+				_st_wait = sh_wait
+				if not _st_wait:
+					_whole(String(wb.file) + "|" + ck, wi, wb.pivot)
+				return
 			var vw: Dictionary = man.get("vehicle_wrecks", {}).get(def, {})
 			if not vw.is_empty():
 				var img: Image = _img(String(vw.file), "", Color.WHITE)

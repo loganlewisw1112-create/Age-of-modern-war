@@ -1,27 +1,18 @@
 extends Node2D
-## G13 slice 4 (LOG-03, LOG-04-R): the player's railway on the surface map. The rails in the bored links (laid, the tile being laid, cut), the trains in
-## them car by car, and the freight lift's hatch beside the bunker's entrance with the deck and its vehicles. Reads the world between steps only.
+## G13 slice 4 (LOG-03, LOG-04-R): the freight lift's hatch beside the bunker's entrance, with the deck and its vehicles, on the surface map; and what tunnel_holo13.gd shows of the
+## player's railway: the rails in the bored links (laid, the tile being laid, cut) and the trains in them. Nothing of the tunnels is drawn here. Reads the world between steps only.
 
 const Rail13 = preload("res://sim/systems/rail13.gd")
 const Trains13 = preload("res://sim/systems/trains13.gd")
 const ViewUtil = preload("res://presentation/view/view_util.gd")
-const NetworkSurface13 = preload("res://presentation/view/network_surface13.gd")
 const RailView13 = preload("res://presentation/view/rail_view13.gd")
 const ArtCatalog = preload("res://presentation/art/art_catalog.gd")
-const C_RAIL := Color(0.86, 0.89, 0.92, 1.0)
-const C_TIE := Color(0.2, 0.17, 0.14, 0.95)
-const C_CUT := Color(0.95, 0.25, 0.2, 1.0)
-const C_LAY := Color(1.0, 0.86, 0.3, 1.0)
-const SIDE := 0.085              # half the gauge drawn, tiles (wider when zoomed out)
 const HEADROOM := 70.0           # pixels a load shows over the hatch before the deck is up
 
 var mv
 var hud
 var t := 0.0
 var _tick := -1
-var _lines: Array = []           # [{pts, laid, head, cut}] of the player's tracks
-var _trains: Array = []          # last read: [{id, link, tail, held, cars, pts}]
-var _shown: Dictionary = {}      # train id -> eased place on its line
 var _hatch: Dictionary = {}      # bunker id -> {cell, lift, hurt, power}
 var _ease: Dictionary = {}       # bunker id -> {z.., leaf}
 var _spots: Dictionary = {}      # bunker id -> the hatch's cell, kept once found
@@ -40,7 +31,7 @@ static func attach(match_view, the_hud) -> Node:
 
 
 func _ready() -> void:
-	z_index = 0   # on the ground, over the bored line, under buildings and units
+	z_index = 0   # on the ground, under buildings and units
 	z_as_relative = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if mv is Object and mv.has_signal("world_events"):
@@ -62,12 +53,6 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	_look()
-	for tr in _trains:
-		var m: Dictionary = _shown.get(int(tr.id), {})
-		if int(m.get("link", -1)) != int(tr.link):
-			m = {"link": int(tr.link)}
-		_shown[int(tr.id)] = m
-		RailView13._follow(m, "at", float(tr.at), _tick, t, 3.0)
 	for b in _hatch:
 		var h: Dictionary = _hatch[b]
 		var m: Dictionary = _ease.get(b, {"leaf": 0.0})
@@ -97,14 +82,6 @@ static func hatch_open(lift: Dictionary) -> bool:
 
 ## Copies what the map shows for one side out of the world.
 func read(w, fid: int) -> void:
-	_lines = lines(w, fid)
-	_trains = trains(w, fid)
-	var live := {}
-	for tr in _trains:
-		live[int(tr.id)] = true
-	for id in _shown.keys():
-		if not live.has(id):
-			_shown.erase(id)
 	_hatch.clear()
 	var rail: Dictionary = w.sys_state.rail13
 	for b in Rail13.sorted(rail.lifts):
@@ -165,72 +142,13 @@ func _draw() -> void:
 	if mv == null:
 		return
 	var cam = mv.get("camera")
-	var zoom: float = snappedf(cam.zoom.x, 0.05) if cam != null and cam.get("zoom") != null else 1.0
 	var hm: Dictionary = cam.height_map() if cam != null and cam.has_method("height_map") else {}
-	var k := maxf(1.0, 0.8 / maxf(zoom, 0.05))
-	for l in _lines:
-		_draw_line13(l, hm, k)
-	for tr in _trains:
-		_draw_train(tr, hm, k)
 	for b in _hatch:
 		_draw_hatch(int(b), _hatch[b], hm)
 
 
 func _p(hm: Dictionary, p: Vector2) -> Vector2:
 	return ViewUtil.world_to_screen_h(hm, p)
-
-
-func _draw_line13(l: Dictionary, hm: Dictionary, k: float) -> void:
-	var pts: Array = NetworkSurface13.smooth(l.cells)
-	var n := pts.size()
-	if n < 2:
-		return
-	var ties := PackedVector2Array()
-	var rails := PackedVector2Array()
-	for i in l.laid:
-		var a: Vector2 = pts[i] if i == 0 else ((pts[i - 1] as Vector2) + pts[i]) * 0.5
-		var b: Vector2 = pts[i] if i == n - 1 else ((pts[i] as Vector2) + pts[i + 1]) * 0.5
-		var side := (b - a).normalized().orthogonal() * SIDE * k
-		for s in [-1.0, 1.0]:
-			rails.append(_p(hm, a + side * s))
-			rails.append(_p(hm, b + side * s))
-		for q in [0.25, 0.75]:
-			var m := a.lerp(b, q)
-			ties.append(_p(hm, m - side * 1.5))
-			ties.append(_p(hm, m + side * 1.5))
-	if not ties.is_empty():
-		draw_multiline(ties, C_TIE, 2.0 * k)
-		draw_multiline(rails, C_RAIL, 1.0 * k)
-	for i in l.cut:
-		var c := _p(hm, pts[clampi(i, 0, n - 1)])
-		for s in [-1.0, 1.0]:
-			draw_line(c + Vector2(-7, -4 * s) * k, c + Vector2(7, 4 * s) * k, C_CUT, 2.5 * k)
-	if int(l.head) >= 0:
-		var c := _p(hm, pts[int(l.head)])
-		draw_circle(c, (3.5 + sin(t * 5.0)) * k, C_LAY)
-
-
-## Seen from above through the ground: a dark roof with the side's colour, one piece a car, goods or a vehicle aboard in amber, red while held.
-func _draw_train(tr: Dictionary, hm: Dictionary, k: float) -> void:
-	var pts: Array = NetworkSurface13.smooth(tr.cells)
-	if pts.size() < 2 or not _shown.has(int(tr.id)):
-		return
-	var at := float(_shown[int(tr.id)].at)
-	var team: Color = mv.team_color(int(mv.player_fid))
-	for i in (tr.cars as Array).size():
-		var mid := at - float(tr.dir) * (1.75 + 3.5 * i)
-		var q := PackedVector2Array()
-		for s in [-1.6, 1.6]:
-			var g := mid + float(s) * float(tr.dir)
-			if g < -0.6 or g > pts.size() - 0.4:
-				continue
-			q.append(_p(hm, _along(pts, g)))
-		if q.size() < 2:
-			continue   # still in the station behind the end of the line
-		draw_line(q[0], q[1], Color(0.05, 0.05, 0.06), 9.0 * k)
-		draw_line(q[0], q[1], C_CUT if tr.held else team if i == 0 else Color(0.62, 0.66, 0.62), 6.0 * k)
-		if String(tr.cars[i]).ends_with("+"):
-			draw_line(q[0].lerp(q[1], 0.25), q[0].lerp(q[1], 0.75), Color(0.95, 0.68, 0.2), 3.0 * k)
 
 
 static func _along(pts: Array, at: float) -> Vector2:

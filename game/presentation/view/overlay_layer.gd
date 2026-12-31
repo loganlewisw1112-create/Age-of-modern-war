@@ -65,6 +65,18 @@ func _draw_understrike_assaults() -> void:
 		draw_arc(_w2s(center), 19.0, 0.0, TAU, 32, Color(color, pulse), 2.0, true)
 
 
+const Statics14 = preload("res://presentation/view/statics14.gd")
+
+
+## The view with half a screen around it: what lies outside is not drawn (the overlays are drawn again at least ten times a second).
+func _wide_rect() -> Rect2:
+	if not is_inside_tree():
+		return Rect2(-1.0e7, -1.0e7, 2.0e7, 2.0e7)
+	var inv: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
+	var r := Rect2(inv * Vector2.ZERO, Vector2.ZERO).expand(inv * get_viewport_rect().size)
+	return r.grow_individual(r.size.x * 0.5 + 200.0, r.size.y * 0.5 + 200.0, r.size.x * 0.5 + 200.0, r.size.y * 0.5 + 200.0)
+
+
 func _draw_understrike_lifts() -> void:
 	for exit in mv.snap.get("understrike_exits", []):
 		if int(exit.owner) == int(mv.player_fid) or mv.cell_visible(exit.cell):
@@ -80,8 +92,10 @@ func _draw_understrike_lifts() -> void:
 	var activity := {}
 	for shaft in mv.snap.get("understrike_shafts", []):
 		activity[shaft.id] = shaft
-	for entrance in mv.snap.get("statics", {}).values():
-		if entrance.def != SimWorld.Understrike11.ENTRANCE or not mv.entity_visible(entrance):
+	var vr := _wide_rect()
+	for bid in Statics14.ids(mv.snap, "bunker", func(_k, d): return d == SimWorld.Understrike11.ENTRANCE):
+		var entrance: Dictionary = mv.snap.statics[bid]
+		if entrance.def != SimWorld.Understrike11.ENTRANCE or not mv.entity_visible(entrance) or not vr.has_point(ViewUtil.iso(entrance.pos)):
 			continue
 		var center: Vector2 = entrance.pos
 		var progress := clampf(float(entrance.get("progress", 1.0)), 0, 1)
@@ -334,7 +348,7 @@ func _draw_g6_under() -> void:
 	for id in mv.selection:
 		sel[int(id)] = true
 	var statics: Dictionary = sn.get("statics", {})
-	for id in statics:
+	for id in Statics14.ids(sn, "rings", func(k, d): return k == "building" and (G6Vis.radar_radius(d) > 0.0 or _jam_radius(d) > 0.0)):
 		var st: Dictionary = statics[id]
 		if st.kind != "building":
 			continue
@@ -645,6 +659,11 @@ func _draw_ghost() -> void:
 			var cf := fill if cell_ok else Color(0.95, 0.2, 0.15, 0.5)
 			var pts := _diamond(Vector2(c), 1.0)
 			draw_colored_polygon(pts, cf)
+	for q in Content.rects(def, o, wh.x).slice(1):   # G14: a building's extra blocks
+		var bo := _diamond(Vector2(q[0]), float(q[1]))
+		draw_colored_polygon(bo, fill)
+		bo.append(bo[0])
+		draw_polyline(bo, line, 1.0)
 	var outline := _diamond_wh(Vector2(o), Vector2(wh))
 	outline.append(outline[0])
 	draw_polyline(outline, line, 2.0)

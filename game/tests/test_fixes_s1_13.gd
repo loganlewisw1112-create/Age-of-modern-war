@@ -238,6 +238,7 @@ func test_b022_a_bunker_number_stays_on_its_name() -> void:
 
 # ---------------------------------------------------------------- fx2 B-029: the surface line shows lining growing
 const Surface13 = preload("res://presentation/view/network_surface13.gd")
+const Holo13 = preload("res://presentation/view/tunnel_holo13.gd")
 
 
 func _lining_segment(done: int, from_b: bool, lined: bool) -> Dictionary:
@@ -259,22 +260,15 @@ func _lining_segment(done: int, from_b: bool, lined: bool) -> Dictionary:
 
 
 func _lined(rec: Dictionary) -> Variant:
-	var sf = Surface13.new()
-	var out = sf.call("lined_indexes", rec)
-	sf.free()
-	return out
+	return Surface13.lined_indexes(rec)
 
 
-func _lined_polygons(rec: Dictionary) -> int:
-	var sf = Surface13.new()
-	sf.mv = Node.new()
-	var n := 0
-	for poly in sf.build([rec]):
-		if (poly[1] as Color).is_equal_approx(Color(0.72, 0.77, 0.80)):   # the lined lip colour
-			n += 1
-	sf.mv.free()
-	sf.free()
-	return n
+## The pieces of the tunnel map that have the strong colour of a lined tunnel.
+func _lined_pieces(w: SimWorld) -> int:
+	var rows: Dictionary = Holo13.read(w, 0)
+	rows.bunkers = []
+	var a: Array = Holo13.build(rows, {}, 1.0).surface_get_arrays(0)
+	return Array(a[Mesh.ARRAY_COLOR]).filter(func(c): return absf(c.b - Holo13.C_ROAD.b) < 0.01).size()
 
 
 func test_b029_surface_line_shows_lining_grow_tile_by_tile() -> void:
@@ -285,12 +279,12 @@ func test_b029_surface_line_shows_lining_grow_tile_by_tile() -> void:
 			return
 		check_eq(int(j.rec.get("lined_n", -1)), done, "%d tiles lined from the start end" % done)
 		check_eq(_lined(j.rec), range(done), "the first %d tiles" % done)
-		counts.append(_lined_polygons(j.rec))
+		counts.append(_lined_pieces(j.w))
 	check(counts[0] == 0 and counts[1] > counts[0] and counts[2] > counts[1], "more lined look as the lining grows: %s" % str(counts))
 	var jb := _lining_segment(4, true, false)
 	check_eq(_lined(jb.rec), [10, 9, 8, 7], "from the far end when the Atlas started there")
 	var full := _lining_segment(0, false, true)
 	check_eq((_lined(full.rec) as Array).size(), 11, "a finished lining covers every tile")
-	check(_lined_polygons(full.rec) > counts[2], "and looks lined all along")
+	check(_lined_pieces(full.w) > counts[2], "and looks lined all along")
 	var open := _lining_segment(0, false, false)
 	check_eq(_lined(open.rec), [], "an open link without lining is not drawn lined")

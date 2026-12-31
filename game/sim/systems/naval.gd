@@ -197,7 +197,7 @@ static func pier_at(w: SimWorld, fid: int, pos: Vector2) -> int:
 	var r := float(_rule("pier_radius", 3))
 	var best := -1
 	var bd := INF
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "pier", func(d): return bool(Content.building(d).get("pier", false))):
 		if not SimIndex.alive(w, b) or int(b.owner) != fid or not bool(b.get("built", false)):
 			continue
 		if not bool(Content.building(String(b.def)).get("pier", false)):
@@ -457,7 +457,7 @@ static func _splash(w: SimWorld, e: Dictionary, s: Dictionary, at: Vector2) -> v
 ## (energy units: ammo only; their charge comes from `recharge`) from the faction stock.
 static func _piers(w: SimWorld) -> void:
 	var piers := {}   # fid -> [[cell, size, id]]
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "pier", func(d): return bool(Content.building(d).get("pier", false))):
 		if not SimIndex.alive(w, b) or not bool(b.get("built", false)) or not w.factions.has(int(b.owner)):
 			continue
 		if bool(Content.building(String(b.def)).get("pier", false)):

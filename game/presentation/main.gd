@@ -341,11 +341,11 @@ func _begin_world(w: SimWorld) -> void:
 	hud.setup(match_view, _ui_scale)
 	hud.menu_requested.connect(open_pause)
 	preload("res://presentation/hud/world12_view.gd").attach(match_view, hud)   # G12 close-out: barks, intercepts, ecology map (only when those options are on)
-	preload("res://presentation/view/network_surface13.gd").attach(match_view, hud)   # G13: bored links on the surface map (only when the network is on)
-	preload("res://presentation/view/rail_surface13.gd").attach(match_view, hud)   # G13 slice 4: rails, trains and the freight lift's hatch on the surface map (only with rail on)
+	preload("res://presentation/view/tunnel_holo13.gd").attach(match_view, hud)   # G13: the tunnel map, a hologram that is off until the player asks for it (only when the network is on)
+	preload("res://presentation/view/rail_surface13.gd").attach(match_view, hud)   # G13 slice 4: the freight lift's hatch on the surface map (only with rail on)
 	preload("res://presentation/view/air_surface13.gd").attach(match_view, hud)   # G13 slice 5: portals, pads and aircraft on the surface map (only with the air wing on)
-	preload("res://presentation/view/maglev_link13.gd").attach(match_view, hud)   # G13 slice 9: maglev lines and trains on the surface map (only with the maglev on)
-	preload("res://presentation/view/grid_view13.gd").attach(match_view, hud)   # G13 slice 9: the shared grid (only with it on)
+	preload("res://presentation/view/blackline14_view.gd").attach(match_view)   # G14 Blackline effects (draws nothing without Blackline units)
+	preload("res://presentation/view/see_inside14.gd").attach(match_view, hud)   # G14: TAB = see inside the Blackline building
 	if (_args.has("understrike-practice") or _args.has("tunnel-fleet")) and not bool(w.cfg.get("practice13", false)):   # G11.1: PLAY_G11_1.bat practice skirmish (three-floor bunker)
 		_setup_understrike_practice(w)
 	if _args.has("tunnel-fleet"):   # G12: PLAY_G12_1.bat (borers to build, two parked, the Counter-Ghost corps on show)
@@ -657,6 +657,10 @@ func _debug_select(what: String) -> void:
 	var w: SimWorld = match_view.world
 	var pf := int(match_view.get("player_fid"))
 	var ids: Array = []
+	if what.begins_with("bl14"):   # G14: Blackline picture check and the practice camera
+		var bl14_run = load("res://presentation/debug/bl14_shots.gd").new()
+		await bl14_run.run(self, match_view, what)
+		return
 	# G3a: role-based (no def names): builders = can_build units, barracks/hq = faction roles
 	var hq_def := G3.role_def(w, pf, "hq")
 	if what.begins_with("look:"):   # G12 owner test start: --debug-select=look:<building def> puts the camera on the player's first one

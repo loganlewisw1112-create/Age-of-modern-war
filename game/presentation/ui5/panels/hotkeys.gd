@@ -19,7 +19,7 @@ const GLOBAL := {
 	"1": "Group 1", "2": "Group 2", "3": "Group 3", "4": "Group 4", "5": "Group 5",
 	"6": "Group 6", "7": "Group 7", "8": "Group 8", "9": "Group 9", "0": "Group 0",
 	"F5": "Quick save", "F9": "Quick load",
-	"F2": "Teams panel", "F3": "Command mode (plans on the map)",   # G6.1 (SQUAD61 / PLAN61)
+	"F2": "Teams panel", "F3": "Command mode (plans on the map)", "F7": "Tunnel map (your bunkers and tunnels)",   # G6.1 (SQUAD61 / PLAN61)
 }
 
 ## G6.1 (SQUAD61): HUD-wide actions with a GLOBAL key (not rebindable here): action -> [key, label].

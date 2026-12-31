@@ -99,12 +99,15 @@ func _detected_for_me(e: Dictionary) -> bool:
 	return (seen is Array or seen is Dictionary) and seen.has(_my_team())
 
 
+const Statics14 = preload("res://presentation/view/statics14.gd")
+
+
 func _draw_statics(vr: Rect2, font: Font) -> void:
 	mines_drawn = 0
 	mine_art_drawn = 0
 	var blink := int(float(Time.get_ticks_msec()) * 0.0015)   # mine_marker frame 1 = blink (overlay_layer's rate)
 	var st: Dictionary = mv.snap.get("statics", {})
-	for id in st:
+	for id in Statics14.ids(mv.snap, "mines", func(k, d): return k == "mine" or k == "charge" or (k == "building" and SimWorld.Fortify._kind_code(d) == SimWorld.Fortify.KIND_GATE and SimWorld.Fortify.is_fort(d))):
 		var e: Dictionary = st[id]
 		var kind := String(e.kind)
 		if kind != "mine" and kind != "charge" and not (kind == "building" and bool(e.get("locked", false))):

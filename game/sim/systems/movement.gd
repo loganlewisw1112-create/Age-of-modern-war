@@ -372,6 +372,11 @@ static func rebuild_nav(w: SimWorld) -> void:
 			for x in range(o.x, o.x + wh.x):
 				if x >= 0 and y >= 0 and x < mw and y < mh:
 					blocked[y * mw + x] = mini(blocked[y * mw + x] + 1, 255)
+		for q in Content.rects(String(e.def), o, s).slice(1):   # G14: + a building's extra blocks
+			for y in range(int(q[0].y), int(q[0].y) + int(q[1])):
+				for x in range(int(q[0].x), int(q[0].x) + int(q[1])):
+					if x >= 0 and y >= 0 and x < mw and y < mh:
+						blocked[y * mw + x] = mini(blocked[y * mw + x] + 1, 255)
 	var native := NativeCore.enabled(w)
 	var prev_classes: Array = (w.nav.get("solid", {}) as Dictionary).keys() if w.nav is Dictionary else []
 	var gates := {}
@@ -526,6 +531,7 @@ static func _apply_cell(g: AStarGrid2D, sm: float, solid: bool, c: Vector2i) -> 
 ## Called when a building footprint is added (solid=true) or removed. No-op if nav is not built.
 ## Units standing inside a newly solid footprint are nudged to nearest_free_cell.
 static func on_footprint_changed(w: SimWorld, origin: Vector2i, size: int, solid: bool) -> void:
+	w.cache.erase(SimIndex.BUCKETS)   # G14: a building came, went or moved
 	if not _nav_ready(w):
 		return
 	var mw := int(w.nav.w)
@@ -757,6 +763,10 @@ static func is_passable(w: SimWorld, cell: Vector2i, mc: String, team: int = -1)
 		var e: Dictionary = w.entities[id]
 		if e.kind == "building" and Foot13.has_tile(e, cell):
 			return false
+		if e.kind == "building":
+			for q in Content.rects(String(e.def), e.cell, int(e.size)).slice(1):
+				if Rect2i(q[0], Vector2i(int(q[1]), int(q[1]))).has_point(cell):
+					return false
 	return true
 
 
@@ -2556,12 +2566,15 @@ const Formations7 = preload("res://sim/systems/formations7.gd")
 ## and threat; a formation name: that shape; "": the G1 grid, old behaviour). A chosen e.formation still wins
 ## (form_of). cmd.grid = true keeps the G1 grid for that move (tests / replays that need the exact old slots).
 ## AI sides keep their own formation choices (doctrine set_formation) and are not touched.
+const HOURS_BLOCK := 24
+
 static func _player_default_form(w: SimWorld, units: Array, target: Vector2, cmd: Dictionary) -> void:
 	if units.size() < 2 or w.ai_state.has(int(cmd.get("issuer", -1))):
 		return
 	var dpf := Formations7.player_default()
 	var f := ""
-	if dpf != "" and not bool(cmd.get("grid", false)):
+	var big := units.size() > HOURS_BLOCK and bool(w.cfg.get("hours_in14", false))   # "Hours In": a whole army arrives as one block, not as a line across the map
+	if dpf != "" and not big and not bool(cmd.get("grid", false)):
 		f = Formations7.auto_form(w, units, target) if dpf == "auto" else Formations7.canon(dpf)
 		if not Formations7.is_form(f):
 			f = ""

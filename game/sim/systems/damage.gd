@@ -194,6 +194,8 @@ static func apply_hit(w: SimWorld, shooter: Dictionary, target: Dictionary, s: D
 		var oi := Callable(SimWorld.Airfield, "on_impact")
 		if oi.is_valid():
 			oi.call(w, cwd, target.pos)
+	if shooter.has("bl"):
+		SimWorld.Blackline14.on_hit(w, shooter, target)   # G14: the Deadline picks the part it breaks
 	w.emit("Damage", {"shooter": int(shooter.id), "target": int(target.id), "amount": dmg,
 		"hit_side": side, "in_cover": cover, "cls": cls, "weapon": String(s.get("weapon", ""))})
 	if g71 and r8 != null and SimWorld.Gore71.outcome(String(r8.id)).has("line"):

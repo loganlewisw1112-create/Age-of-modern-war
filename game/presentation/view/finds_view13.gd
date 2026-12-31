@@ -824,7 +824,7 @@ static func words(e: Dictionary, floor: Dictionary, work: Dictionary) -> String:
 
 
 # ================================================================ the signs on the surface
-## What network_surface13.gd keeps while the world is free: [{find_id, cell, art}] of the finds this side knows, [] in a match without finds.
+## What the tunnel map (tunnel_holo13.gd) shows of them: [{find_id, cell, art}] of the finds this side knows, [] in a match without finds.
 static func surface_rows(w, fid: int) -> Array:
 	return Finds13.signs(w, fid) if on(w) else []
 

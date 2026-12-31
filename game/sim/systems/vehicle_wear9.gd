@@ -45,8 +45,8 @@ static func request_recovery(w: SimWorld, eid: int, tow_id: int = -1) -> bool:
 
 
 static func tick(w: SimWorld) -> void:
-	for e in w.entities.values():
-		if not (e is Dictionary) or not e.has("wear9"):
+	for e in SimWorld.SimIndex.of(w, "unit"):
+		if not e.has("wear9") or not w.entities.has(e.id):
 			continue
 		if bool(e.wear9.broken) and int(e.wear9.get("recover_until", 0)) > 0 and w.tick >= int(e.wear9.recover_until):
 			e.wear9.broken = false

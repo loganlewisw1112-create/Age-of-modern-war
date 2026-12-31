@@ -394,7 +394,7 @@ func test_the_cavern_shows_its_life() -> void:
 
 ## A find this side knows gets its sign on the map, one nobody told it of gets none, nor does the other side see it; no finds, no signs.
 func test_a_known_find_gets_its_sign_an_unknown_one_none() -> void:
-	const Surface = preload("res://presentation/view/network_surface13.gd")
+	const Holo = preload("res://presentation/view/tunnel_holo13.gd")
 	var s := S.scene()
 	var known := S.put(s.w, s.b, s.b.understrike_floors[0], X.kind_of("quartz"))
 	var hidden := S.put(s.w, s.b, s.b.understrike_floors[1], X.kind_of("quartz"))
@@ -402,27 +402,30 @@ func test_a_known_find_gets_its_sign_an_unknown_one_none() -> void:
 	var map := Node2D.new()
 	map.set_script(preload("res://tests/finds_view13_map.gd"))
 	map.world = s.w
-	var node: Node2D = Surface.new()
+	var node: Node2D = Holo.new()
 	node.mv = map
 	node._process(1.0)
-	check_eq(node._finds.map(func(r): return int(r.find_id)), [int(known.id)], "only the known one")
-	var drawn := View.sign_pic(String(node._finds[0].art), 0.0)
+	check_eq(node._rows.finds, [], "nothing while the tunnel map is off")
+	node.toggle()
+	node._process(1.0)
+	check_eq(node._rows.finds.map(func(r): return int(r.find_id)), [int(known.id)], "only the known one")
+	var drawn := View.sign_pic(String(node._rows.finds[0].art), 0.0)
 	check(not drawn.is_empty(), "with its own board")
 	Finds13._know(s.w, 0, hidden)
 	map.free_now = false
 	node._process(1.0)
-	check_eq(node._finds.size(), 1, "nothing is read while a step runs")
+	check_eq(node._rows.finds.size(), 1, "nothing is read while a step runs")
 	map.free_now = true
 	node._process(1.0)
-	check_eq(node._finds.size(), 2, "the second one, once it is known")
+	check_eq(node._rows.finds.size(), 2, "the second one, once it is known")
 	map.player_fid = 1
 	node._process(1.0)
-	check_eq(node._finds, [], "the other side sees none")
+	check_eq(node._rows.finds, [], "the other side sees none")
 	map.player_fid = 0
 	map.world = make_world({"network13": true, "civil13": true})
 	S.bunker(map.world, 0, 1)
 	node._process(1.0)
-	check_eq(node._finds, [], "none in a match without finds")
+	check_eq(node._rows.finds, [], "none in a match without finds")
 	node.free()
 	map.free()
 	View.leave()

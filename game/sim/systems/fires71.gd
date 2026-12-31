@@ -554,7 +554,7 @@ static func track_shell(w: SimWorld, sfid: int, src: int, from: Vector2) -> void
 
 static func _radars(w: SimWorld) -> Array:
 	var out := []
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "radar", func(d): return Content.building(d).has("radar")):
 		if w.entities.has(int(b.id)) and bool(b.get("built", true)) and Content.building(String(b.def)).has("radar"):
 			out.append(b)
 	out.sort_custom(func(x, y): return int(x.id) < int(y.id))

@@ -464,7 +464,7 @@ static func _pier_near(w: SimWorld, truck: Dictionary):
 	var best = null
 	var bd := INF
 	var r := float(Content.rules().get("supply", {}).get("radius", 8)) + 4.0
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "piers", func(d): return d.ends_with("_supply_pier") or bool(Content.building(d).get("pier", false))):
 		if int(b.owner) != int(truck.owner) or not bool(b.built) or not w.entities.has(int(b.id)):
 			continue
 		if not (String(b.def).ends_with("_supply_pier") or bool(Content.building(String(b.def)).get("pier", false))):
@@ -595,7 +595,9 @@ static func _nearest_depot(w: SimWorld, e: Dictionary):
 	var best = null
 	var bd := INF
 	var sea := NAVAL.has(_mc(e))
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "depots", func(i):
+			var d := Content.building(i)
+			return i.ends_with("_supply_pier") or bool(d.get("pier", false)) or bool(d.get("is_hq", false)) or bool(d.get("supply_point", false)) or d.has("refines")):
 		if int(b.owner) != int(e.owner) or not bool(b.built) or not w.entities.has(int(b.id)):
 			continue
 		var d := Content.building(String(b.def))

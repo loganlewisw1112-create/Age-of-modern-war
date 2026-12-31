@@ -441,7 +441,7 @@ static func caps(def_id: String) -> Dictionary:
 
 
 static func _group(cls: String) -> String:
-	return "foot" if cls == "foot" else "vehicle"
+	return "foot" if cls == "foot" or cls == "blackline" else "vehicle"   # G14: a Blackline seat; its pair has two of its own
 
 
 static func _count_of(def_id: String) -> int:
@@ -750,6 +750,8 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 		return "Select one of your transports."
 	if c.has("wing13") and String(cmd.type) != "load":
 		return "Give it a landing zone to drop its load."   # G13 slice 5: air_mission
+	if c.has("bl") and String(cmd.type) != "load" and SimWorld.Blackline14.is_ship(c):   # G14: the Blackline dropship lands its own way
+		return SimWorld.Blackline14.unload_reason(w, c, cmd)
 	match String(cmd.type):
 		"load":
 			var why := "Select units to load."
@@ -801,6 +803,9 @@ static func validate_command(w: SimWorld, cmd: Dictionary) -> String:
 
 static func apply_command(w: SimWorld, cmd: Dictionary) -> void:
 	var c: Dictionary = w.entities[int(cmd.carrier)]
+	if c.has("bl") and String(cmd.type) != "load" and SimWorld.Blackline14.is_ship(c):
+		SimWorld.Blackline14.unload_order(w, c, cmd)   # G14
+		return
 	match String(cmd.type):
 		"load":
 			var ids := []
@@ -1142,8 +1147,12 @@ static func _tick_boarder(w: SimWorld, tc: Dictionary, uid: int) -> void:
 		return
 	var p: Vector2 = u.pos
 	var cp: Vector2 = c.pos
-	if p.distance_to(cp) <= LOAD_RANGE:
+	if p.distance_to(cp) <= (SimWorld.Blackline14.LOAD_R if c.has("bl") else LOAD_RANGE):
 		tc.boarding.erase(uid)
+		if c.has("bl") and SimWorld.Blackline14.is_ship(c) and not bool(c.get("air_landed", false)):
+			Movement.stop_path(u)
+			tc.boarding[uid] = int(c.id)
+			return   # G14: wait beside the dropship until it is down
 		if (is_air_carrier(c) and not bool(c.get("air_landed", false))) or (c.has("jugg13") and not SimWorld.Jugg13.hatch_open(w, c)):   # G13 slice 8: the stair first
 			Movement.stop_path(u)
 			tc.boarding[uid] = int(c.id)

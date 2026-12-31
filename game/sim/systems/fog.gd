@@ -254,6 +254,7 @@ static func recompute(w: SimWorld, phase := -1) -> void:
 		if rto != null and srcs.has(rto):
 			lists.append(uown[o])
 	lists.append(SimIndex.of(w, "building"))
+	var bsrc := {}   # G14: root -> {stamp key: sight} of the plain buildings, kept from the last time
 	var g6s: bool = SimIndex.g6m(w) & SimIndex.G6_SIGHT != 0
 	# sight split: the owners' own SIGHT rule decides whether the full hook runs (G6Hooks.sight_bonus returns
 	# 0.0 without it, height included), so with the bit forced on (G6_ALL) only the packed height term applies
@@ -285,8 +286,16 @@ static func recompute(w: SimWorld, phase := -1) -> void:
 	# G6 PERF6-4: the same gather as one native batch when the SIGHT hook does not run (exact port)
 	var nsrc := {}   # root -> [cells, sights] (first-wins order) from the native gather
 	var nat := native_gather and not g6s and not native_off and _native_gather(w, lists, root, srcs, hb, mw, mh, nsrc)
+	var plain := not nat and (lean or not g6s) and (lists.back() as Array).size() >= 500
+	if plain:
+		bsrc = _bld_stamps(w, lists.back(), root, mw)
 	for li in (0 if nat else lists.size()):
 		var cache: Dictionary = usight if li < lists.size() - 1 else bsight
+		if plain and li == lists.size() - 1:
+			for rt in srcs:
+				if bsrc.stamps.has(rt):
+					(srcs[rt] as Dictionary).merge(bsrc.stamps[rt])
+			lists[li] = bsrc.other
 		for e: Dictionary in lists[li]:
 			var rt = root.get(e.owner)
 			if rt == null or not srcs.has(rt) or not ents.has(e.id):
@@ -385,6 +394,41 @@ static func recompute(w: SimWorld, phase := -1) -> void:
 			t0 = SimIndex.pt("fog.memory", t0)
 
 
+## G14 "Hours In" (2,000 buildings): the stamps of the buildings whose sight is their def's plus the height they stand on, by team, and the
+## others (jammed, damaged parts), which recompute reads one by one. Kept until a building comes, goes or moves, or gets such a state.
+static func _bld_stamps(w: SimWorld, blds: Array, root: Dictionary, mw: int) -> Dictionary:
+	var kept := SimIndex.kept(w)
+	var hit = kept.get("stamps")
+	var n := 0
+	for e: Dictionary in blds:
+		if e.has("comp") or e.has("jammed_until"):
+			n += 1
+	if hit != null and int(hit.n) == n and int(hit.size) == blds.size() and hit.root == root:
+		return hit
+	hit = {"n": n, "size": blds.size(), "root": root.duplicate(), "stamps": {}, "other": []}
+	for e: Dictionary in blds:
+		if e.has("comp") or e.has("jammed_until"):
+			hit.other.append(e)
+			continue
+		var rt = root.get(e.owner)
+		if rt == null or not w.entities.has(e.id):
+			continue
+		var s := sight_of(e)
+		if s > 0.0:
+			s += Elevation.sight_bonus(w, e)
+		if s <= 0.0:
+			continue
+		var p: Vector2 = e.pos
+		if not hit.stamps.has(rt):
+			hit.stamps[rt] = {}
+		var st: Dictionary = hit.stamps[rt]
+		var key := (floori(p.y) * mw + floori(p.x)) * 128 + int(s * 4.0)
+		if not st.has(key):
+			st[key] = s
+	kept["stamps"] = hit
+	return hit
+
+
 static var _ones_img: Image = null
 
 
@@ -400,25 +444,51 @@ static func _ones(mw: int, mh: int) -> Image:
 
 static func _update_memory(w: SimWorld, fid: int, vis: PackedByteArray, mw: int) -> void:
 	var mem: Dictionary = w.memory[fid]
-	for e in SimIndex.of(w, "building"):
-		if not w.is_enemy(fid, int(e.owner)) or not w.entities.has(int(e.id)):
+	for e in _seen_blds(w, fid, vis, mw):
+		if not w.entities.has(int(e.id)):
 			continue
 		var id := int(e.id)
-		if e.has("camo_net") and not SimWorld.Network13.AirTube13.seen_by(w, fid, e):
-			continue   # G13 slice 5: a shut launch portal nobody has found is ground to them
-		if _building_seen(w, e, vis, mw):
+		if not (e.has("camo_net") and not SimWorld.Network13.AirTube13.seen_by(w, fid, e)):   # G13 slice 5: a shut launch portal nobody has found is ground to them
 			mem[int(id)] = {"def": e.def, "kind": e.kind, "owner": int(e.owner), "pos": e.pos, "tick": w.tick}
 	var drop := []
+	var kept := SimIndex.kept(w)
+	var stand := "stand%d" % fid   # G14: every one remembered still stands, and none has gone since
+	if kept.has(stand):
+		return
+	var all := true
 	for eid in mem:
 		var m: Dictionary = mem[eid]
 		var still = w.entities.get(int(eid))
 		if still != null and still.kind == "building":
 			continue
+		all = false
 		var c := w.cell_of(m.pos)
 		if w.in_bounds(c) and vis[c.y * mw + c.x] == 1:
 			drop.append(eid)
 	for eid in drop:
 		mem.erase(eid)
+	if all:
+		kept[stand] = true
+
+
+## G14 "Hours In" (2,000 buildings): the enemy buildings with a tile on `vis`, in index order; kept while `vis` and the buildings stay as they are.
+static func _seen_blds(w: SimWorld, fid: int, vis: PackedByteArray, mw: int) -> Array:
+	var all: Array = SimIndex.of(w, "building")
+	var kept := SimIndex.kept(w)
+	var key := "seen%d" % fid
+	var hit = kept.get(key)
+	if hit != null and int(hit[1]) == all.size() and hit[0] == vis:
+		return hit[2]
+	var foe := {}   # owner -> is he an enemy
+	var out := []
+	for e in all:
+		var o: int = e.owner
+		if not foe.has(o):
+			foe[o] = w.is_enemy(fid, o)
+		if foe[o] and _building_seen(w, e, vis, mw):
+			out.append(e)
+	kept[key] = [vis, all.size(), out]
+	return out
 
 
 static func _building_seen(w: SimWorld, b: Dictionary, vis: PackedByteArray, mw: int) -> bool:
@@ -503,6 +573,8 @@ static func enemy_visible(w: SimWorld, fid: int, e: Dictionary) -> bool:
 ## PERFSIM7 (perf, exact): concealed() for an e that is not fid's own and not an ally's (the caller knows the teams
 ## differ); the rest is concealed() line for line.
 static func concealed_enemy(w: SimWorld, fid: int, e: Dictionary) -> bool:
+	if e.has("blh"):
+		return _bl_hidden(w, fid, e)   # G14
 	if e.kind != "unit" or not e.has("morale"):
 		return false
 	if bool(e.get("hid", false)):
@@ -561,7 +633,8 @@ static func _vis_cached(w: SimWorld, fid: int) -> Array:
 			if w.entities.has(int(e.id)) and entity_visible(w, fid, e):
 				out.append(e)
 	var nb := out.size()
-	for e in SimIndex.of(w, "building"):
+	var fv = w.fog.get(fid)
+	for e in (_seen_blds(w, fid, fv.visible, int(w.map.w)) if fv != null else []):
 		_vis_add(w, fid, e, out)
 	if out.size() > nb:
 		parts += 1
@@ -585,7 +658,16 @@ const REVEAL_TICKS := 60
 const FOREST_CODE := 3   # Terrain.FOREST
 
 
+static func _bl_hidden(w: SimWorld, fid: int, e: Dictionary) -> bool:
+	if not bool(e.get("hid", false)):
+		return false
+	var f = w.factions.get(fid)
+	return not (e.get("spot", []) as Array).has(int(f.get("team", fid)) if f != null else fid)
+
+
 static func concealed(w: SimWorld, fid: int, e: Dictionary) -> bool:
+	if e.has("blh") and int(e.owner) != fid and not w.is_ally(fid, int(e.owner)):
+		return _bl_hidden(w, fid, e)   # G14: hidden by a Blackline (creeping, disguised or in its smoke)
 	if e.kind != "unit" or not e.has("morale") or int(e.owner) == fid or w.is_ally(fid, int(e.owner)):
 		return false
 	if bool(e.get("hid", false)):  # G4b UNITS sniper conceal_still (CONTRACTS_G4 8): hidden beyond 3 tiles

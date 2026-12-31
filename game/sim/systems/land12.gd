@@ -126,15 +126,20 @@ static func earned(w: SimWorld, fid: int) -> Dictionary:
 static func is_supply(w: SimWorld, b: Dictionary) -> bool:
 	if String(b.kind) != "building" or int(b.owner) < 0 or int(b.owner) >= w.factions.size():
 		return false
-	var fdef := String(w.factions[int(b.owner)].get("faction_def", ""))
+	return String(b.def) != "" and supply_defs(w, int(b.owner)).has(String(b.def))
+
+
+## The defs of a side's main supply building, one or more by stage.
+static func supply_defs(w: SimWorld, fid: int) -> Array:
+	var fdef := String(w.factions[fid].get("faction_def", ""))
 	if fdef == "" or fdef == "machine":
-		return false
+		return []
 	var f := Content.faction(fdef)
 	var ids: Array = [String(f.get("roles", {}).get("depot", ""))]
 	for sr in (f.get("stage_roles", {}) as Dictionary).values():
 		if (sr as Dictionary).has("depot"):
 			ids.append(String(sr.depot))
-	return String(b.def) != "" and ids.has(String(b.def))
+	return ids
 
 
 static func validate_command(w: SimWorld, cmd: Dictionary) -> String:

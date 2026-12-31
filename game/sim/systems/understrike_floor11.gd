@@ -427,6 +427,13 @@ static func _weight(unit: Dictionary) -> int:
 
 static func _ensure_positions(entrance: Dictionary, net13 := false) -> void:   # net13: G13 on (B-251, _home)
 	var nobody: bool = U.bunked_infantry(entrance).is_empty()
+	var there := {}   # floor id -> its infantry, in roster order
+	for unit in U.bunked_infantry(entrance):
+		var on := U.infantry_floor(entrance, unit)
+		if there.has(on):
+			there[on].append(unit)
+		else:
+			there[on] = [unit]
 	for floor in entrance.get("understrike_floors", []):
 		if nobody and (floor.get("vehicles", []) as Array).is_empty():
 			continue
@@ -438,7 +445,7 @@ static func _ensure_positions(entrance: Dictionary, net13 := false) -> void:   #
 				unit.ufloor = fid
 			i += 1
 		var j := 0
-		for unit in U.infantry_on_floor(entrance, fid):
+		for unit in there.get(fid, []):
 			if not unit.has("ufp"):
 				unit.ufp = _home(entrance, floor, unit, j)
 				unit.ufloor = fid
@@ -653,8 +660,10 @@ static func tick(w: SimWorld) -> void:
 			SimWorld.Network13.Trips13.prune_overlaps(w, entrance)
 			SimWorld.Network13.Trips13.retry_parks(w, entrance)   # dbg35 (B-288.tests): a vehicle waiting for a clear spot tries again
 		_tick_transfer(w, entrance)
+		var fight: bool = entrance.understrike_floors.any(func(f): return not (f.get("raiders", []) as Array).is_empty())
 		for unit in bunker_units(entrance):
-			_tick_unit(w, entrance, unit)
+			if fight or unit.has("ustair") or not (unit.get("uorder", {}) as Dictionary).is_empty():   # who has no order, no stairs and no enemy only stands there
+				_tick_unit(w, entrance, unit)
 
 
 ## Finished wings at work: a Workshop Wing repairs the vehicle parked in its service bay, a Barracks Wing rests the

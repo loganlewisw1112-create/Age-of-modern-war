@@ -275,7 +275,7 @@ func test_air_target_rule_wired_into_combat() -> void:
 			air_def = String(d)
 		if aa_def == "" and bool(wd.get("anti_air", false)) and not bool(u.get("is_air", false)):
 			aa_def = String(d)
-		if ground_def == "" and not wd.is_empty() and not bool(wd.get("anti_air", false)) and not bool(u.get("is_air", false)):
+		if ground_def == "" and not wd.is_empty() and not bool(wd.get("anti_air", false)) and not bool(wd.get("anti_air_low", false)) and not bool(u.get("is_air", false)):   # anti_air_low may shoot helicopters
 			ground_def = String(d)
 	check(air_def != "" and aa_def != "" and ground_def != "", "fixture: air %s, ground AA %s, ground non-AA %s" % [air_def, aa_def, ground_def])
 	if air_def == "" or aa_def == "" or ground_def == "":

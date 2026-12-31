@@ -51,6 +51,10 @@ var _built_for: SimWorld = null
 # lives on a child overlay that redraws every frame.
 const BIG_WORLD_ENTITIES := 400  # UI4-2: above this the minimap redraws at ~6 Hz instead of every frame
 const FOG_CHUNKS := 4
+const KEEP_FROM := 2000   # entities: see _rebuild_dots
+var _kept_dot: Image = null
+var _kept_res: Image = null
+var _kept_ms := 0
 var _fog_bytes := PackedByteArray()
 var _fog_row := 0
 var _redraw_acc := 0.0
@@ -343,68 +347,83 @@ func _rebuild_dots(w: SimWorld) -> void:
 	var own_vis: Array = [] if vis.is_empty() else [vis[0]]
 	var s := _cell_scale()
 	var colors := {}  # owner -> [fill, is_ally, own]
-	# Remembered enemy buildings (under the live dots).
-	var mem: Dictionary = w.memory.get(pf, {})
-	for eid in mem:
-		var m: Dictionary = mem[eid]
-		var mp: Vector2 = m.pos
-		if mv.get("air13") != null and mv.air13.hides_memory(int(eid), m):   # G13 slice 5
-			continue
-		if w.entities.has(int(eid)) and _seen_idx(own_vis, floori(mp.x), floori(mp.y)):
-			continue  # drawn live below
-		var ocol := G3.side_color(w, int(m.owner)) if w.factions.has(int(m.owner)) else Color.RED
-		_dot(_dot_img, _to_mini(mp), 2.5, ocol.darkened(0.25))
-	# One pass over every entity.
-	for id in w.entities:
-		var e: Dictionary = w.entities[id]
-		var k: String = e.kind
-		var p: Vector2 = e.pos
-		if k == "resource":
-			var idx := floori(p.y) * _map_w + floori(p.x)
-			if idx >= 0 and idx < exp.size() and exp[idx] != 0:
-				_dot(_res_img, _to_mini(p), 1.0, Color("c9c9c9") if e.res == "salvage" else Color("d98a3d"))
-			continue
-		if k != "unit" and k != "building":
-			continue
-		var owner := int(e.owner)
-		if not colors.has(owner):
-			var ally0 := G3.is_ally(w, pf, owner)
-			var c0 := G3.side_color(w, owner) if w.factions.has(owner) else Color.WHITE
-			if owner != pf and not ally0:
-				c0 = c0.lightened(0.15) if w.factions.has(owner) else Color.RED
-			colors[owner] = [c0, ally0, owner == pf]
-		var cc: Array = colors[owner]
-		var col: Color = cc[0]
-		var ally: bool = cc[1]
-		# Enemies only where the player (or an ally) can see.
-		if not cc[2] and not ally and not _seen_idx(vis, floori(p.x), floori(p.y)):
-			continue
-		if mv.get("air13") != null and mv.air13.hides(e):   # G13 slice 5: an enemy portal nobody has found
-			continue
-		# G4b: concealed enemy snipers stay off the minimap unless our team spots them
-		if not cc[2] and not ally and k == "unit" and e.get("hid", false) and not (e.get("spot", []) as Array).has(G3.team_of(w, pf)):
-			continue
-		var edge := Color(1, 1, 1, 0.85) if ally else Color(0, 0, 0, 0.8)
-		var mp2 := _to_mini(p)
-		if k == "building":
-			var half: float = float(e.size) * s.x * 0.5
-			if e.has(Foot13.KEY):   # G13 slice 8: the square parts of a longer footprint, edges first
-				for pass13 in 2:
-					for q in Foot13.squares(e):
-						var h13 := float(q[1]) * s.x * 0.5
-						_dot(_dot_img, _to_mini(Vector2(q[0]) + Vector2.ONE * float(q[1]) * 0.5), h13 + 0.5 if pass13 == 0 else maxf(0.5, h13 - 0.5), edge if pass13 == 0 else col)
+	# G14: with thousands of buildings their dots are drawn once a second and kept as a picture; the units' go on a copy of it each time
+	var big := w.entities.size() > KEEP_FROM
+	var walks: Array = [w.entities.values()]
+	var kept := big and _kept_dot != null and Time.get_ticks_msec() - _kept_ms < 1000
+	if big:
+		var units := SimWorld.SimIndex.of(w, "unit").filter(func(u): return w.entities.has(u.id))
+		walks = [units] if kept else [walks[0].filter(func(u): return u.kind != "unit"), units]
+	if kept:
+		_dot_img.copy_from(_kept_dot)
+		_res_img.copy_from(_kept_res)
+	else:
+		# Remembered enemy buildings (under the live dots).
+		var mem: Dictionary = w.memory.get(pf, {})
+		for eid in mem:
+			var m: Dictionary = mem[eid]
+			var mp: Vector2 = m.pos
+			if mv.get("air13") != null and mv.air13.hides_memory(int(eid), m):   # G13 slice 5
 				continue
-			_dot(_dot_img, mp2, half + 0.5, edge)
-			_dot(_dot_img, mp2, maxf(0.5, half - 0.5), col)
-		elif ally:
-			_dot(_dot_img, mp2, 2.0, edge)
-			_dot(_dot_img, mp2, 1.0, col)
-		else:
-			_dot(_dot_img, mp2, 1.5, col)
-			if k == "unit":   # G7.1 CONTROL71: visible hostile concentrations -> threat bins (the "incoming" markers)
-				var bx := clampi(int(mp2.x) / THREAT_BIN, 0, _tb_n - 1)
-				var by := clampi(int(mp2.y) / THREAT_BIN, 0, _tb_n - 1)
-				_tbins[by * _tb_n + bx] += 1
+			if w.entities.has(int(eid)) and _seen_idx(own_vis, floori(mp.x), floori(mp.y)):
+				continue  # drawn live below
+			var ocol := G3.side_color(w, int(m.owner)) if w.factions.has(int(m.owner)) else Color.RED
+			_dot(_dot_img, _to_mini(mp), 2.5, ocol.darkened(0.25))
+	for wi in walks.size():
+		var walk: Array = walks[wi]
+		for e: Dictionary in walk:
+			var k: String = e.kind
+			var p: Vector2 = e.pos
+			if k == "resource":
+				var idx := floori(p.y) * _map_w + floori(p.x)
+				if idx >= 0 and idx < exp.size() and exp[idx] != 0:
+					_dot(_res_img, _to_mini(p), 1.0, Color("c9c9c9") if e.res == "salvage" else Color("d98a3d"))
+				continue
+			if k != "unit" and k != "building":
+				continue
+			var owner := int(e.owner)
+			if not colors.has(owner):
+				var ally0 := G3.is_ally(w, pf, owner)
+				var c0 := G3.side_color(w, owner) if w.factions.has(owner) else Color.WHITE
+				if owner != pf and not ally0:
+					c0 = c0.lightened(0.15) if w.factions.has(owner) else Color.RED
+				colors[owner] = [c0, ally0, owner == pf]
+			var cc: Array = colors[owner]
+			var col: Color = cc[0]
+			var ally: bool = cc[1]
+			# Enemies only where the player (or an ally) can see.
+			if not cc[2] and not ally and not _seen_idx(vis, floori(p.x), floori(p.y)):
+				continue
+			if mv.get("air13") != null and mv.air13.hides(e):   # G13 slice 5: an enemy portal nobody has found
+				continue
+			# G4b: concealed enemy snipers stay off the minimap unless our team spots them
+			if not cc[2] and not ally and k == "unit" and e.get("hid", false) and not (e.get("spot", []) as Array).has(G3.team_of(w, pf)):
+				continue
+			var edge := Color(1, 1, 1, 0.85) if ally else Color(0, 0, 0, 0.8)
+			var mp2 := _to_mini(p)
+			if k == "building":
+				var half: float = float(e.size) * s.x * 0.5
+				if e.has(Foot13.KEY):   # G13 slice 8: the square parts of a longer footprint, edges first
+					for pass13 in 2:
+						for q in Foot13.squares(e):
+							var h13 := float(q[1]) * s.x * 0.5
+							_dot(_dot_img, _to_mini(Vector2(q[0]) + Vector2.ONE * float(q[1]) * 0.5), h13 + 0.5 if pass13 == 0 else maxf(0.5, h13 - 0.5), edge if pass13 == 0 else col)
+					continue
+				_dot(_dot_img, mp2, half + 0.5, edge)
+				_dot(_dot_img, mp2, maxf(0.5, half - 0.5), col)
+			elif ally:
+				_dot(_dot_img, mp2, 2.0, edge)
+				_dot(_dot_img, mp2, 1.0, col)
+			else:
+				_dot(_dot_img, mp2, 1.5, col)
+				if k == "unit" and not cc[2]:   # (G14: not one's own troops) G7.1 CONTROL71: visible hostile concentrations -> threat bins (the "incoming" markers)
+					var bx := clampi(int(mp2.x) / THREAT_BIN, 0, _tb_n - 1)
+					var by := clampi(int(mp2.y) / THREAT_BIN, 0, _tb_n - 1)
+					_tbins[by * _tb_n + bx] += 1
+		if big and not kept and wi == 0:
+			_kept_dot = _dot_img.duplicate()
+			_kept_res = _res_img.duplicate()
+			_kept_ms = Time.get_ticks_msec()
 	if _res_tex == null:
 		_res_tex = ImageTexture.create_from_image(_res_img)
 		_dot_tex = ImageTexture.create_from_image(_dot_img)

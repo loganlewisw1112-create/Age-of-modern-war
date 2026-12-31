@@ -38,6 +38,7 @@ const EAGER_MAX := 64
 const CHUNK_CAP := 56
 const MAX_PENDING := 3
 const FAR_ZOOM := 0.45
+const Fx61Tex = preload("res://presentation/view/fx61_tex.gd")
 const MAX_CODE := 16
 const NBR := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
 	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1)]
@@ -52,6 +53,7 @@ var pad := 0                       # G4: top margin of every chunk image (larges
 var _tile_cache: Dictionary = {}   # "code_variant[_bB]" -> Image (RGBA8); filled on the main thread
 var _variants: PackedInt32Array = PackedInt32Array()
 var _raise: PackedInt32Array = PackedInt32Array()
+var _crater: Image = null          # the hole of a crater cell (_prefill)
 var _bvar: Dictionary = {}         # code * 4 + biome -> loaded biome variants
 var _biomes_loaded := false
 var g5_rules := 0                  # G5 (VIEW5-2): terrain_g5 transition rules loaded (surf, cliff_wet)
@@ -273,7 +275,33 @@ func _prefill() -> void:
 	if ViewUtil.is_placeholder(ArtCatalog.terrain_texture(Terrain.CHASM, 0)):
 		_tile_cache["%d_0" % Terrain.CHASM] = _chasm_tile()   # G7 LPPERF7: no manifest art for CHASM yet
 		_variants[Terrain.CHASM] = 1
+	_crater = Fx61Tex.image("crater")
+	_crater.convert(Image.FORMAT_RGBA8)
+	_crater.resize(54, 27, Image.INTERPOLATE_BILINEAR)
 	_load_rules(g4)
+
+
+## G14: a crater (terrain 16) has no tile of its own: it is a hole in the ground around it, so its cell takes the most frequent
+## ground of its neighbours (never a gap, a wall or water) and _bake_image draws the hole on it. Any other cell: its own code.
+func _ground(terrain: PackedByteArray, x: int, y: int) -> int:
+	var c := int(terrain[y * _w + x])
+	if c != Terrain.CRATER:
+		return mini(c, MAX_CODE - 1)
+	var best := 0
+	var most := 0
+	var n := PackedInt32Array()
+	n.resize(MAX_CODE)
+	for d in NBR:
+		if x + d.x < 0 or y + d.y < 0 or x + d.x >= _w or y + d.y >= _h:
+			continue
+		var q := int(terrain[(y + d.y) * _w + x + d.x])
+		if q >= MAX_CODE or q == Terrain.CHASM or _raise[q] > 0 or not Terrain.passable(q, "foot"):
+			continue
+		n[q] += 1
+		if n[q] > most:
+			most = n[q]
+			best = q
+	return best
 
 
 ## G7 (LPPERF7): base tile of Terrain.CHASM (FISSURE7 canyons): dark scorched ground with a few hairline cracks, so
@@ -480,7 +508,7 @@ func _bake_image(cx0: int, cy0: int, terrain: PackedByteArray, biome: PackedByte
 			var y := cy0 + j
 			if x >= w or y >= h:
 				continue
-			var code := mini(int(terrain[y * w + x]), MAX_CODE - 1)
+			var code := _ground(terrain, x, y)
 			var b := mini(int(biome[y * w + x]), 3) if has_b else 0
 			var tile: Image = _tile_for(code, b, x, y)
 			var dst := Vector2i(img_w / 2 + (i - j) * 32 - 32, (i + j) * 16 + pad - _raise[code])
@@ -489,6 +517,8 @@ func _bake_image(cx0: int, cy0: int, terrain: PackedByteArray, biome: PackedByte
 				_overlays(img, terrain, x, y, code, b, dst)
 			if rail_ok and code == Terrain.RAIL:
 				_rail_overlay(img, terrain, x, y, dst)
+			if int(terrain[y * w + x]) == Terrain.CRATER:
+				img.blend_rect(_crater, Rect2i(Vector2i.ZERO, _crater.get_size()), dst + Vector2i(5, 2))
 			if has_h:
 				_height_overlays(img, hg, rp, x, y, b, dst)
 	return img
@@ -497,7 +527,7 @@ func _bake_image(cx0: int, cy0: int, terrain: PackedByteArray, biome: PackedByte
 func _code_at(terrain: PackedByteArray, x: int, y: int, own: int) -> int:
 	if x < 0 or y < 0 or x >= _w or y >= _h:
 		return own  # no transition against the map edge
-	return mini(int(terrain[y * _w + x]), MAX_CODE - 1)
+	return _ground(terrain, x, y)
 
 
 func _overlays(img: Image, terrain: PackedByteArray, x: int, y: int, code: int, b: int, dst: Vector2i) -> void:
@@ -695,7 +725,7 @@ func _mesh_arrays(cx0: int, cy0: int, terrain: PackedByteArray, biome: PackedByt
 			var y := cy0 + j
 			if x >= w or y >= h:
 				continue
-			var code := mini(int(terrain[y * w + x]), MAX_CODE - 1)
+			var code := _ground(terrain, x, y)
 			var pv := ViewUtil.vtx(hg, rp, w, h, x, y)
 			var lv := PackedFloat32Array([pv & 3, (pv >> 2) & 3, (pv >> 4) & 3, (pv >> 6) & 3])  # top right bottom left
 			var tp := Vector2(CHUNK * 32 + (i - j) * 32, (i + j) * 16 + pad)
@@ -1087,7 +1117,7 @@ func _build_base() -> void:
 
 
 func _base_cell(x: int, y: int, biome: PackedByteArray, terrain: PackedByteArray) -> void:
-	var code := mini(int(terrain[y * _w + x]), MAX_CODE - 1)
+	var code := _ground(terrain, x, y)
 	var b := mini(int(biome[y * _w + x]), 3) if biome.size() == _w * _h else 0
 	var c = _avg.get(code * 4 + b)
 	if c == null:

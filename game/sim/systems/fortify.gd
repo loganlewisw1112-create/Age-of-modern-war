@@ -304,6 +304,9 @@ static func _scan(w: SimWorld, st: Dictionary) -> void:
 		st.scan = nid
 	if st.known.is_empty():
 		return
+	if not dirty and SimWorld.SimIndex.kept(w).has("fort"):
+		return   # G14: every one known stands finished and none has gone since
+	var open := false
 	var changed := []
 	var keep := []
 	for k in st.known:
@@ -321,7 +324,10 @@ static func _scan(w: SimWorld, st: Dictionary) -> void:
 			if int(k[4]) == KIND_GATE:
 				_gate_nav(w, b, true)
 			dirty = true
+		open = open or int(k[5]) == 0
 		keep.append(k)
+	if not open:
+		SimWorld.SimIndex.kept(w)["fort"] = true
 	if dirty:
 		st.known = keep
 		st.ver = int(st.ver) + 1

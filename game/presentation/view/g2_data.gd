@@ -125,6 +125,8 @@ static func bridge(w: SimWorld) -> Dictionary:
 		return {}
 	if _bridge_world == w.get_instance_id() and w.entities.has(_bridge_id):
 		return w.entities[_bridge_id]
+	if _bridge_world == w.get_instance_id() and _bridge_id == -1 and (w.map.get("bridges", []) as Array).is_empty() and (w.map.get("bridge_cells", []) as Array).is_empty():
+		return {}   # G14: looked once, and this map has none
 	_bridge_world = w.get_instance_id()
 	_bridge_id = -1
 	for id in w.entities:

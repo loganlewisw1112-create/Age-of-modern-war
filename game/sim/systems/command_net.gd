@@ -176,7 +176,7 @@ static func _build_graph(w: SimWorld, fid: int) -> Dictionary:
 		jam[id] = _jammed(w, e)
 		if String(e.get("rank_role", "")) == "commander":
 			commanders.append(id)
-	for b in SimIndex.of(w, "building"):
+	for b in SimIndex.of_test(w, "radio", func(d): return _building_radio(d) > 0.0):
 		if int(b.owner) != fid or not w.entities.has(int(b.id)):
 			continue
 		var r := radio_range(w, b)

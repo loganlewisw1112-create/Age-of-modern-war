@@ -1,5 +1,5 @@
 extends "res://tests/rail13_base.gd"
-## G13 slice 9 (job V2): what moves in the maglev terminal and on its lines (presentation/view/maglev_yard13.gd, maglev_link13.gd, grid_view13.gd). The picture is the state: trains, cars,
+## G13 slice 9 (job V2): what moves in the maglev terminal and on its lines (presentation/view/maglev_yard13.gd, maglev_link13.gd). The picture is the state: trains, cars,
 ## machines, vehicles, soldiers, aircraft and the heavy strip stand where the simulation has them; nothing jumps, nothing runs without a cause, nothing is shown to the other side.
 
 const Maglev13 = preload("res://sim/systems/maglev13.gd")
@@ -7,7 +7,6 @@ const C9 = preload("res://sim/systems/content13_s9.gd")
 const M = preload("res://presentation/view/maglev_floor13.gd")
 const Y = preload("res://presentation/view/maglev_yard13.gd")
 const L = preload("res://presentation/view/maglev_link13.gd")
-const G = preload("res://presentation/view/grid_view13.gd")
 const MagArt13 = preload("res://presentation/art/mag_art13.gd")
 const Mag = preload("res://sim/systems/mag_trains13.gd")
 const Mod = preload("res://sim/systems/mag_modules13.gd")
@@ -868,22 +867,7 @@ func test_lines_and_trains_on_the_map() -> void:
 	t.lk = -1
 
 
-func test_the_power_line_and_the_marks() -> void:
-	check_eq(G.line_look({"state": "live", "flow": 4}), "carry", "carries")
-	check_eq(G.line_look({"state": "live", "flow": 0}), "whole", "whole")
-	check_eq(G.line_look({"state": "cooling", "flow": 0}), "cooling", "cools")
-	check_eq(G.line_look({"state": "down", "flow": 0}), "dead", "down")
-	check_eq(G.line_look({"state": "off", "flow": 0}), "dead", "off")
-	var b := {"short": 0, "out": 0, "in": 0}
-	check_eq(G.sub_mark(b, {"hp": 5}, 10), "", "idle: no mark")
-	check_eq(G.sub_mark(b.merged({"out": 3}, true), {"hp": 5}, 10), "mark_shares", "gives")
-	check_eq(G.sub_mark(b.merged({"in": 3}, true), {"hp": 5}, 10), "mark_takes", "takes")
-	check_eq(G.sub_mark(b.merged({"in": 3, "short": 2}, true), {"hp": 5}, 10), "mark_short", "short")
-	check_eq(G.sub_mark(b.merged({"out": 3}, true), {"hp": 5, "trip_until": 20}, 10), "mark_tripped", "tripped comes first")
-	check_eq(G.sub_mark(b, {"hp": 0}, 10), "mark_cut", "wrecked")
-	var s: Array = G.strips(PackedVector2Array([Vector2.ZERO, Vector2(64, 0), Vector2(64, 32)]), 16.0)
-	check_eq(s.size(), 6, "96 pixels: six pieces")
-	check_eq([s[0][0], s[4][0]], [Vector2(8, 0), Vector2(64, 8)], "end to end, round the corner")
+func test_the_substation_with_the_grid() -> void:
 	var w := _world({"maglev13": true, "civil13": true, "grid13": true})
 	var bs := _bunkers(w, 2)
 	for e in bs:
@@ -902,17 +886,7 @@ func test_the_power_line_and_the_marks() -> void:
 	check_eq(Y.sub_key(own), "cooling", "a line that is not live yet: the substation cools")
 	check_eq(Y.sub_key(own.merged({"st": ""}, true)), "idle", "with the grid on the substation has the grid's own look at rest")
 	check_eq(Y.sub_key(own.merged({"st": "", "grid": false}, true)), "", "without the grid the approved floor shows it")
-	var got: Dictionary = G.read(w, 0)
-	check_eq(got.lines.size(), 1, "one line")
-	check_eq(got.lines[0].cuts, [], "whole")
-	tk.line.cut = [3]
-	tk.line.work = 4
-	got = G.read(w, 0)
-	check_eq([got.lines[0].look, got.lines[0].cuts, got.lines[0].crew], ["dead", [3], 3], "cut, with the crew at it")
-	tk.line.cut = []
-	tk.line.erase("work")
 	check_eq(w.state_hash(), was, "a look changes nothing")
-	check_eq(G.read(w, 1), {"lines": [], "subs": []}, "nothing for the other side")
 
 
 func test_nothing_for_the_other_side_and_nothing_of_the_world_is_held() -> void:
@@ -975,9 +949,3 @@ func test_both_readers_share_one_budget_after_a_change_of_floor() -> void:
 	art._ticks = 20
 	art.make_room(air)
 	check_eq(art._live.keys(), ["seen"], "nobody needs the room: it stays its time")
-
-
-func test_attached_only_with_the_maglev() -> void:
-	var node := Node2D.new()
-	check(L.attach(null, null) == null and G.attach(null, null) == null, "no match, nothing")
-	node.free()

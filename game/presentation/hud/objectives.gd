@@ -116,18 +116,16 @@ func update(w: SimWorld, fid: int, events: Array = []) -> void:
 		_last_scan_ms = now_ms
 		var inf := _infantry_units()
 		var n_inf := 0
-		for id in w.entities:
-			var e: Dictionary = w.entities[id]
-			if int(e.owner) != fid:
-				continue
-			if e.kind == "building":
-				if bool(e.get("built", false)):
-					if pdef != "" and e.def == pdef:
-						done["generator"] = true
-					elif bdef != "" and e.def == bdef:
-						done["barracks"] = true
-			elif e.kind == "unit" and inf.has(String(e.def)):
-				n_inf += 1
+		for row in [[pdef, "generator"], [bdef, "barracks"]]:
+			if row[0] != "" and not done.get(row[1], false):
+				for e in w.buildings_of(fid, row[0]):
+					if bool(e.get("built", false)):
+						done[row[1]] = true
+						break
+		if not done.get("squad", false):
+			for e in w.units_of(fid):
+				if inf.has(String(e.def)):
+					n_inf += 1
 		# Trained, not starting, infantry: more infantry-role units than the faction starts with.
 		if n_inf > _start_inf:
 			done["squad"] = true
